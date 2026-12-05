@@ -6,7 +6,7 @@ import {
   type ApiUtilityBarPromo,
   type ApiUtilityBarSettings,
 } from '../api/settings'
-import type { UtilityPromo } from '../components/layout/UtilityBar'
+import type { UtilityPromo } from '../components/layout/UtilityBarPromo'
 import { cmsLocaleText } from '../utils/cmsLocaleText'
 import {
   getUtilityBarCache,
@@ -16,13 +16,6 @@ import {
 export { invalidateUtilityBarCache } from '../utils/utilityBarCache'
 
 const DEFAULT_ROTATE_SECONDS = 6
-
-const FALLBACK_KEYS = [
-  'shipping',
-  'returns',
-  'trusted',
-  'delivery',
-] as const
 
 async function loadUtilityBarSettings(): Promise<ApiUtilityBarSettings | null> {
   const { cachedSettings, loadPromise } = getUtilityBarCache()
@@ -44,52 +37,24 @@ async function loadUtilityBarSettings(): Promise<ApiUtilityBarSettings | null> {
   return loadPromise
 }
 
-function promoForLocale(
-  promo: ApiUtilityBarPromo,
-  locale: string,
-  fallback: UtilityPromo,
-): UtilityPromo {
-  return {
-    title:
-      cmsLocaleText(
-        { en: promo.titleEn, ar: promo.titleAr, legacy: promo.title },
-        locale,
-        { crossFallback: false },
-      ) || fallback.title,
-    subtitle:
-      cmsLocaleText(
-        {
-          en: promo.subtitleEn,
-          ar: promo.subtitleAr,
-          legacy: promo.subtitle,
-        },
-        locale,
-        { crossFallback: false },
-      ) || fallback.subtitle,
-  }
-}
+const localeText = (en: string | undefined, ar: string | undefined, legacy: string | undefined, locale: string) =>
+  cmsLocaleText({ en, ar, legacy }, locale, { crossFallback: false })
 
-function resolvePromos(
-  settings: ApiUtilityBarSettings | null,
-  fallbacks: UtilityPromo[],
-  locale: string,
-): UtilityPromo[] {
-  const apiPromos = settings?.promos ?? []
-  if (apiPromos.length === 0) return fallbacks
-
-  return apiPromos
-    .map((promo, index) => {
-      const fallback = fallbacks[index] ?? fallbacks[index % fallbacks.length] ?? {
-        title: '',
-        subtitle: '',
-      }
-      return promoForLocale(promo, locale, fallback)
-    })
-    .filter((promo) => promo.title)
+/**
+ * The messages for the current language, exactly as typed in the dashboard.
+ * Turned-off messages and messages with no title in this language are left out (no built-in text).
+ */
+export function resolvePromos(settings: ApiUtilityBarSettings | null, locale: string): UtilityPromo[] {
+  return (settings?.promos ?? []).flatMap((promo: ApiUtilityBarPromo) => {
+    if (promo.enabled === false) return []
+    const title = localeText(promo.titleEn, promo.titleAr, promo.title, locale)
+    if (!title) return []
+    return { title, subtitle: localeText(promo.subtitleEn, promo.subtitleAr, promo.subtitle, locale) }
+  })
 }
 
 export function useUtilityBarPromos() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const { cachedSettings } = getUtilityBarCache()
   const [settings, setSettings] = useState<ApiUtilityBarSettings | null>(cachedSettings)
 
@@ -103,22 +68,16 @@ export function useUtilityBarPromos() {
     }
   }, [])
 
-  const fallbacks = useMemo<UtilityPromo[]>(
-    () =>
-      FALLBACK_KEYS.map((key) => ({
-        title: t(`utilityBar.fallbacks.${key}.title`),
-        subtitle: t(`utilityBar.fallbacks.${key}.subtitle`),
-      })),
-    [t],
-  )
-
   const promos = useMemo(
-    () => resolvePromos(settings, fallbacks, i18n.language),
-    [settings, fallbacks, i18n.language],
+    () => resolvePromos(settings, i18n.language),
+    [settings, i18n.language],
   )
 
   const rotateIntervalMs =
     (settings?.rotateIntervalSeconds ?? DEFAULT_ROTATE_SECONDS) * 1000
 
-  return { promos, rotateIntervalMs }
+  // Shown until the settings say otherwise, so the bar doesn't flash.
+  const enabled = settings?.enabled !== false
+
+  return { promos, rotateIntervalMs, enabled }
 }

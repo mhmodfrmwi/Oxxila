@@ -16,7 +16,8 @@ interface SocialLinksProps {
 }
 
 export function SocialLinks({ className }: SocialLinksProps) {
-  const { socialLinks } = useFooterSettingsContext()
+  const { socialLinks, socialEnabled } = useFooterSettingsContext()
+  if (!socialEnabled || socialLinks.length === 0) return null
 
   return (
     <ul className={cn('flex flex-wrap items-center gap-3.5 md:gap-4', className)}>

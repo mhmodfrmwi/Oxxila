@@ -1,12 +1,10 @@
 // src/hooks/useFooterSettings.ts
 import { useEffect, useState } from 'react'
-import { footerInstagramImages, footerSocialLinks } from '../components/landing/landingData'
 import {
   getInstagramSettings,
   getSocialSettings,
-  INSTAGRAM_SLOT_COUNT,
   type ApiInstagramPost,
-  type ApiSocialSettings,
+  type ApiSocialLinks,
 } from '../api/settings'
 
 export interface FooterInstagramTile {
@@ -17,12 +15,12 @@ export interface FooterInstagramTile {
 }
 
 export interface FooterSocialLink {
-  id: keyof ApiSocialSettings
+  id: keyof ApiSocialLinks
   label: string
   href: string
 }
 
-const SOCIAL_LABELS: Record<keyof ApiSocialSettings, string> = {
+const SOCIAL_LABELS: Record<keyof ApiSocialLinks, string> = {
   facebook: 'Facebook',
   twitter: 'X (Twitter)',
   instagram: 'Instagram',
@@ -30,60 +28,41 @@ const SOCIAL_LABELS: Record<keyof ApiSocialSettings, string> = {
   youtube: 'YouTube',
 }
 
-function buildFallbackInstagram(defaultProfileUrl: string): FooterInstagramTile[] {
-  return footerInstagramImages.map((image) => ({
-    id: image.id,
-    src: image.src,
-    alt: image.alt,
-    href: defaultProfileUrl,
-  }))
-}
-
-function buildFallbackSocial(): FooterSocialLink[] {
-  return footerSocialLinks.map((link) => ({
-    id: link.id as keyof ApiSocialSettings,
-    label: link.label,
-    href: link.href,
-  }))
-}
-
-function mapInstagramPosts(
+/** Every saved photo, in order; tiles turned off or without an image are left out. */
+export function mapInstagramPosts(
   posts: ApiInstagramPost[],
   defaultProfileUrl: string,
 ): FooterInstagramTile[] {
-  const fallback = buildFallbackInstagram(defaultProfileUrl)
-
-  return Array.from({ length: INSTAGRAM_SLOT_COUNT }, (_, index) => {
-    const post = posts[index]
-    const fallbackTile = fallback[index]
-    const image = post?.image?.trim() || fallbackTile?.src || ''
-    if (!image) return null
-
+  return posts.flatMap((post, index) => {
+    const image = post?.image?.trim()
+    if (!image || post.enabled === false) return []
     return {
       id: `ig-${index}`,
       src: image,
-      alt: post?.alt?.trim() || fallbackTile?.alt || 'Instagram post',
-      href: post?.postUrl?.trim() || defaultProfileUrl,
+      alt: post.alt?.trim() || 'Instagram',
+      href: post.postUrl?.trim() || defaultProfileUrl,
     }
-  }).filter((tile): tile is FooterInstagramTile => tile != null)
+  })
 }
 
-function mapSocialLinks(social: ApiSocialSettings): FooterSocialLink[] {
-  return (Object.keys(SOCIAL_LABELS) as Array<keyof ApiSocialSettings>)
+export function mapSocialLinks(social: ApiSocialLinks & { hiddenNetworks?: Array<keyof ApiSocialLinks> }): FooterSocialLink[] {
+  return (Object.keys(SOCIAL_LABELS) as Array<keyof ApiSocialLinks>)
     .map((id) => ({
       id,
       label: SOCIAL_LABELS[id],
       href: social[id]?.trim() || '',
     }))
-    .filter((link) => Boolean(link.href))
+    .filter((link) => Boolean(link.href) && !social.hiddenNetworks?.includes(link.id))
 }
 
 export function useFooterSettings() {
-  const [instagramTiles, setInstagramTiles] = useState<FooterInstagramTile[]>(() =>
-    buildFallbackInstagram('https://instagram.com'),
-  )
-  const [socialLinks, setSocialLinks] = useState<FooterSocialLink[]>(buildFallbackSocial)
+  // Empty until the dashboard data arrives: the store has no built-in photos or links.
+  const [instagramTiles, setInstagramTiles] = useState<FooterInstagramTile[]>([])
+  const [socialLinks, setSocialLinks] = useState<FooterSocialLink[]>([])
   const [loading, setLoading] = useState(true)
+  // Shown while loading so nothing flashes; the dashboard switch hides them.
+  const [socialEnabled, setSocialEnabled] = useState(true)
+  const [instagramEnabled, setInstagramEnabled] = useState(true)
 
   useEffect(() => {
     let cancelled = false
@@ -100,17 +79,13 @@ export function useFooterSettings() {
         const social = socialResponse.data
         const defaultProfileUrl = social?.instagram?.trim() || 'https://instagram.com'
 
-        if (social) {
-          const mappedSocial = mapSocialLinks(social)
-          if (mappedSocial.length > 0) setSocialLinks(mappedSocial)
-        }
+        setSocialEnabled(social?.enabled !== false)
+        setInstagramEnabled(instagramResponse.data.enabled !== false)
 
-        if (instagramResponse.data?.length) {
-          const mappedInstagram = mapInstagramPosts(instagramResponse.data, defaultProfileUrl)
-          if (mappedInstagram.length > 0) setInstagramTiles(mappedInstagram)
-        }
+        if (social) setSocialLinks(mapSocialLinks(social))
+        setInstagramTiles(mapInstagramPosts(instagramResponse.data.posts ?? [], defaultProfileUrl))
       } catch {
-        // Keep static fallbacks when settings API is unavailable.
+        // Nothing to show when the settings can't be loaded.
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -121,5 +96,5 @@ export function useFooterSettings() {
     }
   }, [])
 
-  return { instagramTiles, socialLinks, loading }
+  return { instagramTiles, socialLinks, loading, socialEnabled, instagramEnabled }
 }

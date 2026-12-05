@@ -1,7 +1,16 @@
 // src/api/settings.ts
 import { apiRequest } from '../lib/api'
 
-export interface ApiContactSettings {
+/** Every storefront section has a dashboard show/hide switch (missing = shown). */
+export interface ApiSectionVisibility {
+  enabled?: boolean
+}
+
+export type ContactFieldKey = 'phone' | 'email' | 'location' | 'whatsapp'
+
+export interface ApiContactSettings extends ApiSectionVisibility {
+  /** Items hidden on the store (values are kept). */
+  hiddenFields?: ContactFieldKey[]
   phone: string
   email: string
   location: string
@@ -10,7 +19,7 @@ export interface ApiContactSettings {
   whatsappUrl: string
 }
 
-export interface ApiSocialSettings {
+export interface ApiSocialLinks {
   facebook: string
   twitter: string
   instagram: string
@@ -18,7 +27,16 @@ export interface ApiSocialSettings {
   youtube: string
 }
 
+export type ApiSocialSettings = ApiSocialLinks &
+  ApiSectionVisibility & {
+    /** Networks whose icon is hidden on the store (link kept). */
+    hiddenNetworks?: Array<keyof ApiSocialLinks>
+  }
+
+export const SOCIAL_KEYS: Array<keyof ApiSocialLinks> = ['facebook', 'twitter', 'instagram', 'linkedin', 'youtube']
+
 export interface ApiInstagramPost {
+  enabled?: boolean
   index: number
   image: string
   postUrl: string
@@ -26,6 +44,7 @@ export interface ApiInstagramPost {
 }
 
 export interface ApiHowItWorksStep {
+  enabled?: boolean
   index: number
   title: string
   titleEn?: string
@@ -35,7 +54,11 @@ export interface ApiHowItWorksStep {
   descriptionAr?: string
 }
 
-export interface ApiHowItWorksSettings {
+export interface ApiInstagramSettings extends ApiSectionVisibility {
+  posts: ApiInstagramPost[]
+}
+
+export interface ApiHowItWorksSettings extends ApiSectionVisibility {
   title: string
   titleEn?: string
   titleAr?: string
@@ -45,6 +68,7 @@ export interface ApiHowItWorksSettings {
 }
 
 export interface ApiUtilityBarPromo {
+  enabled?: boolean
   index?: number
   title: string
   titleEn?: string
@@ -54,14 +78,18 @@ export interface ApiUtilityBarPromo {
   subtitleAr?: string
 }
 
-export interface ApiUtilityBarSettings {
+export interface ApiUtilityBarSettings extends ApiSectionVisibility {
   promos: ApiUtilityBarPromo[]
   rotateIntervalSeconds: number
 }
 
 export const UTILITY_BAR_MAX_PROMOS = 8
 
-export const INSTAGRAM_SLOT_COUNT = 4
+/** Most photos in the footer Instagram grid (matches the server). */
+export const INSTAGRAM_MAX_POSTS = 12
+
+/** Most steps in the home page "How it works" section (matches the server). */
+export const HOW_IT_WORKS_MAX_STEPS = 8
 
 export function getContactSettings() {
   return apiRequest<ApiContactSettings>('/settings/contact')
@@ -98,24 +126,65 @@ export function updateSocialSettings(body: Partial<ApiSocialSettings>) {
   })
 }
 
-export function getInstagramSettings() {
-  return apiRequest<ApiInstagramPost[]>('/settings/instagram')
+export interface ApiCertificateSettings extends ApiSectionVisibility {
+  fileUrl: string
+  titleEn: string
+  titleAr: string
 }
 
-export function updateInstagramSettings(
-  posts: Array<{ image?: string; postUrl?: string; alt?: string }>,
-  imageFiles: Array<File | null>,
-) {
+/** Ministry of Health certificate (public) — opened from the Docs "Authenticity Seal" button. */
+export function getCertificateSettings() {
+  return apiRequest<ApiCertificateSettings>('/settings/certificate')
+}
+
+export function updateCertificateSettings(payload: {
+  enabled?: boolean
+  titleEn?: string
+  titleAr?: string
+  file?: File | null
+  removeFile?: boolean
+}) {
   const body = new FormData()
-  body.append('posts', JSON.stringify(posts))
-  imageFiles.forEach((file, index) => {
-    if (file) body.append(`instagramImage${index}`, file)
-  })
-  return apiRequest<ApiInstagramPost[]>('/settings/instagram', {
+  if (payload.titleEn !== undefined) body.append('titleEn', payload.titleEn)
+  if (payload.titleAr !== undefined) body.append('titleAr', payload.titleAr)
+  if (payload.removeFile) body.append('removeFile', 'true')
+  if (payload.enabled !== undefined) body.append('enabled', String(payload.enabled))
+  if (payload.file) body.append('certificateFile', payload.file)
+  return apiRequest<ApiCertificateSettings>('/settings/certificate', {
     method: 'PUT',
     auth: true,
     body,
   })
+}
+
+/** Older servers answered with the bare posts array. */
+function toInstagramSettings(data: ApiInstagramSettings | ApiInstagramPost[] | null | undefined): ApiInstagramSettings {
+  if (Array.isArray(data)) return { enabled: true, posts: data }
+  return { enabled: data?.enabled !== false, posts: data?.posts ?? [] }
+}
+
+export async function getInstagramSettings() {
+  const response = await apiRequest<ApiInstagramSettings | ApiInstagramPost[]>('/settings/instagram')
+  return { ...response, data: toInstagramSettings(response.data) }
+}
+
+export async function updateInstagramSettings(
+  posts: Array<{ enabled?: boolean; image?: string; postUrl?: string; alt?: string }>,
+  imageFiles: Array<File | null>,
+  enabled?: boolean,
+) {
+  const body = new FormData()
+  body.append('posts', JSON.stringify(posts))
+  if (enabled !== undefined) body.append('enabled', String(enabled))
+  imageFiles.forEach((file, index) => {
+    if (file) body.append(`instagramImage${index}`, file)
+  })
+  const response = await apiRequest<ApiInstagramSettings | ApiInstagramPost[]>('/settings/instagram', {
+    method: 'PUT',
+    auth: true,
+    body,
+  })
+  return { ...response, data: toInstagramSettings(response.data) }
 }
 
 export function getHowItWorksSettings() {
@@ -124,12 +193,14 @@ export function getHowItWorksSettings() {
 
 export function updateHowItWorksSettings(
   payload: {
+    enabled?: boolean
     title?: string
     titleEn?: string
     titleAr?: string
     videoUrl?: string
     thumbnailImage?: string
     steps?: Array<{
+      enabled?: boolean
       title?: string
       titleEn?: string
       titleAr?: string
@@ -146,6 +217,7 @@ export function updateHowItWorksSettings(
     else if (payload.title !== undefined) body.append('title', payload.title)
     if (payload.titleAr !== undefined) body.append('titleAr', payload.titleAr)
     if (payload.videoUrl !== undefined) body.append('videoUrl', payload.videoUrl)
+    if (payload.enabled !== undefined) body.append('enabled', String(payload.enabled))
     body.append('steps', JSON.stringify(payload.steps ?? []))
     body.append('thumbnailImage', thumbnailFile)
     return apiRequest<ApiHowItWorksSettings>('/settings/how-it-works', {
@@ -187,6 +259,8 @@ export type ContentPageSlug = (typeof CONTENT_PAGE_SLUGS)[number]
 export interface ApiContentPageSectionItem {
   title: string
   description: string
+  titleAr?: string
+  descriptionAr?: string
 }
 
 export interface ApiContentPageSection {
@@ -196,12 +270,18 @@ export interface ApiContentPageSection {
   body: string
   items: ApiContentPageSectionItem[]
   buttonLabel: string
+  titleAr?: string
+  subtitleAr?: string
+  bodyAr?: string
+  buttonLabelAr?: string
 }
 
 export interface ApiContentPageListItem {
   slug: ContentPageSlug
   title: string
   subtitle: string
+  titleAr?: string
+  subtitleAr?: string
   isPublished: boolean
   updatedAt?: string
 }
@@ -224,6 +304,13 @@ export function listContentPages(includeDrafts = false) {
   return apiRequest<ApiContentPageListItem[]>(`/settings/pages${query}`, {
     auth: includeDrafts,
   })
+}
+
+/** Several complete pages in one request (the Docs page needs four). */
+export function getContentPagesBundle(slugs: readonly ContentPageSlug[]) {
+  return apiRequest<ApiContentPage[]>(
+    `/settings/pages?full=true&slugs=${encodeURIComponent(slugs.join(','))}`,
+  )
 }
 
 export function getContentPage(slug: ContentPageSlug, auth = false) {

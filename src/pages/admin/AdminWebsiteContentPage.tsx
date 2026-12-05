@@ -1,23 +1,35 @@
 // src/pages/admin/AdminWebsiteContentPage.tsx
-import { useState } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ContactSettingsCard } from '../../components/admin/settings/ContactSettingsCard'
-import { InstagramSettingsCard } from '../../components/admin/settings/InstagramSettingsCard'
-import { SocialSettingsCard } from '../../components/admin/settings/SocialSettingsCard'
-import { ContentPagesCard } from '../../components/admin/website-content/ContentPagesCard'
-import { HowItWorksSettingsCard } from '../../components/admin/website-content/HowItWorksSettingsCard'
-import { UtilityBarSettingsCard } from '../../components/admin/website-content/UtilityBarSettingsCard'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
-import { cn } from '../../lib/cn'
+import { CertificateTab } from '../../components/admin/website-content/CertificateTab'
+import { ContactSocialTab } from '../../components/admin/website-content/ContactSocialTab'
+import { HowItWorksTab } from '../../components/admin/website-content/HowItWorksTab'
+import { InstagramTab } from '../../components/admin/website-content/InstagramTab'
+import { UtilityBarTab } from '../../components/admin/website-content/UtilityBarTab'
+import { ADMIN_WEBSITE_CONTENT_PATH } from '../../config/routes'
 
-const TABS = ['contactSocial', 'utilityBar', 'howItWorks', 'instagram', 'docs'] as const
+const TAB_BY_SLUG = {
+  'utility-bar': 'utilityBar',
+  'how-it-works': 'howItWorks',
+  instagram: 'instagram',
+  certificate: 'certificate',
+} as const
 
-type WebsiteContentTab = (typeof TABS)[number]
+type WebsiteContentTab = 'contactSocial' | (typeof TAB_BY_SLUG)[keyof typeof TAB_BY_SLUG]
 
+/** Each website-content section is its own route; sub-tabs come from the admin nav tree. */
 export function AdminWebsiteContentPage() {
   const { t } = useTranslation()
-  const [activeTab, setActiveTab] = useState<WebsiteContentTab>('contactSocial')
+  const { tab: slug } = useParams<{ tab?: string }>()
+
+  if (slug && !(slug in TAB_BY_SLUG)) {
+    return <Navigate to={ADMIN_WEBSITE_CONTENT_PATH} replace />
+  }
+
+  const activeTab: WebsiteContentTab = slug
+    ? TAB_BY_SLUG[slug as keyof typeof TAB_BY_SLUG]
+    : 'contactSocial'
 
   return (
     <>
@@ -26,45 +38,13 @@ export function AdminWebsiteContentPage() {
         subtitle={t('admin.websiteContent.subtitle')}
       />
 
-      <div
-        className="mb-[var(--admin-content-gap-tight)] flex gap-4 overflow-x-auto border-b border-white/10"
-        role="tablist"
-        aria-label={t('admin.websiteContent.tabsAria')}
-      >
-        {TABS.map((tab) => {
-          const isActive = tab === activeTab
-          return (
-            <button
-              key={tab}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActiveTab(tab)}
-              className={cn(
-                'relative shrink-0 px-2 pb-[14px] text-sm transition-colors',
-                focusRingClasses,
-                isActive
-                  ? 'border-b-2 border-accent pb-[13.2px] font-semibold text-accent'
-                  : 'font-medium text-white/40 hover:text-white/60',
-              )}
-            >
-              {t(`admin.websiteContent.tabs.${tab}`)}
-            </button>
-          )
-        })}
-      </div>
-
-      <div role="tabpanel">
-        {activeTab === 'contactSocial' ? (
-          <div className="grid gap-[var(--admin-content-gap)] lg:grid-cols-2 lg:items-start">
-            <ContactSettingsCard />
-            <SocialSettingsCard />
-          </div>
-        ) : null}
-        {activeTab === 'utilityBar' ? <UtilityBarSettingsCard /> : null}
-        {activeTab === 'howItWorks' ? <HowItWorksSettingsCard /> : null}
-        {activeTab === 'instagram' ? <InstagramSettingsCard /> : null}
-        {activeTab === 'docs' ? <ContentPagesCard /> : null}
+      {/* key: a fresh form (and preview language) per tab */}
+      <div key={activeTab}>
+        {activeTab === 'contactSocial' ? <ContactSocialTab /> : null}
+        {activeTab === 'utilityBar' ? <UtilityBarTab /> : null}
+        {activeTab === 'howItWorks' ? <HowItWorksTab /> : null}
+        {activeTab === 'instagram' ? <InstagramTab /> : null}
+        {activeTab === 'certificate' ? <CertificateTab /> : null}
       </div>
     </>
   )

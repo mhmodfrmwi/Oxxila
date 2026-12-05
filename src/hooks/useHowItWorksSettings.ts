@@ -21,77 +21,43 @@ export interface HowItWorksView {
   steps: HowItWorksStepView[]
 }
 
-const FALLBACK_STEP_IDS = ['concern', 'explanations', 'checkout'] as const
+const text = (en: string | undefined, ar: string | undefined, legacy: string | undefined, locale: string) =>
+  cmsLocaleText({ en, ar, legacy }, locale, { crossFallback: false })
 
-function buildI18nFallback(
-  t: (key: string) => string,
-): HowItWorksView {
-  return {
-    title: t('home.howItWorks.title'),
-    thumbnailImage: howItWorksThumb,
-    videoUrl: '',
-    steps: FALLBACK_STEP_IDS.map((id) => ({
-      id,
-      title: t(`home.howItWorks.steps.${id}.title`),
-      description: t(`home.howItWorks.steps.${id}.description`),
-    })),
-  }
+/** Placeholder while loading (the section draws skeletons). */
+export const EMPTY_HOW_IT_WORKS: HowItWorksView = {
+  title: '',
+  thumbnailImage: howItWorksThumb,
+  videoUrl: '',
+  steps: [],
 }
 
-function mapApiToView(
-  data: ApiHowItWorksSettings,
-  fallback: HowItWorksView,
-  locale: string,
-): HowItWorksView {
-  const steps =
-    data.steps?.length > 0
-      ? data.steps.map((step, index) => {
-          const fallbackStep = fallback.steps[index]
-          return {
-            id: String(step.index ?? index),
-            title:
-              cmsLocaleText(
-                {
-                  en: step.titleEn,
-                  ar: step.titleAr,
-                  legacy: step.title,
-                },
-                locale,
-                { crossFallback: false },
-              ) ||
-              fallbackStep?.title ||
-              '',
-            description:
-              cmsLocaleText(
-                {
-                  en: step.descriptionEn,
-                  ar: step.descriptionAr,
-                  legacy: step.description,
-                },
-                locale,
-                { crossFallback: false },
-              ) ||
-              fallbackStep?.description ||
-              '',
-          }
-        })
-      : fallback.steps
+/**
+ * The section in the current language, exactly as typed in the dashboard (no built-in text).
+ * Steps turned off, or with no title in this language, are left out. Only the picture has a default.
+ */
+export function mapApiToView(data: ApiHowItWorksSettings, locale: string): HowItWorksView {
+  const steps = (data.steps ?? []).flatMap((step, index) => {
+    if (step.enabled === false) return []
+    const title = text(step.titleEn, step.titleAr, step.title, locale)
+    if (!title) return []
+    return {
+      id: String(step.index ?? index),
+      title,
+      description: text(step.descriptionEn, step.descriptionAr, step.description, locale),
+    }
+  })
 
   return {
-    title:
-      cmsLocaleText(
-        { en: data.titleEn, ar: data.titleAr, legacy: data.title },
-        locale,
-        { crossFallback: false },
-      ) || fallback.title,
-    thumbnailImage: data.thumbnailImage?.trim() || fallback.thumbnailImage,
+    title: text(data.titleEn, data.titleAr, data.title, locale),
+    thumbnailImage: data.thumbnailImage?.trim() || howItWorksThumb,
     videoUrl: data.videoUrl?.trim() || '',
     steps,
   }
 }
 
 export function useHowItWorksSettings() {
-  const { t, i18n } = useTranslation()
+  const { i18n } = useTranslation()
   const [apiData, setApiData] = useState<ApiHowItWorksSettings | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -115,11 +81,13 @@ export function useHowItWorksSettings() {
     }
   }, [])
 
-  const data = useMemo(() => {
-    const fallback = buildI18nFallback(t)
-    if (!apiData) return fallback
-    return mapApiToView(apiData, fallback, i18n.language)
-  }, [apiData, i18n.language, t])
+  const data = useMemo(
+    () => (apiData ? mapApiToView(apiData, i18n.language) : EMPTY_HOW_IT_WORKS),
+    [apiData, i18n.language],
+  )
 
-  return { data, loading }
+  // Shown (as skeletons) while loading; hidden by the dashboard switch, or when there is nothing to show.
+  const enabled = loading || (apiData?.enabled !== false && Boolean(data.title || data.steps.length))
+
+  return { data, loading, enabled }
 }

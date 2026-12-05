@@ -11,7 +11,8 @@ interface InstagramGridProps {
 
 export function InstagramGrid({ className }: InstagramGridProps) {
   const { t } = useTranslation()
-  const { instagramTiles } = useFooterSettingsContext()
+  const { instagramTiles, instagramEnabled } = useFooterSettingsContext()
+  if (!instagramEnabled || instagramTiles.length === 0) return null
 
   return (
     <div className={className}>

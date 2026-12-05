@@ -4,15 +4,26 @@ import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import playIcon from '../../../assets/landing/home/play.svg'
-import { useHowItWorksSettings } from '../../../hooks/useHowItWorksSettings'
+import { useHowItWorksSettings, type HowItWorksView } from '../../../hooks/useHowItWorksSettings'
 import { resolveVideoEmbed } from '../../../utils/videoEmbed'
 import { FadeUp } from '../../ui/FadeUp'
 import { SectionHeader } from '../SectionHeader'
 import { HowItWorksAccordion } from './HowItWorksAccordion'
 
 export function HowItWorksSection() {
+  const { data, loading, enabled } = useHowItWorksSettings()
+  if (!enabled) return null
+  return <HowItWorksSectionView data={data} loading={loading} />
+}
+
+interface HowItWorksSectionViewProps {
+  data: HowItWorksView
+  loading?: boolean
+}
+
+/** The section itself, drawn from given data (also used by the dashboard preview). */
+export function HowItWorksSectionView({ data, loading = false }: HowItWorksSectionViewProps) {
   const { t } = useTranslation()
-  const { data, loading } = useHowItWorksSettings()
   const [openStepId, setOpenStepId] = useState('')
   const [isVideoOpen, setIsVideoOpen] = useState(false)
 
@@ -31,7 +42,11 @@ export function HowItWorksSection() {
       <section className="bg-background py-12 sm:py-16 lg:py-20">
         <div className="container-content flex flex-col gap-6 lg:gap-8">
           <FadeUp>
-            <SectionHeader title={data.title} align="center" />
+            {loading && !data.title ? (
+              <div className="mx-auto h-10 w-72 max-w-full animate-pulse rounded-full bg-card" aria-hidden />
+            ) : (
+              <SectionHeader title={data.title} align="center" />
+            )}
           </FadeUp>
 
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,740fr)_minmax(0,524fr)]">

@@ -11,14 +11,19 @@ import {
   TERMS_PATH,
   TRACK_ORDER_PATH,
 } from '../../../config/routes'
-import { FooterSettingsProvider } from '../../../context/FooterSettingsContext'
+import { FooterSettingsProvider, type FooterSettingsContextValue } from '../../../context/FooterSettingsContext'
 import { FadeUp } from '../../ui/FadeUp'
 import { Logo } from '../../ui/Logo'
 import { FooterLinks } from './FooterLinks'
 import { InstagramGrid } from './InstagramGrid'
 import { SocialLinks } from './SocialLinks'
 
-export function Footer() {
+interface FooterProps {
+  /** Fixed social / Instagram data (dashboard preview) instead of fetching. */
+  settings?: FooterSettingsContextValue
+}
+
+export function Footer({ settings }: FooterProps = {}) {
   const { t } = useTranslation()
 
   const policyLinks = useMemo(
@@ -70,7 +75,7 @@ export function Footer() {
 
   return (
     <footer className="landing-type landing-band text-primary-text [--landing-band-bg:var(--background)]">
-      <FooterSettingsProvider>
+      <FooterSettingsProvider value={settings}>
         <MotionConfig reducedMotion="user">
           <div className="px-[var(--page-gutter)] pt-[45px] pb-10 md:pt-20 lg:pt-[120px] lg:pb-8">
             <div className="flex flex-col md:grid md:grid-cols-3 md:gap-x-10 md:gap-y-12 lg:grid-cols-[minmax(0,515fr)_minmax(0,230fr)_minmax(0,222fr)_252px] lg:gap-x-0">
