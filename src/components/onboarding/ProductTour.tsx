@@ -10,6 +10,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { cn } from '../../lib/cn'
 import { REPLAY_TOUR_EVENT } from '../../lib/rewardsTour'
+import { WelcomeBonusCounter } from '../loyalty/WelcomeBonusCounter'
 import { focusRingClasses } from '../ui/interactionStyles'
 
 interface TourStep {
@@ -165,6 +166,7 @@ export function ProductTour() {
   }
 
   const bonus = summary?.balance ?? 0
+  const welcomeBonus = summary?.welcomeBonus ?? 0
 
   return (
     <div className="fixed inset-0 z-[90]" aria-live="polite">
@@ -214,6 +216,7 @@ export function ProductTour() {
           <p className="mt-1.5 text-sm leading-6 text-secondary-text">
             {t(`loyalty.tour.steps.${step.id}.body`, { points: bonus })}
           </p>
+          {step.id === 'welcome' && welcomeBonus > 0 ? <WelcomeBonusCounter points={welcomeBonus} className="mt-4" /> : null}
 
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="flex gap-1.5" aria-hidden>

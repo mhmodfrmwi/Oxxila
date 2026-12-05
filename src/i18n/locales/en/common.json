@@ -4654,6 +4654,7 @@
       "rewardRow": "Reward"
     },
     "tour": {
+      "welcomeBonusAria": "You got {{points}} welcome bonus points",
       "badge": "Step {{current}} of {{total}}",
       "skip": "Skip tour",
       "back": "Back",

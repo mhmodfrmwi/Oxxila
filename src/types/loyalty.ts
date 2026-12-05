@@ -97,6 +97,8 @@ export interface LoyaltySummary {
   balance: number
   pending: number
   lifetime: number
+  /** Welcome points the customer got (0 when none). */
+  welcomeBonus?: number
   referralCode: string | null
   rewardsTourSeenAt: string | null
 }

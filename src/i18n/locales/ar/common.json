@@ -4813,6 +4813,7 @@
       "rewardRow": "المكافأة"
     },
     "tour": {
+      "welcomeBonusAria": "حصلت على {{points}} نقطة مكافأة ترحيب",
       "badge": "خطوة {{current}} من {{total}}",
       "skip": "تخطي الجولة",
       "back": "رجوع",
