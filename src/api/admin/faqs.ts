@@ -10,8 +10,21 @@ function productFaqsPath(productId: string): string {
 }
 
 /**
+ * GET /api/v1/faqs?product=<id> — dashboard list: active and hidden FAQs,
+ * for one product or (no id) every product, with the product name.
+ */
+export function getAdminFaqs(productId?: string, options?: { signal?: AbortSignal }) {
+  const query = productId ? `?product=${encodeURIComponent(productId)}` : ''
+  return apiRequest<ApiAdminFaq[]>(`/faqs${query}`, {
+    method: 'GET',
+    auth: true,
+    signal: options?.signal,
+  })
+}
+
+/**
  * GET /api/v1/products/:productId/faqs
- * Active FAQs only; no pagination / keyword on the backend.
+ * Public endpoint: active FAQs only.
  */
 export function getAdminProductFaqs(
   productId: string,

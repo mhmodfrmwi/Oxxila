@@ -8,24 +8,24 @@ import {
   ADMIN_FAQ_ANSWER_MAX,
   ADMIN_FAQ_QUESTION_MAX,
 } from '../../../utils/adminFaqsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[17px] py-[13px]',
-  'text-xs leading-5 text-primary-text placeholder:text-[#6b6b6b]',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[17px] py-[13px]',
+  'text-xs leading-5 text-primary-text placeholder:text-placeholder-text',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 const iconButtonClass = cn(
   'inline-flex size-8 shrink-0 items-center justify-center rounded-lg',
-  'text-white/50 transition-colors hover:bg-white/10 hover:text-white',
+  'text-primary-text/50 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
   focusRingClasses,
 )
 
@@ -211,8 +211,8 @@ export function FormulaSpecsFaqPanel({
                     className={cn(
                       'overflow-hidden rounded-xl border transition-colors duration-300',
                       isOpen
-                        ? 'border-white/10 bg-white/5'
-                        : 'border-white/5 bg-[#272832]',
+                        ? 'border-primary-text/10 bg-card'
+                        : 'border-primary-text/5 bg-[#272832]',
                     )}
                   >
                     <div className="flex items-start gap-2 px-4 py-3">
@@ -232,7 +232,7 @@ export function FormulaSpecsFaqPanel({
                           type="button"
                           className={cn(
                             iconButtonClass,
-                            isOpen && 'bg-white/10 text-white',
+                            isOpen && 'bg-primary-text/10 text-primary-text',
                           )}
                           aria-expanded={isOpen}
                           aria-label={
@@ -277,7 +277,7 @@ export function FormulaSpecsFaqPanel({
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.3, ease: 'easeInOut' }}
                         >
-                          <p className="border-t border-white/5 px-4 pb-3 pt-2 text-xs leading-5 text-secondary-text">
+                          <p className="border-t border-primary-text/5 px-4 pb-3 pt-2 text-xs leading-5 text-secondary-text">
                             {faq.answer}
                           </p>
                         </motion.div>
@@ -302,15 +302,15 @@ export function FormulaSpecsFaqPanel({
         size="md"
         footer={
           <div className="flex justify-end gap-2">
-            <Button
+            <AdminButton
               type="button"
               variant="ghost"
               disabled={editSubmitting}
               onClick={onCloseEdit}
             >
               {t('admin.products.formula.faq.editCancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="submit"
               form={editFormId}
               disabled={editSubmitting}
@@ -323,7 +323,7 @@ export function FormulaSpecsFaqPanel({
               ) : (
                 t('admin.products.formula.faq.editSave')
               )}
-            </Button>
+            </AdminButton>
           </div>
         }
       >

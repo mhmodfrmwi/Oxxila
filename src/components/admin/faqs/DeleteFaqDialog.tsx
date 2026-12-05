@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
 import type { AdminFaqRow } from '../../../types/adminFaqs'
 import { truncateFaqAnswer } from '../../../utils/adminFaqsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteFaqDialogProps {
@@ -98,15 +98,15 @@ export function DeleteFaqDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !faq}
@@ -119,7 +119,7 @@ export function DeleteFaqDialog({
             {submitting
               ? t('admin.faqs.delete.deleting')
               : t('admin.faqs.delete.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

@@ -46,7 +46,7 @@ function ActiveSwitch({
       disabled={disabled}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors',
-        checked ? 'border-accent/40 bg-accent' : 'border-white/15 bg-white/15',
+        checked ? 'border-accent/40 bg-accent' : 'border-primary-text/15 bg-primary-text/15',
         'disabled:pointer-events-none disabled:opacity-50',
         focusRingClasses,
       )}
@@ -86,8 +86,6 @@ export function FaqsCatalogTable({
 }: FaqsCatalogTableProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
 
   const columns = useMemo<DataTableColumn<AdminFaqRow>[]>(
     () => [
@@ -185,8 +183,8 @@ export function FaqsCatalogTable({
               type="button"
               onClick={() => onEditFaq?.(row)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.faqs.editAria', { name: row.question })}
@@ -198,7 +196,7 @@ export function FaqsCatalogTable({
               onClick={() => onDeleteFaq?.(row)}
               disabled={deletingFaqId === row.id}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                 'transition-colors hover:bg-support-error/10 hover:text-support-error',
                 'disabled:pointer-events-none disabled:opacity-40',
                 focusRingClasses,
@@ -235,53 +233,15 @@ export function FaqsCatalogTable({
       aria-label={t('admin.faqs.tableAria')}
       density="spacious"
       className="rounded-[2rem]"
-      toolbar={
-        <p className="text-xs text-secondary-text">
-          {t('admin.faqs.showing', {
-            showing: formatDashboardNumber(showingCount, locale),
-            total: formatDashboardNumber(totalCount, locale),
-          })}
-        </p>
-      }
-      footer={
-        totalPages > 1 ? (
-          <div
-            className="flex items-center justify-end gap-2"
-            aria-label={t('admin.faqs.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.faqs.prev')}
-            </button>
-            <span className="px-2 text-xs tabular-nums text-secondary-text">
-              {t('admin.faqs.pageOf', {
-                page: currentPage,
-                total: totalPages,
-              })}
-            </span>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.faqs.next')}
-            </button>
-          </div>
-        ) : undefined
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.faqs.showing', {
+        showing: formatDashboardNumber(showingCount, locale),
+        total: formatDashboardNumber(totalCount, locale),
+      }),
+      }}
     />
   )
 }

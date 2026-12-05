@@ -33,13 +33,13 @@ export function FaqsCatalogToolbar({
         <span className="sr-only">{t('admin.faqs.searchLabel')}</span>
         <Search
           size={19}
-          className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-secondary-text"
+          className="pointer-events-none absolute z-10 start-5 top-1/2 -translate-y-1/2 text-secondary-text"
           aria-hidden
         />
         <input
           type="search"
           value={keyword}
-          disabled={disabled || !product}
+          disabled={disabled}
           onChange={(event) => onKeywordChange(event.target.value)}
           placeholder={t('admin.faqs.searchPlaceholder')}
           autoComplete="off"

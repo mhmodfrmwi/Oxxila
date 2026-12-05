@@ -18,6 +18,7 @@ import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface FaqDrawerProps {
   open: boolean
@@ -29,13 +30,13 @@ interface FaqDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -86,13 +87,7 @@ export function FaqDrawer({
         type="submit"
         form={formId}
         disabled={drawer.submitting}
-        className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-2xl',
-          'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-          'text-sm font-bold text-white',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          focusRingClasses,
-        )}
+        className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
       >
         {drawer.submitting ? (
           <>
@@ -158,7 +153,7 @@ export function FaqDrawer({
                 <p className="mt-2 text-sm text-primary-text">
                   {faq?.productName || t('admin.faqs.noProduct')}
                 </p>
-                <p className="mt-1 text-[8px] text-white/40">
+                <p className="mt-1 text-[0.6875rem] text-primary-text/40">
                   {t('admin.faqs.drawer.productLocked')}
                 </p>
               </>
@@ -180,7 +175,7 @@ export function FaqDrawer({
                     })),
                   ]}
                 />
-                <p className="mt-1 text-[8px] text-white/40">
+                <p className="mt-1 text-[0.6875rem] text-primary-text/40">
                   {t('admin.faqs.drawer.productRequired')}
                 </p>
                 <FieldError message={drawer.errors.product} />
@@ -224,12 +219,12 @@ export function FaqDrawer({
             <FieldError message={drawer.errors.answer} />
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
             <div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-primary-text">
                 {t('admin.faqs.drawer.active')}
               </p>
-              <p className="text-[8px] text-white/40">
+              <p className="text-[0.6875rem] text-primary-text/40">
                 {t('admin.faqs.drawer.activeHint')}
               </p>
             </div>
@@ -245,7 +240,7 @@ export function FaqDrawer({
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
                 focusRingClasses,
-                drawer.values.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+                drawer.values.isActive ? 'bg-accent' : 'bg-primary-text/15',
                 drawer.submitting && 'cursor-not-allowed opacity-60',
               )}
             >

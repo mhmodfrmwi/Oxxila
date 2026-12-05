@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   deleteAdminFaq,
-  getAdminProductFaqs,
+  getAdminFaqs,
   setAdminFaqActive,
 } from '../api/admin/faqs'
 import { getAdminProducts } from '../api/admin/products'
@@ -150,11 +150,6 @@ export function useAdminFaqs() {
   )
 
   useEffect(() => {
-    if (!productFilter) {
-      setState({ allRows: [], loading: false, error: null })
-      return
-    }
-
     const controller = new AbortController()
     const requestId = ++requestIdRef.current
 
@@ -166,15 +161,15 @@ export function useAdminFaqs() {
 
     void (async () => {
       try {
-        const response = await getAdminProductFaqs(productFilter, {
+        // Every product's FAQs (active and hidden) unless one product is picked.
+        const response = await getAdminFaqs(productFilter || undefined, {
           signal: controller.signal,
         })
         if (requestId !== requestIdRef.current) return
 
-        const fallback = {
-          id: productFilter,
-          name: selectedProduct?.name ?? null,
-        }
+        const fallback = productFilter
+          ? { id: productFilter, name: selectedProduct?.name ?? null }
+          : undefined
 
         setState({
           allRows: (response.data ?? []).map((faq) =>
@@ -342,7 +337,8 @@ export function useAdminFaqs() {
   )
 
   const hasActiveFilters = Boolean(debouncedKeyword || productFilter)
-  const needsProduct = !productFilter
+  // FAQs load for all products; picking one only filters.
+  const needsProduct = false
 
   return {
     faqs,

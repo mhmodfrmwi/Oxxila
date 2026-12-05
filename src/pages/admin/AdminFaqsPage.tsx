@@ -8,12 +8,12 @@ import { FaqsCatalogTable } from '../../components/admin/faqs/FaqsCatalogTable'
 import { FaqsCatalogToolbar } from '../../components/admin/faqs/FaqsCatalogToolbar'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminFaqs } from '../../hooks/useAdminFaqs'
 import type { FaqDrawerMode } from '../../hooks/useFaqDrawer'
 import { cn } from '../../lib/cn'
 import type { AdminFaqRow } from '../../types/adminFaqs'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * FAQs Manager — product-scoped list, create/edit drawer, activate toggle, delete.
@@ -98,14 +98,7 @@ export function AdminFaqsPage() {
             <button
               type="button"
               onClick={openCreate}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5',
-                'bg-gradient-to-r from-accent to-[#7c69ff]',
-                'text-sm font-bold text-white',
-                'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-                'transition-opacity hover:opacity-95',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
               aria-label={t('admin.faqs.addFaq')}
             >
               <Plus size={13} aria-hidden />
@@ -120,13 +113,13 @@ export function AdminFaqsPage() {
           title={t('admin.faqs.loadErrorTitle')}
           description={catalog.error ?? t('admin.faqs.loadErrorDescription')}
           action={
-            <Button
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => void catalog.reload()}
             >
               {t('admin.faqs.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -147,17 +140,17 @@ export function AdminFaqsPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               catalog.needsProduct ? null : catalog.filters.keyword ? (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={() => catalog.setKeyword('')}
                 >
                   {t('admin.faqs.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : (
-                <Button type="button" variant="outline" onClick={openCreate}>
+                <AdminButton type="button" variant="secondary" onClick={openCreate}>
                   {t('admin.faqs.addFaq')}
-                </Button>
+                </AdminButton>
               )
             }
             showingCount={showingCount}
