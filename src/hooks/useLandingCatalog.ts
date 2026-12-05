@@ -31,10 +31,12 @@ const initialState: LandingCatalogState = {
   featuredImages: [],
 }
 
-export function useLandingCatalog(): LandingCatalogState {
+/** `enabled` gates the network work so pages that never read the catalog (docs, cart, account…) skip it. */
+export function useLandingCatalog(enabled = true): LandingCatalogState {
   const [state, setState] = useState<LandingCatalogState>(initialState)
 
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
 
     async function loadCatalog() {
@@ -88,7 +90,7 @@ export function useLandingCatalog(): LandingCatalogState {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [enabled])
 
   return state
 }
