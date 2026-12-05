@@ -20,13 +20,15 @@ export function AboutInfrastructureSection({
   const { t } = useTranslation()
   const resolvedCards: Array<AboutTextItem & { id: AboutInfrastructureId }> =
     cards && cards.length > 0
-      ? ABOUT_INFRASTRUCTURE_IDS.map((id, index) => ({
-          id,
-          title: cards[index]?.title || t(`about.infrastructure.items.${id}.title`),
-          description:
-            cards[index]?.description ||
-            t(`about.infrastructure.items.${id}.description`),
-        }))
+      ? cards.map((card, index) => {
+          // More CMS cards than built-in ids: reuse the icons in rotation.
+          const id = ABOUT_INFRASTRUCTURE_IDS[index % ABOUT_INFRASTRUCTURE_IDS.length]
+          return {
+            id,
+            title: card.title || t(`about.infrastructure.items.${id}.title`),
+            description: card.description || t(`about.infrastructure.items.${id}.description`),
+          }
+        })
       : ABOUT_INFRASTRUCTURE_IDS.map((id) => ({
           id,
           title: t(`about.infrastructure.items.${id}.title`),
@@ -45,10 +47,10 @@ export function AboutInfrastructureSection({
       </header>
 
       <div className="about-infrastructure-grid">
-        {resolvedCards.map((card) => {
+        {resolvedCards.map((card, index) => {
           const Icon = aboutInfrastructureIcons[card.id]
           return (
-            <article key={card.id} className="about-infrastructure-card">
+            <article key={`${card.id}-${index}`} className="about-infrastructure-card">
               <div className="about-infrastructure-card__icon-wrap" aria-hidden>
                 <Icon size={20} strokeWidth={1.75} />
               </div>

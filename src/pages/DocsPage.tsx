@@ -1,11 +1,6 @@
 // src/pages/DocsPage.tsx
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  getContentPage,
-  type ApiContentPage,
-  type ContentPageSlug,
-} from '../api/settings'
 import { AboutAuthenticityCtaSection } from '../components/about/AboutAuthenticityCtaSection'
 import { AboutHeroSection } from '../components/about/AboutHeroSection'
 import { AboutInfrastructureSection } from '../components/about/AboutInfrastructureSection'
@@ -15,129 +10,54 @@ import { AboutQualitySection } from '../components/about/AboutQualitySection'
 import { Footer } from '../components/landing/footer/Footer'
 import { Layout } from '../components/layout/Layout'
 import { PageBleed } from '../components/layout/PageBleed'
-import { RouteFallback } from '../components/ui/RouteFallback'
-import { ApiError } from '../lib/api'
-import { aboutSectionCopy, findAboutSection } from '../utils/aboutCopy'
-import { isEmptyContentPage, plainTextParagraphs } from '../utils/contentPage'
-
-const DOCS_SLUGS = [
-  'about',
-  'privacy',
-  'refund-policy',
-  'shipping-policy',
-] as const satisfies readonly ContentPageSlug[]
-
-const POLICY_SECTIONS = [
-  {
-    slug: 'privacy',
-    anchor: 'privacy',
-    titleKey: 'contentPage.titles.privacy',
-  },
-  {
-    slug: 'refund-policy',
-    anchor: 'refund-policy',
-    titleKey: 'contentPage.titles.refundPolicy',
-  },
-  {
-    slug: 'shipping-policy',
-    anchor: 'shipping-policy',
-    titleKey: 'contentPage.titles.shippingPolicy',
-  },
-] as const
-
-type DocsPagesMap = Partial<Record<ContentPageSlug, ApiContentPage | null>>
-
-function useDocsPages() {
-  const [pages, setPages] = useState<DocsPagesMap>({})
-  const [loading, setLoading] = useState(true)
-  const requestIdRef = useRef(0)
-
-  useEffect(() => {
-    const requestId = ++requestIdRef.current
-    setLoading(true)
-
-    void (async () => {
-      try {
-        const results = await Promise.all(
-          DOCS_SLUGS.map(async (slug) => {
-            try {
-              const response = await getContentPage(slug)
-              return [slug, response.data ?? null] as const
-            } catch (error) {
-              if (error instanceof ApiError) return [slug, null] as const
-              return [slug, null] as const
-            }
-          }),
-        )
-        if (requestId !== requestIdRef.current) return
-        setPages(Object.fromEntries(results))
-      } finally {
-        if (requestId === requestIdRef.current) setLoading(false)
-      }
-    })()
-  }, [])
-
-  return { pages, loading }
-}
+import { DOCS_CONTENT } from '../content/docsContent'
+import { isArabicLocale } from '../utils/cmsLocaleText'
 
 /**
- * Static About layout (CMS text overrides) + dynamic policy sections below.
+ * Docs: About + ordering/payment/shipping/returns guides + policies. Fully static (bilingual copy
+ * lives in content/docsContent.ts), so it renders instantly with no API calls.
  */
 export function DocsPage() {
-  const { t } = useTranslation()
-  const { pages, loading } = useDocsPages()
-  const about = pages.about ?? null
-  const intro = aboutSectionCopy(findAboutSection(about, 'intro'))
-  const quality = aboutSectionCopy(findAboutSection(about, 'quality'))
-  const medical = aboutSectionCopy(findAboutSection(about, 'medical'))
-  const infrastructure = aboutSectionCopy(findAboutSection(about, 'infrastructure'))
-  const authenticity = aboutSectionCopy(findAboutSection(about, 'authenticity'))
+  const { t, i18n } = useTranslation()
+  const { about, cards } = DOCS_CONTENT[isArabicLocale(i18n.language) ? 'ar' : 'en']
 
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '')
-    if (!hash || loading) return
+    if (!hash) return
     const frame = window.requestAnimationFrame(() => {
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [loading])
-
-  if (loading && !about) {
-    return (
-      <Layout>
-        <RouteFallback />
-      </Layout>
-    )
-  }
+  }, [])
 
   return (
     <Layout>
       <PageBleed>
         <AboutHeroSection />
         <AboutIntroSection
-          eyebrow={intro?.subtitle}
-          title={intro?.title}
-          paragraphs={intro?.paragraphs}
-          cards={intro?.items}
+          eyebrow={about.intro.eyebrow}
+          title={about.intro.title}
+          paragraphs={about.intro.paragraphs}
+          cards={about.intro.cards}
         />
         <AboutQualitySection
-          title={quality?.title}
-          subtitle={quality?.subtitle}
-          cards={quality?.items}
+          title={about.quality.title}
+          subtitle={about.quality.subtitle}
+          cards={about.quality.cards}
         />
         <AboutMedicalSection
-          title={medical?.title}
-          subtitle={medical?.subtitle}
-          cards={medical?.items}
+          title={about.medical.title}
+          subtitle={about.medical.subtitle}
+          cards={about.medical.cards}
         />
         <AboutInfrastructureSection
-          title={infrastructure?.title}
-          cards={infrastructure?.items}
+          title={about.infrastructure.title}
+          cards={about.infrastructure.cards}
         />
         <AboutAuthenticityCtaSection
-          title={authenticity?.title}
-          description={authenticity?.paragraphs?.[0]}
-          buttonLabel={authenticity?.buttonLabel}
+          title={about.authenticity.title}
+          description={about.authenticity.description}
+          buttonLabel={about.authenticity.buttonLabel}
         />
 
         <div className="docs-policies">
@@ -148,64 +68,35 @@ export function DocsPage() {
           </div>
 
           <div className="docs-policies__grid">
-            {POLICY_SECTIONS.map((section) => {
-              const page = pages[section.slug]
-              const title = page?.title?.trim() || t(section.titleKey)
-              const subtitle = page?.subtitle?.trim() || ''
-              const empty = isEmptyContentPage(page)
-              const blocks = page?.sections ?? []
+            {cards.map((card) => (
+              <section
+                key={card.id}
+                id={card.id}
+                className="docs-policy-card scroll-mt-24"
+                aria-labelledby={`${card.id}-title`}
+              >
+                <header className="docs-policy-card__header">
+                  <h2 id={`${card.id}-title`} className="docs-policy-card__title">
+                    {card.title}
+                  </h2>
+                  <p className="docs-policy-card__subtitle">{card.subtitle}</p>
+                </header>
 
-              return (
-                <section
-                  key={section.slug}
-                  id={section.anchor}
-                  className="docs-policy-card scroll-mt-24"
-                  aria-labelledby={`${section.anchor}-title`}
-                >
-                  <header className="docs-policy-card__header">
-                    <h2 id={`${section.anchor}-title`} className="docs-policy-card__title">
-                      {title}
-                    </h2>
-                    {subtitle ? (
-                      <p className="docs-policy-card__subtitle">{subtitle}</p>
-                    ) : null}
-                  </header>
-
-                  {empty ? (
-                    <p className="docs-policy-card__muted">
-                      {t('contentPage.emptyDescription')}
-                    </p>
-                  ) : (
-                    <ol className="docs-policy-card__list">
-                      {blocks.map((block, index) => {
-                        if (!block.title.trim() && !block.body.trim()) return null
-                        const paragraphs = plainTextParagraphs(block.body)
-                        return (
-                          <li key={block.key} className="docs-policy-card__item">
-                            <span className="docs-policy-card__index" aria-hidden>
-                              {String(index + 1).padStart(2, '0')}
-                            </span>
-                            <div className="docs-policy-card__item-body">
-                              {block.title.trim() ? (
-                                <h3 className="docs-policy-card__item-title">{block.title}</h3>
-                              ) : null}
-                              {paragraphs.map((paragraph, pIndex) => (
-                                <p
-                                  key={`${block.key}-p-${pIndex}`}
-                                  className="docs-policy-card__item-text"
-                                >
-                                  {paragraph}
-                                </p>
-                              ))}
-                            </div>
-                          </li>
-                        )
-                      })}
-                    </ol>
-                  )}
-                </section>
-              )
-            })}
+                <ol className="docs-policy-card__list">
+                  {card.sections.map((section, index) => (
+                    <li key={section.title} className="docs-policy-card__item">
+                      <span className="docs-policy-card__index" aria-hidden>
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      <div className="docs-policy-card__item-body">
+                        <h3 className="docs-policy-card__item-title">{section.title}</h3>
+                        <p className="docs-policy-card__item-text">{section.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ))}
           </div>
         </div>
 

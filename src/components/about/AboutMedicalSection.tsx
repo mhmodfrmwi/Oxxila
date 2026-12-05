@@ -23,12 +23,15 @@ export function AboutMedicalSection({
   const { t } = useTranslation()
   const resolvedCards: Array<AboutTextItem & { id: AboutMedicalId }> =
     cards && cards.length > 0
-      ? ABOUT_MEDICAL_IDS.map((id, index) => ({
-          id,
-          title: cards[index]?.title || t(`about.medical.items.${id}.title`),
-          description:
-            cards[index]?.description || t(`about.medical.items.${id}.description`),
-        }))
+      ? cards.map((card, index) => {
+          // More CMS cards than built-in ids: reuse the icons in rotation.
+          const id = ABOUT_MEDICAL_IDS[index % ABOUT_MEDICAL_IDS.length]
+          return {
+            id,
+            title: card.title || t(`about.medical.items.${id}.title`),
+            description: card.description || t(`about.medical.items.${id}.description`),
+          }
+        })
       : ABOUT_MEDICAL_IDS.map((id) => ({
           id,
           title: t(`about.medical.items.${id}.title`),
@@ -60,10 +63,10 @@ export function AboutMedicalSection({
           </p>
 
           <ul className="about-medical-list">
-            {resolvedCards.map((card) => {
+            {resolvedCards.map((card, index) => {
               const Icon = aboutMedicalIcons[card.id]
               return (
-                <li key={card.id} className="about-medical-item">
+                <li key={`${card.id}-${index}`} className="about-medical-item">
                   <div className="about-medical-item__icon" aria-hidden>
                     <Icon size={20} strokeWidth={1.75} />
                   </div>

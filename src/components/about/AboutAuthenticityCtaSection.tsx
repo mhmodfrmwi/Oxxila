@@ -1,9 +1,12 @@
 // src/components/about/AboutAuthenticityCtaSection.tsx
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 import oxxilaLogo from '../../assets/Oxxila.svg'
-import { DOCS_PATH } from '../../config/routes'
+import type { ApiCertificateSettings } from '../../api/settings'
+import { isPdfUrl, useHealthCertificate } from '../../hooks/useHealthCertificate'
+import { isArabicLocale } from '../../utils/cmsLocaleText'
 import { Button } from '../ui/Button'
+import { CertificateDialog } from './CertificateDialog'
 
 interface AboutAuthenticityCtaSectionProps {
   title?: string | null
@@ -11,13 +14,43 @@ interface AboutAuthenticityCtaSectionProps {
   buttonLabel?: string | null
 }
 
-export function AboutAuthenticityCtaSection({
+export function AboutAuthenticityCtaSection(props: AboutAuthenticityCtaSectionProps = {}) {
+  const certificate = useHealthCertificate()
+  return <AboutAuthenticityCtaView {...props} certificate={certificate} />
+}
+
+interface AboutAuthenticityCtaViewProps extends AboutAuthenticityCtaSectionProps {
+  /** null hides the "view certificate" button. */
+  certificate: ApiCertificateSettings | null
+  /** Force a language for the certificate caption (dashboard preview). */
+  locale?: string
+}
+
+/** The About page closing panel, drawn from given data (also used by the dashboard preview). */
+export function AboutAuthenticityCtaView({
   title,
   description,
   buttonLabel,
-}: AboutAuthenticityCtaSectionProps = {}) {
-  const { t } = useTranslation()
-  const navigate = useNavigate()
+  certificate,
+  locale,
+}: AboutAuthenticityCtaViewProps) {
+  const { t, i18n } = useTranslation()
+  const [dialogOpen, setDialogOpen] = useState(false)
+
+  const certificateTitle =
+    (isArabicLocale(locale ?? i18n.language) ? certificate?.titleAr : certificate?.titleEn)?.trim() ||
+    certificate?.titleEn?.trim() ||
+    t('about.cta.button')
+
+  function handleView() {
+    if (!certificate) return
+    // PDFs open in the browser's own viewer; images open in the on-page dialog.
+    if (isPdfUrl(certificate.fileUrl)) {
+      window.open(certificate.fileUrl, '_blank', 'noopener,noreferrer')
+      return
+    }
+    setDialogOpen(true)
+  }
 
   return (
     <section
@@ -35,26 +68,31 @@ export function AboutAuthenticityCtaSection({
           <p className="about-cta-panel__description">
             {description?.trim() || t('about.cta.description')}
           </p>
-          <div className="about-cta-panel__button">
-            <Button
-              type="button"
-              variant="primary"
-              pill
-              className="min-w-[12rem] px-8"
-              onClick={() => {
-                const target = document.getElementById('quality')
-                if (target) {
-                  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                  return
-                }
-                navigate(`${DOCS_PATH}#quality`)
-              }}
-            >
-              {buttonLabel?.trim() || t('about.cta.button')}
-            </Button>
-          </div>
+          {/* Only shown once the Ministry of Health certificate is uploaded from the dashboard. */}
+          {certificate ? (
+            <div className="about-cta-panel__button">
+              <Button
+                type="button"
+                variant="primary"
+                pill
+                className="min-w-[12rem] px-8"
+                onClick={handleView}
+              >
+                {buttonLabel?.trim() || t('about.cta.button')}
+              </Button>
+            </div>
+          ) : null}
         </div>
       </div>
+
+      {certificate && !isPdfUrl(certificate.fileUrl) ? (
+        <CertificateDialog
+          open={dialogOpen}
+          imageUrl={certificate.fileUrl}
+          title={certificateTitle}
+          onClose={() => setDialogOpen(false)}
+        />
+      ) : null}
     </section>
   )
 }

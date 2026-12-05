@@ -21,12 +21,15 @@ export function AboutQualitySection({
   const { t } = useTranslation()
   const resolvedCards: Array<AboutTextItem & { id: AboutQualityId }> =
     cards && cards.length > 0
-      ? ABOUT_QUALITY_IDS.map((id, index) => ({
-          id,
-          title: cards[index]?.title || t(`about.quality.items.${id}.title`),
-          description:
-            cards[index]?.description || t(`about.quality.items.${id}.description`),
-        }))
+      ? cards.map((card, index) => {
+          // More CMS cards than built-in ids: reuse the icons in rotation.
+          const id = ABOUT_QUALITY_IDS[index % ABOUT_QUALITY_IDS.length]
+          return {
+            id,
+            title: card.title || t(`about.quality.items.${id}.title`),
+            description: card.description || t(`about.quality.items.${id}.description`),
+          }
+        })
       : ABOUT_QUALITY_IDS.map((id) => ({
           id,
           title: t(`about.quality.items.${id}.title`),
@@ -50,10 +53,10 @@ export function AboutQualitySection({
         </header>
 
         <div className="about-quality-grid">
-          {resolvedCards.map((card) => {
+          {resolvedCards.map((card, index) => {
             const Icon = aboutQualityIcons[card.id]
             return (
-              <article key={card.id} className="about-quality-card">
+              <article key={`${card.id}-${index}`} className="about-quality-card">
                 <div className="about-quality-card__icon" aria-hidden>
                   <Icon size={28} strokeWidth={1.75} />
                 </div>

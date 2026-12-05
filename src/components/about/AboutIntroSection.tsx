@@ -29,12 +29,15 @@ export function AboutIntroSection({
 
   const resolvedCards: Array<AboutTextItem & { id: AboutIntroCardId }> =
     cards && cards.length > 0
-      ? ABOUT_INTRO_CARD_IDS.map((id, index) => ({
-          id,
-          title: cards[index]?.title || t(`about.intro.cards.${id}.title`),
-          description:
-            cards[index]?.description || t(`about.intro.cards.${id}.description`),
-        }))
+      ? cards.map((card, index) => {
+          // More CMS cards than built-in ids: reuse the icons in rotation.
+          const id = ABOUT_INTRO_CARD_IDS[index % ABOUT_INTRO_CARD_IDS.length]
+          return {
+            id,
+            title: card.title || t(`about.intro.cards.${id}.title`),
+            description: card.description || t(`about.intro.cards.${id}.description`),
+          }
+        })
       : ABOUT_INTRO_CARD_IDS.map((id) => ({
           id,
           title: t(`about.intro.cards.${id}.title`),
@@ -55,10 +58,10 @@ export function AboutIntroSection({
         </div>
 
         <div className="about-intro-cards">
-          {resolvedCards.map((card) => {
+          {resolvedCards.map((card, index) => {
             const Icon = aboutIntroIcons[card.id]
             return (
-              <article key={card.id} className="about-feature-card">
+              <article key={`${card.id}-${index}`} className="about-feature-card">
                 <div className="about-feature-card__icon" aria-hidden>
                   <Icon size={22} strokeWidth={1.75} />
                 </div>
