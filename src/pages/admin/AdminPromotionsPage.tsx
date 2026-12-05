@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPromotionsPage.tsx
-import { Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminCan } from '../../components/admin/AdminCan'
@@ -64,6 +64,7 @@ interface FormState {
   startDate: string
   endDate: string
   isActive: boolean
+  showBanner: boolean
 }
 
 function emptyForm(): FormState {
@@ -79,6 +80,7 @@ function emptyForm(): FormState {
     startDate: toLocalInput(start),
     endDate: toLocalInput(end),
     isActive: true,
+    showBanner: true,
   }
 }
 
@@ -93,6 +95,7 @@ function formFromPromotion(promo: ApiPromotion): FormState {
     startDate: toLocalInput(promo.startDate),
     endDate: toLocalInput(promo.endDate),
     isActive: promo.isActive !== false,
+    showBanner: promo.showBanner !== false,
   }
 }
 
@@ -107,6 +110,7 @@ function toPayload(form: FormState): PromotionPayload {
     startDate: new Date(form.startDate).toISOString(),
     endDate: new Date(form.endDate).toISOString(),
     isActive: form.isActive,
+    showBanner: form.showBanner,
   }
 }
 
@@ -204,6 +208,15 @@ export function AdminPromotionsPage() {
     }
   }
 
+  async function toggleBanner(promo: ApiPromotion) {
+    try {
+      await updateAdminPromotion(promo._id, { showBanner: promo.showBanner === false })
+      reload()
+    } catch (err) {
+      toast.error(t('admin.promotions.saveFailed'), err instanceof ApiError ? err.message : undefined)
+    }
+  }
+
   async function confirmDelete() {
     if (!deleteTarget || deleting) return
     setDeleting(true)
@@ -248,9 +261,17 @@ export function AdminPromotionsPage() {
         cell: (row) => {
           const phase = promotionPhase(row)
           return (
-            <StatusBadge tone={PHASE_TONE[phase]} className="px-2 py-0.5">
-              {t(`admin.promotions.phase.${phase}`)}
-            </StatusBadge>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge tone={PHASE_TONE[phase]} className="px-2 py-0.5">
+                {t(`admin.promotions.phase.${phase}`)}
+              </StatusBadge>
+              {row.showBanner === false ? (
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary-text/[0.06] px-2 py-0.5 text-[11px] text-primary-text/60">
+                  <EyeOff size={11} aria-hidden />
+                  {t('admin.promotions.bannerHidden')}
+                </span>
+              ) : null}
+            </div>
           )
         },
       },
@@ -262,6 +283,15 @@ export function AdminPromotionsPage() {
         cell: (row) => (
           <div className="inline-flex items-center gap-1">
             <AdminCan tab="promotions" action="update">
+              <button
+                type="button"
+                onClick={() => void toggleBanner(row)}
+                aria-label={row.showBanner === false ? t('admin.promotions.showBanner') : t('admin.promotions.hideBanner')}
+                title={row.showBanner === false ? t('admin.promotions.showBanner') : t('admin.promotions.hideBanner')}
+                className={cn('rounded-lg p-2 text-primary-text/70 hover:bg-primary-text/10', focusRingClasses)}
+              >
+                {row.showBanner === false ? <Eye size={14} aria-hidden /> : <EyeOff size={14} aria-hidden />}
+              </button>
               <button
                 type="button"
                 onClick={() => void toggleActive(row)}
@@ -292,7 +322,7 @@ export function AdminPromotionsPage() {
         ),
       },
     ],
-    // toggleActive is a plain function over stable setters + reload.
+    // toggleActive / toggleBanner are plain functions over stable setters + reload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [isAr, locale, openEdit, ruleLabel, t],
   )
@@ -470,6 +500,19 @@ export function AdminPromotionsPage() {
               onChange={(event) => setForm((prev) => ({ ...prev, isActive: event.target.checked }))}
             />
             {t('admin.promotions.form.isActive')}
+          </label>
+
+          <label className="flex items-start gap-3 text-sm text-primary-text/80">
+            <input
+              type="checkbox"
+              className="mt-0.5 size-4 accent-accent"
+              checked={form.showBanner}
+              onChange={(event) => setForm((prev) => ({ ...prev, showBanner: event.target.checked }))}
+            />
+            <span>
+              {t('admin.promotions.form.showBanner')}
+              <span className="block text-xs text-primary-text/50">{t('admin.promotions.form.showBannerHint')}</span>
+            </span>
           </label>
 
           {formError ? (

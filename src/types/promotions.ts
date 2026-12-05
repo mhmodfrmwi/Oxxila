@@ -14,6 +14,8 @@ export interface ApiPromotion {
   startDate: string
   endDate: string
   isActive?: boolean
+  /** Announced in the storefront countdown bar (default true). */
+  showBanner?: boolean
   createdAt?: string
 }
 
@@ -27,6 +29,7 @@ export interface PromotionPayload {
   startDate: string
   endDate: string
   isActive: boolean
+  showBanner: boolean
 }
 
 /** Promotion state for the current cart (cart + guest preview responses). */

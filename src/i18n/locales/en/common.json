@@ -4159,8 +4159,13 @@
         "endDate": "Ends",
         "isActive": "Active",
         "namesRequired": "Enter both the Arabic and English names.",
-        "endAfterStart": "The end date must be after the start date."
-      }
+        "endAfterStart": "The end date must be after the start date.",
+        "showBanner": "Show in the offers bar at the top of the store",
+        "showBannerHint": "When hidden, the offer still applies in the cart and at checkout, just without the bar and countdown."
+      },
+      "bannerHidden": "Hidden from bar",
+      "showBanner": "Show in top bar",
+      "hideBanner": "Hide from top bar"
     },
     "loyalty": {
       "title": "Loyalty & Points",
@@ -4541,7 +4546,8 @@
     "rule": {
       "buyXGetY": "Buy {{buy}}, get {{free}} free",
       "freeShipping": "Free shipping over {{amount}}"
-    }
+    },
+    "showOffer": "Offer {{current}} of {{total}}"
   },
   "loyalty": {
     "pointsCount_one": "{{count}} point",

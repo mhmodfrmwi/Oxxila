@@ -4274,8 +4274,13 @@
         "endDate": "ينتهي",
         "isActive": "مفعّل",
         "namesRequired": "أدخل الاسم بالعربي والإنجليزي.",
-        "endAfterStart": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء."
-      }
+        "endAfterStart": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.",
+        "showBanner": "إظهار في شريط العروض أعلى الموقع",
+        "showBannerHint": "لو مخفي، العرض بيفضل شغّال في السلة والدفع بس من غير الشريط والعدّاد."
+      },
+      "bannerHidden": "مخفي من الشريط",
+      "showBanner": "إظهار في الشريط",
+      "hideBanner": "إخفاء من الشريط"
     },
     "loyalty": {
       "title": "النقاط والمكافآت",
@@ -4680,7 +4685,8 @@
     "rule": {
       "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
       "freeShipping": "شحن مجاني للطلبات فوق {{amount}}"
-    }
+    },
+    "showOffer": "عرض {{current}} من {{total}}"
   },
   "loyalty": {
     "pointsCount_zero": "٠ نقطة",
