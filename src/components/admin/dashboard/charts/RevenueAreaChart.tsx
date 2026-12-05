@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '../../../../lib/cn'
 import type { DashboardRevenuePoint } from '../../../../types/adminDashboard'
 import {
+  formatDashboardCompact,
   formatDashboardMoney,
+  formatRevenuePeriod,
   formatDashboardNumber,
 } from '../../../../utils/adminDashboardFormat'
 
@@ -59,17 +61,11 @@ export function RevenueAreaChart({ points, metric, className }: RevenueAreaChart
   const formatValue = (value: number, compact = false) =>
     metric === 'revenue'
       ? compact
-        ? new Intl.NumberFormat(locale, {
-            notation: 'compact',
-            maximumFractionDigits: value >= 1000 || value < 10 ? 1 : 0,
-          }).format(value)
+        ? formatDashboardCompact(value, locale)
         : formatDashboardMoney(value, locale)
       : formatDashboardNumber(value, locale)
-  const formatDay = (raw: string) => {
-    const parsed = new Date(raw)
-    if (Number.isNaN(parsed.getTime())) return raw
-    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(parsed)
-  }
+  const formatDay = (raw: string) => formatRevenuePeriod(raw, locale)
+
 
   const pct = (i: number) => (values.length > 1 ? (i / (values.length - 1)) * 100 : 50)
   const yPct = (i: number) => (coords[i][1] / H) * 100

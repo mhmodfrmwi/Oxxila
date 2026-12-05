@@ -26,12 +26,12 @@ const RING_STROKE = 7
 const RING_R = (RING - RING_STROKE) / 2
 const RING_C = 2 * Math.PI * RING_R
 
-function RateRing({ value, label }: { value: number; label: string }) {
+function RateRing({ value, label, text }: { value: number; label: string; text: string }) {
   const clamped = Math.min(Math.max(value, 0), 100)
   const dash = (clamped / 100) * RING_C
   return (
-    <div className="relative size-16 shrink-0" role="img" aria-label={label}>
-      <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} className="-rotate-90" aria-hidden>
+    <div className="relative size-[4.5rem] shrink-0" role="img" aria-label={label}>
+      <svg viewBox={`0 0 ${RING} ${RING}`} className="size-full -rotate-90" aria-hidden>
         <circle cx={RING / 2} cy={RING / 2} r={RING_R} fill="none" stroke="color-mix(in srgb, var(--primary-text) 10%, transparent)" strokeWidth={RING_STROKE} />
         <circle
           cx={RING / 2}
@@ -44,8 +44,8 @@ function RateRing({ value, label }: { value: number; label: string }) {
           strokeDasharray={`${dash} ${RING_C - dash}`}
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums text-primary-text">
-        {Math.round(clamped)}%
+      <span className="absolute inset-0 flex items-center justify-center text-sm font-bold tabular-nums text-primary-text">
+        {text}
       </span>
     </div>
   )
@@ -116,6 +116,7 @@ export function DashboardPaymentSummaryCard({
             <RateRing
               value={summary.collectionRate}
               label={`${t('admin.dashboard.paymentSummary.metrics.collectionRate')}: ${formatDashboardPercent(summary.collectionRate, locale)}`}
+              text={formatDashboardPercent(Math.round(summary.collectionRate), locale)}
             />
           </div>
 
@@ -129,9 +130,9 @@ export function DashboardPaymentSummaryCard({
                   <span className="size-2 rounded-full bg-support-success" aria-hidden />
                   {t('admin.dashboard.paymentSummary.metrics.collected')}
                 </dt>
-                <dd className="truncate text-sm font-semibold tabular-nums text-primary-text">
+                <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums text-primary-text">
                   {formatDashboardMoney(summary.collected, locale)}
-                  <span className="ms-1.5 text-xs font-normal text-secondary-text">
+                  <span className="block text-xs font-normal text-secondary-text">
                     {t('admin.dashboard.paymentSummary.ordersCount', {
                       count: summary.orderCount,
                       formatted: formatDashboardNumber(summary.orderCount, locale),
@@ -144,9 +145,9 @@ export function DashboardPaymentSummaryCard({
                   <span className="size-2 rounded-full bg-support-error/70" aria-hidden />
                   {t('admin.dashboard.paymentSummary.metrics.refunded')}
                 </dt>
-                <dd className="truncate text-sm font-semibold tabular-nums text-primary-text">
+                <dd className="mt-0.5 truncate text-sm font-semibold tabular-nums text-primary-text">
                   {formatDashboardMoney(summary.refunded, locale)}
-                  <span className="ms-1.5 text-xs font-normal text-secondary-text">
+                  <span className="block text-xs font-normal text-secondary-text">
                     {t('admin.dashboard.paymentSummary.refundsCount', {
                       count: summary.refundCount,
                       formatted: formatDashboardNumber(summary.refundCount, locale),

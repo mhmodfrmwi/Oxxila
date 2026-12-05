@@ -162,3 +162,38 @@ export function sampleRevenuePoints<T>(points: readonly T[], maxBars = 16): T[] 
   }
   return sampled
 }
+
+/** Monday (UTC) of ISO week `week` in `year`. */
+function isoWeekStart(year: number, week: number): Date {
+  const jan4 = new Date(Date.UTC(year, 0, 4))
+  const monday = new Date(jan4)
+  monday.setUTCDate(jan4.getUTCDate() - ((jan4.getUTCDay() || 7) - 1) + (week - 1) * 7)
+  return monday
+}
+
+/**
+ * Label for a revenue chart point: a day ("23 Nov") or, for weekly keys like "2026-W48",
+ * the week's date range ("23 – 29 Nov").
+ */
+export function formatRevenuePeriod(raw: string, locale = 'en'): string {
+  const resolved = resolveDashboardLocale(locale)
+  const week = /^(\d{4})-W(\d{1,2})$/.exec(raw)
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', timeZone: 'UTC' }
+  if (week) {
+    const start = isoWeekStart(Number(week[1]), Number(week[2]))
+    const end = new Date(start)
+    end.setUTCDate(start.getUTCDate() + 6)
+    return new Intl.DateTimeFormat(resolved, options).formatRange(start, end)
+  }
+  const parsed = new Date(raw)
+  if (Number.isNaN(parsed.getTime())) return raw
+  return new Intl.DateTimeFormat(resolved, options).format(parsed)
+}
+
+/** Short axis / badge number ("1.3K", "١٫٣ ألف") in the same digits as the dashboard money. */
+export function formatDashboardCompact(value: number, locale = 'en'): string {
+  return new Intl.NumberFormat(resolveDashboardLocale(locale), {
+    notation: 'compact',
+    maximumFractionDigits: Math.abs(value) >= 1000 ? 1 : 0,
+  }).format(value)
+}

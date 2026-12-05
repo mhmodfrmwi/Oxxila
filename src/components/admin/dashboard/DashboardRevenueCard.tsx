@@ -7,6 +7,7 @@ import type { DashboardRevenueChartData, RevenueInterval } from '../../../types/
 import {
   formatDashboardMoney,
   formatDashboardNumber,
+  formatRevenuePeriod,
 } from '../../../utils/adminDashboardFormat'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminButton } from '../ui/AdminButton'
@@ -85,11 +86,8 @@ export function DashboardRevenueCard({
     return { total, orders, best, average: points.length ? total / points.length : 0 }
   }, [points])
 
-  const formatDay = (raw: string) => {
-    const parsed = new Date(raw)
-    if (Number.isNaN(parsed.getTime())) return raw
-    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(parsed)
-  }
+  const formatDay = (raw: string) => formatRevenuePeriod(raw, locale)
+
 
   const stats = [
     { key: 'total', label: t('admin.dashboard.revenue.summary.total'), value: formatDashboardMoney(summary.total, locale) },
@@ -192,7 +190,7 @@ export function DashboardRevenueCard({
           {points.length >= 3 ? (
             <RevenueAreaChart points={points} metric={metric} />
           ) : (
-            <RevenueBarChart points={points} />
+            <RevenueBarChart points={points} metric={metric} />
           )}
         </>
       )}

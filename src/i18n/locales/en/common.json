@@ -1931,10 +1931,10 @@
           "server": "A server error occurred while loading payment summary.",
           "unknown": "Unable to load payment summary. Please try again."
         },
-        "ordersCount_one": "· {{formatted}} order",
-        "ordersCount_other": "· {{formatted}} orders",
-        "refundsCount_one": "· {{formatted}} refund",
-        "refundsCount_other": "· {{formatted}} refunds"
+        "ordersCount_one": "{{formatted}} order",
+        "ordersCount_other": "{{formatted}} orders",
+        "refundsCount_one": "{{formatted}} refund",
+        "refundsCount_other": "{{formatted}} refunds"
       },
       "pendingReturns": {
         "title": "Pending returns",
