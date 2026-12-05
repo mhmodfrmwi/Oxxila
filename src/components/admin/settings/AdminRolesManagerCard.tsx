@@ -10,7 +10,7 @@ import {
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { cn } from '../../../lib/cn'
 import { AdminCan } from '../AdminCan'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
@@ -36,7 +36,7 @@ function RoleRow({
   const { t } = useTranslation()
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-[10.4px]">
+    <div className="flex items-center gap-3 rounded-2xl border border-primary-text/10 bg-card p-[10.4px]">
       <button
         type="button"
         onClick={() => (canUpdate ? onEdit(role.id) : undefined)}
@@ -48,16 +48,16 @@ function RoleRow({
           !canUpdate && 'cursor-default',
         )}
       >
-        <span className="truncate text-sm font-semibold text-white">
+        <span className="truncate text-sm font-semibold text-primary-text">
           {role.name}
         </span>
         {role.description ? (
-          <span className="line-clamp-2 text-xs text-white/45">
+          <span className="line-clamp-2 text-xs text-primary-text/45">
             {role.description}
           </span>
         ) : null}
         {role.isSystem ? (
-          <StatusBadge tone="neutral" className="mt-1 px-2 py-0.5 text-[7.2px] font-bold">
+          <StatusBadge tone="neutral" className="mt-1 px-2 py-0.5">
             {t('admin.roles.systemBadge')}
           </StatusBadge>
         ) : null}
@@ -70,7 +70,7 @@ function RoleRow({
             onClick={() => onEdit(role.id)}
             className={cn(
               'inline-flex size-8 items-center justify-center rounded-lg',
-              'text-white/50 transition-colors hover:bg-white/10 hover:text-white',
+              'text-primary-text/50 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
               focusRingClasses,
             )}
             aria-label={t('admin.roles.editAria', { name: role.name })}
@@ -85,7 +85,7 @@ function RoleRow({
             onClick={() => onDelete(role)}
             className={cn(
               'inline-flex size-8 items-center justify-center rounded-lg',
-              'text-white/50 transition-colors hover:bg-support-error/15 hover:text-support-error',
+              'text-primary-text/50 transition-colors hover:bg-support-error/15 hover:text-support-error',
               'disabled:cursor-not-allowed disabled:opacity-40',
               focusRingClasses,
             )}
@@ -166,7 +166,7 @@ export function AdminRolesManagerCard() {
       >
         <div className="mb-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Shield size={19} className="text-[#a394ff]" aria-hidden />
+            <Shield size={19} className="text-accent" aria-hidden />
             <h3 className="admin-card-title">
               {t('admin.roles.title')}
             </h3>
@@ -177,7 +177,7 @@ export function AdminRolesManagerCard() {
               onClick={openCreate}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-full',
-                'bg-white/10 text-white transition-colors hover:bg-white/15',
+                'bg-primary-text/10 text-primary-text transition-colors hover:bg-primary-text/15',
                 focusRingClasses,
               )}
               aria-label={t('admin.roles.addAria')}
@@ -211,9 +211,9 @@ export function AdminRolesManagerCard() {
             title={t('admin.roles.loadErrorTitle')}
             description={error ?? t('admin.settings.loadErrorTitle')}
             action={
-              <Button type="button" variant="outline" onClick={reload}>
+              <AdminButton type="button" variant="secondary" onClick={reload}>
                 {t('admin.settings.retry')}
-              </Button>
+              </AdminButton>
             }
           />
         ) : null}
@@ -226,9 +226,9 @@ export function AdminRolesManagerCard() {
             description={t('admin.roles.emptyDescription')}
             action={
               canCreate ? (
-                <Button type="button" variant="outline" onClick={openCreate}>
+                <AdminButton type="button" variant="secondary" onClick={openCreate}>
                   {t('admin.roles.addAria')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
           />

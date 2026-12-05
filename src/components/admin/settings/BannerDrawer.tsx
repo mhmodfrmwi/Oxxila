@@ -14,6 +14,7 @@ import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface BannerDrawerProps {
   open: boolean
@@ -24,13 +25,13 @@ interface BannerDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 const LINK_TYPES = ['none', 'product', 'category', 'url'] as const
 
@@ -82,13 +83,7 @@ export function BannerDrawer({
         type="submit"
         form={formId}
         disabled={drawer.submitting}
-        className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-2xl',
-          'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-          'text-sm font-bold text-white',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          focusRingClasses,
-        )}
+        className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
       >
         {drawer.submitting ? (
           <>
@@ -155,7 +150,7 @@ export function BannerDrawer({
               onClick={() => fileInputRef.current?.click()}
               className={cn(
                 'mt-2 flex h-32 w-full items-center justify-center overflow-hidden rounded-xl',
-                'border border-dashed border-white/15 bg-white/5',
+                'border border-dashed border-primary-text/15 bg-card',
                 'disabled:cursor-not-allowed disabled:opacity-60',
                 focusRingClasses,
               )}
@@ -167,7 +162,7 @@ export function BannerDrawer({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="flex flex-col items-center gap-1.5 text-white/40">
+                <span className="flex flex-col items-center gap-1.5 text-primary-text/40">
                   <Upload size={18} aria-hidden />
                   <span className="text-xs font-medium">
                     {t('admin.settings.banners.drawer.uploadImage')}
@@ -223,8 +218,8 @@ export function BannerDrawer({
                       'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
                       focusRingClasses,
                       active
-                        ? 'border-[#a394ff]/40 bg-[rgba(163,148,255,0.15)] text-[#a394ff]'
-                        : 'border-white/10 bg-white/5 text-white/50 hover:text-white/80',
+                        ? 'border-accent/40 bg-[rgba(163,148,255,0.15)] text-accent'
+                        : 'border-primary-text/10 bg-card text-primary-text/50 hover:text-primary-text/80',
                       drawer.submitting && 'cursor-not-allowed opacity-60',
                     )}
                   >
@@ -305,12 +300,12 @@ export function BannerDrawer({
             </div>
           ) : null}
 
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
             <div>
-              <p className="text-sm font-semibold text-white">
+              <p className="text-sm font-semibold text-primary-text">
                 {t('admin.settings.banners.drawer.active')}
               </p>
-              <p className="text-[8px] text-white/40">
+              <p className="text-[0.6875rem] text-primary-text/40">
                 {t('admin.settings.banners.drawer.activeHint')}
               </p>
             </div>
@@ -326,7 +321,7 @@ export function BannerDrawer({
               className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
                 focusRingClasses,
-                drawer.values.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+                drawer.values.isActive ? 'bg-accent' : 'bg-primary-text/15',
                 drawer.submitting && 'cursor-not-allowed opacity-60',
               )}
             >

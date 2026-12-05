@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
 import type { AdminCategoryRow } from '../../../types/adminCategories'
 import { formatDashboardNumber } from '../../../utils/adminDashboardFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteCategoryDialogProps {
@@ -105,15 +105,15 @@ export function DeleteCategoryDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !category}
@@ -126,7 +126,7 @@ export function DeleteCategoryDialog({
             {submitting
               ? t('admin.categories.delete.deleting')
               : t('admin.categories.delete.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

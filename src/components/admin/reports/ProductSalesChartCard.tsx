@@ -32,7 +32,7 @@ export function ProductSalesChartCard({
     <GlassCard strong className="flex flex-col gap-6 rounded-[var(--admin-radius-2xl)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-[14.4px] leading-7 font-bold text-white">
+          <h2 className="text-[14.4px] leading-7 font-bold text-primary-text">
             {t('admin.reports.detail.chartTitle')}
           </h2>
           <p className="text-xs text-secondary-text">{t('admin.reports.detail.chartSubtitle')}</p>
@@ -46,8 +46,8 @@ export function ProductSalesChartCard({
               className={cn(
                 'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
                 interval === value
-                  ? 'bg-accent text-white'
-                  : 'border border-white/10 bg-white/5 text-secondary-text hover:bg-white/[0.07]',
+                  ? 'bg-accent text-on-emphasis'
+                  : 'border border-primary-text/10 bg-card text-secondary-text hover:bg-primary-text/[0.07]',
               )}
             >
               {t(`admin.reports.interval.${value}`)}

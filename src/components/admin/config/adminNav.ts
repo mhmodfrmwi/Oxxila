@@ -1,164 +1,320 @@
 // src/components/admin/config/adminNav.ts
 import {
+  BarChart3,
+  Boxes,
+  Cog,
+  Globe,
+  LayoutDashboard,
+  type LucideIcon,
+  Percent,
+  ShoppingBag,
+  Star,
+  Users,
+} from 'lucide-react'
+import {
   ADMIN_ACTIVITY_LOG_PATH,
   ADMIN_BRANDS_PATH,
   ADMIN_CATEGORIES_PATH,
   ADMIN_CUSTOMERS_PATH,
   ADMIN_DASHBOARD_PATH,
-  ADMIN_REPORTS_PATH,
   ADMIN_FAQS_PATH,
+  ADMIN_LOYALTY_PATH,
+  ADMIN_LOYALTY_REWARDS_PATH,
+  ADMIN_MARKETING_BANNERS_PATH,
+  ADMIN_MARKETING_COUPONS_PATH,
+  ADMIN_MARKETING_OFFERS_PATH,
   ADMIN_ORDERS_PATH,
   ADMIN_PRODUCTS_PATH,
+  ADMIN_PROMOTIONS_PATH,
+  ADMIN_REPORTS_COUPONS_PATH,
+  ADMIN_REPORTS_PATH,
+  ADMIN_REPORTS_POINTS_PATH,
+  ADMIN_REPORTS_PRODUCTS_PATH,
   ADMIN_RETURNS_PATH,
   ADMIN_REVIEWS_PATH,
   ADMIN_SETTINGS_PATH,
+  ADMIN_SETTINGS_ROLES_PATH,
   ADMIN_SHIPPING_PATH,
   ADMIN_SUBCATEGORIES_PATH,
   ADMIN_WEBSITE_CONTENT_PATH,
+  adminWebsiteContentTabPath,
 } from '../../../config/routes'
-import iconActivityLog from '../../../assets/admin/icon-activity-log.svg'
-import iconBrands from '../../../assets/admin/icon-brands.svg'
-import iconCategories from '../../../assets/admin/icon-categories.svg'
-import iconCustomers from '../../../assets/admin/icon-customers.svg'
-import iconDashboard from '../../../assets/admin/icon-dashboard.svg'
-import iconReports from '../../../assets/admin/icon-reports.svg'
-import iconFaqs from '../../../assets/admin/icon-faqs.svg'
-import iconOrders from '../../../assets/admin/icon-orders.svg'
-import iconProducts from '../../../assets/admin/icon-products.svg'
-import iconReturns from '../../../assets/admin/icon-returns.svg'
-import iconReviews from '../../../assets/admin/icon-reviews.svg'
-import iconShipping from '../../../assets/admin/icon-shipping.svg'
-import iconSubcategories from '../../../assets/admin/icon-subcategories.svg'
+import type { AdminPermissionsMap, AdminTabKey } from '../../../types/adminPermissions'
+
+/**
+ * Admin navigation tree — the single source for the sidebar, mobile drawer,
+ * in-page sub-tabs, breadcrumbs and route-level RBAC.
+ *
+ * Group → item (icon, optional children) → sub-tab (leaf route).
+ */
+
+export type AdminNavBadge = 'pendingReturns'
+
+export interface AdminNavLeaf {
+  id: string
+  labelKey: string
+  to: string
+  /** RBAC tab that must be readable. `null` = no tab check. */
+  permission: AdminTabKey | null
+  /** Exact match only (no nested routes). */
+  end?: boolean
+  superAdminOnly?: boolean
+  badge?: AdminNavBadge
+}
 
 export interface AdminNavItem {
   id: string
   labelKey: string
-  to: string
-  /** Exact SVG extracted from Figma Admin Sidebar (Component 50). */
-  iconSrc: string
-  /** Native icon frame size from Figma (px). */
-  iconSize: 20 | 24
-  /** Exact match for dashboard root; prefix match for nested routes. */
-  end?: boolean
+  icon: LucideIcon
+  /** Set for items without children. */
+  leaf?: AdminNavLeaf
+  children?: AdminNavLeaf[]
 }
 
-/**
- * Catalog modules kept in-repo and still routed, but omitted from the
- * sidebar so the nav matches the approved Figma. Re-add to ADMIN_NAV_ITEMS
- * to show them again.
- */
-export const ADMIN_NAV_ITEMS_HIDDEN_FROM_SIDEBAR: readonly AdminNavItem[] = [
+export interface AdminNavGroup {
+  id: string
+  /** Omitted for the untitled first group (dashboard). */
+  labelKey?: string
+  items: AdminNavItem[]
+}
+
+const leaf = (
+  id: string,
+  labelKey: string,
+  to: string,
+  permission: AdminTabKey | null,
+  extra: Partial<AdminNavLeaf> = {},
+): AdminNavLeaf => ({ id, labelKey, to, permission, ...extra })
+
+export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
   {
-    id: 'brands',
-    labelKey: 'admin.nav.brands',
-    to: ADMIN_BRANDS_PATH,
-    iconSrc: iconBrands,
-    iconSize: 24,
+    id: 'home',
+    items: [
+      {
+        id: 'dashboard',
+        labelKey: 'admin.nav.dashboard',
+        icon: LayoutDashboard,
+        leaf: leaf('dashboard', 'admin.nav.dashboard', ADMIN_DASHBOARD_PATH, 'dashboard', {
+          end: true,
+        }),
+      },
+    ],
   },
   {
-    id: 'subcategories',
-    labelKey: 'admin.nav.subcategories',
-    to: ADMIN_SUBCATEGORIES_PATH,
-    iconSrc: iconSubcategories,
-    iconSize: 24,
+    id: 'catalog',
+    labelKey: 'admin.nav.groups.catalog',
+    items: [
+      {
+        id: 'catalog',
+        labelKey: 'admin.nav.catalog',
+        icon: Boxes,
+        children: [
+          leaf('products', 'admin.nav.products', ADMIN_PRODUCTS_PATH, 'products'),
+          leaf('categories', 'admin.nav.categories', ADMIN_CATEGORIES_PATH, 'categories'),
+          leaf('subcategories', 'admin.nav.subcategories', ADMIN_SUBCATEGORIES_PATH, 'subcategories'),
+          leaf('brands', 'admin.nav.brands', ADMIN_BRANDS_PATH, 'brands'),
+        ],
+      },
+    ],
   },
   {
-    id: 'faqs',
-    labelKey: 'admin.nav.faqs',
-    to: ADMIN_FAQS_PATH,
-    iconSrc: iconFaqs,
-    iconSize: 24,
+    id: 'sales',
+    labelKey: 'admin.nav.groups.sales',
+    items: [
+      {
+        id: 'ordersHub',
+        labelKey: 'admin.nav.orders',
+        icon: ShoppingBag,
+        children: [
+          leaf('orders', 'admin.nav.allOrders', ADMIN_ORDERS_PATH, 'orders'),
+          leaf('returns', 'admin.nav.returns', ADMIN_RETURNS_PATH, 'returns', {
+            badge: 'pendingReturns',
+          }),
+          leaf('shipping', 'admin.nav.shipping', ADMIN_SHIPPING_PATH, 'shipping'),
+        ],
+      },
+      {
+        id: 'customersHub',
+        labelKey: 'admin.nav.customers',
+        icon: Users,
+        children: [
+          leaf('customers', 'admin.nav.allCustomers', ADMIN_CUSTOMERS_PATH, 'customers'),
+          leaf('reviews', 'admin.nav.reviews', ADMIN_REVIEWS_PATH, 'reviews'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'marketing',
+    labelKey: 'admin.nav.groups.marketing',
+    items: [
+      {
+        id: 'promotionsHub',
+        labelKey: 'admin.nav.promotionsHub',
+        icon: Percent,
+        children: [
+          leaf('promotions', 'admin.nav.autoPromotions', ADMIN_PROMOTIONS_PATH, 'promotions'),
+          leaf('coupons', 'admin.nav.coupons', ADMIN_MARKETING_COUPONS_PATH, 'settings'),
+          leaf('offers', 'admin.nav.offers', ADMIN_MARKETING_OFFERS_PATH, 'settings'),
+          leaf('banners', 'admin.nav.banners', ADMIN_MARKETING_BANNERS_PATH, 'settings'),
+        ],
+      },
+      {
+        id: 'loyaltyHub',
+        labelKey: 'admin.nav.loyalty',
+        icon: Star,
+        children: [
+          leaf('loyaltyRules', 'admin.nav.loyaltyRules', ADMIN_LOYALTY_PATH, 'loyalty', { end: true }),
+          leaf('loyaltyRewards', 'admin.nav.loyaltyRewards', ADMIN_LOYALTY_REWARDS_PATH, 'loyalty'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'insights',
+    labelKey: 'admin.nav.groups.insights',
+    items: [
+      {
+        id: 'reportsHub',
+        labelKey: 'admin.nav.reports',
+        icon: BarChart3,
+        children: [
+          leaf('reportsOverview', 'admin.nav.reportsOverview', ADMIN_REPORTS_PATH, 'reports', { end: true }),
+          leaf('reportsProducts', 'admin.nav.reportsProducts', ADMIN_REPORTS_PRODUCTS_PATH, 'reports'),
+          leaf('reportsCoupons', 'admin.nav.reportsCoupons', ADMIN_REPORTS_COUPONS_PATH, 'reports'),
+          leaf('reportsPoints', 'admin.nav.reportsPoints', ADMIN_REPORTS_POINTS_PATH, 'reports'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'content',
+    labelKey: 'admin.nav.groups.content',
+    items: [
+      {
+        id: 'websiteContent',
+        labelKey: 'admin.nav.websiteContent',
+        icon: Globe,
+        children: [
+          leaf('contactSocial', 'admin.websiteContent.tabs.contactSocial', ADMIN_WEBSITE_CONTENT_PATH, 'websiteContent', { end: true }),
+          leaf('utilityBar', 'admin.websiteContent.tabs.utilityBar', adminWebsiteContentTabPath('utility-bar'), 'websiteContent'),
+          leaf('howItWorks', 'admin.websiteContent.tabs.howItWorks', adminWebsiteContentTabPath('how-it-works'), 'websiteContent'),
+          leaf('instagram', 'admin.websiteContent.tabs.instagram', adminWebsiteContentTabPath('instagram'), 'websiteContent'),
+          leaf('certificate', 'admin.websiteContent.tabs.certificate', adminWebsiteContentTabPath('certificate'), 'websiteContent'),
+          leaf('faqs', 'admin.nav.faqs', ADMIN_FAQS_PATH, 'faqs'),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'admin',
+    labelKey: 'admin.nav.groups.admin',
+    items: [
+      {
+        id: 'settingsHub',
+        labelKey: 'admin.nav.settings',
+        icon: Cog,
+        children: [
+          leaf('settingsGeneral', 'admin.nav.settingsGeneral', ADMIN_SETTINGS_PATH, 'settings', { end: true }),
+          leaf('roles', 'admin.nav.roles', ADMIN_SETTINGS_ROLES_PATH, 'roles'),
+          leaf('activityLog', 'admin.nav.activityLog', ADMIN_ACTIVITY_LOG_PATH, null, {
+            superAdminOnly: true,
+          }),
+        ],
+      },
+    ],
   },
 ]
 
-export const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
-  {
-    id: 'dashboard',
-    labelKey: 'admin.nav.dashboard',
-    to: ADMIN_DASHBOARD_PATH,
-    iconSrc: iconDashboard,
-    iconSize: 24,
-    end: true,
-  },
-  {
-    id: 'reports',
-    labelKey: 'admin.nav.reports',
-    to: ADMIN_REPORTS_PATH,
-    iconSrc: iconReports,
-    iconSize: 24,
-  },
-  {
-    id: 'products',
-    labelKey: 'admin.nav.products',
-    to: ADMIN_PRODUCTS_PATH,
-    iconSrc: iconProducts,
-    iconSize: 20,
-  },
-  {
-    id: 'categories',
-    labelKey: 'admin.nav.categories',
-    to: ADMIN_CATEGORIES_PATH,
-    iconSrc: iconCategories,
-    iconSize: 24,
-  },
-  {
-    id: 'websiteContent',
-    labelKey: 'admin.nav.websiteContent',
-    to: ADMIN_WEBSITE_CONTENT_PATH,
-    iconSrc: iconFaqs,
-    iconSize: 24,
-  },
-  {
-    id: 'orders',
-    labelKey: 'admin.nav.orders',
-    to: ADMIN_ORDERS_PATH,
-    iconSrc: iconOrders,
-    iconSize: 24,
-  },
-  {
-    id: 'customers',
-    labelKey: 'admin.nav.customers',
-    to: ADMIN_CUSTOMERS_PATH,
-    iconSrc: iconCustomers,
-    iconSize: 24,
-  },
-  {
-    id: 'reviews',
-    labelKey: 'admin.nav.reviews',
-    to: ADMIN_REVIEWS_PATH,
-    iconSrc: iconReviews,
-    iconSize: 24,
-  },
-  {
-    id: 'shipping',
-    labelKey: 'admin.nav.shipping',
-    to: ADMIN_SHIPPING_PATH,
-    iconSrc: iconShipping,
-    iconSize: 24,
-  },
-  {
-    id: 'returns',
-    labelKey: 'admin.nav.returns',
-    to: ADMIN_RETURNS_PATH,
-    iconSrc: iconReturns,
-    iconSize: 24,
-  },
-]
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
 
-export const ADMIN_SETTINGS_NAV: Omit<AdminNavItem, 'iconSrc' | 'iconSize'> & {
-  to: string
-  labelKey: string
-} = {
-  id: 'settings',
-  labelKey: 'admin.nav.settings',
-  to: ADMIN_SETTINGS_PATH,
+export function itemLeaves(item: AdminNavItem): AdminNavLeaf[] {
+  return item.children ?? (item.leaf ? [item.leaf] : [])
 }
 
-/** Super Admin only — not filtered by RBAC tab permissions. */
-export const ADMIN_ACTIVITY_LOG_NAV: AdminNavItem = {
-  id: 'activityLog',
-  labelKey: 'admin.nav.activityLog',
-  to: ADMIN_ACTIVITY_LOG_PATH,
-  iconSrc: iconActivityLog,
-  iconSize: 24,
+export function allNavLeaves(tree: readonly AdminNavGroup[] = ADMIN_NAV_TREE): AdminNavLeaf[] {
+  return tree.flatMap((group) => group.items.flatMap(itemLeaves))
+}
+
+export function leafMatches(leafNode: AdminNavLeaf, pathname: string): boolean {
+  const path = pathname.replace(/\/$/, '') || '/'
+  if (path === leafNode.to) return true
+  if (leafNode.end) return false
+  return path.startsWith(`${leafNode.to}/`)
+}
+
+/** The most specific leaf for a path (longest matching route). */
+export function findNavLeaf(
+  pathname: string,
+  tree: readonly AdminNavGroup[] = ADMIN_NAV_TREE,
+): AdminNavLeaf | null {
+  let best: AdminNavLeaf | null = null
+  for (const candidate of allNavLeaves(tree)) {
+    if (leafMatches(candidate, pathname) && (!best || candidate.to.length > best.to.length)) {
+      best = candidate
+    }
+  }
+  return best
+}
+
+export interface ActiveAdminNav {
+  group: AdminNavGroup
+  item: AdminNavItem
+  leaf: AdminNavLeaf
+}
+
+export function findActiveNav(
+  pathname: string,
+  tree: readonly AdminNavGroup[] = ADMIN_NAV_TREE,
+): ActiveAdminNav | null {
+  const target = findNavLeaf(pathname, tree)
+  if (!target) return null
+  for (const group of tree) {
+    for (const item of group.items) {
+      if (itemLeaves(item).some((l) => l.id === target.id)) {
+        return { group, item, leaf: target }
+      }
+    }
+  }
+  return null
+}
+
+function canSeeLeaf(
+  leafNode: AdminNavLeaf,
+  permissions: AdminPermissionsMap,
+  isSuperAdmin: boolean,
+): boolean {
+  if (leafNode.superAdminOnly && !isSuperAdmin) return false
+  if (!leafNode.permission) return true
+  return Boolean(permissions[leafNode.permission]?.read)
+}
+
+/** Drops leaves the admin cannot read; drops items/groups left empty. */
+export function filterAdminNavTree(
+  permissions: AdminPermissionsMap | null,
+  isSuperAdmin: boolean,
+  tree: readonly AdminNavGroup[] = ADMIN_NAV_TREE,
+): AdminNavGroup[] {
+  if (!permissions) return []
+  return tree
+    .map((group) => ({
+      ...group,
+      items: group.items
+        .map((item): AdminNavItem | null => {
+          if (item.children) {
+            const children = item.children.filter((c) => canSeeLeaf(c, permissions, isSuperAdmin))
+            return children.length ? { ...item, children } : null
+          }
+          return item.leaf && canSeeLeaf(item.leaf, permissions, isSuperAdmin) ? item : null
+        })
+        .filter((item): item is AdminNavItem => item !== null),
+    }))
+    .filter((group) => group.items.length > 0)
+}
+
+/** Where a parent item links to: its first visible sub-tab. */
+export function itemHref(item: AdminNavItem): string {
+  return itemLeaves(item)[0]?.to ?? ADMIN_DASHBOARD_PATH
 }

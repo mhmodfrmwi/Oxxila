@@ -11,7 +11,7 @@ import {
   ADMIN_CUSTOMER_PASSWORD_MAX,
   validateCustomerPassword,
 } from '../../../utils/adminCustomersFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 
@@ -111,15 +111,15 @@ export function ChangeCustomerPasswordDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !customer}
@@ -132,7 +132,7 @@ export function ChangeCustomerPasswordDialog({
             {submitting
               ? t('admin.customers.password.confirming')
               : t('admin.customers.password.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
@@ -153,13 +153,13 @@ export function ChangeCustomerPasswordDialog({
           maxLength={ADMIN_CUSTOMER_PASSWORD_MAX}
           autoComplete="new-password"
           className={cn(
-            'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2.5',
+            'w-full rounded-xl border border-primary-text/10 bg-card px-3 py-2.5',
             'text-sm text-primary-text',
             'disabled:cursor-not-allowed disabled:opacity-60',
             focusRingClasses,
           )}
         />
-        <span className="text-[8px] text-white/40">
+        <span className="text-[0.6875rem] text-primary-text/40">
           {t('admin.customers.password.hint')}
         </span>
         {fieldError ? (

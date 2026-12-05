@@ -14,7 +14,7 @@ import type {
   AdminPaymentGatewayCode,
   AdminPaymentGatewayRow,
 } from '../../../types/adminPaymentGateways'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
@@ -41,12 +41,12 @@ function GatewayRow({
   const Icon = GATEWAY_ICONS[gateway.code] ?? CreditCard
 
   return (
-    <div className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/5 p-[17px]">
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-primary-text/10 bg-card p-[17px]">
       <div className="flex min-w-0 items-center gap-4">
         <span
           className={cn(
             'inline-flex size-12 shrink-0 items-center justify-center rounded-xl',
-            gateway.isEnabled ? 'bg-white/10 text-white' : 'bg-white/5 text-white/40',
+            gateway.isEnabled ? 'bg-primary-text/10 text-primary-text' : 'bg-card text-primary-text/40',
           )}
         >
           <Icon size={19} aria-hidden />
@@ -55,17 +55,17 @@ function GatewayRow({
           <p
             className={cn(
               'truncate text-sm font-bold leading-5',
-              gateway.isEnabled ? 'text-white' : 'text-white/40',
+              gateway.isEnabled ? 'text-primary-text' : 'text-primary-text/40',
             )}
           >
             {gateway.name}
           </p>
           {gateway.isEnabled ? (
-            <p className="text-[10px] font-semibold uppercase leading-[15px] text-[#00d492]">
+            <p className="text-[0.6875rem] font-semibold leading-[15px] text-support-success">
               {t('admin.settings.payments.connected')}
             </p>
           ) : (
-            <p className="text-[10px] font-normal uppercase leading-[15px] text-white/40">
+            <p className="text-[0.6875rem] font-normal leading-[15px] text-primary-text/40">
               {t('admin.settings.payments.disconnected')}
             </p>
           )}
@@ -79,8 +79,8 @@ function GatewayRow({
             disabled
             title={t('admin.settings.payments.configureSoon')}
             className={cn(
-              'shrink-0 rounded-xl border border-white/10 bg-white/5 px-[17px] py-[9px]',
-              'text-[10px] font-bold uppercase text-white',
+              'shrink-0 rounded-xl border border-primary-text/10 bg-card px-[17px] py-[9px]',
+              'text-[0.6875rem] font-bold text-primary-text',
               'cursor-not-allowed opacity-50',
               focusRingClasses,
             )}
@@ -96,7 +96,7 @@ function GatewayRow({
               name: gateway.name,
             })}
             className={cn(
-              'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+              'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
               'transition-colors hover:bg-support-error/10 hover:text-support-error',
               'disabled:pointer-events-none disabled:opacity-40',
               focusRingClasses,
@@ -116,7 +116,7 @@ function GatewayRow({
           onClick={() => onEnable(gateway.code)}
           className={cn(
             'shrink-0 rounded-xl border border-[rgba(163,148,255,0.2)] bg-[rgba(163,148,255,0.2)]',
-            'px-[17px] py-[9px] text-[10px] font-bold uppercase text-[#a394ff]',
+            'px-[17px] py-[9px] text-[0.6875rem] font-bold text-accent',
             'transition-colors hover:bg-[rgba(163,148,255,0.28)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
             focusRingClasses,
@@ -160,7 +160,7 @@ export function PaymentGatewaysCard() {
       aria-busy={loading || undefined}
     >
       <div className="mb-8 flex items-center gap-2">
-        <CreditCard size={19} className="text-[#a394ff]" aria-hidden />
+        <CreditCard size={19} className="text-accent" aria-hidden />
         <h3 className="admin-card-title">
           {t('admin.settings.payments.title')}
         </h3>
@@ -190,9 +190,9 @@ export function PaymentGatewaysCard() {
           title={t('admin.settings.payments.loadErrorTitle')}
           description={error ?? t('admin.settings.payments.emptyDescription')}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.settings.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}
@@ -204,9 +204,9 @@ export function PaymentGatewaysCard() {
           title={t('admin.settings.payments.emptyTitle')}
           description={t('admin.settings.payments.emptyDescription')}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.settings.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}

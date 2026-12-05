@@ -1,6 +1,6 @@
 // src/utils/adminPermissions.ts
 import type { AuthUser } from '../api/auth'
-import type { AdminNavItem } from '../components/admin/config/adminNav'
+import { allNavLeaves, findNavLeaf } from '../components/admin/config/adminNav'
 import {
   ADMIN_TAB_KEYS,
   type AdminCrudAction,
@@ -77,67 +77,17 @@ export function canReadTab(
   return can(permissions, tab, 'read')
 }
 
-export function filterAdminNavItems(
-  items: readonly AdminNavItem[],
-  permissions: AdminPermissionsMap | null,
-): AdminNavItem[] {
-  if (!permissions) return []
-  return items.filter((item) => canReadTab(permissions, item.id as AdminTabKey))
-}
-
-const PATH_TAB_RULES: Array<{ prefix: string; tab: AdminTabKey; exact?: boolean }> = [
-  { prefix: '/admin/reports', tab: 'reports' },
-  { prefix: '/admin/website-content', tab: 'websiteContent' },
-  { prefix: '/admin/settings', tab: 'settings' },
-  { prefix: '/admin/products', tab: 'products' },
-  { prefix: '/admin/categories', tab: 'categories' },
-  { prefix: '/admin/brands', tab: 'brands' },
-  { prefix: '/admin/subcategories', tab: 'subcategories' },
-  { prefix: '/admin/orders', tab: 'orders' },
-  { prefix: '/admin/customers', tab: 'customers' },
-  { prefix: '/admin/reviews', tab: 'reviews' },
-  { prefix: '/admin/shipping', tab: 'shipping' },
-  { prefix: '/admin/returns', tab: 'returns' },
-  { prefix: '/admin/faqs', tab: 'faqs' },
-  { prefix: '/admin', tab: 'dashboard', exact: true },
-]
-
+/** RBAC tab for an admin path, derived from the nav tree (most specific route wins). */
 export function resolveAdminTabFromPath(pathname: string): AdminTabKey | null {
-  for (const rule of PATH_TAB_RULES) {
-    if (rule.exact) {
-      if (pathname === rule.prefix || pathname === `${rule.prefix}/`) return rule.tab
-      continue
-    }
-    if (pathname === rule.prefix || pathname.startsWith(`${rule.prefix}/`)) {
-      return rule.tab
-    }
-  }
-  return null
+  return findNavLeaf(pathname)?.permission ?? null
 }
 
+/** First nav route the admin may open (super-admin-only routes skipped). */
 export function firstAllowedAdminPath(permissions: AdminPermissionsMap | null): string | null {
   if (!permissions) return null
-
-  const ordered: Array<{ tab: AdminTabKey; path: string }> = [
-    { tab: 'dashboard', path: '/admin' },
-    { tab: 'reports', path: '/admin/reports' },
-    { tab: 'products', path: '/admin/products' },
-    { tab: 'categories', path: '/admin/categories' },
-    { tab: 'websiteContent', path: '/admin/website-content' },
-    { tab: 'orders', path: '/admin/orders' },
-    { tab: 'customers', path: '/admin/customers' },
-    { tab: 'reviews', path: '/admin/reviews' },
-    { tab: 'shipping', path: '/admin/shipping' },
-    { tab: 'returns', path: '/admin/returns' },
-    { tab: 'brands', path: '/admin/brands' },
-    { tab: 'subcategories', path: '/admin/subcategories' },
-    { tab: 'faqs', path: '/admin/faqs' },
-    { tab: 'settings', path: '/admin/settings' },
-  ]
-
-  for (const entry of ordered) {
-    if (canReadTab(permissions, entry.tab)) return entry.path
+  for (const leaf of allNavLeaves()) {
+    if (leaf.superAdminOnly || !leaf.permission) continue
+    if (canReadTab(permissions, leaf.permission)) return leaf.to
   }
-
   return null
 }

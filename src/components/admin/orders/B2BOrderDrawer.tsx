@@ -9,12 +9,13 @@ import {
   type B2BOrderLineItem,
 } from '../../../hooks/useB2BOrderDrawer'
 import { cn } from '../../../lib/cn'
-import { adminMenuItemClass, adminMenuPanelClass } from '../ui/adminMenu'
+import { adminMenuItemClass, adminMenuPanelClass } from '../ui/adminMenuStyles'
 import type { ApiAdminOrder } from '../../../types/adminOrders'
 import type { ApiProduct } from '../../../types/catalog'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { Select } from '../ui/Select'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface B2BOrderDrawerProps {
   open: boolean
@@ -23,13 +24,13 @@ interface B2BOrderDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   const { t } = useTranslation()
@@ -92,11 +93,11 @@ function ProductSearchField({
 
   if (item.productId) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]">
+      <div className="flex items-center justify-between gap-2 rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-white">{item.productName}</p>
+          <p className="truncate text-sm font-medium text-primary-text">{item.productName}</p>
           {typeof item.productStock === 'number' ? (
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-primary-text/40">
               {t('admin.orders.b2b.stockHint', { stock: item.productStock })}
             </p>
           ) : null}
@@ -105,7 +106,7 @@ function ProductSearchField({
           type="button"
           onClick={() => onSelect(null)}
           className={cn(
-            'shrink-0 rounded-full p-1 text-white/50 hover:bg-white/10 hover:text-white',
+            'shrink-0 rounded-full p-1 text-primary-text/50 hover:bg-primary-text/10 hover:text-primary-text',
             focusRingClasses,
           )}
           aria-label={t('actions.cancel')}
@@ -121,7 +122,7 @@ function ProductSearchField({
       <div className="relative">
         <Search
           size={14}
-          className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-white/30"
+          className="pointer-events-none absolute z-10 start-3 top-1/2 -translate-y-1/2 text-primary-text/30"
           aria-hidden
         />
         <input
@@ -145,10 +146,10 @@ function ProductSearchField({
         >
           {searching ? (
             <div className="flex items-center justify-center py-5">
-              <Loader2 size={16} className="animate-spin text-white/40" aria-hidden />
+              <Loader2 size={16} className="animate-spin text-primary-text/40" aria-hidden />
             </div>
           ) : results.length === 0 ? (
-            <p className="px-3.5 py-3 text-sm text-white/40">
+            <p className="px-3.5 py-3 text-sm text-primary-text/40">
               {t('admin.orders.b2b.productNotFound')}
             </p>
           ) : (
@@ -165,7 +166,7 @@ function ProductSearchField({
               >
                 <span className="truncate">{product.name}</span>
                 {typeof product.stock === 'number' ? (
-                  <span className="shrink-0 text-xs text-white/40">
+                  <span className="shrink-0 text-xs text-primary-text/40">
                     {t('admin.orders.b2b.stockHint', { stock: product.stock })}
                   </span>
                 ) : null}
@@ -202,13 +203,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
       type="submit"
       form={formId}
       disabled={drawer.submitting}
-      className={cn(
-        'flex w-full items-center justify-center gap-2 rounded-2xl',
-        'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-        'text-sm font-bold text-white',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        focusRingClasses,
-      )}
+      className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
     >
       {drawer.submitting ? (
         <>
@@ -274,7 +269,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
               type="button"
               onClick={drawer.addItem}
               className={cn(
-                'inline-flex items-center gap-1 text-xs font-semibold text-[#a394ff] hover:opacity-80',
+                'inline-flex items-center gap-1 text-xs font-semibold text-accent hover:opacity-80',
                 focusRingClasses,
               )}
             >
@@ -286,7 +281,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
             {drawer.items.map((item, index) => (
               <div
                 key={item.id}
-                className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                className="flex items-start gap-2 rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3"
               >
                 <div className="min-w-0 flex-1 space-y-2">
                   <ProductSearchField
@@ -295,7 +290,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
                   />
                   <div className="flex gap-2">
                     <div className="flex-1">
-                      <label className="text-[8px] uppercase text-white/30">
+                      <label className="text-[0.6875rem] text-primary-text/30">
                         {t('admin.orders.b2b.quantity')}
                       </label>
                       <input
@@ -310,7 +305,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
                       />
                     </div>
                     <div className="flex-1">
-                      <label className="text-[8px] uppercase text-white/30">
+                      <label className="text-[0.6875rem] text-primary-text/30">
                         {t('admin.orders.b2b.unitPriceOptional')}
                       </label>
                       <input
@@ -332,7 +327,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
                   disabled={drawer.items.length <= 1}
                   aria-label={t('admin.orders.b2b.removeItemAria', { index: index + 1 })}
                   className={cn(
-                    'shrink-0 rounded-full p-1.5 text-white/40 hover:bg-white/10 hover:text-white',
+                    'shrink-0 rounded-full p-1.5 text-primary-text/40 hover:bg-primary-text/10 hover:text-primary-text',
                     'disabled:cursor-not-allowed disabled:opacity-30',
                     focusRingClasses,
                   )}
@@ -351,7 +346,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
           <div className="mt-3 flex flex-col gap-3">
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="text-[8px] uppercase text-white/30">
+                <label className="text-[0.6875rem] text-primary-text/30">
                   {t('admin.orders.b2b.governorate')}
                 </label>
                 <Select
@@ -370,7 +365,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
               </div>
               {drawer.hasDistricts ? (
                 <div className="flex-1">
-                  <label className="text-[8px] uppercase text-white/30">
+                  <label className="text-[0.6875rem] text-primary-text/30">
                     {t('admin.orders.b2b.district')}
                   </label>
                   <Select
@@ -391,7 +386,7 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
               ) : null}
             </div>
             <div>
-              <label className="text-[8px] uppercase text-white/30">
+              <label className="text-[0.6875rem] text-primary-text/30">
                 {t('admin.orders.b2b.addressLine')}
               </label>
               <textarea
@@ -420,22 +415,22 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
         </div>
 
         <div className="flex flex-col gap-3">
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-            <span className="text-sm text-white">{t('admin.orders.b2b.freeShipping')}</span>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-primary-text/10 bg-card px-4 py-3">
+            <span className="text-sm text-primary-text">{t('admin.orders.b2b.freeShipping')}</span>
             <input
               type="checkbox"
               checked={drawer.freeShipping}
               onChange={(event) => drawer.setFreeShipping(event.target.checked)}
-              className="size-4 accent-[#a394ff]"
+              className="size-4 accent-accent"
             />
           </label>
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
-            <span className="text-sm text-white">{t('admin.orders.b2b.markPaid')}</span>
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-primary-text/10 bg-card px-4 py-3">
+            <span className="text-sm text-primary-text">{t('admin.orders.b2b.markPaid')}</span>
             <input
               type="checkbox"
               checked={drawer.markPaid}
               onChange={(event) => drawer.setMarkPaid(event.target.checked)}
-              className="size-4 accent-[#a394ff]"
+              className="size-4 accent-accent"
             />
           </label>
         </div>

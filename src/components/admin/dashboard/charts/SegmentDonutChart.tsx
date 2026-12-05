@@ -38,7 +38,7 @@ export function SegmentDonutChart({
           cy={SIZE / 2}
           r={RADIUS}
           fill="none"
-          stroke="rgba(255,255,255,0.12)"
+          stroke="color-mix(in srgb, var(--primary-text) 12%, transparent)"
           strokeWidth={STROKE}
         />
         <circle
@@ -55,7 +55,7 @@ export function SegmentDonutChart({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <p className="text-3xl font-bold text-primary-text">{Math.round(clamped)}%</p>
-        <p className="text-[8px] tracking-[0.1em] text-secondary-text uppercase">
+        <p className="text-[0.6875rem] tracking-[0.1em] text-secondary-text">
           {centerLabel}
         </p>
       </div>

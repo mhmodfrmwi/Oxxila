@@ -45,7 +45,7 @@ function ProofThumbnail({
 
       {status === 'error' ? (
         <div
-          className="flex size-full items-center justify-center rounded-[0.56rem] bg-white/5 text-white/25"
+          className="flex size-full items-center justify-center rounded-[0.56rem] bg-card text-primary-text/25"
           aria-hidden
         >
           <ImageOff size={14} strokeWidth={1.5} />

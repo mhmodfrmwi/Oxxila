@@ -49,17 +49,17 @@ function ReviewerCell({
         />
       ) : (
         <span
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-[8.8px] font-bold text-[#a394ff]"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-[0.6875rem] font-bold text-accent"
           aria-hidden
         >
           {initials}
         </span>
       )}
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-white" title={name}>
+        <p className="truncate text-sm font-semibold text-primary-text" title={name}>
           {name}
         </p>
-        <p className="truncate text-[8px] font-medium uppercase tracking-[0.08em] text-white/35">
+        <p className="truncate text-[0.6875rem] font-medium text-primary-text/35">
           {subtitle}
         </p>
       </div>
@@ -85,7 +85,7 @@ function VisibilitySwitch({
         'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors',
         checked
           ? 'border-support-success/40 bg-support-success'
-          : 'border-white/15 bg-white/15',
+          : 'border-primary-text/15 bg-primary-text/15',
         focusRingClasses,
       )}
       role="switch"
@@ -141,7 +141,7 @@ export function ReviewsCatalogTable({
         id: 'product',
         header: t('admin.reviews.columns.product'),
         cell: (row) => (
-          <span className="text-sm text-white/80" title={row.productName}>
+          <span className="text-sm text-primary-text/80" title={row.productName}>
             {row.productName}
           </span>
         ),
@@ -163,7 +163,7 @@ export function ReviewsCatalogTable({
         header: t('admin.reviews.columns.feedback'),
         cell: (row) => (
           <p
-            className="max-w-[12.8rem] truncate text-sm text-white/55"
+            className="max-w-[12.8rem] truncate text-sm text-primary-text/55"
             title={row.feedback}
           >
             {row.feedback}
@@ -204,8 +204,8 @@ export function ReviewsCatalogTable({
               onClick={() => onOpenReview?.(row.id)}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-full',
-                'border border-white/10 bg-white/5 text-white/70',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'border border-primary-text/10 bg-card text-primary-text/70',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.reviews.viewAria', { id: row.id })}
@@ -219,7 +219,7 @@ export function ReviewsCatalogTable({
                 'inline-flex size-8 items-center justify-center rounded-full border transition-colors',
                 row.isFlagged
                   ? 'border-support-error/30 bg-support-error/10 text-support-error hover:bg-support-error/20'
-                  : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10 hover:text-white',
+                  : 'border-primary-text/10 bg-card text-primary-text/70 hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={
@@ -242,9 +242,6 @@ export function ReviewsCatalogTable({
     [onOpenReview, onToggleFlag, onToggleVisibility, t],
   )
 
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
-
   return (
     <DataTable
       columns={columns}
@@ -258,7 +255,7 @@ export function ReviewsCatalogTable({
       className="rounded-[1.6rem]"
       toolbar={
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-lg font-bold text-white">
+          <h3 className="text-lg font-bold text-primary-text">
             {t('admin.reviews.tableTitle')}
           </h3>
           <ReviewsStatusTabs
@@ -268,51 +265,15 @@ export function ReviewsCatalogTable({
           />
         </div>
       }
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.reviews.showing', {
-              showing: showingCount,
-              total: totalCount,
-            })}
-          </p>
-          <div
-            className="flex items-center gap-2"
-            role="group"
-            aria-label={t('admin.reviews.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white/80',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.reviews.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'transition-opacity hover:opacity-95',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.reviews.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.reviews.showing', {
+          showing: showingCount,
+          total: totalCount,
+        }),
+      }}
     />
   )
 }

@@ -1,7 +1,7 @@
 // src/components/admin/ui/Drawer.tsx
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
@@ -66,7 +66,10 @@ export function Drawer({
   const panelRef = useRef<HTMLElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
   const onCloseRef = useRef(onClose)
-  onCloseRef.current = onClose
+  // Keep the latest handler for the key/focus listeners without re-binding them each render.
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose
+  })
   const isRtl = i18n.dir() === 'rtl'
   const enterX = isRtl ? '-100%' : '100%'
 
@@ -182,7 +185,7 @@ export function Drawer({
                 {description && (
                   <p
                     id={descriptionId}
-                    className="text-[8px] font-medium uppercase tracking-[0.14em] text-helper-text"
+                    className="text-[0.6875rem] font-medium text-helper-text"
                   >
                     {description}
                   </p>
@@ -192,8 +195,8 @@ export function Drawer({
                 type="button"
                 onClick={onClose}
                 className={cn(
-                  'shrink-0 rounded-full border border-border-subtle bg-white/5 p-2 text-secondary-text',
-                  'hover:bg-white/10 hover:text-primary-text',
+                  'shrink-0 rounded-full border border-border-subtle bg-card p-2 text-secondary-text',
+                  'hover:bg-primary-text/10 hover:text-primary-text',
                   focusRingClasses,
                 )}
                 aria-label={t('actions.cancel')}

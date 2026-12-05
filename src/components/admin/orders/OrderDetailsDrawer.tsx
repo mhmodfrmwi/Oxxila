@@ -1,4 +1,5 @@
 // src/components/admin/orders/OrderDetailsDrawer.tsx
+import { CouponSourceBadge } from '../coupons/CouponSourceBadge'
 import { FileText, Loader2, XCircle } from 'lucide-react'
 import { useCallback, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,7 +17,7 @@ import {
   orderStatusBadgeTone,
 } from '../../../utils/adminOrdersFormat'
 import { printAdminOrderInvoice, type OrderInvoiceLabels } from '../../../utils/printAdminOrderInvoice'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
@@ -28,6 +29,8 @@ import { AuditMeta } from '../ui/AuditMeta'
 import { CancelOrderDialog } from './CancelOrderDialog'
 import { OrderAssignPanel } from './OrderAssignPanel'
 import { OrderProgressStepper } from './OrderProgressStepper'
+import { OrderReturnsSection } from './OrderReturnsSection'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface OrderDetailsDrawerProps {
   open: boolean
@@ -86,18 +89,18 @@ function buildOrderInvoiceLabels(t: (key: string) => string): OrderInvoiceLabels
 }
 
 const fieldClass = cn(
-  'w-full appearance-none rounded-xl border border-white/10 bg-white/5 px-[17px] py-[13px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full appearance-none rounded-xl border border-primary-text/10 bg-card px-[17px] py-[13px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <p className="text-sm leading-5 text-white">
-      <span className="text-white/50">{label}: </span>
+    <p className="text-sm leading-5 text-primary-text">
+      <span className="text-primary-text/50">{label}: </span>
       {children}
     </p>
   )
@@ -106,7 +109,7 @@ function DetailRow({ label, children }: { label: string; children: ReactNode }) 
 function OrderDetailsSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true" aria-live="polite">
-      <GlassCard className="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-[25px]" padding="none">
+      <GlassCard className="space-y-4 rounded-3xl border border-primary-text/10 bg-card p-[25px]" padding="none">
         <div className="flex items-center gap-4">
           <Skeleton className="size-12 rounded-2xl" />
           <div className="flex-1 space-y-2">
@@ -202,10 +205,10 @@ export function OrderDetailsDrawer({
     order && !loading && !error ? (
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-white/40">
+          <span className="text-sm text-primary-text/40">
             {t('admin.orders.details.totalAmount')}
           </span>
-          <span className="text-lg font-bold leading-7 text-[#a394ff]">
+          <span className="text-lg font-bold leading-7 text-accent">
             {formatAdminOrderMoney(order.totalPrice, locale)}
           </span>
         </div>
@@ -215,8 +218,8 @@ export function OrderDetailsDrawer({
             onClick={handlePrintInvoice}
             title={t('admin.orders.details.invoicePrint.hint')}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm font-medium text-white',
-              'transition-colors hover:bg-white/10',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-primary-text/10 bg-card px-4 py-3 text-sm font-medium text-primary-text',
+              'transition-colors hover:bg-primary-text/10',
               focusRingClasses,
             )}
           >
@@ -229,7 +232,7 @@ export function OrderDetailsDrawer({
             title={canCancel ? undefined : t('admin.orders.cancel.unavailable')}
             onClick={() => setCancelOpen(true)}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[rgba(255,100,103,0.25)] bg-[rgba(255,100,103,0.1)] px-4 py-3 text-sm font-medium text-[#ff6467]',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[rgba(255,100,103,0.25)] bg-[rgba(255,100,103,0.1)] px-4 py-3 text-sm font-medium text-support-error',
               'transition-colors hover:bg-[rgba(255,100,103,0.18)]',
               'disabled:cursor-not-allowed disabled:opacity-50',
               focusRingClasses,
@@ -244,13 +247,7 @@ export function OrderDetailsDrawer({
             type="button"
             disabled={assign.submitting || assign.loading || Boolean(assign.loadError)}
             onClick={() => void handleAssign()}
-            className={cn(
-              'inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4',
-              'bg-gradient-to-r from-[#a394ff] to-[#8274d6] text-sm font-bold text-white',
-              'shadow-[0_8px_24px_rgba(163,148,255,0.28)]',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              focusRingClasses,
-            )}
+            className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
           >
             {assign.submitting ? (
               <>
@@ -267,13 +264,7 @@ export function OrderDetailsDrawer({
             type="button"
             disabled={assign.manualSubmitting}
             onClick={() => void handleManualStatus()}
-            className={cn(
-              'inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4',
-              'bg-gradient-to-r from-[#a394ff] to-[#8274d6] text-sm font-bold text-white',
-              'shadow-[0_8px_24px_rgba(163,148,255,0.28)]',
-              'disabled:cursor-not-allowed disabled:opacity-50',
-              focusRingClasses,
-            )}
+            className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
           >
             {assign.manualSubmitting ? (
               <>
@@ -306,9 +297,9 @@ export function OrderDetailsDrawer({
             title={t('admin.orders.details.loadErrorTitle')}
             description={error}
             action={
-              <Button type="button" variant="outline" onClick={reload}>
+              <AdminButton type="button" variant="secondary" onClick={reload}>
                 {t('admin.orders.retry')}
-              </Button>
+              </AdminButton>
             }
           />
         ) : null}
@@ -324,7 +315,7 @@ export function OrderDetailsDrawer({
         {order && !error ? (
           <div className={cn('flex flex-col gap-8', loading && 'opacity-60')}>
             <GlassCard
-              className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 p-[25px]"
+              className="flex flex-col gap-4 rounded-3xl border border-primary-text/10 bg-card p-[25px]"
               padding="none"
             >
               <div className="flex items-center gap-4">
@@ -336,17 +327,17 @@ export function OrderDetailsDrawer({
                   />
                 ) : (
                   <span
-                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[rgba(163,148,255,0.2)] text-sm font-bold text-[#a394ff]"
+                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[rgba(163,148,255,0.2)] text-sm font-bold text-accent"
                     aria-hidden
                   >
                     {order.customerInitials}
                   </span>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-bold leading-6 text-white">
+                  <p className="truncate text-base font-bold leading-6 text-primary-text">
                     {order.customerName}
                   </p>
-                  <p className="truncate text-xs leading-4 text-white/40">
+                  <p className="truncate text-xs leading-4 text-primary-text/40">
                     {typeof order.userOrdersCount === 'number'
                       ? t('admin.orders.details.ordersCount', {
                           count: order.userOrdersCount,
@@ -356,10 +347,10 @@ export function OrderDetailsDrawer({
                 </div>
               </div>
 
-              <div className="flex flex-col gap-3 border-t border-white/10 pt-4">
+              <div className="flex flex-col gap-3 border-t border-primary-text/10 pt-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm leading-6 text-white">
-                    <span className="text-[8px] font-semibold uppercase tracking-[0.08em] text-white/40">
+                  <p className="text-sm leading-6 text-primary-text">
+                    <span className="text-[0.6875rem] font-semibold text-primary-text/40">
                       {t('admin.orders.details.orderLabel')}
                     </span>{' '}
                     <span className="font-semibold">{order.orderNumber}</span>
@@ -376,10 +367,10 @@ export function OrderDetailsDrawer({
                 <DetailRow label={t('admin.orders.details.customer')}>
                   {order.customerName}
                   {order.customerPhone ? (
-                    <span className="text-white/50"> · {order.customerPhone}</span>
+                    <span className="text-primary-text/50"> · {order.customerPhone}</span>
                   ) : null}
                   {!order.customerPhone && order.customerEmail ? (
-                    <span className="text-white/50"> · {order.customerEmail}</span>
+                    <span className="text-primary-text/50"> · {order.customerEmail}</span>
                   ) : null}
                 </DetailRow>
                 {order.customerEmail && order.customerPhone ? (
@@ -395,7 +386,7 @@ export function OrderDetailsDrawer({
                     className={
                       order.hasAssignedCarrier && order.carrierName
                         ? undefined
-                        : 'text-white/45 italic'
+                        : 'text-primary-text/45 italic'
                     }
                   >
                     {formatAdminOrderCarrierLabel(
@@ -411,11 +402,24 @@ export function OrderDetailsDrawer({
                 ) : null}
                 <DetailRow label={t('admin.orders.details.payment')}>
                   {order.paymentSummary}
-                  <span className="text-white/50"> · {order.paymentStatusLabel}</span>
+                  <span className="text-primary-text/50"> · {order.paymentStatusLabel}</span>
                 </DetailRow>
+                {order.couponCode ? (
+                  <DetailRow label={t('admin.orders.details.coupon')}>
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span dir="ltr" className="font-mono font-semibold">{order.couponCode}</span>
+                      <CouponSourceBadge source={order.couponSource} />
+                      {order.discountAmount > 0 ? (
+                        <span className="text-primary-text/50">
+                          −{formatAdminOrderMoney(order.discountAmount, locale)}
+                        </span>
+                      ) : null}
+                    </span>
+                  </DetailRow>
+                ) : null}
                 <DetailRow label={t('admin.orders.details.total')}>
                   {formatAdminOrderMoney(order.totalPrice, locale)}
-                  <span className="text-white/50">
+                  <span className="text-primary-text/50">
                     {' '}
                     ·{' '}
                     {t('admin.orders.details.itemsCount', {
@@ -427,6 +431,8 @@ export function OrderDetailsDrawer({
             </GlassCard>
 
             <AuditMeta audit={order.audit} />
+
+            <OrderReturnsSection orderId={order.id} />
 
             <OrderProgressStepper
               trackingSteps={order.trackingSteps}
@@ -451,7 +457,7 @@ export function OrderDetailsDrawer({
                     className={cn(fieldClass, 'mt-2')}
                   />
                 </div>
-                <p className="rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-xs text-white/50">
+                <p className="rounded-xl border border-primary-text/10 bg-card px-4 py-3 text-xs text-primary-text/50">
                   {t('admin.orders.details.manualStatus.bostaNote')}
                 </p>
               </div>
@@ -491,7 +497,7 @@ export function OrderDetailsDrawer({
             ) : null}
 
             <section className="flex w-full flex-col gap-4" aria-labelledby="order-items-heading">
-              <h3 id="order-items-heading" className="text-sm font-bold leading-5 text-white">
+              <h3 id="order-items-heading" className="text-sm font-bold leading-5 text-primary-text">
                 {t('admin.orders.details.items')}
               </h3>
 
@@ -506,9 +512,9 @@ export function OrderDetailsDrawer({
                   {order.items.map((item, index) => (
                     <li
                       key={`${item.product}-${index}`}
-                      className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-[17px]"
+                      className="flex items-center gap-4 rounded-2xl border border-primary-text/10 bg-card p-[17px]"
                     >
-                      <div className="size-12 shrink-0 overflow-hidden rounded-xl bg-white/10 p-1">
+                      <div className="size-12 shrink-0 overflow-hidden rounded-xl bg-primary-text/10 p-1">
                         {item.image ? (
                           <img
                             src={item.image}
@@ -516,14 +522,14 @@ export function OrderDetailsDrawer({
                             className="size-full rounded-lg object-cover"
                           />
                         ) : (
-                          <div className="size-full rounded-lg bg-white/5" aria-hidden />
+                          <div className="size-full rounded-lg bg-card" aria-hidden />
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold leading-4 text-white">
+                        <p className="truncate text-xs font-semibold leading-4 text-primary-text">
                           {item.name}
                         </p>
-                        <p className="text-[8px] leading-[12px] text-white/40">
+                        <p className="text-[0.6875rem] leading-4 text-primary-text/40">
                           {t('admin.orders.details.itemMeta', {
                             qty: item.quantity,
                             price: formatAdminOrderMoney(item.price, locale),

@@ -8,8 +8,8 @@ interface AdminInitialsAvatarProps {
 }
 
 const sizeClasses = {
-  sm: 'size-8 text-[8px]',
-  md: 'size-10 text-[10px]',
+  sm: 'size-8 text-[0.6875rem]',
+  md: 'size-10 text-[0.6875rem]',
 } as const
 
 export function AdminInitialsAvatar({
@@ -21,7 +21,7 @@ export function AdminInitialsAvatar({
     <span
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full',
-        'bg-[rgb(97_95_255_/_0.2)] font-bold text-[#a3b3ff]',
+        'bg-[rgb(97_95_255_/_0.2)] font-bold text-accent',
         sizeClasses[size],
         className,
       )}

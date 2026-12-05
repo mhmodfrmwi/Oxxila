@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
 import type { AdminSubcategoryRow } from '../../../types/adminSubcategories'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteSubcategoryDialogProps {
@@ -102,15 +102,15 @@ export function DeleteSubcategoryDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !subcategory}
@@ -123,7 +123,7 @@ export function DeleteSubcategoryDialog({
             {submitting
               ? t('admin.subcategories.delete.deleting')
               : t('admin.subcategories.delete.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

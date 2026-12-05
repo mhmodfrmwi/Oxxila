@@ -21,13 +21,15 @@ import {
 } from '../../../utils/adminProductValidation'
 import { cn } from '../../../lib/cn'
 import { useToast } from '../../../context/ToastContext'
-import { Button } from '../../ui/Button'
+import { AdminTabs } from '../ui/AdminTabs'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 import { Drawer } from '../ui/Drawer'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
 import { FormulaSpecsFaqPanel } from './FormulaSpecsFaqPanel'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 type FormulaSpecsTab = 'details' | 'faq'
 
@@ -50,7 +52,7 @@ function LocalImagePreview({ file }: { file: File }) {
     setUrl(next)
     return () => URL.revokeObjectURL(next)
   }, [file])
-  if (!url) return <div className="size-full rounded-xl bg-white/5" />
+  if (!url) return <div className="size-full rounded-xl bg-card" />
   return <img src={url} alt="" className="size-full rounded-xl object-cover" />
 }
 
@@ -60,7 +62,7 @@ const fieldClass = cn(
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 export function FormulaSpecsDrawer({
   open,
@@ -217,7 +219,7 @@ export function FormulaSpecsDrawer({
 
   const footerActionClass = cn(
     'inline-flex min-h-11 items-center justify-center px-5',
-    'text-xs font-bold uppercase tracking-[0.12em]',
+    'text-xs font-bold',
     'rounded-full transition-colors',
     'disabled:pointer-events-none disabled:opacity-50',
     focusRingClasses,
@@ -259,7 +261,7 @@ export function FormulaSpecsDrawer({
                       onClick={() => setArchiveOpen(true)}
                       className={cn(
                         footerActionClass,
-                        'border border-white/15 bg-white/5 text-primary-text hover:bg-white/10',
+                        'border border-primary-text/15 bg-card text-primary-text hover:bg-primary-text/10',
                       )}
                     >
                       {t('admin.products.formula.archive')}
@@ -296,12 +298,7 @@ export function FormulaSpecsDrawer({
                 type="submit"
                 form={formId}
                 disabled={busy || drawer.loadingProduct || Boolean(drawer.loadError)}
-                className={cn(
-                  footerActionClass,
-                  'w-full px-8 sm:ms-auto sm:w-auto',
-                  'bg-gradient-to-r from-accent to-[#7c69ff] text-white',
-                  'shadow-[0_8px_20px_rgb(163_148_255_/_0.28)]',
-                )}
+                className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }), 'sm:ms-auto sm:w-auto')}
               >
                 {drawer.submitting ? (
                   <span className="inline-flex items-center gap-2">
@@ -318,12 +315,7 @@ export function FormulaSpecsDrawer({
               type="submit"
               form={faqFormId}
               disabled={faqs.submitting}
-              className={cn(
-                footerActionClass,
-                'w-full px-8',
-                'bg-gradient-to-r from-accent to-[#7c69ff] text-white',
-                'shadow-[0_8px_20px_rgb(163_148_255_/_0.28)]',
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
             >
               {faqs.submitting ? (
                 <span className="inline-flex items-center gap-2">
@@ -351,46 +343,22 @@ export function FormulaSpecsDrawer({
         ) : drawer.loadError ? (
           <div role="alert" className="space-y-3">
             <p className="text-sm text-support-error">{drawer.loadError}</p>
-            <Button type="button" variant="outline" onClick={handleDrawerClose}>
+            <AdminButton type="button" variant="secondary" onClick={handleDrawerClose}>
               {t('admin.products.formula.close')}
-            </Button>
+            </AdminButton>
           </div>
         ) : (
           <div className="space-y-8">
-            <div
-              className="flex gap-2"
-              role="tablist"
+            <AdminTabs
               aria-label={t('admin.products.formula.tabsAria')}
-            >
-              {(
-                [
-                  ['details', 'admin.products.formula.tabs.details'],
-                  ['faq', 'admin.products.formula.tabs.faq'],
-                ] as const
-              ).map(([tab, labelKey]) => {
-                const isActive = activeTab === tab
-                return (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    id={`${tabsId}-${tab}`}
-                    aria-selected={isActive}
-                    aria-controls={`${tabsId}-panel-${tab}`}
-                    onClick={() => setActiveTab(tab)}
-                    className={cn(
-                      'rounded-lg px-4 py-[7px] text-xs font-semibold leading-4 transition-colors',
-                      focusRingClasses,
-                      isActive
-                        ? 'border border-white/10 bg-white/10 text-white'
-                        : 'bg-white/5 text-white/40 hover:text-white/60',
-                    )}
-                  >
-                    {t(labelKey)}
-                  </button>
-                )
-              })}
-            </div>
+              idPrefix={tabsId}
+              value={activeTab}
+              onChange={setActiveTab}
+              items={[
+                { value: 'details', label: t('admin.products.formula.tabs.details') },
+                { value: 'faq', label: t('admin.products.formula.tabs.faq') },
+              ]}
+            />
 
             <div
               id={`${tabsId}-panel-details`}
@@ -408,7 +376,7 @@ export function FormulaSpecsDrawer({
           >
             {/* Visual Identity Gallery */}
             <section className="space-y-3">
-              <h3 className="admin-label text-[8px] tracking-[0.2em] text-white/30">
+              <h3 className="admin-label text-[0.6875rem] text-primary-text/45">
                 {t('admin.products.formula.gallery')}
               </h3>
               <div className="grid grid-cols-3 gap-3">
@@ -421,7 +389,7 @@ export function FormulaSpecsDrawer({
                     <button
                       type="button"
                       className={cn(
-                        'absolute end-2 top-2 rounded-full bg-black/60 p-1 text-white',
+                        'absolute end-2 top-2 rounded-full bg-black/60 p-1 text-primary-text',
                         focusRingClasses,
                       )}
                       aria-label={t('admin.products.formula.removeImage')}
@@ -440,7 +408,7 @@ export function FormulaSpecsDrawer({
                     <button
                       type="button"
                       className={cn(
-                        'absolute end-2 top-2 rounded-full bg-black/60 p-1 text-white',
+                        'absolute end-2 top-2 rounded-full bg-black/60 p-1 text-primary-text',
                         focusRingClasses,
                       )}
                       aria-label={t('admin.products.formula.removeImage')}
@@ -454,9 +422,9 @@ export function FormulaSpecsDrawer({
                   <label
                     className={cn(
                       'flex aspect-square cursor-pointer flex-col items-center justify-center gap-2',
-                      'rounded-2xl border border-dashed border-white/20 bg-white/[0.03]',
-                      'text-center text-[8px] font-bold uppercase tracking-[0.12em] text-white/45',
-                      'hover:bg-white/[0.06]',
+                      'rounded-2xl border border-dashed border-primary-text/20 bg-primary-text/[0.03]',
+                      'text-center text-[0.6875rem] font-bold text-primary-text/45',
+                      'hover:bg-primary-text/[0.06]',
                       focusRingClasses,
                     )}
                   >
@@ -546,7 +514,7 @@ export function FormulaSpecsDrawer({
 
             {/* Pricing & inventory */}
             <section className="space-y-4">
-              <h3 className="admin-label text-[8px] tracking-[0.2em] text-white/30">
+              <h3 className="admin-label text-[0.6875rem] text-primary-text/45">
                 {t('admin.products.formula.clinical')}
               </h3>
               <div className="grid grid-cols-2 gap-4">
@@ -700,7 +668,7 @@ export function FormulaSpecsDrawer({
                     <div key={field} className="space-y-2">
                       <label htmlFor={`${formId}-${field}`} className={labelClass}>
                         {t(`admin.products.formula.${base}`)}{' '}
-                        <span className="text-white/45">
+                        <span className="text-primary-text/45">
                           ({isAr ? t('admin.products.formula.langAr') : t('admin.products.formula.langEn')})
                         </span>
                       </label>
@@ -771,9 +739,9 @@ export function FormulaSpecsDrawer({
                 <label
                   className={cn(
                     'flex min-h-[4.4rem] cursor-pointer flex-col items-center justify-center gap-2',
-                    'rounded-2xl border border-dashed border-white/20 bg-white/[0.03]',
-                    'text-[8px] font-bold uppercase tracking-[0.12em] text-white/45',
-                    'hover:bg-white/[0.06]',
+                    'rounded-2xl border border-dashed border-primary-text/20 bg-primary-text/[0.03]',
+                    'text-[0.6875rem] font-bold text-primary-text/45',
+                    'hover:bg-primary-text/[0.06]',
                     focusRingClasses,
                   )}
                 >
@@ -851,10 +819,10 @@ export function FormulaSpecsDrawer({
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setDiscardOpen(false)}>
+            <AdminButton type="button" variant="ghost" onClick={() => setDiscardOpen(false)}>
               {t('admin.products.formula.keepEditing')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
               variant="outline"
               onClick={() => {
@@ -863,7 +831,7 @@ export function FormulaSpecsDrawer({
               }}
             >
               {t('admin.products.formula.discardConfirm')}
-            </Button>
+            </AdminButton>
           </div>
         }
       >
@@ -880,10 +848,10 @@ export function FormulaSpecsDrawer({
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setArchiveOpen(false)}>
+            <AdminButton type="button" variant="ghost" onClick={() => setArchiveOpen(false)}>
               {t('admin.products.formula.cancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
               variant="outline"
               disabled={drawer.archiving}
@@ -897,7 +865,7 @@ export function FormulaSpecsDrawer({
               ) : (
                 t('admin.products.formula.archiveConfirm')
               )}
-            </Button>
+            </AdminButton>
           </div>
         }
       >
@@ -914,10 +882,10 @@ export function FormulaSpecsDrawer({
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setRestoreOpen(false)}>
+            <AdminButton type="button" variant="ghost" onClick={() => setRestoreOpen(false)}>
               {t('admin.products.formula.cancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
               variant="outline"
               disabled={drawer.restoring}
@@ -931,7 +899,7 @@ export function FormulaSpecsDrawer({
               ) : (
                 t('admin.products.formula.restoreConfirm')
               )}
-            </Button>
+            </AdminButton>
           </div>
         }
       >
@@ -948,10 +916,10 @@ export function FormulaSpecsDrawer({
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="ghost" onClick={() => setDeleteOpen(false)}>
+            <AdminButton type="button" variant="ghost" onClick={() => setDeleteOpen(false)}>
               {t('admin.products.formula.cancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
               variant="outline"
               disabled={drawer.deleting}
@@ -966,7 +934,7 @@ export function FormulaSpecsDrawer({
               ) : (
                 t('admin.products.formula.deleteConfirm')
               )}
-            </Button>
+            </AdminButton>
           </div>
         }
       >

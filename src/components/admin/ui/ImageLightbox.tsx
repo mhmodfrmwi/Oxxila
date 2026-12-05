@@ -163,7 +163,7 @@ export function ImageLightbox({
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-3">
-              <p id={titleId} className="text-sm font-medium text-white/80">
+              <p id={titleId} className="text-sm font-medium text-primary-text/80">
                 {t('admin.returns.details.proofPreviewTitle', {
                   current: safeIndex + 1,
                   total: images.length,
@@ -173,7 +173,7 @@ export function ImageLightbox({
                 type="button"
                 onClick={onClose}
                 className={cn(
-                  'shrink-0 rounded-[var(--admin-radius-sm)] p-2 text-white/70 hover:bg-white/10 hover:text-white',
+                  'shrink-0 rounded-[var(--admin-radius-sm)] p-2 text-primary-text/70 hover:bg-primary-text/10 hover:text-primary-text',
                   focusRingClasses,
                 )}
                 aria-label={t('admin.returns.details.proofPreviewClose')}
@@ -189,7 +189,7 @@ export function ImageLightbox({
 
               {loadState === 'error' ? (
                 <div
-                  className="flex flex-col items-center gap-2 text-white/40"
+                  className="flex flex-col items-center gap-2 text-primary-text/40"
                   role="img"
                   aria-label={t('admin.returns.details.proofPreviewError')}
                 >
@@ -216,8 +216,8 @@ export function ImageLightbox({
                     type="button"
                     onClick={goPrev}
                     className={cn(
-                      'absolute start-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/50 p-2 text-white/80',
-                      'hover:bg-black/70 hover:text-white',
+                      'absolute start-3 top-1/2 -translate-y-1/2 rounded-full border border-primary-text/10 bg-black/50 p-2 text-primary-text/80',
+                      'hover:bg-black/70 hover:text-primary-text',
                       focusRingClasses,
                     )}
                     aria-label={t('admin.returns.details.proofPreviewPrevious')}
@@ -228,8 +228,8 @@ export function ImageLightbox({
                     type="button"
                     onClick={goNext}
                     className={cn(
-                      'absolute end-3 top-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-black/50 p-2 text-white/80',
-                      'hover:bg-black/70 hover:text-white',
+                      'absolute end-3 top-1/2 -translate-y-1/2 rounded-full border border-primary-text/10 bg-black/50 p-2 text-primary-text/80',
+                      'hover:bg-black/70 hover:text-primary-text',
                       focusRingClasses,
                     )}
                     aria-label={t('admin.returns.details.proofPreviewNext')}

@@ -15,10 +15,10 @@ import type {
   ApiAdminRoleTabMeta,
 } from '../../../types/adminPermissions'
 import { ADMIN_TAB_KEYS } from '../../../types/adminPermissions'
-import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface AdminRoleDrawerProps {
   open: boolean
@@ -32,13 +32,13 @@ interface AdminRoleDrawerProps {
 const CRUD_ACTIONS: AdminCrudAction[] = ['create', 'read', 'update', 'delete']
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -98,13 +98,7 @@ export function AdminRoleDrawer({
         type="submit"
         form={formId}
         disabled={drawer.submitting}
-        className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-2xl',
-          'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-          'text-sm font-bold text-white',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          focusRingClasses,
-        )}
+        className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
       >
         {drawer.submitting ? (
           <>
@@ -161,7 +155,7 @@ export function AdminRoleDrawer({
           ) : null}
 
           {permissionsLocked ? (
-            <p className="rounded-xl border border-[#a394ff]/30 bg-[#a394ff]/10 px-4 py-3 text-xs text-[#d4ccff]">
+            <p className="rounded-xl border border-accent/30 bg-accent/10 px-4 py-3 text-xs text-accent">
               {t('admin.roles.drawer.systemRoleHint')}
             </p>
           ) : null}
@@ -200,17 +194,17 @@ export function AdminRoleDrawer({
           </div>
 
           <fieldset
-            className="rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+            className="rounded-2xl border border-primary-text/10 bg-primary-text/[0.03] p-4"
             disabled={drawer.submitting || permissionsLocked}
           >
-            <legend className="px-1 text-xs font-semibold uppercase tracking-[0.12em] text-white/50">
+            <legend className="px-1 text-xs font-semibold text-primary-text/50">
               {t('admin.roles.drawer.permissions')}
             </legend>
 
             <div className="mt-3 overflow-x-auto">
               <table className="min-w-full text-start text-xs">
                 <thead>
-                  <tr className="border-b border-white/10 text-white/50">
+                  <tr className="border-b border-primary-text/10 text-primary-text/50">
                     <th className="px-2 py-2 text-start font-medium">
                       {t('admin.roles.drawer.tabColumn')}
                     </th>
@@ -226,8 +220,8 @@ export function AdminRoleDrawer({
                 </thead>
                 <tbody>
                   {ADMIN_TAB_KEYS.map((tab) => (
-                    <tr key={tab} className="border-b border-white/5">
-                      <td className="px-2 py-2 text-sm text-white/80">
+                    <tr key={tab} className="border-b border-primary-text/5">
+                      <td className="px-2 py-2 text-sm text-primary-text/80">
                         {tabLabel(drawer.tabMeta, tab)}
                       </td>
                       {CRUD_ACTIONS.map((action) => (
@@ -245,7 +239,7 @@ export function AdminRoleDrawer({
                                 event.target.checked,
                               )
                             }
-                            className="size-4 rounded border-white/20 bg-white/5 accent-[#a394ff]"
+                            className="size-4 rounded border-primary-text/20 bg-card accent-accent"
                             aria-label={`${tabLabel(drawer.tabMeta, tab)} ${action}`}
                           />
                         </td>

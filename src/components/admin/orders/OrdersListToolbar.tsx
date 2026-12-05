@@ -26,9 +26,9 @@ export function OrdersListToolbar({
   const { t } = useTranslation()
 
   const fieldClass = cn(
-    'rounded-full border border-white/10 bg-white/5 text-sm text-primary-text',
-    'placeholder:text-white/50 shadow-[inset_0_2px_4px_1px_rgba(0,0,0,0.05)]',
-    'transition-colors hover:bg-white/[0.07]',
+    'rounded-full border border-primary-text/10 bg-card text-sm text-primary-text',
+    'placeholder:text-primary-text/50 shadow-[inset_0_2px_4px_1px_rgba(0,0,0,0.05)]',
+    'transition-colors hover:bg-primary-text/[0.07]',
     focusRingClasses,
     disabled && 'cursor-not-allowed opacity-60',
   )
@@ -39,7 +39,7 @@ export function OrdersListToolbar({
         <span className="sr-only">{t('admin.orders.searchLabel')}</span>
         <Search
           size={19}
-          className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-white/45"
+          className="pointer-events-none absolute z-10 start-4 top-1/2 -translate-y-1/2 text-primary-text/45"
           aria-hidden
         />
         <input
@@ -58,7 +58,7 @@ export function OrdersListToolbar({
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2">
-          <span className="text-[8px] font-medium tracking-[0.08em] text-white/40 uppercase">
+          <span className="text-[0.6875rem] font-medium tracking-[0.08em] text-primary-text/40">
             {t('admin.orders.dateFrom')}
           </span>
           <input
@@ -71,7 +71,7 @@ export function OrdersListToolbar({
           />
         </label>
         <label className="flex items-center gap-2">
-          <span className="text-[8px] font-medium tracking-[0.08em] text-white/40 uppercase">
+          <span className="text-[0.6875rem] font-medium tracking-[0.08em] text-primary-text/40">
             {t('admin.orders.dateTo')}
           </span>
           <input

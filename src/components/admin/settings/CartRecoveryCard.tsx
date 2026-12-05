@@ -5,7 +5,7 @@ import { cn } from '../../../lib/cn'
 import type { CartRecoveryMetrics } from '../../../types/adminCartRecovery'
 import { formatDashboardMoney } from '../../../utils/adminDashboardFormat'
 import { focusRingClasses } from '../../ui/interactionStyles'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
@@ -48,7 +48,7 @@ function RecoveryDonutPlaceholder({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="color-mix(in srgb, var(--primary-text) 8%, transparent)"
           strokeWidth={stroke}
         />
         {/* Track only — no progress arc until API provides a rate. */}
@@ -64,8 +64,8 @@ function RecoveryDonutPlaceholder({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="text-[24px] font-bold leading-9 text-white">{PLACEHOLDER}</p>
-        <p className="text-[8px] font-normal uppercase tracking-[0.1em] text-white/40">
+        <p className="text-[24px] font-bold leading-9 text-primary-text">{PLACEHOLDER}</p>
+        <p className="text-[0.6875rem] font-normal text-primary-text/40">
           {recoveredLabel}
         </p>
       </div>
@@ -105,7 +105,7 @@ function RecoveryDonut({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="color-mix(in srgb, var(--primary-text) 8%, transparent)"
           strokeWidth={stroke}
         />
         <circle
@@ -113,7 +113,7 @@ function RecoveryDonut({
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#a394ff"
+          stroke="var(--accent)"
           strokeWidth={stroke}
           strokeDasharray={`${dash} ${circumference - dash}`}
           strokeLinecap="round"
@@ -121,10 +121,10 @@ function RecoveryDonut({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <p className="text-[24px] font-bold leading-9 text-white">
+        <p className="text-[24px] font-bold leading-9 text-primary-text">
           {Math.round(clamped)}%
         </p>
-        <p className="text-[8px] font-normal uppercase tracking-[0.1em] text-white/40">
+        <p className="text-[0.6875rem] font-normal text-primary-text/40">
           {recoveredLabel}
         </p>
       </div>
@@ -143,10 +143,10 @@ function MetricRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-sm font-normal text-white/60">{label}</span>
+      <span className="text-sm font-normal text-primary-text/60">{label}</span>
       <span
         className={cn(
-          'text-sm font-semibold text-white',
+          'text-sm font-semibold text-primary-text',
           valueClassName,
         )}
       >
@@ -193,7 +193,7 @@ function RecoveryBody({
           value={formatRevenue(metrics.recoveredRevenue, locale)}
           valueClassName={
             metrics.recoveredRevenue != null
-              ? 'font-bold text-[#00d492]'
+              ? 'font-bold text-support-success'
               : undefined
           }
         />
@@ -204,8 +204,8 @@ function RecoveryBody({
           title={t('admin.settings.recovery.automateSoon')}
           className={cn(
             'mt-2 flex w-full items-center justify-center rounded-2xl',
-            'border border-white/10 bg-white/5 px-4 py-[10.4px]',
-            'text-xs font-bold text-white',
+            'border border-primary-text/10 bg-card px-4 py-[10.4px]',
+            'text-xs font-bold text-primary-text',
             'cursor-not-allowed opacity-50',
             focusRingClasses,
           )}
@@ -242,10 +242,10 @@ export function CartRecoveryCard() {
       />
 
       <div className="relative mb-2">
-        <h3 className="text-lg font-bold leading-7 text-white">
+        <h3 className="text-lg font-bold leading-7 text-primary-text">
           {t('admin.settings.recovery.title')}
         </h3>
-        <p className="mt-1 text-xs font-normal leading-4 text-white/40">
+        <p className="mt-1 text-xs font-normal leading-4 text-primary-text/40">
           {t('admin.settings.recovery.subtitle')}
         </p>
       </div>
@@ -271,9 +271,9 @@ export function CartRecoveryCard() {
             title={t('admin.settings.recovery.loadErrorTitle')}
             description={error ?? t('admin.settings.loadErrorTitle')}
             action={
-              <Button type="button" variant="outline" onClick={reload}>
+              <AdminButton type="button" variant="secondary" onClick={reload}>
                 {t('admin.settings.retry')}
-              </Button>
+              </AdminButton>
             }
           />
         ) : null}

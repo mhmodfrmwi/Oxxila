@@ -18,11 +18,11 @@ export function ActivityLogResourceLink({
 }: ActivityLogResourceLinkProps) {
   const content = (
     <>
-      <p className={cn('truncate text-sm', href ? 'text-accent' : 'text-white/80')} title={label}>
+      <p className={cn('truncate text-sm', href ? 'text-accent' : 'text-primary-text/80')} title={label}>
         {label}
       </p>
       {subtitle ? (
-        <p className="text-[10px] uppercase tracking-wide text-white/35">{subtitle}</p>
+        <p className="text-[0.6875rem] text-primary-text/35">{subtitle}</p>
       ) : null}
     </>
   )
@@ -35,7 +35,7 @@ export function ActivityLogResourceLink({
     <Link
       to={href}
       className={cn(
-        'block min-w-[12rem] max-w-[22rem] rounded-lg transition-colors hover:bg-white/[0.06]',
+        'block min-w-[12rem] max-w-[22rem] rounded-lg transition-colors hover:bg-primary-text/[0.06]',
         focusRingClasses,
         className,
       )}

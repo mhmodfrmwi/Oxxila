@@ -25,7 +25,7 @@ export function ReviewsAverageRatingCard({
       strong
       className="flex min-w-0 flex-1 flex-col gap-6 rounded-[var(--admin-radius-2xl)]"
     >
-      <h2 className="text-[14.4px] leading-7 font-bold text-white">
+      <h2 className="text-[14.4px] leading-7 font-bold text-primary-text">
         {t('admin.reviews.overview.averageRating.title')}
       </h2>
 
@@ -71,7 +71,7 @@ export function ReviewsAverageRatingCard({
           <ul className="flex flex-col gap-2.5">
             {data.breakdown.map((item) => (
               <li key={item.star} className="flex items-center gap-3">
-                <span className="flex w-6 shrink-0 items-center gap-1 text-xs text-white/60">
+                <span className="flex w-6 shrink-0 items-center gap-1 text-xs text-primary-text/60">
                   {item.star}
                   <Star
                     size={10}
@@ -81,7 +81,7 @@ export function ReviewsAverageRatingCard({
                   />
                 </span>
                 <div
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"
+                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-text/10"
                   role="progressbar"
                   aria-valuenow={item.percentage}
                   aria-valuemin={0}
@@ -93,7 +93,7 @@ export function ReviewsAverageRatingCard({
                     style={{ width: `${Math.min(Math.max(item.percentage, 0), 100)}%` }}
                   />
                 </div>
-                <span className="w-9 shrink-0 text-end text-xs tabular-nums text-white/40">
+                <span className="w-9 shrink-0 text-end text-xs tabular-nums text-primary-text/40">
                   {item.percentage}%
                 </span>
               </li>

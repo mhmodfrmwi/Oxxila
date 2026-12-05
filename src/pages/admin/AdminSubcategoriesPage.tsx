@@ -8,12 +8,12 @@ import { SubcategoriesCatalogToolbar } from '../../components/admin/subcategorie
 import { SubcategoryDrawer } from '../../components/admin/subcategories/SubcategoryDrawer'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminSubcategories } from '../../hooks/useAdminSubcategories'
 import type { SubcategoryDrawerMode } from '../../hooks/useSubcategoryDrawer'
 import { cn } from '../../lib/cn'
 import type { AdminSubcategoryRow } from '../../types/adminSubcategories'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * Subcategories Manager — list, create/edit drawer, activate toggle, delete.
@@ -92,14 +92,7 @@ export function AdminSubcategoriesPage() {
             <button
               type="button"
               onClick={openCreate}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5',
-                'bg-gradient-to-r from-accent to-[#7c69ff]',
-                'text-sm font-bold text-white',
-                'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-                'transition-opacity hover:opacity-95',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
               aria-label={t('admin.subcategories.addSubcategory')}
             >
               <Plus size={13} aria-hidden />
@@ -116,13 +109,13 @@ export function AdminSubcategoriesPage() {
             catalog.error ?? t('admin.subcategories.loadErrorDescription')
           }
           action={
-            <Button
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => void catalog.reload()}
             >
               {t('admin.subcategories.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -143,17 +136,17 @@ export function AdminSubcategoriesPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               catalog.hasActiveFilters ? (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={catalog.clearFilters}
                 >
                   {t('admin.subcategories.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : (
-                <Button type="button" variant="outline" onClick={openCreate}>
+                <AdminButton type="button" variant="secondary" onClick={openCreate}>
                   {t('admin.subcategories.addSubcategory')}
-                </Button>
+                </AdminButton>
               )
             }
             showingCount={showingCount}

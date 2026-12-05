@@ -33,7 +33,7 @@ export function SubcategoriesCatalogToolbar({
         <span className="sr-only">{t('admin.subcategories.searchLabel')}</span>
         <Search
           size={19}
-          className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-secondary-text"
+          className="pointer-events-none absolute z-10 start-5 top-1/2 -translate-y-1/2 text-secondary-text"
           aria-hidden
         />
         <input

@@ -6,8 +6,6 @@ import {
   formatAdminReturnMoney,
   returnStatusBadgeTone,
 } from '../../../utils/adminReturnsFormat'
-import { cn } from '../../../lib/cn'
-import { focusRingClasses } from '../../ui/interactionStyles'
 import { DataTable, type DataTableColumn } from '../ui/DataTable'
 import { AdminPersonCell } from '../ui/AdminPersonCell'
 import { StatusBadge } from '../ui/StatusBadge'
@@ -62,7 +60,7 @@ export function ReturnsCatalogTable({
         id: 'id',
         header: t('admin.returns.columns.id'),
         cell: (row) => (
-          <span className="text-sm font-semibold text-[#e2e2e2]">{row.shortId}</span>
+          <span className="text-sm font-semibold text-primary-text/90">{row.shortId}</span>
         ),
       },
       {
@@ -80,7 +78,7 @@ export function ReturnsCatalogTable({
         id: 'order',
         header: t('admin.returns.columns.order'),
         cell: (row) => (
-          <span className="text-sm text-white/70">
+          <span className="text-sm text-primary-text/70">
             {row.orderShortLabel ?? t('admin.returns.unknownOrder')}
           </span>
         ),
@@ -104,7 +102,7 @@ export function ReturnsCatalogTable({
         cell: (row) => (
           <StatusBadge
             tone={returnStatusBadgeTone(row.refundStatus)}
-            className="border border-current/20 text-[8px] font-bold tracking-[0.05em]"
+            className=""
           >
             {t(`admin.returns.status.${row.refundStatus}`)}
           </StatusBadge>
@@ -113,9 +111,6 @@ export function ReturnsCatalogTable({
     ],
     [locale, t],
   )
-
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
 
   return (
     <DataTable
@@ -130,48 +125,12 @@ export function ReturnsCatalogTable({
       className="rounded-[1.6rem]"
       selectedRowId={selectedReturnId}
       onRowClick={(row) => onSelectReturn(row.id)}
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.returns.showing', { showing: showingCount, total: totalCount })}
-          </p>
-          <div
-            className="flex items-center gap-2"
-            role="group"
-            aria-label={t('admin.returns.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white/80',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.returns.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'transition-opacity hover:opacity-95',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.returns.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.returns.showing', { showing: showingCount, total: totalCount }),
+      }}
     />
   )
 }

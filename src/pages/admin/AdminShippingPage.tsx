@@ -10,7 +10,7 @@ import { ShippingMethodPanel } from '../../components/admin/shipping/ShippingMet
 import { ZoneManager } from '../../components/admin/shipping/ZoneManager'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useToast } from '../../context/ToastContext'
 import type { CarrierDrawerMode } from '../../hooks/useCarrierForm'
 import { useAdminShipping } from '../../hooks/useAdminShipping'
@@ -118,9 +118,9 @@ export function AdminShippingPage() {
           title={t('admin.shipping.loadErrorTitle')}
           description={list.error ?? t('admin.shipping.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={list.reload}>
+            <AdminButton type="button" variant="secondary" onClick={list.reload}>
               {t('admin.shipping.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -145,13 +145,13 @@ export function AdminShippingPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               list.hasActiveFilters ? (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={list.clearFilters}
                 >
                   {t('admin.shipping.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
             deletingId={deleting ? deleteTarget?.id ?? null : null}
@@ -193,17 +193,17 @@ export function AdminShippingPage() {
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button
+            <AdminButton
               type="button"
               variant="ghost"
               disabled={deleting}
               onClick={() => setDeleteTarget(null)}
             >
               {t('admin.shipping.carriers.cancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               disabled={deleting}
               onClick={() => void handleDelete()}
             >
@@ -211,7 +211,7 @@ export function AdminShippingPage() {
                 <Loader2 size={13} className="animate-spin" aria-hidden />
               ) : null}
               {t('admin.shipping.carriers.confirmDelete')}
-            </Button>
+            </AdminButton>
           </div>
         }
       >
@@ -223,7 +223,7 @@ export function AdminShippingPage() {
             {deleteError}
           </p>
         ) : (
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-primary-text/60">
             {t('admin.shipping.carriers.deleteWarning')}
           </p>
         )}

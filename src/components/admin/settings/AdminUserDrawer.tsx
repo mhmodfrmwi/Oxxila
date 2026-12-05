@@ -14,6 +14,7 @@ import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface AdminUserDrawerProps {
   open: boolean
@@ -26,13 +27,13 @@ interface AdminUserDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -83,13 +84,7 @@ export function AdminUserDrawer({
         type="submit"
         form={formId}
         disabled={drawer.submitting}
-        className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-2xl',
-          'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-          'text-sm font-bold text-white',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          focusRingClasses,
-        )}
+        className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
       >
         {drawer.submitting ? (
           <>
@@ -203,7 +198,7 @@ export function AdminUserDrawer({
             <label className={labelClass} htmlFor={`${formId}-adminRole`}>
               {t('admin.settings.admins.drawer.adminRole')}
               {mode === 'edit' ? (
-                <span className="ms-1 font-normal text-white/40">
+                <span className="ms-1 font-normal text-primary-text/40">
                   ({t('admin.settings.admins.drawer.adminRoleOptional')})
                 </span>
               ) : null}
@@ -248,12 +243,12 @@ export function AdminUserDrawer({
           </div>
 
           {mode === 'edit' ? (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
               <div>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-primary-text">
                   {t('admin.settings.admins.drawer.active')}
                 </p>
-                <p className="text-[8px] text-white/40">
+                <p className="text-[0.6875rem] text-primary-text/40">
                   {isSelf
                     ? 'You cannot disable your own account.'
                     : t('admin.settings.admins.drawer.activeHint')}
@@ -270,7 +265,7 @@ export function AdminUserDrawer({
                 className={cn(
                   'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
                   focusRingClasses,
-                  drawer.values.active ? 'bg-[#a394ff]' : 'bg-white/15',
+                  drawer.values.active ? 'bg-accent' : 'bg-primary-text/15',
                   (drawer.submitting || isSelf) &&
                     'cursor-not-allowed opacity-60',
                 )}

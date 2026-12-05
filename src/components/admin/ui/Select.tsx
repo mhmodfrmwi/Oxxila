@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminInitialsAvatar } from './AdminInitialsAvatar'
-import { adminMenuOptionClass, adminMenuPanelClass } from './adminMenu'
+import { adminMenuOptionClass, adminMenuPanelClass } from './adminMenuStyles'
 
 export interface SelectOption {
   value: string
@@ -332,7 +332,7 @@ export function Select({
             )}
           >
             {menuOptions.length === 0 ? (
-              <li className="mx-1.5 rounded-xl px-3.5 py-3 text-sm text-white/45" aria-disabled>
+              <li className="mx-1.5 rounded-xl px-3.5 py-3 text-sm text-primary-text/45" aria-disabled>
                 {placeholder ?? '—'}
               </li>
             ) : (
@@ -398,7 +398,7 @@ export function Select({
           'flex w-full items-center justify-between gap-2',
           'border border-[var(--admin-glass-border)] bg-[var(--admin-glass-bg)]',
           'text-start text-sm text-primary-text',
-          'transition-colors hover:bg-white/[0.07]',
+          'transition-colors hover:bg-primary-text/[0.07]',
           'disabled:cursor-not-allowed disabled:opacity-60',
           sizeClasses[size],
           focusRingClasses,

@@ -1,6 +1,7 @@
 // src/components/admin/ui/DataTable.tsx
 import { type ReactNode } from 'react'
 import { cn } from '../../../lib/cn'
+import { AdminPagination, type AdminPaginationProps } from './AdminPagination'
 import { EmptyState } from './EmptyState'
 import { GlassCard } from './GlassCard'
 import { Skeleton } from './Skeleton'
@@ -23,6 +24,8 @@ interface DataTableProps<T> {
   emptyAction?: ReactNode
   toolbar?: ReactNode
   footer?: ReactNode
+  /** Standard pagination footer (preferred over a custom `footer`). */
+  pagination?: Omit<AdminPaginationProps, 'loading' | 'className'>
   className?: string
   /** Products Figma uses ~24px cell pad; list tables use denser default. */
   density?: 'default' | 'spacious'
@@ -34,13 +37,25 @@ interface DataTableProps<T> {
   onRowDoubleClick?: (row: T) => void
   /** Row id (via `getRowId`) that should render as selected/highlighted. */
   selectedRowId?: string | null
+  /** Minimum table width before it scrolls sideways (small screens). */
+  minWidth?: string
 }
 
 const densityPad = {
-  default: { header: 'px-6 py-4', cell: 'px-6 py-5' },
-  /* Products Management: header/body ~p-24 / first col px-32 */
-  spacious: { header: 'px-8 py-6', cell: 'px-8 py-6' },
+  default: { header: 'px-4 py-3.5', cell: 'px-4 py-4' },
+  spacious: { header: 'px-4 py-3.5', cell: 'px-4 py-5' },
 } as const
+
+/** Extra breathing room on the outer columns so content lines up with the card edge. */
+const EDGE_PAD = 'first:ps-5 last:pe-5 sm:first:ps-6 sm:last:pe-6'
+
+/** Header follows the column's own alignment (cn() does not resolve conflicting classes). */
+function columnAlign<T>(column: DataTableColumn<T>): string {
+  const classes = `${column.className ?? ''} ${column.headerClassName ?? ''}`.split(/\s+/)
+  if (classes.includes('text-end') || classes.includes('text-right')) return 'text-end'
+  if (classes.includes('text-center')) return 'text-center'
+  return 'text-start'
+}
 
 const INTERACTIVE_ROW_TARGET =
   'button, a, input, select, textarea, label, [role="button"], [role="menuitem"], [role="menu"], [role="listbox"], [role="option"]'
@@ -59,12 +74,14 @@ export function DataTable<T>({
   emptyAction,
   toolbar,
   footer,
+  pagination,
   className,
   density = 'default',
   'aria-label': ariaLabel,
   onRowClick,
   onRowDoubleClick,
   selectedRowId = null,
+  minWidth = '44rem',
 }: DataTableProps<T>) {
   const showEmpty = !loading && rows.length === 0
   const headerPad = densityPad[density].header
@@ -82,25 +99,28 @@ export function DataTable<T>({
       aria-busy={loading || undefined}
     >
       {toolbar && (
-        <div className="border-b border-border-subtle px-4 py-3 sm:px-4">
+        <div className="border-b border-border-subtle px-5 py-3 sm:px-6">
           {toolbar}
         </div>
       )}
 
-      <div className="overflow-x-auto">
+      <div className="admin-table-scroll overflow-x-auto overscroll-x-contain">
         <table
-          className="w-full min-w-0 border-collapse text-start text-sm"
+          className="w-full border-collapse text-start text-sm"
+          style={{ minWidth }}
           aria-label={ariaLabel}
         >
           <thead>
-            <tr className="border-b border-white/5">
+            <tr className="border-b border-primary-text/[0.06] bg-primary-text/[0.04]">
               {columns.map((column) => (
                 <th
                   key={column.id}
                   scope="col"
                   className={cn(
-                    'admin-label whitespace-nowrap text-start text-[8px] tracking-[0.1em]',
+                    'whitespace-nowrap text-xs font-medium text-primary-text/50',
+                    columnAlign(column),
                     headerPad,
+                    EDGE_PAD,
                     column.headerClassName,
                   )}
                 >
@@ -114,10 +134,10 @@ export function DataTable<T>({
               Array.from({ length: 5 }).map((_, rowIndex) => (
                 <tr
                   key={`skeleton-${rowIndex}`}
-                  className="border-b border-white/5"
+                  className="border-b border-primary-text/[0.05] last:border-b-0"
                 >
                   {columns.map((column) => (
-                    <td key={column.id} className={cellPad}>
+                    <td key={column.id} className={cn(cellPad, EDGE_PAD)}>
                       <Skeleton className="h-4 w-full max-w-[8rem]" />
                     </td>
                   ))}
@@ -149,9 +169,9 @@ export function DataTable<T>({
                     }
                     aria-selected={onRowClick || onRowDoubleClick ? isSelected : undefined}
                     className={cn(
-                      'border-b border-white/5 last:border-b-0 hover:bg-white/[0.03]',
+                      'border-b border-primary-text/[0.05] last:border-b-0 transition-colors even:bg-primary-text/[0.025] hover:bg-[var(--admin-nav-hover-bg)]',
                       rowInteractive && 'cursor-pointer',
-                      isSelected && 'bg-white/[0.06]',
+                      isSelected && 'bg-[var(--admin-nav-active-bg)]',
                     )}
                   >
                     {columns.map((column) => (
@@ -160,6 +180,7 @@ export function DataTable<T>({
                         className={cn(
                           'align-middle text-primary-text',
                           cellPad,
+                          EDGE_PAD,
                           column.className,
                         )}
                       >
@@ -182,9 +203,9 @@ export function DataTable<T>({
         />
       )}
 
-      {footer && !showEmpty && (
-        <div className="border-t border-white/5 bg-white/[0.02] px-4 py-4">
-          {footer}
+      {(footer || pagination) && !showEmpty && (
+        <div className="border-t border-primary-text/[0.05] px-5 py-4 sm:px-6">
+          {pagination ? <AdminPagination {...pagination} loading={loading} /> : footer}
         </div>
       )}
     </GlassCard>

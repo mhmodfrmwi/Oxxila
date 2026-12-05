@@ -7,7 +7,7 @@ import type {
   AdminShippingMethodRow,
   AdminShippingMethodType,
 } from '../../../types/adminShipping'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
@@ -41,7 +41,7 @@ function MethodToggle({
       onClick={onChange}
       className={cn(
         'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors',
-        checked ? 'bg-[#a394ff]' : 'bg-white/15',
+        checked ? 'bg-accent' : 'bg-primary-text/15',
         (disabled || updating) && 'cursor-not-allowed opacity-60',
         focusRingClasses,
       )}
@@ -49,7 +49,7 @@ function MethodToggle({
       {updating ? (
         <Loader2
           size={11}
-          className="absolute inset-0 m-auto animate-spin text-white/80"
+          className="absolute inset-0 m-auto animate-spin text-primary-text/80"
           aria-hidden
         />
       ) : (
@@ -82,15 +82,15 @@ function MethodCard({
       className={cn(
         'flex min-w-0 items-center justify-between gap-3 rounded-2xl border p-4',
         method.isEnabled
-          ? 'border-[#a394ff]/25 bg-[rgba(163,148,255,0.08)]'
-          : 'border-white/5 bg-white/5',
+          ? 'border-accent/25 bg-[rgba(163,148,255,0.08)]'
+          : 'border-primary-text/5 bg-card',
       )}
     >
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-white">
+        <p className="text-sm font-semibold text-primary-text">
           {t(`admin.shipping.method.types.${key}.label`)}
         </p>
-        <p className="mt-0.5 text-xs text-white/40">
+        <p className="mt-0.5 text-xs text-primary-text/40">
           {t(`admin.shipping.method.types.${key}.hint`)}
         </p>
       </div>
@@ -124,7 +124,7 @@ export function ShippingMethodPanel() {
         <h3 className="admin-card-title text-lg">
           {t('admin.shipping.method.title')}
         </h3>
-        <p className="mt-1 text-sm text-white/40">
+        <p className="mt-1 text-sm text-primary-text/40">
           {t('admin.shipping.method.subtitle')}
         </p>
       </div>
@@ -156,9 +156,9 @@ export function ShippingMethodPanel() {
           title={t('admin.shipping.method.loadErrorTitle')}
           description={error ?? undefined}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.shipping.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}

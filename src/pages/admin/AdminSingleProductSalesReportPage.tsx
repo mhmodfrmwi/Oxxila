@@ -12,7 +12,7 @@ import { ReportsFilterCard } from '../../components/admin/reports/ReportsFilterC
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { ADMIN_REPORTS_PATH } from '../../config/routes'
+import { ADMIN_REPORTS_PRODUCTS_PATH } from '../../config/routes'
 import { useAdminSingleProductSalesReport } from '../../hooks/useAdminSingleProductSalesReport'
 import { ApiError } from '../../lib/api'
 
@@ -44,7 +44,7 @@ export function AdminSingleProductSalesReportPage() {
   return (
     <>
       <Link
-        to={ADMIN_REPORTS_PATH}
+        to={ADMIN_REPORTS_PRODUCTS_PATH}
         className="mb-2 inline-flex items-center gap-2 text-sm text-accent hover:text-accent-soft"
       >
         <ArrowLeft size={16} aria-hidden />

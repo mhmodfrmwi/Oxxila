@@ -9,7 +9,7 @@ export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
       className={cn(
-        'animate-pulse rounded-[var(--admin-radius-sm)] bg-white/10',
+        'animate-pulse rounded-[var(--admin-radius-sm)] bg-primary-text/10',
         className,
       )}
       aria-hidden

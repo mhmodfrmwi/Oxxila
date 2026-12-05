@@ -102,7 +102,7 @@ export function ProductSalesKpiRow({
     >
       <GlassCard
         strong
-        className="relative overflow-hidden rounded-[var(--admin-radius-2xl)] border border-accent/20 bg-gradient-to-br from-accent/15 via-white/[0.04] to-transparent p-[var(--admin-card-pad-md)]"
+        className="relative overflow-hidden rounded-[var(--admin-radius-2xl)] border border-accent/20 bg-gradient-to-br from-accent/15 via-primary-text/[0.04] to-transparent p-[var(--admin-card-pad-md)]"
       >
         <p className="admin-label text-accent/80">{t('admin.reports.kpi.totalRevenue')}</p>
         <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight text-primary-text">

@@ -10,7 +10,7 @@ import {
   type AdminOrderStatus,
 } from '../../../types/adminOrders'
 import { orderStatusBadgeTone } from '../../../utils/adminOrdersFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
 import { StatusBadge } from '../ui/StatusBadge'
@@ -127,15 +127,15 @@ export function ChangeOrderStatusDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={!canSubmit}
@@ -148,7 +148,7 @@ export function ChangeOrderStatusDialog({
             {submitting
               ? t('admin.orders.changeStatus.confirming')
               : t('admin.orders.changeStatus.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
@@ -194,7 +194,7 @@ export function ChangeOrderStatusDialog({
               })),
             ]}
           />
-          <p className="mt-1 text-[8px] text-white/40">
+          <p className="mt-1 text-[0.6875rem] text-primary-text/40">
             {t('admin.orders.changeStatus.hint')}
           </p>
         </div>

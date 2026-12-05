@@ -11,7 +11,7 @@ import {
   orderStatusBadgeTone,
   paymentStatusBadgeTone,
 } from '../../../utils/adminOrdersFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 import { StatusBadge } from '../ui/StatusBadge'
 
@@ -102,15 +102,15 @@ export function RefundOrderDialog({
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !order}
@@ -123,39 +123,39 @@ export function RefundOrderDialog({
             {submitting
               ? t('admin.orders.refund.confirming')
               : t('admin.orders.refund.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
       {order ? (
         <div className="flex flex-col gap-4">
-          <dl className="grid gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:grid-cols-2">
+          <dl className="grid gap-3 rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3 sm:grid-cols-2">
             <div className="min-w-0">
-              <dt className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+              <dt className="text-[0.6875rem] font-bold text-primary-text/40">
                 {t('admin.orders.refund.orderNumber')}
               </dt>
-              <dd className="mt-1 truncate text-sm font-medium text-white">
+              <dd className="mt-1 truncate text-sm font-medium text-primary-text">
                 {order.orderNumber}
               </dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+              <dt className="text-[0.6875rem] font-bold text-primary-text/40">
                 {t('admin.orders.refund.orderTotal')}
               </dt>
-              <dd className="mt-1 text-sm font-medium text-[#a394ff]">
+              <dd className="mt-1 text-sm font-medium text-accent">
                 {totalLabel}
               </dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+              <dt className="text-[0.6875rem] font-bold text-primary-text/40">
                 {t('admin.orders.refund.paymentMethod')}
               </dt>
-              <dd className="mt-1 truncate text-sm text-white/80">
+              <dd className="mt-1 truncate text-sm text-primary-text/80">
                 {order.paymentSummary}
               </dd>
             </div>
             <div className="min-w-0">
-              <dt className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+              <dt className="text-[0.6875rem] font-bold text-primary-text/40">
                 {t('admin.orders.refund.paymentStatus')}
               </dt>
               <dd className="mt-1">
@@ -165,7 +165,7 @@ export function RefundOrderDialog({
               </dd>
             </div>
             <div className="min-w-0 sm:col-span-2">
-              <dt className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+              <dt className="text-[0.6875rem] font-bold text-primary-text/40">
                 {t('admin.orders.refund.currentStatus')}
               </dt>
               <dd className="mt-1">
@@ -183,14 +183,14 @@ export function RefundOrderDialog({
             {t('admin.orders.refund.warning', { amount: totalLabel })}
           </p>
 
-          <p className="text-sm leading-5 text-white/70">
+          <p className="text-sm leading-5 text-primary-text/70">
             {t('admin.orders.refund.confirmMessage')}
           </p>
 
           {error ? (
             <div className="space-y-2" role="alert">
               <p className="text-sm text-support-error">{error}</p>
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-primary-text/40">
                 {t('admin.orders.refund.retryHint')}
               </p>
             </div>

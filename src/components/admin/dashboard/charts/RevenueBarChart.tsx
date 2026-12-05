@@ -44,45 +44,90 @@ export function RevenueBarChart({
     )
   }
 
-  return (
-    <div
-      className={cn(
-        'flex h-64 items-end justify-between gap-1 overflow-x-auto px-1 sm:gap-1.5',
-        className,
-      )}
-      role="img"
-      aria-label={t('admin.dashboard.revenue.chartAria')}
-    >
-      {displayPoints.map((point, index) => {
-        const heightPercent = Math.max((point.revenue / maxRevenue) * 100, point.revenue > 0 ? 6 : 3)
-        const isPeak = index === peakIndex && point.revenue > 0
-        const label = `${point.date}: ${formatDashboardMoney(point.revenue, locale)}`
+  const formatDay = (raw: string) => {
+    const parsed = new Date(raw)
+    if (Number.isNaN(parsed.getTime())) return raw
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(parsed)
+  }
+  const compactMoney = (value: number) =>
+    new Intl.NumberFormat(locale, {
+      notation: 'compact',
+      maximumFractionDigits: value >= 1000 ? 1 : 0,
+    }).format(value)
 
-        return (
-          <div
-            key={`${point.date}-${index}`}
-            className="group relative flex h-full min-w-[0.4rem] flex-1 flex-col items-center justify-end"
-          >
-            <button
-              type="button"
-              tabIndex={0}
-              title={label}
-              aria-label={label}
-              className="flex h-full w-full max-w-4 flex-col items-center justify-end rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-            >
-              <span
-                className={cn(
-                  'w-full rounded-t-full transition-colors',
-                  isPeak
-                    ? 'bg-accent/45 shadow-[0_0_20px_0_var(--admin-glow)] ring-1 ring-accent/50'
-                    : 'bg-white/10 group-hover:bg-accent/30 group-focus-visible:bg-accent/30',
-                )}
-                style={{ height: `${heightPercent}%` }}
-              />
-            </button>
-          </div>
-        )
-      })}
+  const first = displayPoints[0]
+  const middle = displayPoints[Math.floor(displayPoints.length / 2)]
+  const last = displayPoints[displayPoints.length - 1]
+  const gridValues = [maxRevenue, maxRevenue / 2, 0]
+
+  return (
+    <div className={cn('flex flex-col gap-2', className)}>
+      <div className="relative h-64">
+        {/* Value gridlines (start edge labels) */}
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-between" aria-hidden>
+          {gridValues.map((value, index) => (
+            <div key={index} className="flex items-center gap-2">
+              <span className="w-9 shrink-0 text-end text-[0.6875rem] tabular-nums text-secondary-text/80">
+                {compactMoney(value)}
+              </span>
+              <span className="h-px flex-1 border-t border-dashed border-primary-text/10" />
+            </div>
+          ))}
+        </div>
+
+        <div
+          className="absolute inset-y-1.5 end-0 start-11 flex items-end justify-between gap-1 sm:gap-1.5"
+          role="img"
+          aria-label={t('admin.dashboard.revenue.chartAria')}
+        >
+          {displayPoints.map((point, index) => {
+            const heightPercent = point.revenue > 0 ? Math.max((point.revenue / maxRevenue) * 100, 6) : 0
+            const isPeak = index === peakIndex && point.revenue > 0
+            const label = `${formatDay(point.date)}: ${formatDashboardMoney(point.revenue, locale)}`
+
+            return (
+              <div
+                key={`${point.date}-${index}`}
+                className="group relative flex h-full min-w-[0.4rem] flex-1 flex-col items-center justify-end"
+              >
+                {isPeak ? (
+                  <span
+                    className="absolute z-10 -translate-y-full whitespace-nowrap rounded-md bg-accent px-1.5 py-0.5 text-[0.6875rem] font-semibold text-on-emphasis tabular-nums"
+                    style={{ bottom: `calc(${heightPercent}% + 6px)` }}
+                    aria-hidden
+                  >
+                    {compactMoney(point.revenue)}
+                  </span>
+                ) : null}
+                <button
+                  type="button"
+                  title={label}
+                  aria-label={label}
+                  className="relative flex h-full w-full max-w-4 flex-col items-center justify-end overflow-hidden rounded-full bg-primary-text/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                >
+                  <span
+                    className={cn(
+                      'w-full rounded-full transition-colors',
+                      isPeak
+                        ? 'bg-accent shadow-[0_0_20px_0_var(--admin-glow)]'
+                        : 'bg-accent/35 group-hover:bg-accent/60 group-focus-visible:bg-accent/60',
+                    )}
+                    style={{ height: `${heightPercent}%` }}
+                  />
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+
+      {first && last ? (
+        <div className="flex justify-between ps-11 text-[0.6875rem] text-secondary-text tabular-nums" aria-hidden>
+          <span>{formatDay(first.date)}</span>
+          {middle && middle !== first && middle !== last ? <span>{formatDay(middle.date)}</span> : null}
+          <span>{formatDay(last.date)}</span>
+        </div>
+      ) : null}
     </div>
   )
 }

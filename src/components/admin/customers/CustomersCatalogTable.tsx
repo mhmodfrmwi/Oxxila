@@ -51,7 +51,7 @@ function ActiveSwitch({
       disabled={disabled}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors',
-        checked ? 'border-accent/40 bg-accent' : 'border-white/15 bg-white/15',
+        checked ? 'border-accent/40 bg-accent' : 'border-primary-text/15 bg-primary-text/15',
         'disabled:pointer-events-none disabled:opacity-50',
         focusRingClasses,
       )}
@@ -93,17 +93,17 @@ function CustomerNameCell({
         />
       ) : (
         <span
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-[8.8px] font-bold text-[#a394ff]"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-[0.6875rem] font-bold text-accent"
           aria-hidden
         >
           {initials}
         </span>
       )}
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold leading-5 text-white" title={name}>
+        <p className="truncate text-sm font-semibold leading-5 text-primary-text" title={name}>
           {name}
         </p>
-        <p className="truncate text-[8px] leading-3 text-white/40" title={email}>
+        <p className="truncate text-[0.6875rem] leading-3 text-primary-text/40" title={email}>
           {email}
         </p>
       </div>
@@ -152,7 +152,7 @@ export function CustomersCatalogTable({
         id: 'orders',
         header: t('admin.customers.columns.orders'),
         cell: (row) => (
-          <span className="text-sm text-white/70">
+          <span className="text-sm text-primary-text/70">
             {row.ordersCount == null
               ? unavailable
               : String(row.ordersCount)}
@@ -163,7 +163,7 @@ export function CustomersCatalogTable({
         id: 'totalPaid',
         header: t('admin.customers.columns.ltv'),
         cell: (row) => (
-          <span className="text-sm font-medium text-white">
+          <span className="text-sm font-medium text-primary-text">
             {row.totalSpend == null
               ? unavailable
               : formatCustomerMoney(row.totalSpend, locale)}
@@ -175,11 +175,11 @@ export function CustomersCatalogTable({
         header: t('admin.customers.columns.lastVisit'),
         cell: (row) =>
           row.lastOrderAt ? (
-            <time dateTime={row.lastOrderAt} className="text-sm text-white/60">
+            <time dateTime={row.lastOrderAt} className="text-sm text-primary-text/60">
               {formatCustomerDate(row.lastOrderAt, locale)}
             </time>
           ) : (
-            <span className="text-sm text-white/40">{unavailable}</span>
+            <span className="text-sm text-primary-text/40">{unavailable}</span>
           ),
       },
       {
@@ -219,8 +219,8 @@ export function CustomersCatalogTable({
               type="button"
               onClick={() => onEditCustomer?.(row)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.customers.editAria', { name: row.name })}
@@ -231,8 +231,8 @@ export function CustomersCatalogTable({
               type="button"
               onClick={() => onChangePassword?.(row)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.customers.passwordAria', { name: row.name })}
@@ -244,7 +244,7 @@ export function CustomersCatalogTable({
               onClick={() => onDeleteCustomer?.(row)}
               disabled={deletingCustomerId === row.id}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                 'transition-colors hover:bg-support-error/10 hover:text-support-error',
                 'disabled:pointer-events-none disabled:opacity-40',
                 focusRingClasses,
@@ -258,8 +258,8 @@ export function CustomersCatalogTable({
               onClick={() => onOpenCustomer?.(row.id)}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-full',
-                'border border-white/10 bg-white/5 text-white/70',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'border border-primary-text/10 bg-card text-primary-text/70',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.customers.actionAria', { name: row.name })}
@@ -285,9 +285,6 @@ export function CustomersCatalogTable({
     ],
   )
 
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
-
   return (
     <DataTable
       columns={columns}
@@ -299,51 +296,15 @@ export function CustomersCatalogTable({
       emptyAction={emptyAction}
       aria-label={t('admin.customers.tableAria')}
       className="rounded-[1.6rem]"
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.customers.showing', {
-              showing: showingCount,
-              total: totalCount,
-            })}
-          </p>
-          <div
-            className="flex items-center gap-2"
-            role="group"
-            aria-label={t('admin.customers.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white/80',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.customers.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'transition-opacity hover:opacity-95',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.customers.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.customers.showing', {
+          showing: showingCount,
+          total: totalCount,
+        }),
+      }}
     />
   )
 }

@@ -238,6 +238,7 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
     discountAmount: Number(order.discountAmount) || 0,
     storeCreditApplied: Number(order.storeCreditApplied) || 0,
     couponCode: order.couponCode?.trim() || null,
+    couponSource: order.couponSource ?? null,
     shippingAddress: address
       ? {
           countryName: address.countryName ?? '',

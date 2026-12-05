@@ -133,6 +133,7 @@ export interface ApiAdminOrder {
   storeCreditApplied?: number
   totalPrice: number
   couponCode?: string | null
+  couponSource?: 'admin' | 'referral' | 'reward' | null
   paymentMethod?: 'cod' | 'card'
   paymentProvider?: 'stripe' | 'paymob' | null
   paymentStatus: AdminPaymentStatus
@@ -186,6 +187,7 @@ export interface AdminOrderDetail {
   discountAmount: number
   storeCreditApplied: number
   couponCode: string | null
+  couponSource: 'admin' | 'referral' | 'reward' | null
   /** Full shipping address for invoice / packing slip. */
   shippingAddress: ApiAdminOrderShippingAddress | null
   /** Carrier committed on the shipment (null when unassigned). */

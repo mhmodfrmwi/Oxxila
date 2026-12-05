@@ -21,7 +21,7 @@ interface ProductsCatalogToolbarProps {
 const glassControlClass = cn(
   'admin-glass inline-flex h-[43.2px] shrink-0 items-center gap-2 rounded-2xl px-[20px]',
   'text-sm font-medium text-primary-text',
-  'transition-colors hover:bg-white/[0.08]',
+  'transition-colors hover:bg-primary-text/[0.08]',
   'disabled:pointer-events-none disabled:opacity-50',
   focusRingClasses,
 )
@@ -45,7 +45,7 @@ export function ProductsCatalogToolbar({
           <span className="sr-only">{t('admin.products.searchLabel')}</span>
           <Search
             size={19}
-            className="pointer-events-none absolute start-5 top-1/2 -translate-y-1/2 text-secondary-text"
+            className="pointer-events-none absolute z-10 start-5 top-1/2 -translate-y-1/2 text-secondary-text"
             aria-hidden
           />
           <input

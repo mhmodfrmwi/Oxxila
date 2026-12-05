@@ -14,13 +14,14 @@ interface DialogProps {
   children: ReactNode
   footer?: ReactNode
   className?: string
-  size?: 'sm' | 'md' | 'lg'
+  size?: 'sm' | 'md' | 'lg' | 'xl'
 }
 
 const sizeClasses = {
   sm: 'max-w-md',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
 } as const
 
 const FOCUSABLE_SELECTOR = [
@@ -148,7 +149,7 @@ export function Dialog({
             ref={panelRef}
             tabIndex={-1}
             className={cn(
-              'admin-glass-strong relative z-10 flex w-full flex-col overflow-hidden rounded-[var(--admin-radius-xl)] shadow-2xl outline-none',
+              'admin-glass-strong relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[var(--admin-radius-xl)] shadow-2xl outline-none',
               sizeClasses[size],
               className,
             )}
@@ -172,7 +173,7 @@ export function Dialog({
                 type="button"
                 onClick={onClose}
                 className={cn(
-                  'shrink-0 rounded-[var(--admin-radius-sm)] p-2 text-secondary-text hover:bg-white/5 hover:text-primary-text',
+                  'shrink-0 rounded-[var(--admin-radius-sm)] p-2 text-secondary-text hover:bg-card hover:text-primary-text',
                   focusRingClasses,
                 )}
                 aria-label={t('actions.cancel')}

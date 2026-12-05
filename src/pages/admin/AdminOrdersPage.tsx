@@ -1,6 +1,6 @@
 // src/pages/admin/AdminOrdersPage.tsx
 import { Plus } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { B2BOrderDrawer } from '../../components/admin/orders/B2BOrderDrawer'
@@ -11,12 +11,14 @@ import { OrdersCatalogTable } from '../../components/admin/orders/OrdersCatalogT
 import { OrdersListToolbar } from '../../components/admin/orders/OrdersListToolbar'
 import { OrdersStatusTabs } from '../../components/admin/orders/OrdersStatusTabs'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminOrders } from '../../hooks/useAdminOrders'
+import { useAdminPendingReturns } from '../../hooks/useAdminPendingReturns'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
 import { cn } from '../../lib/cn'
 import type { AdminOrderRow } from '../../types/adminOrders'
+import { mapApiReturnToRow } from '../../utils/adminReturnsFormat'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * Orders Management — list + details drawer, status update, Assign Carrier, B2B create, cancel.
@@ -24,6 +26,17 @@ import type { AdminOrderRow } from '../../types/adminOrders'
 export function AdminOrdersPage() {
   const { t } = useTranslation()
   const list = useAdminOrders()
+  // One request for every pending return (max page size) → chip on matching rows.
+  const pendingReturns = useAdminPendingReturns(100)
+  const pendingReturnOrderIds = useMemo(
+    () =>
+      new Set(
+        pendingReturns.items
+          .map((entry) => mapApiReturnToRow(entry).orderId)
+          .filter((id): id is string => Boolean(id)),
+      ),
+    [pendingReturns.items],
+  )
   const [drawerOrderId, setDrawerOrderId] = useState<string | null>(null)
   const [b2bDrawerOpen, setB2bDrawerOpen] = useState(false)
   const [cancelTarget, setCancelTarget] = useState<AdminOrderRow | null>(null)
@@ -106,12 +119,7 @@ export function AdminOrdersPage() {
             <button
               type="button"
               onClick={openB2bDrawer}
-              className={cn(
-                'inline-flex shrink-0 items-center gap-2 rounded-2xl',
-                'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-2.5',
-                'text-sm font-bold text-white transition-opacity hover:opacity-90',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }), 'shrink-0')}
             >
               <Plus size={14} aria-hidden />
               {t('admin.orders.addOrder')}
@@ -132,9 +140,9 @@ export function AdminOrdersPage() {
           title={t('admin.orders.loadErrorTitle')}
           description={list.error ?? t('admin.orders.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={list.reload}>
+            <AdminButton type="button" variant="secondary" onClick={list.reload}>
               {t('admin.orders.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -150,14 +158,15 @@ export function AdminOrdersPage() {
 
           <OrdersCatalogTable
             orders={list.orders}
+            pendingReturnOrderIds={pendingReturnOrderIds}
             loading={list.loading}
             emptyTitle={emptyTitle}
             emptyDescription={emptyDescription}
             emptyAction={
               list.hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={list.clearFilters}>
+                <AdminButton type="button" variant="secondary" onClick={list.clearFilters}>
                   {t('admin.orders.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
             showingCount={showingCount}

@@ -9,9 +9,8 @@ import {
   AdminMenuItem,
   AdminMenuLinkItem,
   AdminMenuTrigger,
-  adminMenuPanelAnchorClass,
-  useAdminMenuDismiss,
 } from '../ui/adminMenu'
+import { adminMenuPanelAnchorClass, useAdminMenuDismiss } from '../ui/adminMenuStyles'
 
 interface OrderRowActionsMenuProps {
   order: AdminOrderRow

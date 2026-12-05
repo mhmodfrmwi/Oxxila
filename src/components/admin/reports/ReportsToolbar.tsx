@@ -35,9 +35,9 @@ export function ReportsToolbar({
   const { t } = useTranslation()
 
   const fieldClass = cn(
-    'rounded-xl border border-white/10 bg-white/5 text-sm text-primary-text',
-    'placeholder:text-white/50',
-    'transition-colors hover:bg-white/[0.07]',
+    'rounded-xl border border-primary-text/10 bg-card text-sm text-primary-text',
+    'placeholder:text-primary-text/50',
+    'transition-colors hover:bg-primary-text/[0.07]',
     focusRingClasses,
     disabled && 'cursor-not-allowed opacity-60',
   )
@@ -57,8 +57,8 @@ export function ReportsToolbar({
                 'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
                 focusRingClasses,
                 active
-                  ? 'bg-accent text-white shadow-[0_0_0_1px_rgb(163_148_255_/_0.35)]'
-                  : 'border border-white/10 bg-white/5 text-secondary-text hover:bg-white/[0.07] hover:text-primary-text',
+                  ? 'bg-accent text-on-emphasis shadow-[0_0_0_1px_rgb(163_148_255_/_0.35)]'
+                  : 'border border-primary-text/10 bg-card text-secondary-text hover:bg-primary-text/[0.07] hover:text-primary-text',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
@@ -74,7 +74,7 @@ export function ReportsToolbar({
             <span className="sr-only">{t('admin.reports.searchLabel')}</span>
             <Search
               size={18}
-              className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-white/45"
+              className="pointer-events-none absolute z-10 start-3.5 top-1/2 -translate-y-1/2 text-primary-text/45"
               aria-hidden
             />
             <input

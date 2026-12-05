@@ -1,5 +1,5 @@
 // src/components/admin/dashboard/DashboardTopProductsCard.tsx
-import { Link } from 'react-router-dom'
+import { Package } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ADMIN_PRODUCTS_PATH } from '../../../config/routes'
 import type { DashboardTopProduct } from '../../../types/adminDashboard'
@@ -11,6 +11,7 @@ import { resolveProductImageUrl } from '../../../utils/productImage'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
+import { DashboardCardHeader } from './DashboardCardHeader'
 
 interface DashboardTopProductsCardProps {
   products: readonly DashboardTopProduct[]
@@ -23,23 +24,18 @@ export function DashboardTopProductsCard({
 }: DashboardTopProductsCardProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
+  const maxUnits = Math.max(...products.map((product) => product.unitsSold), 1)
 
   return (
     <GlassCard
       strong
-      className="flex min-w-0 flex-1 flex-col gap-6 rounded-[var(--admin-radius-2xl)]"
+      className="flex min-w-0 flex-1 flex-col gap-5 rounded-[var(--admin-radius-2xl)]"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[14.4px] leading-7 font-bold text-white">
-          {t('admin.dashboard.topProducts.title')}
-        </h2>
-        <Link
-          to={ADMIN_PRODUCTS_PATH}
-          className="text-xs text-accent hover:text-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-        >
-          {t('admin.dashboard.viewAll')}
-        </Link>
-      </div>
+      <DashboardCardHeader
+        icon={Package}
+        title={t('admin.dashboard.topProducts.title')}
+        link={{ to: ADMIN_PRODUCTS_PATH, label: t('admin.dashboard.viewAll') }}
+      />
 
       {loading ? (
         <div className="space-y-4">
@@ -56,14 +52,19 @@ export function DashboardTopProductsCard({
         </div>
       ) : products.length === 0 ? (
         <EmptyState
+          compact
+          icon={<Package size={16} />}
           title={t('admin.dashboard.topProducts.emptyTitle')}
           description={t('admin.dashboard.topProducts.emptyDescription')}
         />
       ) : (
-        <ul className="space-y-4">
-          {products.map((product) => (
-            <li key={product.id} className="flex items-center gap-4">
-              <div className="admin-glass flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-[7.2px]">
+        <ol className="space-y-3.5">
+          {products.map((product, index) => (
+            <li key={product.id} className="flex items-center gap-3">
+              <span className="w-4 shrink-0 text-center text-xs font-semibold tabular-nums text-secondary-text">
+                {index + 1}
+              </span>
+              <div className="admin-glass flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl p-1">
                 <img
                   src={resolveProductImageUrl(product.image)}
                   alt=""
@@ -75,19 +76,27 @@ export function DashboardTopProductsCard({
                 <p className="truncate text-sm font-semibold text-primary-text">
                   {product.name}
                 </p>
-                <p className="text-xs text-secondary-text">
-                  {t('admin.dashboard.topProducts.unitsSold', {
-                    count: product.unitsSold,
-                    formatted: formatDashboardNumber(product.unitsSold, locale),
-                  })}
-                </p>
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-text/8">
+                    <span
+                      className="block h-full rounded-full bg-accent"
+                      style={{ width: `${Math.max((product.unitsSold / maxUnits) * 100, 4)}%` }}
+                    />
+                  </span>
+                  <span className="shrink-0 text-[0.68rem] text-secondary-text tabular-nums">
+                    {t('admin.dashboard.topProducts.unitsSold', {
+                      count: product.unitsSold,
+                      formatted: formatDashboardNumber(product.unitsSold, locale),
+                    })}
+                  </span>
+                </div>
               </div>
-              <p className="shrink-0 text-base font-bold tabular-nums text-accent">
+              <p className="shrink-0 text-sm font-bold tabular-nums text-primary-text">
                 {formatDashboardMoney(product.price, locale)}
               </p>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
     </GlassCard>
   )

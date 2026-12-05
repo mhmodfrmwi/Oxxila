@@ -75,13 +75,13 @@ function CategoryThumbnail({
         <img
           src={src!}
           alt=""
-          className="size-10 shrink-0 rounded-lg border border-white/10 object-cover"
+          className="size-10 shrink-0 rounded-lg border border-primary-text/10 object-cover"
           onError={() => setFailed(true)}
         />
       ) : (
         <span
           className={cn(
-            'inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/30',
+            'inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary-text/10 bg-card text-primary-text/30',
             indented && 'size-8',
           )}
           aria-hidden
@@ -101,7 +101,7 @@ function CategoryThumbnail({
 
 function CreatedByCell({ name }: { name: string | null }) {
   return (
-    <span className="text-sm text-white/70" title={name ?? undefined}>
+    <span className="text-sm text-primary-text/70" title={name ?? undefined}>
       {name ?? '—'}
     </span>
   )
@@ -125,7 +125,7 @@ function ActiveSwitch({
       disabled={disabled}
       className={cn(
         'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors',
-        checked ? 'border-accent/40 bg-accent' : 'border-white/15 bg-white/15',
+        checked ? 'border-accent/40 bg-accent' : 'border-primary-text/15 bg-primary-text/15',
         'disabled:pointer-events-none disabled:opacity-50',
         focusRingClasses,
       )}
@@ -148,23 +148,23 @@ function ActiveSwitch({
 
 function TreeRowSkeleton({ indented = false }: { indented?: boolean }) {
   return (
-    <tr className="border-b border-white/5">
-      <td className="px-6 py-4">
+    <tr className="border-b border-border-subtle">
+      <td className="px-4 py-3.5 first:ps-6 last:pe-6">
         <div className={cn('flex items-center gap-4', indented && 'ps-8')}>
           <Skeleton className={cn('shrink-0 rounded-lg', indented ? 'size-8' : 'size-10')} />
           <Skeleton className="h-4 w-32" />
         </div>
       </td>
-      <td className="px-6 py-4">
+      <td className="px-4 py-3.5 first:ps-6 last:pe-6">
         <Skeleton className="h-3 w-24" />
       </td>
-      <td className="px-6 py-4">
+      <td className="px-4 py-3.5 first:ps-6 last:pe-6">
         <Skeleton className="h-3 w-20" />
       </td>
-      <td className="px-6 py-4">
+      <td className="px-4 py-3.5 first:ps-6 last:pe-6">
         <Skeleton className="h-5 w-20" />
       </td>
-      <td className="px-6 py-4 text-end">
+      <td className="px-4 py-3.5 first:ps-6 last:pe-6 text-end">
         <Skeleton className="ms-auto h-8 w-24" />
       </td>
     </tr>
@@ -221,8 +221,8 @@ export function CategoriesTreeTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.02]">
-      <div className="border-b border-white/10 px-6 py-4">
+    <div className="overflow-hidden rounded-[2rem] border border-primary-text/10 bg-primary-text/[0.02]">
+      <div className="border-b border-border-subtle px-6 py-3">
         <p className="text-xs text-secondary-text">
           {t('admin.categories.tree.showing', {
             showing: formatDashboardNumber(categories.length, locale),
@@ -231,26 +231,26 @@ export function CategoriesTreeTable({
         </p>
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="admin-table-scroll overflow-x-auto overscroll-x-contain">
         <table
           className="w-full min-w-[56rem] border-collapse text-start"
           aria-label={t('admin.categories.tree.tableAria')}
         >
           <thead>
-            <tr className="border-b border-white/10 text-xs uppercase tracking-wide text-secondary-text">
-              <th className="px-6 py-4 text-start font-semibold">
+            <tr className="border-b border-border-subtle bg-primary-text/[0.025] text-[0.7rem] text-secondary-text">
+              <th className="whitespace-nowrap px-4 py-3 first:ps-6 last:pe-6 text-start font-semibold">
                 {t('admin.categories.columns.name')}
               </th>
-              <th className="px-6 py-4 text-start font-semibold">
+              <th className="whitespace-nowrap px-4 py-3 first:ps-6 last:pe-6 text-start font-semibold">
                 {t('admin.categories.columns.slug')}
               </th>
-              <th className="px-6 py-4 text-start font-semibold">
+              <th className="whitespace-nowrap px-4 py-3 first:ps-6 last:pe-6 text-start font-semibold">
                 {t('admin.categories.columns.createdBy')}
               </th>
-              <th className="px-6 py-4 text-start font-semibold">
+              <th className="whitespace-nowrap px-4 py-3 first:ps-6 last:pe-6 text-start font-semibold">
                 {t('admin.categories.columns.status')}
               </th>
-              <th className="px-6 py-4 text-end font-semibold">
+              <th className="whitespace-nowrap px-4 py-3 first:ps-6 last:pe-6 text-end font-semibold">
                 {t('admin.categories.columns.actions')}
               </th>
             </tr>
@@ -270,8 +270,8 @@ export function CategoriesTreeTable({
 
               return (
                 <Fragment key={category.id}>
-                  <tr className="border-b border-white/5 bg-white/[0.01]">
-                    <td className="px-6 py-4">
+                  <tr className="border-b border-border-subtle bg-primary-text/[0.01]">
+                    <td className="px-4 py-3.5 first:ps-6 last:pe-6">
                       <CategoryThumbnail
                         src={category.image}
                         name={category.name}
@@ -281,8 +281,8 @@ export function CategoriesTreeTable({
                               type="button"
                               onClick={() => toggleExpanded(category.id)}
                               className={cn(
-                                'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-white/45',
-                                'transition-colors hover:bg-white/10 hover:text-white',
+                                'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-primary-text/45',
+                                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                                 focusRingClasses,
                               )}
                               aria-expanded={isExpanded}
@@ -323,15 +323,15 @@ export function CategoriesTreeTable({
                         }
                       />
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3.5 first:ps-6 last:pe-6">
                       <span className="font-mono text-xs text-secondary-text">
                         {category.slug}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3.5 first:ps-6 last:pe-6">
                       <CreatedByCell name={category.createdByName} />
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-3.5 first:ps-6 last:pe-6">
                       <div className="flex items-center gap-2">
                         {canUpdate ? (
                           <ActiveSwitch
@@ -362,14 +362,14 @@ export function CategoriesTreeTable({
                         </StatusBadge>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-end">
+                    <td className="px-4 py-3.5 first:ps-6 last:pe-6 text-end">
                       <div className="inline-flex items-center justify-end gap-1">
                         {canCreate ? (
                           <button
                             type="button"
                             onClick={() => handleAddSubcategory(category)}
                             className={cn(
-                              'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                              'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                               'transition-colors hover:bg-accent/10 hover:text-accent',
                               focusRingClasses,
                             )}
@@ -387,8 +387,8 @@ export function CategoriesTreeTable({
                             type="button"
                             onClick={() => onEditCategory?.(category)}
                             className={cn(
-                              'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                              'transition-colors hover:bg-white/10 hover:text-white',
+                              'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                              'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                               focusRingClasses,
                             )}
                             aria-label={t('admin.categories.editAria', {
@@ -404,7 +404,7 @@ export function CategoriesTreeTable({
                             onClick={() => onDeleteCategory?.(category)}
                             disabled={deletingCategoryId === category.id}
                             className={cn(
-                              'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                              'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                               'transition-colors hover:bg-support-error/10 hover:text-support-error',
                               'disabled:pointer-events-none disabled:opacity-40',
                               focusRingClasses,
@@ -424,7 +424,7 @@ export function CategoriesTreeTable({
                     ? category.subcategories.map((subcategory) => (
                         <tr
                           key={`${category.id}-${subcategory.id}`}
-                          className="border-b border-white/5"
+                          className="border-b border-border-subtle"
                         >
                           <td className="px-6 py-3">
                             <CategoryThumbnail
@@ -492,8 +492,8 @@ export function CategoriesTreeTable({
                                     onEditSubcategory?.(category, subcategory)
                                   }
                                   className={cn(
-                                    'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                                    'transition-colors hover:bg-white/10 hover:text-white',
+                                    'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                                    'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                                     focusRingClasses,
                                   )}
                                   aria-label={t(
@@ -517,7 +517,7 @@ export function CategoriesTreeTable({
                                     deletingSubcategoryId === subcategory.id
                                   }
                                   className={cn(
-                                    'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                                    'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                                     'transition-colors hover:bg-support-error/10 hover:text-support-error',
                                     'disabled:pointer-events-none disabled:opacity-40',
                                     focusRingClasses,

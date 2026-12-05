@@ -9,7 +9,7 @@ import { useAdminUrlOpen } from '../../../hooks/useAdminUrlOpen'
 import { cn } from '../../../lib/cn'
 import { ApiError } from '../../../lib/api'
 import type { AdminBannerRow } from '../../../types/adminBanners'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { DataTable, type DataTableColumn } from '../ui/DataTable'
 import { Dialog } from '../ui/Dialog'
@@ -23,15 +23,15 @@ function BannerThumbnail({ image, title }: { image: string; title: string }) {
         <img
           src={image}
           alt=""
-          className="size-10 shrink-0 rounded-lg border border-white/10 object-cover"
+          className="size-10 shrink-0 rounded-lg border border-primary-text/10 object-cover"
         />
       ) : (
         <span
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[8px] font-bold text-[#a394ff]"
+          className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-primary-text/10 bg-card text-[0.6875rem] font-bold text-accent"
           aria-hidden
         />
       )}
-      <span className="truncate text-sm font-bold text-white" title={title}>
+      <span className="truncate text-sm font-bold text-primary-text" title={title}>
         {title || '—'}
       </span>
     </div>
@@ -152,7 +152,7 @@ export function BannersManagerCard() {
         id: 'linkType',
         header: t('admin.settings.banners.columns.link'),
         cell: (row) => (
-          <span className="text-sm text-white/60">
+          <span className="text-sm text-primary-text/60">
             {row.linkType === 'url' && row.externalUrl
               ? row.externalUrl
               : t(`admin.settings.banners.linkTypes.${row.linkType}`)}
@@ -174,7 +174,7 @@ export function BannersManagerCard() {
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
               focusRingClasses,
-              row.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+              row.isActive ? 'bg-accent' : 'bg-primary-text/15',
               togglingId === row.id && 'cursor-not-allowed opacity-60',
             )}
             aria-label={t('admin.settings.banners.toggleAria', {
@@ -202,8 +202,8 @@ export function BannersManagerCard() {
               type="button"
               onClick={() => openEdit(row)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.settings.banners.editAria', {
@@ -216,7 +216,7 @@ export function BannersManagerCard() {
               type="button"
               onClick={() => setDeleteTarget(row)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                 'transition-colors hover:bg-support-error/10 hover:text-support-error',
                 focusRingClasses,
               )}
@@ -243,9 +243,9 @@ export function BannersManagerCard() {
         description={error ?? t('admin.settings.loadErrorTitle')}
         className="rounded-[2rem]"
         action={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
       />
     )
@@ -270,22 +270,22 @@ export function BannersManagerCard() {
         emptyTitle={t('admin.settings.banners.emptyTitle')}
         emptyDescription={t('admin.settings.banners.emptyDescription')}
         emptyAction={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
         aria-label={t('admin.settings.banners.aria')}
         className="rounded-[2rem]"
         toolbar={
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <h3 className="font-[family-name:var(--admin-font-display)] text-xl font-normal text-white">
+            <h3 className="font-[family-name:var(--admin-font-display)] text-xl font-normal text-primary-text">
               {t('admin.settings.banners.title')}
             </h3>
             <button
               type="button"
               onClick={openCreate}
               className={cn(
-                'inline-flex items-center gap-2 text-sm font-semibold text-[#a394ff]',
+                'inline-flex items-center gap-2 text-sm font-semibold text-accent',
                 'transition-opacity hover:opacity-80',
                 focusRingClasses,
               )}
@@ -323,15 +323,15 @@ export function BannersManagerCard() {
         size="sm"
         footer={
           <div className="flex justify-end gap-2">
-            <Button
+            <AdminButton
               type="button"
               variant="ghost"
               disabled={deleting}
               onClick={() => setDeleteTarget(null)}
             >
               {t('admin.settings.banners.cancel')}
-            </Button>
-            <Button
+            </AdminButton>
+            <AdminButton
               type="button"
               variant="outline"
               disabled={deleting}
@@ -341,7 +341,7 @@ export function BannersManagerCard() {
                 <Loader2 size={13} className="animate-spin" aria-hidden />
               ) : null}
               {t('admin.settings.banners.confirmDelete')}
-            </Button>
+            </AdminButton>
           </div>
         }
       >
@@ -353,7 +353,7 @@ export function BannersManagerCard() {
             {deleteError}
           </p>
         ) : (
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-primary-text/60">
             {t('admin.settings.banners.deleteWarning')}
           </p>
         )}

@@ -1,6 +1,7 @@
 // src/components/admin/dashboard/DashboardKpiGrid.tsx
+import { DollarSign, MousePointerClick, ShoppingCart, ShoppingBag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { DashboardKpis } from '../../../types/adminDashboard'
+import type { DashboardKpis, DashboardRevenuePoint } from '../../../types/adminDashboard'
 import {
   formatDashboardMoney,
   formatDashboardNumber,
@@ -11,23 +12,26 @@ import {
 } from '../../../utils/adminDashboardFormat'
 import { Skeleton } from '../ui/Skeleton'
 import { StatCard } from '../ui/StatCard'
+import { Sparkline } from './charts/Sparkline'
 
 interface DashboardKpiGridProps {
   kpis: DashboardKpis | null
   loading?: boolean
+  /** Revenue series for the period — drives the revenue / orders sparklines. */
+  series?: readonly DashboardRevenuePoint[]
 }
 
-export function DashboardKpiGrid({ kpis, loading = false }: DashboardKpiGridProps) {
+export function DashboardKpiGrid({ kpis, loading = false, series = [] }: DashboardKpiGridProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
 
   if (loading || !kpis) {
     return (
-      <div className="flex w-full flex-col gap-6 sm:flex-row sm:flex-wrap xl:flex-nowrap">
+      <div className="grid w-full grid-cols-2 gap-3 sm:gap-[var(--admin-content-gap-tight)] xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <div
             key={index}
-            className="admin-glass flex min-h-[var(--admin-kpi-min-height)] min-w-0 flex-1 flex-col gap-3 rounded-[var(--admin-radius-lg)] p-[var(--admin-card-pad-md)] sm:basis-[calc(50%-0.6rem)] xl:basis-0"
+            className="admin-glass flex min-h-[var(--admin-kpi-min-height)] min-w-0 flex-1 flex-col gap-3 rounded-[var(--admin-radius-lg)] p-[var(--admin-card-pad-md)]"
             aria-hidden
           >
             <Skeleton className="h-3 w-24" />
@@ -41,32 +45,42 @@ export function DashboardKpiGrid({ kpis, loading = false }: DashboardKpiGridProp
 
   return (
     <section
-      className="flex w-full flex-col gap-6 sm:flex-row sm:flex-wrap xl:flex-nowrap"
+      className="grid w-full grid-cols-2 gap-3 sm:gap-[var(--admin-content-gap-tight)] xl:grid-cols-4"
       aria-label={t('admin.dashboard.kpis.ariaLabel')}
     >
       <StatCard
-        className="min-w-0 flex-1 sm:basis-[calc(50%-0.6rem)] xl:basis-0"
+        className="min-w-0 flex-1"
+        icon={<DollarSign size={15} />}
+        sparkline={<Sparkline values={series.map((p) => p.revenue)} />}
         label={t('admin.dashboard.kpis.totalRevenue')}
         value={formatDashboardMoney(kpis.totalRevenue.value, locale)}
         trend={formatTrendLabel(kpis.totalRevenue.trend, locale)}
         trendTone={trendTone(kpis.totalRevenue.trend)}
       />
       <StatCard
-        className="min-w-0 flex-1 sm:basis-[calc(50%-0.6rem)] xl:basis-0"
+        className="min-w-0 flex-1"
+        icon={<ShoppingBag size={15} />}
+        sparkline={<Sparkline values={series.map((p) => p.orders)} />}
         label={t('admin.dashboard.kpis.orders')}
         value={formatDashboardNumber(kpis.orders.value, locale)}
         trend={formatTrendLabel(kpis.orders.trend, locale)}
         trendTone={trendTone(kpis.orders.trend)}
       />
       <StatCard
-        className="min-w-0 flex-1 sm:basis-[calc(50%-0.6rem)] xl:basis-0"
+        className="min-w-0 flex-1"
+        icon={<MousePointerClick size={15} />}
         label={t('admin.dashboard.kpis.conversionRate')}
         value={formatDashboardPercent(kpis.conversionRate.value, locale)}
         trend={formatTrendLabel(kpis.conversionRate.trend, locale)}
         trendTone={trendTone(kpis.conversionRate.trend)}
       />
       <StatCard
-        className="min-w-0 flex-1 sm:basis-[calc(50%-0.6rem)] xl:basis-0"
+        className="min-w-0 flex-1"
+        icon={<ShoppingCart size={15} />}
+        hint={t('admin.dashboard.kpis.activeCarts', {
+          count: kpis.abandonedCart.activeCarts,
+          formatted: formatDashboardNumber(kpis.abandonedCart.activeCarts, locale),
+        })}
         label={t('admin.dashboard.kpis.abandonedCart')}
         value={formatDashboardPercent(kpis.abandonedCart.value, locale)}
         trend={formatTrendLabel(kpis.abandonedCart.trend, locale)}

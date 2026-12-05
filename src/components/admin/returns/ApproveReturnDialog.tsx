@@ -8,7 +8,7 @@ import { ApiError } from '../../../lib/api'
 import { cn } from '../../../lib/cn'
 import type { ApproveReturnFormPayload } from '../../../types/adminReturns'
 import type { ApiAdminCarrier, ApiCarrierPickup } from '../../../types/adminShipping'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 import { Select } from '../ui/Select'
@@ -28,7 +28,7 @@ function isBostaApiCarrier(carrier: ApiAdminCarrier): boolean {
   return carrier.type === 'api' && carrier.apiProvider === 'bosta' && carrier.isActive !== false
 }
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 export function ApproveReturnDialog({
   open,
@@ -149,18 +149,18 @@ export function ApproveReturnDialog({
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" disabled={submitting} onClick={handleClose}>
+          <AdminButton type="button" variant="ghost" disabled={submitting} onClick={handleClose}>
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
-            variant="gradient"
+            variant="primary"
             disabled={submitting}
             onClick={() => void handleSubmit()}
           >
             {submitting ? <Loader2 size={13} className="animate-spin" aria-hidden /> : null}
             {t('admin.returns.actions.approve.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
@@ -175,8 +175,8 @@ export function ApproveReturnDialog({
                   'flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors',
                   focusRingClasses,
                   logisticsHandler === handler
-                    ? 'border-[#a394ff]/50 bg-[rgba(163,148,255,0.12)]'
-                    : 'border-white/10 bg-white/5 hover:bg-white/[0.07]',
+                    ? 'border-accent/50 bg-[rgba(163,148,255,0.12)]'
+                    : 'border-primary-text/10 bg-card hover:bg-primary-text/[0.07]',
                   submitting && 'cursor-not-allowed opacity-60',
                 )}
               >
@@ -192,9 +192,9 @@ export function ApproveReturnDialog({
                     setDropOffPickupId('')
                     setFormError(null)
                   }}
-                  className="accent-[#a394ff]"
+                  className="accent-accent"
                 />
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-medium text-primary-text">
                   {t(`admin.returns.logisticsHandler.${handler}`)}
                 </span>
               </label>
@@ -209,13 +209,13 @@ export function ApproveReturnDialog({
                 {t('admin.returns.actions.approve.carrierLabel')}
               </label>
               {carriersLoading ? (
-                <p className="mt-2 text-xs text-white/40">
+                <p className="mt-2 text-xs text-primary-text/40">
                   {t('admin.returns.actions.approve.carriersLoading')}
                 </p>
               ) : carriersError ? (
                 <p className="mt-2 text-xs text-support-error">{carriersError}</p>
               ) : carriers.length === 0 ? (
-                <p className="mt-2 text-xs text-white/40">
+                <p className="mt-2 text-xs text-primary-text/40">
                   {t('admin.returns.actions.approve.noCarriers')}
                 </p>
               ) : (
@@ -247,13 +247,13 @@ export function ApproveReturnDialog({
                   {t('admin.returns.actions.approve.pickupLabel')}
                 </label>
                 {pickupsLoading ? (
-                  <p className="mt-2 text-xs text-white/40">
+                  <p className="mt-2 text-xs text-primary-text/40">
                     {t('admin.returns.actions.approve.pickupsLoading')}
                   </p>
                 ) : pickupsError ? (
                   <p className="mt-2 text-xs text-support-error">{pickupsError}</p>
                 ) : pickups.length === 0 ? (
-                  <p className="mt-2 text-xs text-white/40">
+                  <p className="mt-2 text-xs text-primary-text/40">
                     {t('admin.returns.actions.approve.noPickups')}
                   </p>
                 ) : (

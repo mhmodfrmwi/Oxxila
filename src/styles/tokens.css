@@ -6,7 +6,9 @@
  * Tokens marked "project-only" have no Figma variable; keep them until the design defines one.
  */
 
-[data-theme='light'] {
+[data-theme='light'],
+/* Store-preview windows inside the (dark) admin render with the store's light theme. */
+.storefront-preview {
   color-scheme: light;
 
   /* Background */

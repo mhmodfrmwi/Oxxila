@@ -6,7 +6,7 @@ import { ReturnDetailsPanel } from '../../components/admin/returns/ReturnDetails
 import { ReturnsCatalogTable } from '../../components/admin/returns/ReturnsCatalogTable'
 import { ReturnsStatusTabs } from '../../components/admin/returns/ReturnsStatusTabs'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminReturns } from '../../hooks/useAdminReturns'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
 
@@ -54,9 +54,9 @@ export function AdminReturnsPage() {
           title={t('admin.returns.loadErrorTitle')}
           description={list.error ?? t('admin.returns.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={list.reload}>
+            <AdminButton type="button" variant="secondary" onClick={list.reload}>
               {t('admin.returns.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -78,9 +78,9 @@ export function AdminReturnsPage() {
               emptyDescription={emptyDescription}
               emptyAction={
                 list.hasActiveFilters ? (
-                  <Button type="button" variant="outline" onClick={list.clearFilters}>
+                  <AdminButton type="button" variant="secondary" onClick={list.clearFilters}>
                     {t('admin.returns.clearFilters')}
-                  </Button>
+                  </AdminButton>
                 ) : undefined
               }
               showingCount={showingCount}

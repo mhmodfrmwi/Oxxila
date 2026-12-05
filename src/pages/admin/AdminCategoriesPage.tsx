@@ -11,8 +11,7 @@ import { DeleteSubcategoryDialog } from '../../components/admin/subcategories/De
 import { SubcategoryDrawer } from '../../components/admin/subcategories/SubcategoryDrawer'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminCategoryTree } from '../../hooks/useAdminCategoryTree'
 import type { CategoryDrawerMode } from '../../hooks/useCategoryDrawer'
 import type { SubcategoryDrawerMode } from '../../hooks/useSubcategoryDrawer'
@@ -23,6 +22,7 @@ import type {
   AdminCategoryTreeSubcategory,
 } from '../../types/adminCategories'
 import type { AdminSubcategoryRow } from '../../types/adminSubcategories'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 function treeRowToCategoryRow(row: AdminCategoryTreeRow): AdminCategoryRow {
   return {
@@ -131,8 +131,7 @@ export function AdminCategoriesPage() {
   }, [])
 
   const handleCategorySaved = useCallback(
-    (category: AdminCategoryRow) => {
-      tree.upsertCategory(category)
+    () => {
       tree.reload()
     },
     [tree],
@@ -144,13 +143,11 @@ export function AdminCategoriesPage() {
 
   const handleDeleteSubcategory = useCallback(
     async (subcategoryId: string) => {
-      if (!deleteSubcategoryTarget?.categoryId) return
-      await tree.deleteSubcategory(
-        deleteSubcategoryTarget.categoryId,
-        subcategoryId,
-      )
+      const categoryId = deleteSubcategoryTarget?.categoryId
+      if (!categoryId) return
+      await tree.deleteSubcategory(categoryId, subcategoryId)
     },
-    [deleteSubcategoryTarget?.categoryId, tree],
+    [deleteSubcategoryTarget, tree],
   )
 
   const failed =
@@ -180,14 +177,7 @@ export function AdminCategoriesPage() {
               <button
                 type="button"
                 onClick={openCreateCategory}
-                className={cn(
-                  'inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5',
-                  'bg-gradient-to-r from-accent to-[#7c69ff]',
-                  'text-sm font-bold text-white',
-                  'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-                  'transition-opacity hover:opacity-95',
-                  focusRingClasses,
-                )}
+                className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
                 aria-label={t('admin.categories.addCategory')}
               >
                 <Plus size={13} aria-hidden />
@@ -205,13 +195,13 @@ export function AdminCategoriesPage() {
             tree.error ?? t('admin.categories.loadErrorDescription')
           }
           action={
-            <Button
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => void tree.reload()}
             >
               {t('admin.categories.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -232,21 +222,21 @@ export function AdminCategoriesPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               tree.hasActiveFilters ? (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={tree.clearFilters}
                 >
                   {t('admin.categories.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={openCreateCategory}
                 >
                   {t('admin.categories.addCategory')}
-                </Button>
+                </AdminButton>
               )
             }
             totalCount={tree.totalCount}

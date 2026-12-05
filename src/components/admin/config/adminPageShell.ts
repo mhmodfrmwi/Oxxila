@@ -53,8 +53,7 @@ export interface AdminPageShell {
 /** Figma → app scale (100% zoom ≈ former 80% zoom) */
 export const ADMIN_UI_SCALE = 0.8
 
-/** Figma Component 50 width × scale */
-export const ADMIN_SIDEBAR_WIDTH_PX = 264.2857 * ADMIN_UI_SCALE
+/** Sidebar width now lives in admin-tokens.css (`--admin-sidebar-width`, rail-aware). */
 
 /** Settings frame outer shell × scale — applied to all Admin pages */
 export const ADMIN_SHELL: Omit<AdminPageShell, 'id'> = {
@@ -94,8 +93,6 @@ export function adminPageShellStyle(
   shell: AdminPageShell,
 ): Record<string, string> {
   return {
-    '--admin-sidebar-width': `${ADMIN_SIDEBAR_WIDTH_PX}px`,
-    '--admin-main-offset': `${shell.mainOffsetPx}px`,
     '--admin-content-padding': `${shell.contentPaddingPx}px`,
     '--admin-content-gap': `${shell.contentGapPx}px`,
     '--admin-page-title-size': `${shell.titleSizePx}px`,

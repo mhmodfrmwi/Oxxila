@@ -1,5 +1,5 @@
 // src/components/admin/dashboard/DashboardRecentOrdersCard.tsx
-import { Link } from 'react-router-dom'
+import { ShoppingBag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ADMIN_ORDERS_PATH } from '../../../config/routes'
 import type { DashboardRecentOrder } from '../../../types/adminDashboard'
@@ -13,6 +13,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
 import { StatusBadge } from '../ui/StatusBadge'
+import { DashboardCardHeader } from './DashboardCardHeader'
 
 interface DashboardRecentOrdersCardProps {
   orders: readonly DashboardRecentOrder[]
@@ -29,19 +30,13 @@ export function DashboardRecentOrdersCard({
   return (
     <GlassCard
       strong
-      className="flex min-w-0 flex-1 flex-col gap-6 rounded-[var(--admin-radius-2xl)]"
+      className="flex min-w-0 flex-1 flex-col gap-5 rounded-[var(--admin-radius-2xl)]"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[14.4px] leading-7 font-bold text-white">
-          {t('admin.dashboard.recentOrders.title')}
-        </h2>
-        <Link
-          to={ADMIN_ORDERS_PATH}
-          className="text-xs text-accent hover:text-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-        >
-          {t('admin.dashboard.viewAll')}
-        </Link>
-      </div>
+      <DashboardCardHeader
+        icon={ShoppingBag}
+        title={t('admin.dashboard.recentOrders.title')}
+        link={{ to: ADMIN_ORDERS_PATH, label: t('admin.dashboard.viewAll') }}
+      />
 
       {loading ? (
         <div className="space-y-4" aria-hidden>
@@ -58,18 +53,20 @@ export function DashboardRecentOrdersCard({
         </div>
       ) : orders.length === 0 ? (
         <EmptyState
+          compact
+          icon={<ShoppingBag size={16} />}
           title={t('admin.dashboard.recentOrders.emptyTitle')}
           description={t('admin.dashboard.recentOrders.emptyDescription')}
         />
       ) : (
-        <ul className="space-y-4">
+        <ul className="space-y-3">
           {orders.map((order) => (
             <li
               key={order.id}
-              className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle/50 pb-4 last:border-b-0 last:pb-0"
+              className="flex items-center gap-3 border-b border-border-subtle/50 pb-3 last:border-b-0 last:pb-0"
             >
-              <div className="min-w-0">
-                <p className="font-semibold text-primary-text">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-primary-text">
                   {formatOrderId(order.id)}
                 </p>
                 <p className="truncate text-xs text-secondary-text">
@@ -80,10 +77,12 @@ export function DashboardRecentOrdersCard({
                   </time>
                 </p>
               </div>
-              <StatusBadge tone={orderStatusTone(order.status)}>
-                {order.status}
+              <StatusBadge tone={orderStatusTone(order.status)} className="shrink-0">
+                {t(`admin.dashboard.recentOrders.status.${order.status}`, {
+                  defaultValue: order.status,
+                })}
               </StatusBadge>
-              <p className="min-w-[3.6rem] text-end text-sm font-semibold tabular-nums text-accent">
+              <p className="min-w-[3.6rem] shrink-0 text-end text-sm font-semibold tabular-nums text-primary-text">
                 {formatDashboardMoney(order.totalAmount, locale)}
               </p>
             </li>

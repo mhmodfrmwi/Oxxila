@@ -13,7 +13,7 @@ import {
 } from '../api/admin/subcategories'
 import { useToast } from '../context/ToastContext'
 import { ApiError } from '../lib/api'
-import type { AdminCategoryRow, AdminCategoryTreeRow } from '../types/adminCategories'
+import type { AdminCategoryTreeRow } from '../types/adminCategories'
 import { mapApiCategoryToTreeRow } from '../utils/adminCategoriesFormat'
 
 const KEYWORD_DEBOUNCE_MS = 300
@@ -212,10 +212,6 @@ export function useAdminCategoryTree() {
     () => filterTreeRows(state.categories, debouncedKeyword),
     [debouncedKeyword, state.categories],
   )
-
-  const upsertCategory = useCallback((_category: AdminCategoryRow) => {
-    reload()
-  }, [reload])
 
   const deleteCategory = useCallback(
     async (categoryId: string) => {
@@ -441,7 +437,6 @@ export function useAdminCategoryTree() {
     setKeyword,
     clearFilters,
     reload,
-    upsertCategory,
     deleteCategory,
     toggleCategoryActive,
     deleteSubcategory,

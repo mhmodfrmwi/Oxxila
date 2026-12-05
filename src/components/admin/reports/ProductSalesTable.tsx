@@ -8,7 +8,6 @@ import {
   formatDashboardNumber,
 } from '../../../utils/adminDashboardFormat'
 import { resolveProductImageUrl } from '../../../utils/productImage'
-import { cn } from '../../../lib/cn'
 import { DataTable, type DataTableColumn } from '../ui/DataTable'
 
 interface ProductSalesTableProps {
@@ -48,7 +47,7 @@ export function ProductSalesTable({
           const imageUrl = resolveProductImageUrl(row.image)
           return (
             <div className="flex min-w-0 items-center gap-3">
-              <div className="relative size-12 shrink-0 overflow-hidden rounded-2xl bg-white/5">
+              <div className="relative size-12 shrink-0 overflow-hidden rounded-2xl bg-card">
                 {imageUrl ? (
                   <img
                     src={imageUrl}
@@ -57,7 +56,7 @@ export function ProductSalesTable({
                     loading="lazy"
                   />
                 ) : (
-                  <div className="flex size-full items-center justify-center text-white/30">
+                  <div className="flex size-full items-center justify-center text-primary-text/30">
                     <ImageOff size={18} aria-hidden />
                   </div>
                 )}
@@ -134,48 +133,12 @@ export function ProductSalesTable({
       density="spacious"
       onRowClick={onRowClick ? (row) => onRowClick(row.productId) : undefined}
       aria-label={t('admin.reports.tableAria')}
-      footer={
-        totalPages > 1 ? (
-          <div className="flex flex-col gap-3 border-t border-white/10 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-secondary-text">
-              {t('admin.reports.showing', { showing: showingCount, total: totalCount })}
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                disabled={currentPage <= 1 || loading}
-                onClick={() => onPageChange(currentPage - 1)}
-                className={cn(
-                  'rounded-full border border-white/10 px-4 py-2 text-xs font-medium text-secondary-text',
-                  'transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50',
-                )}
-              >
-                {t('admin.reports.prev')}
-              </button>
-              <span className="text-xs tabular-nums text-secondary-text">
-                {currentPage} / {totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage >= totalPages || loading}
-                onClick={() => onPageChange(currentPage + 1)}
-                className={cn(
-                  'rounded-full border border-white/10 px-4 py-2 text-xs font-medium text-secondary-text',
-                  'transition-colors hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50',
-                )}
-              >
-                {t('admin.reports.next')}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="border-t border-white/10 px-4 py-4">
-            <p className="text-xs text-secondary-text">
-              {t('admin.reports.showing', { showing: showingCount, total: totalCount })}
-            </p>
-          </div>
-        )
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.reports.showing', { showing: showingCount, total: totalCount }),
+      }}
     />
   )
 }

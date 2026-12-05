@@ -6,7 +6,7 @@ import { cancelAdminOrder } from '../../../api/admin/orders'
 import { useToast } from '../../../context/ToastContext'
 import { ApiError } from '../../../lib/api'
 import { cn } from '../../../lib/cn'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 
@@ -73,15 +73,15 @@ export function CancelOrderDialog({
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('admin.orders.cancel.keep')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !orderId}
@@ -92,12 +92,12 @@ export function CancelOrderDialog({
               <Loader2 size={13} className="animate-spin" aria-hidden />
             ) : null}
             {t('admin.orders.cancel.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
       <label className="flex flex-col gap-2">
-        <span className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/40">
+        <span className="text-[0.6875rem] font-bold text-primary-text/40">
           {t('admin.orders.cancel.reasonLabel')}
         </span>
         <textarea
@@ -108,8 +108,8 @@ export function CancelOrderDialog({
           maxLength={300}
           placeholder={t('admin.orders.cancel.reasonPlaceholder')}
           className={cn(
-            'w-full resize-none rounded-xl border border-white/10 bg-white/5 px-3 py-2',
-            'text-sm text-white placeholder:text-white/30',
+            'w-full resize-none rounded-xl border border-primary-text/10 bg-card px-3 py-2',
+            'text-sm text-primary-text placeholder:text-primary-text/30',
             focusRingClasses,
             submitting && 'cursor-not-allowed opacity-60',
           )}

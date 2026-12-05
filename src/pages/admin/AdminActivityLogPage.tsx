@@ -5,7 +5,7 @@ import { ActivityLogToolbar } from '../../components/admin/activity/ActivityLogT
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { RequireSuperAdmin } from '../../components/admin/RequireSuperAdmin'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminActivityLogs } from '../../hooks/useAdminActivityLogs'
 
 /**
@@ -59,9 +59,9 @@ export function AdminActivityLogPage() {
           title={t('admin.audit.loadErrorTitle')}
           description={list.error ?? t('admin.audit.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={list.reload}>
+            <AdminButton type="button" variant="secondary" onClick={list.reload}>
               {t('admin.audit.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -82,9 +82,9 @@ export function AdminActivityLogPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               list.hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={list.clearFilters}>
+                <AdminButton type="button" variant="secondary" onClick={list.clearFilters}>
                   {t('admin.audit.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
             showingCount={showingCount}

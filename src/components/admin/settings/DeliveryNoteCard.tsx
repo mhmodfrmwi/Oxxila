@@ -13,11 +13,11 @@ import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   focusRingClasses,
 )
-const labelClass = 'text-xs font-semibold uppercase tracking-[0.08em] text-white/70'
+const labelClass = 'text-xs font-semibold text-primary-text/70'
 
 /**
  * General delivery-time note shown to shoppers on the order confirmation page and in the
@@ -77,14 +77,14 @@ export function DeliveryNoteCard() {
   return (
     <GlassCard aria-labelledby={`${formId}-title`}>
       <div className="mb-5 flex items-start gap-3">
-        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#a394ff]">
+        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-text/10 text-accent">
           <Truck size={20} aria-hidden />
         </span>
         <div className="min-w-0">
-          <h2 id={`${formId}-title`} className="text-base font-bold leading-6 text-white">
+          <h2 id={`${formId}-title`} className="text-base font-bold leading-6 text-primary-text">
             {t('admin.settings.delivery.title')}
           </h2>
-          <p className="mt-1 text-sm leading-5 text-white/55">{t('admin.settings.delivery.subtitle')}</p>
+          <p className="mt-1 text-sm leading-5 text-primary-text/55">{t('admin.settings.delivery.subtitle')}</p>
         </div>
       </div>
 

@@ -19,6 +19,7 @@ import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface BostaPickupsPanelProps {
   carrierId: string
@@ -26,13 +27,13 @@ interface BostaPickupsPanelProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -126,7 +127,7 @@ function PickupAddForm({
   return (
     <form
       id={formId}
-      className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4"
+      className="flex flex-col gap-3 rounded-2xl border border-primary-text/10 bg-primary-text/[0.03] p-4"
       onSubmit={(event) => {
         event.preventDefault()
         void handleSubmit()
@@ -256,12 +257,12 @@ function PickupAddForm({
         </div>
       </div>
 
-      <label className="flex items-center gap-2 text-xs text-white/60">
+      <label className="flex items-center gap-2 text-xs text-primary-text/60">
         <input
           type="checkbox"
           checked={values.isDefault}
           onChange={(event) => setField('isDefault', event.target.checked)}
-          className="size-4 rounded border-white/20 bg-white/5 accent-[#a394ff]"
+          className="size-4 rounded border-primary-text/20 bg-card accent-accent"
         />
         {t('admin.shipping.pickups.form.isDefault')}
       </label>
@@ -271,8 +272,8 @@ function PickupAddForm({
           type="button"
           onClick={onCancel}
           className={cn(
-            'rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70',
-            'hover:bg-white/10',
+            'rounded-xl border border-primary-text/10 bg-card px-4 py-2 text-xs font-semibold text-primary-text/70',
+            'hover:bg-primary-text/10',
             focusRingClasses,
           )}
         >
@@ -281,11 +282,7 @@ function PickupAddForm({
         <button
           type="submit"
           disabled={adding}
-          className={cn(
-            'inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-2',
-            'text-xs font-bold text-white disabled:cursor-not-allowed disabled:opacity-60',
-            focusRingClasses,
-          )}
+          className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
         >
           {adding ? <Loader2 size={12} className="animate-spin" aria-hidden /> : null}
           {t('admin.shipping.pickups.form.save')}
@@ -322,9 +319,9 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
   }, [onAdded])
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+    <section className="flex flex-col gap-4 rounded-2xl border border-primary-text/10 bg-primary-text/[0.02] p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <h4 className="text-sm font-bold text-white">
+        <h4 className="text-sm font-bold text-primary-text">
           {t('admin.shipping.pickups.title')}
         </h4>
         <div className="flex flex-wrap items-center justify-end gap-2">
@@ -333,9 +330,9 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
             disabled={syncing}
             onClick={() => void syncPickups()}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5',
-              'text-[8px] font-bold uppercase tracking-[0.08em] text-white/70',
-              'hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60',
+              'inline-flex items-center gap-1.5 rounded-lg border border-primary-text/10 bg-card px-3 py-1.5',
+              'text-[0.6875rem] font-bold text-primary-text/70',
+              'hover:bg-primary-text/10 disabled:cursor-not-allowed disabled:opacity-60',
               focusRingClasses,
             )}
           >
@@ -346,8 +343,8 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
             type="button"
             onClick={() => setShowAddForm((previous) => !previous)}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-lg border border-[#a394ff]/20 bg-[rgba(163,148,255,0.1)] px-3 py-1.5',
-              'text-[8px] font-bold uppercase tracking-[0.08em] text-[#a394ff]',
+              'inline-flex items-center gap-1.5 rounded-lg border border-accent/20 bg-[rgba(163,148,255,0.1)] px-3 py-1.5',
+              'text-[0.6875rem] font-bold text-accent',
               'hover:bg-[rgba(163,148,255,0.18)]',
               focusRingClasses,
             )}
@@ -399,24 +396,24 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
           {items.map((pickup) => (
             <li
               key={pickup.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3"
+              className="flex items-center justify-between gap-3 rounded-xl border border-primary-text/10 bg-card p-3"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <p className="truncate text-sm font-semibold text-white">
+                  <p className="truncate text-sm font-semibold text-primary-text">
                     {pickup.locationName}
                   </p>
                   {pickup.isDefault ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(163,148,255,0.15)] px-2 py-0.5 text-[7px] font-bold uppercase text-[#a394ff]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[rgba(163,148,255,0.15)] px-2 py-0.5 text-[0.6875rem] font-bold text-accent">
                       <Star size={9} aria-hidden />
                       {t('admin.shipping.pickups.default')}
                     </span>
                   ) : null}
                 </div>
-                <p className="truncate text-xs text-white/40">
+                <p className="truncate text-xs text-primary-text/40">
                   {pickup.addressLine} · {pickup.cityLabel}
                 </p>
-                <p className="text-[8px] text-white/30">
+                <p className="text-[0.6875rem] text-primary-text/30">
                   {pickup.contactName} · {pickup.contactPhone}
                 </p>
               </div>
@@ -428,8 +425,8 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
                     onClick={() => void setDefault(pickup.id)}
                     title={t('admin.shipping.pickups.setDefault')}
                     className={cn(
-                      'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                      'hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50',
+                      'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                      'hover:bg-primary-text/10 hover:text-primary-text disabled:cursor-not-allowed disabled:opacity-50',
                       focusRingClasses,
                     )}
                   >
@@ -446,7 +443,7 @@ export function BostaPickupsPanel({ carrierId, onAdded }: BostaPickupsPanelProps
                   onClick={() => void removePickup(pickup.id)}
                   title={t('admin.shipping.pickups.delete')}
                   className={cn(
-                    'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                    'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                     'hover:bg-support-error/10 hover:text-support-error disabled:cursor-not-allowed disabled:opacity-50',
                     focusRingClasses,
                   )}

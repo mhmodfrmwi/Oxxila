@@ -11,6 +11,7 @@ import { cn } from '../../../lib/cn'
 import type { AdminCategoryRow } from '../../../types/adminCategories'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface CategoryDrawerProps {
   open: boolean
@@ -21,13 +22,13 @@ interface CategoryDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -83,13 +84,7 @@ export function CategoryDrawer({
           type="submit"
           form={formId}
           disabled={drawer.submitting}
-          className={cn(
-            'flex w-full items-center justify-center gap-2 rounded-2xl',
-            'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-            'text-sm font-bold text-white',
-            'disabled:cursor-not-allowed disabled:opacity-50',
-            focusRingClasses,
-          )}
+          className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
         >
           {drawer.submitting ? (
             <>
@@ -128,7 +123,7 @@ export function CategoryDrawer({
               onClick={() => fileInputRef.current?.click()}
               className={cn(
                 'flex h-32 w-full items-center justify-center overflow-hidden rounded-xl',
-                'border border-dashed border-white/15 bg-white/5',
+                'border border-dashed border-primary-text/15 bg-card',
                 'disabled:cursor-not-allowed disabled:opacity-60',
                 focusRingClasses,
               )}
@@ -140,7 +135,7 @@ export function CategoryDrawer({
                   className="size-full object-cover"
                 />
               ) : (
-                <span className="flex flex-col items-center gap-1.5 text-white/40">
+                <span className="flex flex-col items-center gap-1.5 text-primary-text/40">
                   <Upload size={18} aria-hidden />
                   <span className="text-xs font-medium">
                     {t('admin.categories.drawer.uploadImage')}
@@ -155,7 +150,7 @@ export function CategoryDrawer({
                 onClick={drawer.clearImage}
                 className={cn(
                   'absolute end-2 top-2 inline-flex size-8 items-center justify-center rounded-lg',
-                  'border border-white/10 bg-black/50 text-white/80 hover:bg-black/70',
+                  'border border-primary-text/10 bg-black/50 text-primary-text/80 hover:bg-black/70',
                   focusRingClasses,
                 )}
                 aria-label={t('admin.categories.drawer.removeImage')}
@@ -173,7 +168,7 @@ export function CategoryDrawer({
               drawer.setImage(event.target.files?.[0] ?? null)
             }
           />
-          <p className="mt-1 text-[8px] text-white/40">
+          <p className="mt-1 text-[0.6875rem] text-primary-text/40">
             {t('admin.categories.drawer.imageHint')}
           </p>
           <FieldError message={drawer.errors.image} />
@@ -218,18 +213,18 @@ export function CategoryDrawer({
             <p className="mt-2 font-mono text-sm text-secondary-text">
               {category.slug}
             </p>
-            <p className="mt-1 text-[8px] text-white/40">
+            <p className="mt-1 text-[0.6875rem] text-primary-text/40">
               {t('admin.categories.drawer.slugHint')}
             </p>
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-primary-text">
               {t('admin.categories.drawer.active')}
             </p>
-            <p className="text-[8px] text-white/40">
+            <p className="text-[0.6875rem] text-primary-text/40">
               {t('admin.categories.drawer.activeHint')}
             </p>
           </div>
@@ -243,7 +238,7 @@ export function CategoryDrawer({
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
               focusRingClasses,
-              drawer.values.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+              drawer.values.isActive ? 'bg-accent' : 'bg-primary-text/15',
               drawer.submitting && 'cursor-not-allowed opacity-60',
             )}
           >

@@ -13,11 +13,14 @@ interface AdminLogoutButtonProps {
   className?: string
   /** Compact text-only control for the mobile admin header. */
   compact?: boolean
+  /** Icon-only square button (sidebar rail). */
+  iconOnly?: boolean
 }
 
 export function AdminLogoutButton({
   className,
   compact = false,
+  iconOnly = false,
 }: AdminLogoutButtonProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -50,24 +53,31 @@ export function AdminLogoutButton({
       className={cn(
         focusRingClasses,
         loggingOut && 'pointer-events-none opacity-60',
-        compact
+        iconOnly
           ? cn(
-              'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5',
-              'text-xs font-medium text-white/60',
-              'hover:bg-white/5 hover:text-white/80',
-            )
-          : cn(
-              'flex w-full items-center gap-3 rounded-xl px-4 py-2.5',
-              'text-base font-normal leading-6 text-white/60',
+              'flex size-10 items-center justify-center rounded-xl text-secondary-text',
               'transition-colors hover:bg-support-error/10 hover:text-support-error',
-            ),
+            )
+          : compact
+            ? cn(
+                'inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5',
+                'text-xs font-medium text-secondary-text',
+                'hover:bg-[var(--admin-nav-hover-bg)] hover:text-primary-text',
+              )
+            : cn(
+                'flex w-full items-center gap-3 rounded-xl px-3 py-2',
+                'text-[0.8rem] font-normal text-secondary-text',
+                'transition-colors hover:bg-support-error/10 hover:text-support-error',
+              ),
         className,
       )}
     >
       <LogOut size={compact ? 14 : 16} aria-hidden />
-      <span className={cn(!compact && 'min-w-0 flex-1 text-start')}>
-        {loggingOut ? t('nav.loggingOut') : t('admin.nav.logout')}
-      </span>
+      {iconOnly ? null : (
+        <span className={cn(!compact && 'min-w-0 flex-1 text-start')}>
+          {loggingOut ? t('nav.loggingOut') : t('admin.nav.logout')}
+        </span>
+      )}
     </button>
   )
 }

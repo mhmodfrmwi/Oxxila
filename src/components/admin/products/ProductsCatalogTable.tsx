@@ -51,7 +51,7 @@ function BestSellerSwitch({
         'relative inline-flex h-5 w-9 shrink-0 rounded-full border transition-colors',
         checked
           ? 'border-accent/40 bg-accent'
-          : 'border-white/15 bg-white/15',
+          : 'border-primary-text/15 bg-primary-text/15',
         'disabled:pointer-events-none disabled:opacity-50',
         focusRingClasses,
       )}
@@ -81,7 +81,7 @@ function ProductThumbnail({ src, name }: { src: string | null; name: string }) {
   }, [src])
 
   return (
-    <div className="admin-glass size-14 shrink-0 overflow-hidden rounded-2xl p-1">
+    <div className="size-11 shrink-0 overflow-hidden rounded-xl border border-border-subtle bg-card p-0.5">
       {showImage ? (
         <img
           src={src!}
@@ -91,7 +91,7 @@ function ProductThumbnail({ src, name }: { src: string | null; name: string }) {
         />
       ) : (
         <div
-          className="flex size-full items-center justify-center rounded-[0.56rem] bg-white/5 text-white/25"
+          className="flex size-full items-center justify-center rounded-[0.56rem] bg-card text-primary-text/25"
           aria-hidden
           title={name}
         >
@@ -126,20 +126,20 @@ export function ProductsCatalogTable({
         id: 'details',
         header: t('admin.products.columns.details'),
         cell: (row) => (
-          <div className="flex min-w-[11.2rem] max-w-[17.6rem] items-center gap-4">
+          <div className="flex min-w-[14rem] max-w-[22rem] items-center gap-3">
             <ProductThumbnail src={row.image} name={row.name} />
             <div className="min-w-0">
               <p
-                className="truncate text-sm font-bold text-primary-text"
+                className="truncate text-sm font-semibold text-primary-text"
                 title={row.name}
               >
                 {row.name}
               </p>
-              <p className="mt-0.5 text-[8px] uppercase tracking-[0.08em] text-white/30">
-                {row.sku
-                  ? t('admin.products.sku', { sku: row.sku })
-                  : t('admin.products.skuUnavailable')}
-              </p>
+              {row.sku ? (
+                <p className="mt-0.5 truncate text-xs text-secondary-text tabular-nums">
+                  {t('admin.products.sku', { sku: row.sku })}
+                </p>
+              ) : null}
             </div>
           </div>
         ),
@@ -177,7 +177,7 @@ export function ProductsCatalogTable({
         id: 'price',
         header: t('admin.products.columns.price'),
         cell: (row) => (
-          <span className="text-base font-bold tabular-nums text-primary-text">
+          <span className="text-sm font-semibold whitespace-nowrap tabular-nums text-primary-text">
             {formatAdminProductPrice(row.price, locale)}
           </span>
         ),
@@ -199,11 +199,11 @@ export function ProductsCatalogTable({
                 }
                 onToggle={() => onToggleBestSeller?.(row.id)}
               />
-              <StatusBadge tone={row.isBestSeller ? 'accent' : 'neutral'}>
+              <span className={cn('text-xs', row.isBestSeller ? 'font-medium text-accent' : 'text-secondary-text')}>
                 {row.isBestSeller
                   ? t('admin.products.bestSeller.on')
                   : t('admin.products.bestSeller.off')}
-              </StatusBadge>
+              </span>
             </div>
           )
         },
@@ -225,7 +225,7 @@ export function ProductsCatalogTable({
           return (
             <div
               className={cn(
-                'inline-flex items-center gap-2 text-xs font-bold',
+                'inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums',
                 positive && 'text-support-success',
                 negative && 'text-support-error',
                 !positive && !negative && 'text-secondary-text',
@@ -233,9 +233,9 @@ export function ProductsCatalogTable({
             >
               <span>{label}</span>
               {positive ? (
-                <TrendingUp size={10} aria-hidden />
+                <TrendingUp size={14} aria-hidden />
               ) : negative ? (
-                <TrendingDown size={10} aria-hidden />
+                <TrendingDown size={14} aria-hidden />
               ) : null}
             </div>
           )
@@ -250,23 +250,20 @@ export function ProductsCatalogTable({
           <button
             type="button"
             className={cn(
-              'inline-flex rounded-xl border border-white/5 bg-white/5 p-2.5 text-secondary-text',
-              'transition-colors hover:bg-white/10 hover:text-primary-text',
+              'inline-flex size-8 items-center justify-center rounded-lg text-secondary-text',
+              'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
               focusRingClasses,
             )}
             aria-label={t('admin.products.editAria', { name: row.name })}
             onClick={() => onEditProduct?.(row.id)}
           >
-            <Pencil size={13} aria-hidden />
+            <Pencil size={15} aria-hidden />
           </button>
         ),
       },
     ],
     [loading, locale, onEditProduct, onToggleBestSeller, t, togglingBestSellerId],
   )
-
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
 
   return (
     <DataTable
@@ -278,51 +275,16 @@ export function ProductsCatalogTable({
       emptyDescription={emptyDescription}
       emptyAction={emptyAction}
       aria-label={t('admin.products.tableAria')}
-      density="spacious"
       className="rounded-[var(--admin-radius-xl)]"
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.products.showing', {
-              showing: showingCount,
-              total: totalCount,
-            })}
-          </p>
-          <div className="flex items-center gap-2" role="group" aria-label={t('admin.products.paginationAria')}>
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-lg border border-border-subtle bg-white/5 px-4 py-2',
-                'text-[8px] font-bold uppercase tracking-[0.08em] text-white/30',
-                'transition-colors enabled:hover:bg-white/10 enabled:hover:text-primary-text',
-                'disabled:pointer-events-none disabled:opacity-50',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.products.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-lg border border-accent/30 bg-accent/20 px-4 py-2',
-                'text-[8px] font-bold uppercase tracking-[0.08em] text-accent',
-                'transition-colors enabled:hover:bg-accent/30',
-                'disabled:pointer-events-none disabled:opacity-50',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.products.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.products.showing', {
+          showing: showingCount,
+          total: totalCount,
+        }),
+      }}
     />
   )
 }

@@ -5,7 +5,7 @@ import hubsMap from '../../../assets/admin/distribution-hubs-map.jpg'
 import { useAdminCarriers } from '../../../hooks/useAdminCarriers'
 import { cn } from '../../../lib/cn'
 import type { AdminCarrierRow } from '../../../types/adminShipping'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
@@ -24,23 +24,23 @@ function ProtocolRow({
     <div
       className={cn(
         'flex items-center justify-between gap-3 py-2',
-        !isLast && 'border-b border-white/5',
+        !isLast && 'border-b border-primary-text/5',
       )}
     >
-      <p className="min-w-0 truncate text-sm font-normal leading-5 text-white">
+      <p className="min-w-0 truncate text-sm font-normal leading-5 text-primary-text">
         {carrier.name}
       </p>
       {carrier.isActive ? (
         <StatusBadge
           tone="accent"
-          className="shrink-0 bg-[rgba(163,148,255,0.1)] px-2 py-0.5 text-[8px] font-bold text-[#a394ff]"
+          className="shrink-0 bg-[rgba(163,148,255,0.1)] px-2 py-0.5 text-accent"
         >
           {t('admin.settings.shipping.active')}
         </StatusBadge>
       ) : (
         <StatusBadge
           tone="neutral"
-          className="shrink-0 bg-white/5 px-2 py-0.5 text-[8px] font-bold text-white/20"
+          className="shrink-0 bg-card px-2 py-0.5 text-primary-text/20"
         >
           {t('admin.settings.shipping.disabled')}
         </StatusBadge>
@@ -70,7 +70,7 @@ export function ShippingLogisticsCard() {
       aria-busy={loading || undefined}
     >
       <div className="mb-8 flex items-center gap-3">
-        <Truck size={19} className="text-[#a394ff]" aria-hidden />
+        <Truck size={19} className="text-accent" aria-hidden />
         <h3 className="admin-card-title">
           {t('admin.settings.shipping.title')}
         </h3>
@@ -92,19 +92,19 @@ export function ShippingLogisticsCard() {
           title={t('admin.settings.shipping.loadErrorTitle')}
           description={error ?? t('admin.settings.loadErrorTitle')}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.settings.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
         <div className="grid gap-8 md:grid-cols-2 md:gap-8">
           <div className="flex flex-col gap-4">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.1em] text-white/40">
+            <p className="text-[0.6875rem] font-semibold text-primary-text/40">
               {t('admin.settings.shipping.hubs')}
             </p>
             <div
-              className="relative h-40 overflow-hidden rounded-2xl border border-white/10"
+              className="relative h-40 overflow-hidden rounded-2xl border border-primary-text/10"
               role="img"
               aria-label={t('admin.settings.shipping.hubsArtwork')}
             >
@@ -117,7 +117,7 @@ export function ShippingLogisticsCard() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <p className="text-[8px] font-semibold uppercase tracking-[0.1em] text-white/40">
+            <p className="text-[0.6875rem] font-semibold text-primary-text/40">
               {t('admin.settings.shipping.protocols')}
             </p>
 
@@ -136,9 +136,9 @@ export function ShippingLogisticsCard() {
                 title={t('admin.settings.shipping.emptyTitle')}
                 description={t('admin.settings.shipping.emptyDescription')}
                 action={
-                  <Button type="button" variant="outline" onClick={reload}>
+                  <AdminButton type="button" variant="secondary" onClick={reload}>
                     {t('admin.settings.retry')}
-                  </Button>
+                  </AdminButton>
                 }
               />
             ) : null}

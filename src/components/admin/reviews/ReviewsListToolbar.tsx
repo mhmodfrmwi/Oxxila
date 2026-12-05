@@ -23,7 +23,7 @@ export function ReviewsListToolbar({
       {/* Figma Reviews: search icon 16×16 */}
       <Search
         size={13}
-        className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-white/45"
+        className="pointer-events-none absolute z-10 start-4 top-1/2 -translate-y-1/2 text-primary-text/45"
         aria-hidden
       />
       <input
@@ -33,10 +33,10 @@ export function ReviewsListToolbar({
         onChange={(event) => onKeywordChange(event.target.value)}
         placeholder={t('admin.reviews.searchPlaceholder')}
         className={cn(
-          'h-[var(--admin-search-height)] w-full rounded-full border border-white/10 bg-white/5 pe-5 ps-11',
-          'text-sm text-primary-text placeholder:text-white/50',
+          'h-[var(--admin-search-height)] w-full rounded-full border border-primary-text/10 bg-card pe-5 ps-11',
+          'text-sm text-primary-text placeholder:text-primary-text/50',
           'shadow-[inset_0_2px_4px_1px_rgba(0,0,0,0.05)]',
-          'transition-colors hover:bg-white/[0.07]',
+          'transition-colors hover:bg-primary-text/[0.07]',
           focusRingClasses,
           disabled && 'cursor-not-allowed opacity-60',
         )}

@@ -12,6 +12,8 @@ export const ADMIN_TAB_KEYS = [
   'reviews',
   'shipping',
   'returns',
+  'promotions',
+  'loyalty',
   'faqs',
   'settings',
   'roles',

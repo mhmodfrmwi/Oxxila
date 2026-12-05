@@ -29,11 +29,11 @@ export function ProductSalesHeaderCard({
   return (
     <GlassCard strong className="rounded-[var(--admin-radius-2xl)]">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-white/5">
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-card">
           {imageUrl ? (
             <img src={imageUrl} alt="" className="size-full object-cover" />
           ) : (
-            <div className="flex size-full items-center justify-center text-white/30">
+            <div className="flex size-full items-center justify-center text-primary-text/30">
               <ImageOff size={24} aria-hidden />
             </div>
           )}

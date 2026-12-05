@@ -40,7 +40,7 @@ export function ReviewsSentimentCard({
       className="flex min-w-0 flex-1 flex-col gap-6 rounded-[var(--admin-radius-2xl)]"
     >
       <div className="space-y-1">
-        <h2 className="text-[14.4px] leading-7 font-bold text-white">
+        <h2 className="text-[14.4px] leading-7 font-bold text-primary-text">
           {t('admin.reviews.overview.sentiment.title')}
         </h2>
         <p className="text-sm text-secondary-text">
@@ -83,7 +83,7 @@ export function ReviewsSentimentCard({
                 </span>
               </div>
               <div
-                className="h-1.5 overflow-hidden rounded-full bg-white/10"
+                className="h-1.5 overflow-hidden rounded-full bg-primary-text/10"
                 role="progressbar"
                 aria-valuenow={data[key]}
                 aria-valuemin={0}

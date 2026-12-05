@@ -1,3 +1,37 @@
+/* Admin UI face: IBM Plex Sans Arabic files without the storefront's Arabic-only unicode-range,
+   so Latin and Arabic share one calm, readable family in dense screens. */
+@font-face {
+  font-family: 'Oxxila Admin Sans';
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oxxila Admin Sans';
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oxxila Admin Sans';
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oxxila Admin Sans';
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /**
  * Admin-scoped design tokens.
  * Applied only under `.admin-shell` so the storefront theme stays unchanged.
@@ -81,14 +115,13 @@
   --primary-link-active: #8b5cf6;
 
   /* Canonical Admin shell = Settings Figma 937:21865 × 0.8 */
-  /* Figma's Inter / Playfair Display / Poppins are replaced app-wide by the shared stacks. */
-  --admin-font-sans: var(--font-family-base);
-  --admin-font-display: var(--font-family-display);
+  /* Figma fonts: Inter for UI, Playfair Display for page titles.
+     Inter has no Arabic glyphs, so Arabic falls through to IBM Plex Sans Arabic. */
+  --admin-font-sans: 'Inter Variable', 'Oxxila Admin Sans', var(--font-family-arabic), var(--font-family-fallback);
+  --admin-font-display: 'Playfair Display', 'Oxxila Admin Sans', var(--font-family-arabic), serif;
   --admin-font-brand: var(--font-family-base);
-  /* Component 50 × 0.8 */
-  --admin-sidebar-width: 211.4286px;
-  /* Main.x × 0.8 */
-  --admin-main-offset: 204.8px;
+  /* Sidebar: full width or icon rail (data-sidebar on .admin-shell). Content offset = width. */
+  --admin-sidebar-width: 15rem;
   --admin-content-gap: 1.6rem; /* 32px × 0.8 */
   --admin-content-gap-tight: 1.6rem;
   --admin-content-padding: 1.6rem;
@@ -118,6 +151,14 @@
   --admin-sidebar-bg: rgb(255 255 255 / 0.05);
   --admin-nav-active-bg: rgb(163 148 255 / 0.1);
   --admin-nav-active-border: rgb(163 148 255 / 0.2);
+  --admin-nav-hover-bg: rgb(255 255 255 / 0.05);
+  --admin-nav-tile-bg: rgb(255 255 255 / 0.06);
+  --admin-nav-group-label: rgb(255 255 255 / 0.42);
+  --admin-nav-sub-line: rgb(255 255 255 / 0.1);
+  --admin-subtab-active-bg: rgb(255 255 255 / 0.1);
+  --admin-topbar-bg: rgb(26 28 41 / 0.8);
+  --admin-popover-bg: #222436;
+  --admin-overlay: rgb(8 8 14 / 0.6);
 
   /* Shared card/input pads (Figma × 0.8) */
   --admin-card-pad-md: 20px; /* 25 */
@@ -132,8 +173,9 @@
   background-color: var(--background);
   color: var(--primary-text);
   font-family: var(--admin-font-sans);
-  font-size: 0.75rem; /* 0.9375rem × 0.8 */
+  font-size: 0.875rem;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
   color-scheme: dark;
   isolation: isolate;
 }
@@ -155,19 +197,17 @@
 }
 
 .admin-shell .admin-section-title {
-  font-family: var(--admin-font-display);
-  font-size: 1rem; /* 1.25rem × 0.8 */
-  font-weight: 400;
+  font-family: var(--admin-font-sans);
+  font-size: 1rem;
+  font-weight: 600;
   line-height: 1.4rem; /* 1.75rem × 0.8 */
   color: var(--primary-text);
 }
 
 .admin-shell .admin-label {
   font-family: var(--admin-font-sans);
-  font-size: 0.6rem; /* 0.75rem × 0.8 */
+  font-size: 0.7rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--secondary-text);
 }
 
@@ -191,4 +231,105 @@
   border: 1px solid var(--admin-glass-border);
   backdrop-filter: blur(var(--admin-glass-blur-strong));
   -webkit-backdrop-filter: blur(var(--admin-glass-blur-strong));
+}
+
+.admin-shell[data-sidebar='collapsed'] {
+  --admin-sidebar-width: 4.5rem;
+}
+
+@media (max-width: 1023.98px) {
+  .admin-shell {
+    --admin-sidebar-width: 0px;
+  }
+}
+
+/* Sub-tab active dot in the sidebar */
+.admin-shell .admin-nav-sub-dot {
+  background-color: var(--admin-nav-sub-line);
+  box-shadow: 0 0 0 1px var(--admin-nav-sub-line);
+}
+
+.admin-shell .admin-nav-sub.is-active .admin-nav-sub-dot {
+  background-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+/*
+ * Light theme — warm off-white canvas, white cards, same Oxxila purple
+ * (one step darker so text/links keep AA contrast on white).
+ */
+.admin-shell[data-admin-theme='light'] {
+  --background: #f6f3ee;
+  --card-background: #ffffff;
+  --surface-muted: #f0ebe4;
+  --surface-subtle: #ece6dd;
+  --input-background: #faf8f5;
+
+  --primary-text: #1f1b2e;
+  --secondary-text: rgb(31 27 46 / 0.66);
+  --placeholder-text: rgb(31 27 46 / 0.45);
+  --helper-text: rgb(31 27 46 / 0.6);
+  --text-on-color: #ffffff;
+
+  --border-interactive: rgb(31 27 46 / 0.22);
+  --border-subtle: rgb(31 27 46 / 0.09);
+
+  --accent: #6d4ee6;
+  --accent-muted: #7c5cf0;
+  --accent-soft: #8b6cf4;
+  --accent-glow: rgb(109 78 230 / 0.18);
+  --primary-button: #6d4ee6;
+  --primary-button-hover: #5b3dd6;
+  --primary-button-active: #4c2fc2;
+  --secondary-button: rgb(31 27 46 / 0.05);
+  --secondary-button-hover: rgb(31 27 46 / 0.09);
+  --secondary-button-active: rgb(31 27 46 / 0.13);
+  --danger-button: #d63a3d;
+
+  --support-error: #d63a3d;
+  --support-success: #0a8f63;
+  --support-warning: #b8740a;
+  --support-info: #2f6fd6;
+
+  --primary-icon: #1f1b2e;
+  --secondary-icon: #6d4ee6;
+  --primary-link: #6d4ee6;
+  --hover-primary-link: #5b3dd6;
+  --primary-link-active: #4c2fc2;
+
+  --admin-glass-bg: #ffffff;
+  --admin-glass-bg-strong: #ffffff;
+  --admin-glass-border: rgb(31 27 46 / 0.08);
+  --admin-glow: rgb(109 78 230 / 0.12);
+  --admin-sidebar-bg: #ffffff;
+  --admin-nav-active-bg: rgb(109 78 230 / 0.09);
+  --admin-nav-active-border: rgb(109 78 230 / 0.18);
+  --admin-nav-hover-bg: rgb(31 27 46 / 0.04);
+  --admin-nav-tile-bg: #f3efe9;
+  --admin-nav-group-label: rgb(31 27 46 / 0.45);
+  --admin-nav-sub-line: rgb(31 27 46 / 0.12);
+  --admin-subtab-active-bg: #ffffff;
+  --admin-topbar-bg: rgb(246 243 238 / 0.85);
+  --admin-popover-bg: #ffffff;
+  --admin-overlay: rgb(31 27 46 / 0.35);
+
+  color-scheme: light;
+}
+
+.admin-shell[data-admin-theme='light'] .admin-glass,
+.admin-shell[data-admin-theme='light'] .admin-glass-strong {
+  box-shadow: 0 1px 2px rgb(31 27 46 / 0.04), 0 4px 16px rgb(31 27 46 / 0.04);
+}
+
+/* Tables: thin scrollbar for the horizontal scroll on small screens */
+.admin-shell .admin-table-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--admin-nav-sub-line) transparent;
+}
+
+/* Live store preview (Points & Rewards): storefront colours + type inside the admin. */
+.admin-shell .storefront-preview {
+  background-color: var(--background);
+  color: var(--primary-text);
+  font-family: var(--font-family-base);
 }

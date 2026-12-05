@@ -21,13 +21,13 @@ interface OrderAssignPanelProps {
 const SIZES = ['SMALL', 'MEDIUM', 'LARGE', 'XLARGE'] as const
 
 const fieldClass = cn(
-  'w-full appearance-none rounded-xl border border-white/10 bg-white/5 px-[17px] py-[13px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full appearance-none rounded-xl border border-primary-text/10 bg-card px-[17px] py-[13px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   const { t } = useTranslation()
@@ -115,7 +115,7 @@ export function OrderAssignPanel({ assign, orderStatusLabel }: OrderAssignPanelP
           {t('admin.orders.details.assign.carrier')}
         </label>
         {assign.carriers.length === 0 ? (
-          <p className="mt-2 text-xs text-white/40">
+          <p className="mt-2 text-xs text-primary-text/40">
             {t('admin.orders.details.assign.noCarriers')}
           </p>
         ) : (

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
 import type { AdminCustomerRow } from '../../../types/adminCustomers'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteCustomerDialogProps {
@@ -94,15 +94,15 @@ export function DeleteCustomerDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !customer}
@@ -115,7 +115,7 @@ export function DeleteCustomerDialog({
             {submitting
               ? t('admin.customers.delete.deleting')
               : t('admin.customers.delete.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

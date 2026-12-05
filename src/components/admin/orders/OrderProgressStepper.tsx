@@ -75,7 +75,7 @@ export function OrderProgressStepper({
       aria-label={t('admin.orders.details.progressAria')}
     >
       <span
-        className="absolute start-4 end-4 top-4 h-0.5 bg-white/10"
+        className="absolute start-4 end-4 top-4 h-0.5 bg-primary-text/10"
         aria-hidden
       />
       {FIGMA_STEPS.map((step, index) => {
@@ -90,19 +90,19 @@ export function OrderProgressStepper({
               className={cn(
                 'flex size-8 items-center justify-center rounded-full text-xs font-semibold leading-4',
                 visual === 'completed' &&
-                  'bg-[#a394ff] text-white shadow-[0_0_12px_rgba(163,148,255,0.55)]',
+                  'bg-accent text-on-emphasis shadow-[0_0_12px_rgba(163,148,255,0.55)]',
                 visual === 'active' &&
-                  'border border-[#a394ff] bg-[rgba(163,148,255,0.2)] text-[#a394ff]',
+                  'border border-accent bg-[rgba(163,148,255,0.2)] text-accent',
                 visual === 'upcoming' &&
-                  'border border-white/15 bg-[#1a1c29] text-white/40',
+                  'border border-primary-text/15 bg-[#1a1c29] text-primary-text/40',
               )}
             >
               {number}
             </span>
             <span
               className={cn(
-                'text-center text-[8px] font-semibold uppercase leading-[15px] tracking-[0.04em]',
-                visual === 'upcoming' ? 'text-white/30' : 'text-white/70',
+                'text-center text-[0.6875rem] font-semibold leading-[15px] tracking-[0.04em]',
+                visual === 'upcoming' ? 'text-primary-text/30' : 'text-primary-text/70',
                 index === 0 && 'text-start',
                 index === FIGMA_STEPS.length - 1 && 'text-end',
               )}

@@ -49,17 +49,17 @@ function CompanyCell({
         <img
           src={logo}
           alt=""
-          className="size-8 shrink-0 rounded-lg border border-white/10 bg-white/5 object-contain p-0.5"
+          className="size-8 shrink-0 rounded-lg border border-primary-text/10 bg-card object-contain p-0.5"
         />
       ) : (
         <span
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[8px] font-bold text-[#a394ff]"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-text/10 bg-card text-[0.6875rem] font-bold text-accent"
           aria-hidden
         >
           {initials}
         </span>
       )}
-      <span className="truncate text-sm font-bold text-white" title={name}>
+      <span className="truncate text-sm font-bold text-primary-text" title={name}>
         {name}
       </span>
     </div>
@@ -101,7 +101,7 @@ export function CourierCompaniesTable({
         cell: (row) => (
           <StatusBadge
             tone="accent"
-            className="border border-current/20 text-[7.2px] font-black tracking-tight"
+            className="font-black tracking-tight"
           >
             {t(`admin.shipping.method.types.${row.type}.label`)}
           </StatusBadge>
@@ -113,7 +113,7 @@ export function CourierCompaniesTable({
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
-          <span className="text-sm text-white/60">{row.deliveryDays ?? '—'}</span>
+          <span className="text-sm text-primary-text/60">{row.deliveryDays ?? '—'}</span>
         ),
       },
       {
@@ -123,7 +123,7 @@ export function CourierCompaniesTable({
         className: 'text-center',
         cell: (row) => (
           <span
-            className="line-clamp-2 text-xs text-white/40"
+            className="line-clamp-2 text-xs text-primary-text/40"
             title={row.coverageLabel}
           >
             {row.coverageLabel}
@@ -138,7 +138,7 @@ export function CourierCompaniesTable({
         cell: (row) => (
           <StatusBadge
             tone={carrierStatusBadgeTone(row.isActive)}
-            className="border border-current/20 text-[7.2px] font-black tracking-tight"
+            className="font-black tracking-tight"
           >
             {row.isActive
               ? t('admin.shipping.carriers.active')
@@ -158,7 +158,7 @@ export function CourierCompaniesTable({
               onClick={() => onEdit(row)}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-lg',
-                'text-white/50 transition-colors hover:bg-white/10 hover:text-white',
+                'text-primary-text/50 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.shipping.carriers.editAria', { name: row.name })}
@@ -171,7 +171,7 @@ export function CourierCompaniesTable({
               onClick={() => onDelete(row)}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-lg',
-                'text-white/50 transition-colors hover:bg-support-error/10 hover:text-support-error',
+                'text-primary-text/50 transition-colors hover:bg-support-error/10 hover:text-support-error',
                 'disabled:cursor-not-allowed disabled:opacity-50',
                 focusRingClasses,
               )}
@@ -205,10 +205,10 @@ export function CourierCompaniesTable({
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 className="font-[family-name:var(--admin-font-display)] text-xl font-normal text-white">
+              <h3 className="font-[family-name:var(--admin-font-display)] text-xl font-normal text-primary-text">
                 {t('admin.shipping.carriers.title')}
               </h3>
-              <p className="mt-1 text-sm text-white/40">
+              <p className="mt-1 text-sm text-primary-text/40">
                 {t('admin.shipping.carriers.subtitle')}
               </p>
             </div>
@@ -216,9 +216,9 @@ export function CourierCompaniesTable({
               type="button"
               onClick={onAdd}
               className={cn(
-                'inline-flex items-center gap-2 rounded-xl border border-[#a394ff]/20',
+                'inline-flex items-center gap-2 rounded-xl border border-accent/20',
                 'bg-[rgba(163,148,255,0.1)] px-5 py-2.5',
-                'text-xs font-bold uppercase tracking-[0.1em] text-[#a394ff]',
+                'text-xs font-bold text-accent',
                 'transition-colors hover:bg-[rgba(163,148,255,0.18)]',
                 focusRingClasses,
               )}

@@ -8,12 +8,12 @@ import { ProductsCatalogStatusTabs } from '../../components/admin/products/Produ
 import { ProductsCatalogTable } from '../../components/admin/products/ProductsCatalogTable'
 import { ProductsCatalogToolbar } from '../../components/admin/products/ProductsCatalogToolbar'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminProducts } from '../../hooks/useAdminProducts'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
 import type { FormulaSpecsMode } from '../../hooks/useFormulaSpecsDrawer'
 import { cn } from '../../lib/cn'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * Products Catalog + Formula Specs drawer (Phase 2A/2B).
@@ -104,14 +104,7 @@ export function AdminProductsPage() {
           <button
             type="button"
             onClick={openCreate}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-full px-8 py-3.5',
-              'bg-gradient-to-r from-accent to-[#7c69ff]',
-              'text-sm font-bold text-white',
-              'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-              'transition-opacity hover:opacity-95',
-              focusRingClasses,
-            )}
+            className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
             aria-label={t('admin.products.addFormula')}
           >
             <Plus size={13} aria-hidden />
@@ -125,9 +118,9 @@ export function AdminProductsPage() {
           title={t('admin.products.loadErrorTitle')}
           description={catalog.error ?? t('admin.products.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={() => catalog.reload()}>
+            <AdminButton type="button" variant="secondary" onClick={() => catalog.reload()}>
               {t('admin.products.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -140,9 +133,9 @@ export function AdminProductsPage() {
               <p className="text-sm text-support-error">
                 {catalog.error ?? t('admin.products.loadErrorDescription')}
               </p>
-              <Button type="button" variant="outline" onClick={() => catalog.reload()}>
+              <AdminButton type="button" variant="secondary" onClick={() => catalog.reload()}>
                 {t('admin.products.retry')}
-              </Button>
+              </AdminButton>
             </div>
           ) : null}
 
@@ -171,9 +164,9 @@ export function AdminProductsPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               catalog.hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={catalog.clearFilters}>
+                <AdminButton type="button" variant="secondary" onClick={catalog.clearFilters}>
                   {t('admin.products.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
             showingCount={showingCount}

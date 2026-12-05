@@ -8,12 +8,12 @@ import { BrandsCatalogToolbar } from '../../components/admin/brands/BrandsCatalo
 import { DeleteBrandDialog } from '../../components/admin/brands/DeleteBrandDialog'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminBrands } from '../../hooks/useAdminBrands'
 import type { BrandDrawerMode } from '../../hooks/useBrandDrawer'
 import { cn } from '../../lib/cn'
 import type { AdminBrandRow } from '../../types/adminBrands'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * Brands Manager — list, create/edit drawer, activate toggle, delete.
@@ -83,14 +83,7 @@ export function AdminBrandsPage() {
             <button
               type="button"
               onClick={openCreate}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5',
-                'bg-gradient-to-r from-accent to-[#7c69ff]',
-                'text-sm font-bold text-white',
-                'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-                'transition-opacity hover:opacity-95',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
               aria-label={t('admin.brands.addBrand')}
             >
               <Plus size={13} aria-hidden />
@@ -105,13 +98,13 @@ export function AdminBrandsPage() {
           title={t('admin.brands.loadErrorTitle')}
           description={catalog.error ?? t('admin.brands.loadErrorDescription')}
           action={
-            <Button
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => void catalog.reload()}
             >
               {t('admin.brands.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -132,17 +125,17 @@ export function AdminBrandsPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               catalog.hasActiveFilters ? (
-                <Button
+                <AdminButton
                   type="button"
-                  variant="outline"
+                  variant="secondary"
                   onClick={catalog.clearFilters}
                 >
                   {t('admin.brands.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : (
-                <Button type="button" variant="outline" onClick={openCreate}>
+                <AdminButton type="button" variant="secondary" onClick={openCreate}>
                   {t('admin.brands.addBrand')}
-                </Button>
+                </AdminButton>
               )
             }
             showingCount={showingCount}

@@ -39,8 +39,6 @@ export function ActivityLogTable({
 }: ActivityLogTableProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages
 
   const columns = useMemo<DataTableColumn<AdminActivityLogRow>[]>(
     () => [
@@ -48,7 +46,7 @@ export function ActivityLogTable({
         id: 'when',
         header: t('admin.audit.table.when'),
         cell: (row) => (
-          <span className="whitespace-nowrap text-xs text-white/60">
+          <span className="whitespace-nowrap text-xs text-primary-text/60">
             {formatAdminAuditDate(row.createdAt, locale)}
           </span>
         ),
@@ -68,7 +66,7 @@ export function ActivityLogTable({
         id: 'action',
         header: t('admin.audit.table.action'),
         cell: (row) => (
-          <StatusBadge tone="neutral" className="uppercase">
+          <StatusBadge tone="neutral" className="">
             {t(`admin.audit.actions.${row.action}`, { defaultValue: row.action })}
           </StatusBadge>
         ),
@@ -77,7 +75,7 @@ export function ActivityLogTable({
         id: 'tab',
         header: t('admin.audit.table.module'),
         cell: (row) => (
-          <span className="text-sm text-white/70">
+          <span className="text-sm text-primary-text/70">
             {t(`admin.audit.tabs.${resolveActivityLogDisplayTab(row.tab)}`, {
               defaultValue: resolveActivityLogDisplayTab(row.tab),
             })}
@@ -105,14 +103,14 @@ export function ActivityLogTable({
             <Link
               to={row.href}
               className={cn(
-                'block min-w-[18rem] max-w-[42rem] text-sm leading-6 text-white/70 transition-colors hover:text-accent',
+                'block min-w-[18rem] max-w-[42rem] text-sm leading-6 text-primary-text/70 transition-colors hover:text-accent',
                 focusRingClasses,
               )}
             >
               {row.summary}
             </Link>
           ) : (
-            <p className="min-w-[18rem] max-w-[42rem] text-sm leading-6 text-white/70">{row.summary}</p>
+            <p className="min-w-[18rem] max-w-[42rem] text-sm leading-6 text-primary-text/70">{row.summary}</p>
           ),
       },
     ],
@@ -130,51 +128,15 @@ export function ActivityLogTable({
       emptyAction={emptyAction}
       aria-label={t('admin.audit.tableAria')}
       className="rounded-[1.6rem]"
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.audit.showing', {
-              showing: showingCount,
-              total: totalCount,
-            })}
-          </p>
-          <div
-            className="flex items-center gap-2"
-            role="group"
-            aria-label={t('admin.audit.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white/80',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.audit.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'transition-opacity hover:opacity-95',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.audit.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.audit.showing', {
+          showing: showingCount,
+          total: totalCount,
+        }),
+      }}
     />
   )
 }

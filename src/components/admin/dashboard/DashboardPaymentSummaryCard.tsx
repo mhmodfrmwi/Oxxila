@@ -1,5 +1,5 @@
 // src/components/admin/dashboard/DashboardPaymentSummaryCard.tsx
-import { useMemo } from 'react'
+import { Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { DashboardPaymentSummary } from '../../../types/adminDashboard'
 import {
@@ -7,11 +7,11 @@ import {
   formatDashboardNumber,
   formatDashboardPercent,
 } from '../../../utils/adminDashboardFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
-import { StatCard } from '../ui/StatCard'
+import { DashboardCardHeader } from './DashboardCardHeader'
 
 interface DashboardPaymentSummaryCardProps {
   summary: DashboardPaymentSummary | null
@@ -21,43 +21,37 @@ interface DashboardPaymentSummaryCardProps {
   periodDays: number
 }
 
-type MetricKind = 'money' | 'percent' | 'count'
+const RING = 64
+const RING_STROKE = 7
+const RING_R = (RING - RING_STROKE) / 2
+const RING_C = 2 * Math.PI * RING_R
 
-interface MetricDef {
-  key: keyof DashboardPaymentSummary
-  labelKey: string
-  kind: MetricKind
-}
-
-/** Only keys the backend actually returns as display metrics. */
-const METRIC_DEFS: readonly MetricDef[] = [
-  { key: 'collected', labelKey: 'collected', kind: 'money' },
-  { key: 'refunded', labelKey: 'refunded', kind: 'money' },
-  { key: 'net', labelKey: 'net', kind: 'money' },
-  { key: 'collectionRate', labelKey: 'collectionRate', kind: 'percent' },
-  { key: 'orderCount', labelKey: 'orderCount', kind: 'count' },
-  { key: 'refundCount', labelKey: 'refundCount', kind: 'count' },
-]
-
-function formatMetric(
-  value: number,
-  kind: MetricKind,
-  locale: string,
-): string {
-  if (kind === 'money') return formatDashboardMoney(value, locale)
-  if (kind === 'percent') return formatDashboardPercent(value, locale)
-  return formatDashboardNumber(value, locale)
-}
-
-function isEmptySummary(summary: DashboardPaymentSummary): boolean {
+function RateRing({ value, label }: { value: number; label: string }) {
+  const clamped = Math.min(Math.max(value, 0), 100)
+  const dash = (clamped / 100) * RING_C
   return (
-    summary.collected === 0 &&
-    summary.refunded === 0 &&
-    summary.orderCount === 0 &&
-    summary.refundCount === 0
+    <div className="relative size-16 shrink-0" role="img" aria-label={label}>
+      <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} className="-rotate-90" aria-hidden>
+        <circle cx={RING / 2} cy={RING / 2} r={RING_R} fill="none" stroke="color-mix(in srgb, var(--primary-text) 10%, transparent)" strokeWidth={RING_STROKE} />
+        <circle
+          cx={RING / 2}
+          cy={RING / 2}
+          r={RING_R}
+          fill="none"
+          stroke="var(--support-success)"
+          strokeWidth={RING_STROKE}
+          strokeLinecap="round"
+          strokeDasharray={`${dash} ${RING_C - dash}`}
+        />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-xs font-bold tabular-nums text-primary-text">
+        {Math.round(clamped)}%
+      </span>
+    </div>
   )
 }
 
+/** Compact payments card: net amount, collected vs refunded split, collection-rate ring. */
 export function DashboardPaymentSummaryCard({
   summary,
   loading = false,
@@ -67,83 +61,102 @@ export function DashboardPaymentSummaryCard({
 }: DashboardPaymentSummaryCardProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
-
-  const metrics = useMemo(() => {
-    if (!summary) return []
-    return METRIC_DEFS.filter((def) => {
-      const value = summary[def.key]
-      return typeof value === 'number' && Number.isFinite(value)
-    }).map((def) => ({
-      ...def,
-      value: summary[def.key] as number,
-    }))
-  }, [summary])
-
-  const empty = !loading && !error && summary != null && isEmptySummary(summary)
+  const empty =
+    summary != null &&
+    summary.collected === 0 &&
+    summary.refunded === 0 &&
+    summary.orderCount === 0 &&
+    summary.refundCount === 0
+  const total = summary ? summary.collected + summary.refunded : 0
+  const collectedShare = summary && total > 0 ? (summary.collected / total) * 100 : 100
 
   return (
-    <GlassCard
-      padding="lg"
-      strong
-      className="flex w-full min-w-0 flex-col gap-6 rounded-[var(--admin-radius-xl)]"
-    >
-      <div className="space-y-1">
-        <h2 className="admin-section-title">
-          {t('admin.dashboard.paymentSummary.title')}
-        </h2>
-        <p className="text-sm text-secondary-text">
-          {t('admin.dashboard.paymentSummary.subtitle', {
-            days: summary?.periodDays ?? periodDays,
-          })}
-        </p>
-      </div>
+    <GlassCard strong className="flex min-w-0 flex-col gap-5 rounded-[var(--admin-radius-2xl)]">
+      <DashboardCardHeader
+        icon={Wallet}
+        title={t('admin.dashboard.paymentSummary.title')}
+        subtitle={t('admin.dashboard.paymentSummary.subtitle', { days: summary?.periodDays ?? periodDays })}
+      />
 
       {loading ? (
-        <div
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
-          aria-hidden
-        >
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="admin-glass flex min-h-[var(--admin-kpi-min-height)] flex-col gap-3 rounded-[var(--admin-radius-lg)] p-[var(--admin-card-pad-md)]"
-            >
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-8 w-28" />
-            </div>
-          ))}
+        <div className="space-y-3" aria-hidden>
+          <Skeleton className="h-9 w-40" />
+          <Skeleton className="h-2 w-full rounded-full" />
+          <Skeleton className="h-10 w-full" />
         </div>
       ) : error ? (
         <EmptyState
+          compact
           title={t('admin.dashboard.paymentSummary.errorTitle')}
           description={error}
           action={
             onRetry ? (
-              <Button type="button" variant="outline" onClick={onRetry}>
+              <AdminButton type="button" variant="secondary" onClick={onRetry}>
                 {t('admin.dashboard.retry')}
-              </Button>
+              </AdminButton>
             ) : undefined
           }
         />
-      ) : empty || metrics.length === 0 ? (
+      ) : !summary || empty ? (
         <EmptyState
+          compact
+          icon={<Wallet size={16} />}
           title={t('admin.dashboard.paymentSummary.emptyTitle')}
           description={t('admin.dashboard.paymentSummary.emptyDescription')}
         />
       ) : (
-        <section
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
-          aria-label={t('admin.dashboard.paymentSummary.ariaLabel')}
-        >
-          {metrics.map((metric) => (
-            <StatCard
-              key={metric.key}
-              className="min-w-0"
-              label={t(`admin.dashboard.paymentSummary.metrics.${metric.labelKey}`)}
-              value={formatMetric(metric.value, metric.kind, locale)}
+        <>
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs text-secondary-text">{t('admin.dashboard.paymentSummary.metrics.net')}</p>
+              <p className="truncate text-2xl font-bold tabular-nums text-primary-text">
+                {formatDashboardMoney(summary.net, locale)}
+              </p>
+            </div>
+            <RateRing
+              value={summary.collectionRate}
+              label={`${t('admin.dashboard.paymentSummary.metrics.collectionRate')}: ${formatDashboardPercent(summary.collectionRate, locale)}`}
             />
-          ))}
-        </section>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex h-2 overflow-hidden rounded-full bg-support-error/70" aria-hidden>
+              <span className="h-full bg-support-success" style={{ width: `${collectedShare}%` }} />
+            </div>
+            <dl className="grid grid-cols-2 gap-3 text-xs">
+              <div className="min-w-0">
+                <dt className="flex items-center gap-1.5 text-secondary-text">
+                  <span className="size-2 rounded-full bg-support-success" aria-hidden />
+                  {t('admin.dashboard.paymentSummary.metrics.collected')}
+                </dt>
+                <dd className="truncate text-sm font-semibold tabular-nums text-primary-text">
+                  {formatDashboardMoney(summary.collected, locale)}
+                  <span className="ms-1.5 text-xs font-normal text-secondary-text">
+                    {t('admin.dashboard.paymentSummary.ordersCount', {
+                      count: summary.orderCount,
+                      formatted: formatDashboardNumber(summary.orderCount, locale),
+                    })}
+                  </span>
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="flex items-center gap-1.5 text-secondary-text">
+                  <span className="size-2 rounded-full bg-support-error/70" aria-hidden />
+                  {t('admin.dashboard.paymentSummary.metrics.refunded')}
+                </dt>
+                <dd className="truncate text-sm font-semibold tabular-nums text-primary-text">
+                  {formatDashboardMoney(summary.refunded, locale)}
+                  <span className="ms-1.5 text-xs font-normal text-secondary-text">
+                    {t('admin.dashboard.paymentSummary.refundsCount', {
+                      count: summary.refundCount,
+                      formatted: formatDashboardNumber(summary.refundCount, locale),
+                    })}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </>
       )}
     </GlassCard>
   )

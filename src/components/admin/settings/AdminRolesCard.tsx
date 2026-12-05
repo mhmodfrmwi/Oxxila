@@ -7,7 +7,7 @@ import type { AdminUserDrawerMode } from '../../../hooks/useAdminUserDrawer'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { cn } from '../../../lib/cn'
 import type { AdminUserRow } from '../../../types/adminUsers'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
@@ -44,7 +44,7 @@ function AdminRow({
     (isLastActiveSuperAdmin && admin.active)
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-[10.4px]">
+    <div className="flex items-center gap-4 rounded-2xl border border-primary-text/10 bg-card p-[10.4px]">
       <button
         type="button"
         onClick={() => (canUpdate ? onEdit(admin.id) : undefined)}
@@ -59,7 +59,7 @@ function AdminRow({
         <span
           className={cn(
             'inline-flex size-10 shrink-0 items-center justify-center rounded-full',
-            'text-[8px] font-bold text-white',
+            'text-[0.6875rem] font-bold text-primary-text',
             AVATAR_COLORS[index % AVATAR_COLORS.length],
           )}
           aria-hidden
@@ -67,20 +67,20 @@ function AdminRow({
           {admin.initials}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-5 text-white">
+          <p className="truncate text-sm font-semibold leading-5 text-primary-text">
             {admin.name}
           </p>
           <p
             className={cn(
-              'truncate text-[8px] uppercase leading-[12px]',
-              admin.active ? 'text-[#a394ff]' : 'text-white/30',
+              'truncate text-[0.6875rem] leading-4',
+              admin.active ? 'text-accent' : 'text-primary-text/30',
             )}
           >
             {admin.titleLabel}
           </p>
           <StatusBadge
             tone={admin.active ? 'success' : 'neutral'}
-            className="mt-1 px-2 py-0.5 text-[7.2px] font-bold"
+            className="mt-1 px-2 py-0.5"
           >
             {admin.active
               ? t('admin.settings.admins.active')
@@ -96,7 +96,7 @@ function AdminRow({
           onClick={() => onToggleLock(admin)}
           className={cn(
             'inline-flex size-8 shrink-0 items-center justify-center rounded-lg',
-            'text-white/50 transition-colors hover:bg-white/10 hover:text-white',
+            'text-primary-text/50 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
             'disabled:cursor-not-allowed disabled:opacity-50',
             focusRingClasses,
           )}
@@ -208,7 +208,7 @@ export function AdminRolesCard() {
       >
         <div className="mb-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Shield size={19} className="text-[#a394ff]" aria-hidden />
+            <Shield size={19} className="text-accent" aria-hidden />
             <h3 className="admin-card-title">
               {t('admin.settings.admins.title')}
             </h3>
@@ -219,7 +219,7 @@ export function AdminRolesCard() {
               onClick={openCreate}
               className={cn(
                 'inline-flex size-8 items-center justify-center rounded-full',
-                'bg-white/10 text-white transition-colors hover:bg-white/15',
+                'bg-primary-text/10 text-primary-text transition-colors hover:bg-primary-text/15',
                 focusRingClasses,
               )}
               aria-label={t('admin.settings.admins.addAria')}
@@ -252,9 +252,9 @@ export function AdminRolesCard() {
             title={t('admin.settings.admins.loadErrorTitle')}
             description={error ?? t('admin.settings.loadErrorTitle')}
             action={
-              <Button type="button" variant="outline" onClick={reload}>
+              <AdminButton type="button" variant="secondary" onClick={reload}>
                 {t('admin.settings.retry')}
-              </Button>
+              </AdminButton>
             }
           />
         ) : null}
@@ -266,9 +266,9 @@ export function AdminRolesCard() {
             title={t('admin.settings.admins.emptyTitle')}
             description={t('admin.settings.admins.emptyDescription')}
             action={
-              <Button type="button" variant="outline" onClick={reload}>
+              <AdminButton type="button" variant="secondary" onClick={reload}>
                 {t('admin.settings.retry')}
-              </Button>
+              </AdminButton>
             }
           />
         ) : null}

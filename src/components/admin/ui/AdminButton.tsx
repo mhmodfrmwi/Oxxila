@@ -1,54 +1,52 @@
 // src/components/admin/ui/AdminButton.tsx
+import { Loader2 } from 'lucide-react'
 import { type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cn } from '../../../lib/cn'
-import { focusRingClasses } from '../../ui/interactionStyles'
+import {
+  adminButtonClasses,
+  type AdminButtonSize,
+  type AdminButtonVariant,
+} from './adminButtonStyles'
 
-type AdminButtonVariant = 'primary' | 'outline'
-type AdminButtonSize = 'md' | 'sm'
+/** `outline` is kept as an alias of `secondary` for older call sites. */
+type Variant = AdminButtonVariant | 'outline'
 
 interface AdminButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: AdminButtonVariant
+  variant?: Variant
   size?: AdminButtonSize
   fullWidth?: boolean
+  /** Shows a spinner and disables the button. */
+  loading?: boolean
   children: ReactNode
-}
-
-const variantClasses: Record<AdminButtonVariant, string> = {
-  primary:
-    'bg-gradient-to-r from-[#a394ff] to-[#8274d6] text-white font-bold hover:brightness-105',
-  outline:
-    'border border-white/10 bg-white/5 font-semibold text-white hover:bg-white/[0.07]',
-}
-
-const sizeClasses: Record<AdminButtonSize, string> = {
-  md: 'rounded-2xl px-4 py-3.5 text-sm gap-2',
-  sm: 'min-h-8 rounded-full px-3 py-1.5 text-xs gap-1.5',
 }
 
 export function AdminButton({
   variant = 'primary',
   size = 'md',
   fullWidth = false,
+  loading = false,
   className,
   type = 'button',
+  disabled,
   children,
   ...props
 }: AdminButtonProps) {
   return (
     <button
       type={type}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
       className={cn(
-        'inline-flex items-center justify-center',
-        '[font-family:var(--admin-font-sans)]',
-        'transition-[filter,background-color] disabled:cursor-not-allowed disabled:opacity-50',
-        focusRingClasses,
-        variantClasses[variant],
-        sizeClasses[size],
-        fullWidth && 'w-full',
+        adminButtonClasses({
+          variant: variant === 'outline' ? 'secondary' : variant,
+          size,
+          fullWidth,
+        }),
         className,
       )}
       {...props}
     >
+      {loading ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
       {children}
     </button>
   )

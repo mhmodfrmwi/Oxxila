@@ -30,6 +30,8 @@ interface OrdersCatalogTableProps {
   /** Opens the order drawer focused on the Assign panel. */
   onAssignOrder?: (orderId: string) => void
   onCancelOrder?: (order: AdminOrderRow) => void
+  /** Orders with a return request awaiting review — shows a "Return requested" chip. */
+  pendingReturnOrderIds?: ReadonlySet<string>
   onChangeStatus?: (order: AdminOrderRow) => void
 }
 
@@ -60,6 +62,7 @@ export function OrdersCatalogTable({
   onAssignOrder,
   onCancelOrder,
   onChangeStatus,
+  pendingReturnOrderIds,
 }: OrdersCatalogTableProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
@@ -69,8 +72,9 @@ export function OrdersCatalogTable({
       {
         id: 'orderId',
         header: t('admin.orders.columns.orderId'),
+        className: 'whitespace-nowrap',
         cell: (row) => (
-          <span className="text-sm font-semibold text-[#e2e2e2]">
+          <span className="text-sm font-semibold text-primary-text/90">
             {row.orderNumber}
           </span>
         ),
@@ -78,10 +82,11 @@ export function OrdersCatalogTable({
       {
         id: 'date',
         header: t('admin.orders.columns.date'),
+        className: 'whitespace-nowrap',
         cell: (row) => (
           <time
             dateTime={row.createdAt}
-            className="text-sm text-white/60"
+            className="text-sm text-primary-text/60"
           >
             {formatAdminOrderDate(row.createdAt, locale)}
           </time>
@@ -103,8 +108,8 @@ export function OrdersCatalogTable({
         header: t('admin.orders.columns.carrier'),
         cell: (row) =>
           row.hasCommittedCarrier && row.carrierName ? (
-            <span className="inline-flex items-center gap-1.5 text-sm text-white/80">
-              <Truck size={13} className="text-[#a394ff]" aria-hidden />
+            <span className="inline-flex items-center gap-1.5 text-sm text-primary-text/80">
+              <Truck size={13} className="text-accent" aria-hidden />
               {row.carrierName}
             </span>
           ) : (
@@ -115,8 +120,8 @@ export function OrdersCatalogTable({
                 id: row.orderNumber,
               })}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full border border-[#a394ff]/30 bg-[rgba(163,148,255,0.1)]',
-                'px-3 py-1 text-xs font-semibold text-[#a394ff] transition-colors hover:bg-[rgba(163,148,255,0.18)]',
+                'inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-[rgba(163,148,255,0.1)]',
+                'px-3 py-1 text-xs font-semibold text-accent transition-colors hover:bg-[rgba(163,148,255,0.18)]',
                 focusRingClasses,
               )}
             >
@@ -128,7 +133,7 @@ export function OrdersCatalogTable({
         id: 'tracking',
         header: t('admin.orders.columns.tracking'),
         cell: (row) => (
-          <span className="truncate text-sm text-white/60">
+          <span className="truncate text-sm text-primary-text/60">
             {row.trackingLabel ?? t('admin.orders.carrierCell.unassigned')}
           </span>
         ),
@@ -139,10 +144,11 @@ export function OrdersCatalogTable({
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
+          <div className="inline-flex flex-col items-center gap-1">
           <StatusBadge
             tone={orderStatusBadgeTone(row.orderStatus)}
             className={cn(
-              'border border-current/20 text-[8px] font-bold tracking-[0.05em]',
+              'border border-current/20 text-[0.6875rem] font-bold tracking-[0.05em]',
               row.orderStatus === 'delivered' &&
                 'shadow-[0_0_10px_0_rgba(52,211,153,0.1)]',
             )}
@@ -151,6 +157,15 @@ export function OrdersCatalogTable({
               defaultValue: row.orderStatusLabel,
             })}
           </StatusBadge>
+          {pendingReturnOrderIds?.has(row.id) ? (
+            <StatusBadge
+              tone="warning"
+              className=""
+            >
+              {t('admin.orders.returnRequested')}
+            </StatusBadge>
+          ) : null}
+          </div>
         ),
       },
       {
@@ -184,14 +199,12 @@ export function OrdersCatalogTable({
         ),
       },
     ],
-    [locale, onOpenOrder, onAssignOrder, onCancelOrder, onChangeStatus, t],
+    [locale, onOpenOrder, onAssignOrder, onCancelOrder, onChangeStatus, pendingReturnOrderIds, t],
   )
-
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
 
   return (
     <DataTable
+      minWidth="64rem"
       columns={columns}
       rows={orders}
       getRowId={(row) => row.id}
@@ -208,51 +221,15 @@ export function OrdersCatalogTable({
             }
           : undefined
       }
-      footer={
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p
-            className="text-[8px] font-bold uppercase tracking-[0.08em] text-white/30"
-            aria-live="polite"
-          >
-            {t('admin.orders.showing', {
-              showing: showingCount,
-              total: totalCount,
-            })}
-          </p>
-          <div
-            className="flex items-center gap-2"
-            role="group"
-            aria-label={t('admin.orders.paginationAria')}
-          >
-            <button
-              type="button"
-              disabled={!canGoPrev || loading}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={cn(
-                'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white/80',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.orders.prev')}
-            </button>
-            <button
-              type="button"
-              disabled={!canGoNext || loading}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={cn(
-                'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                'transition-opacity hover:opacity-95',
-                'disabled:cursor-not-allowed disabled:opacity-40',
-                focusRingClasses,
-              )}
-            >
-              {t('admin.orders.next')}
-            </button>
-          </div>
-        </div>
-      }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange,
+        summary: t('admin.orders.showing', {
+          showing: showingCount,
+          total: totalCount,
+        }),
+      }}
     />
   )
 }

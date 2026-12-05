@@ -12,14 +12,14 @@ import { CustomersStatsRow } from '../../components/admin/customers/CustomersSta
 import { DeleteCustomerDialog } from '../../components/admin/customers/DeleteCustomerDialog'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminCustomerStats } from '../../hooks/useAdminCustomerStats'
 import { useAdminCustomers } from '../../hooks/useAdminCustomers'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
 import type { CustomerDrawerMode } from '../../hooks/useCustomerDrawer'
 import { cn } from '../../lib/cn'
 import type { AdminCustomerRow } from '../../types/adminCustomers'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
  * Customer Intelligence — list, create/edit, activate/deactivate, delete, password.
@@ -113,14 +113,7 @@ export function AdminCustomersPage() {
             <button
               type="button"
               onClick={openCreate}
-              className={cn(
-                'inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5',
-                'bg-gradient-to-r from-accent to-[#7c69ff]',
-                'text-sm font-bold text-white',
-                'shadow-[0_8px_12.5px_rgb(163_148_255_/_0.3)]',
-                'transition-opacity hover:opacity-95',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
               aria-label={t('admin.customers.addCustomer')}
             >
               <Plus size={13} aria-hidden />
@@ -147,16 +140,16 @@ export function AdminCustomersPage() {
           title={t('admin.customers.loadErrorTitle')}
           description={list.error ?? t('admin.customers.loadErrorDescription')}
           action={
-            <Button
+            <AdminButton
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => {
                 list.reload()
                 stats.reload()
               }}
             >
               {t('admin.customers.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -177,13 +170,13 @@ export function AdminCustomersPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               list.hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={list.clearFilters}>
+                <AdminButton type="button" variant="secondary" onClick={list.clearFilters}>
                   {t('admin.customers.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : (
-                <Button type="button" variant="outline" onClick={openCreate}>
+                <AdminButton type="button" variant="secondary" onClick={openCreate}>
                   {t('admin.customers.addCustomer')}
-                </Button>
+                </AdminButton>
               )
             }
             showingCount={showingCount}

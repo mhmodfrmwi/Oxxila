@@ -3,7 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteAllOffersDialogProps {
@@ -75,15 +75,15 @@ export function DeleteAllOffersDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || offerCount <= 0}
@@ -96,7 +96,7 @@ export function DeleteAllOffersDialog({
             {submitting
               ? t('admin.settings.offers.deleteAll.deleting')
               : t('admin.settings.offers.deleteAll.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

@@ -15,7 +15,7 @@ import {
   getReturnTimelineSteps,
   returnStatusBadgeTone,
 } from '../../../utils/adminReturnsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { EmptyState } from '../ui/EmptyState'
 import { AdminInitialsAvatar } from '../ui/AdminInitialsAvatar'
@@ -36,7 +36,7 @@ interface ReturnDetailsPanelProps {
 
 function FieldLabel({ children }: { children: string }) {
   return (
-    <p className="text-[8px] uppercase leading-[12px] tracking-[-0.4px] text-white/30">
+    <p className="text-[0.6875rem] leading-4 tracking-[-0.4px] text-primary-text/30">
       {children}
     </p>
   )
@@ -74,7 +74,7 @@ function ReturnTimelineDot({ status }: { status: ReturnTimelineStep['status'] | 
   if (status === 'completed') {
     return (
       <span
-        className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-[#00d492] shadow-[0_0_8px_rgba(52,211,153,0.8)] rtl:translate-x-1/2"
+        className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-support-success shadow-[0_0_8px_rgba(52,211,153,0.8)] rtl:translate-x-1/2"
         aria-hidden
       />
     )
@@ -82,14 +82,14 @@ function ReturnTimelineDot({ status }: { status: ReturnTimelineStep['status'] | 
   if (status === 'active') {
     return (
       <span
-        className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-[#a394ff] shadow-[0_0_8px_rgba(163,148,255,0.8)] rtl:translate-x-1/2"
+        className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-accent shadow-[0_0_8px_rgba(163,148,255,0.8)] rtl:translate-x-1/2"
         aria-hidden
       />
     )
   }
   return (
     <span
-      className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-white/10 rtl:translate-x-1/2"
+      className="absolute start-0 top-1.5 size-2.5 -translate-x-1/2 rounded-full bg-primary-text/10 rtl:translate-x-1/2"
       aria-hidden
     />
   )
@@ -102,14 +102,14 @@ function ReturnTimeline({ steps, locale }: { steps: ReturnTimelineStep[]; locale
   return (
     <ol className="relative flex flex-col">
       <span
-        className="absolute bottom-2 start-0 top-2 w-0.5 -translate-x-1/2 bg-white/10 rtl:translate-x-1/2"
+        className="absolute bottom-2 start-0 top-2 w-0.5 -translate-x-1/2 bg-primary-text/10 rtl:translate-x-1/2"
         aria-hidden
       />
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1
         const isRejected = step.key === 'rejected'
-        const labelClass = step.status === 'upcoming' ? 'text-white/30' : 'text-white'
-        const metaClass = step.status === 'upcoming' ? 'text-white/20' : 'text-white/40'
+        const labelClass = step.status === 'upcoming' ? 'text-primary-text/30' : 'text-primary-text'
+        const metaClass = step.status === 'upcoming' ? 'text-primary-text/20' : 'text-primary-text/40'
 
         return (
           <li key={step.key} className={cn('relative flex flex-col ps-8', !isLast && 'pb-6')}>
@@ -200,9 +200,9 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           title={t('admin.returns.details.loadErrorTitle')}
           description={error}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.returns.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}
@@ -219,16 +219,16 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
         <div className={cn('flex flex-col gap-6', loading && 'opacity-60')}>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="truncate text-lg font-bold leading-6 text-white">
+              <h3 className="truncate text-lg font-bold leading-6 text-primary-text">
                 {t('admin.returns.details.title', { id: returnDetail.shortId })}
               </h3>
-              <p className="text-xs leading-4 text-white/40">
+              <p className="text-xs leading-4 text-primary-text/40">
                 {formatAdminReturnDate(returnDetail.createdAt, locale)}
               </p>
             </div>
             <StatusBadge
               tone={returnStatusBadgeTone(returnDetail.refundStatus)}
-              className="shrink-0 border border-current/20 px-2.5 py-1 text-[9px] font-bold tracking-[0.05em]"
+              className="shrink-0 px-2.5 py-1"
             >
               {t(`admin.returns.status.${returnDetail.refundStatus}`)}
             </StatusBadge>
@@ -236,7 +236,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
 
           <GlassCard
             padding="none"
-            className="grid grid-cols-2 gap-4 rounded-2xl border border-white/10 bg-white/5 p-4"
+            className="grid grid-cols-2 gap-4 rounded-2xl border border-primary-text/10 bg-card p-4"
           >
             <div className="min-w-0">
               <FieldLabel>{t('admin.returns.details.refundAmount')}</FieldLabel>
@@ -246,13 +246,13 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
             </div>
             <div className="min-w-0">
               <FieldLabel>{t('admin.returns.details.order')}</FieldLabel>
-              <p className="truncate text-sm font-medium leading-5 text-white">
+              <p className="truncate text-sm font-medium leading-5 text-primary-text">
                 {returnDetail.orderShortLabel ?? t('admin.returns.unknownOrder')}
               </p>
             </div>
             <div className="min-w-0">
               <FieldLabel>{t('admin.returns.details.reason')}</FieldLabel>
-              <p className="truncate text-sm font-medium leading-5 text-white">
+              <p className="truncate text-sm font-medium leading-5 text-primary-text">
                 {t(`admin.returns.reason.${returnDetail.reason}`)}
               </p>
             </div>
@@ -262,13 +262,13 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
                 <AdminInitialsAvatar initials={returnDetail.userInitials} />
                 <div className="min-w-0">
                   <p
-                    className="truncate text-sm font-medium leading-5 text-white"
+                    className="truncate text-sm font-medium leading-5 text-primary-text"
                     title={returnDetail.userEmail ?? undefined}
                   >
                     {returnDetail.userName}
                   </p>
                   {returnDetail.userEmail ? (
-                    <p className="truncate text-xs leading-5 text-white/45">
+                    <p className="truncate text-xs leading-5 text-primary-text/45">
                       {returnDetail.userEmail}
                     </p>
                   ) : null}
@@ -278,7 +278,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           </GlassCard>
 
           <section className="flex flex-col gap-3" aria-labelledby="return-timeline-heading">
-            <h4 id="return-timeline-heading" className="text-sm font-bold leading-5 text-white">
+            <h4 id="return-timeline-heading" className="text-sm font-bold leading-5 text-primary-text">
               {t('admin.returns.details.timeline')}
             </h4>
             <ReturnTimeline steps={getReturnTimelineSteps(returnDetail)} locale={locale} />
@@ -287,7 +287,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           {returnDetail.note ? (
             <div className="flex flex-col gap-1.5">
               <FieldLabel>{t('admin.returns.details.note')}</FieldLabel>
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-5 text-white/80">
+              <p className="rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3 text-sm leading-5 text-primary-text/80">
                 {returnDetail.note}
               </p>
             </div>
@@ -296,7 +296,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           {returnDetail.adminNote ? (
             <div className="flex flex-col gap-1.5">
               <FieldLabel>{t('admin.returns.details.adminNote')}</FieldLabel>
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-5 text-white/80">
+              <p className="rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3 text-sm leading-5 text-primary-text/80">
                 {returnDetail.adminNote}
               </p>
             </div>
@@ -305,26 +305,26 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           {returnDetail.logisticsHandler ? (
             <section className="flex flex-col gap-3" aria-labelledby="return-logistics-heading">
               <div className="flex items-center gap-2">
-                <Truck size={13} className="text-[#a394ff]" aria-hidden />
-                <h4 id="return-logistics-heading" className="text-sm font-bold leading-5 text-white">
+                <Truck size={13} className="text-accent" aria-hidden />
+                <h4 id="return-logistics-heading" className="text-sm font-bold leading-5 text-primary-text">
                   {t('admin.returns.details.logistics')}
                 </h4>
               </div>
               <GlassCard
                 padding="none"
-                className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
+                className="flex flex-col gap-3 rounded-2xl border border-primary-text/10 bg-card p-4"
               >
                 <div className="flex flex-wrap gap-4">
                   <div className="min-w-0">
                     <FieldLabel>{t('admin.returns.details.handler')}</FieldLabel>
-                    <p className="text-sm font-medium leading-5 text-white">
+                    <p className="text-sm font-medium leading-5 text-primary-text">
                       {t(`admin.returns.logisticsHandler.${returnDetail.logisticsHandler}`)}
                     </p>
                   </div>
                   {returnDetail.dropOffLocationName ? (
                     <div className="min-w-0">
                       <FieldLabel>{t('admin.returns.details.dropOff')}</FieldLabel>
-                      <p className="truncate text-sm font-medium leading-5 text-white">
+                      <p className="truncate text-sm font-medium leading-5 text-primary-text">
                         {returnDetail.dropOffLocationName}
                       </p>
                     </div>
@@ -332,7 +332,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
                   {returnDetail.bostaTrackingNumber ? (
                     <div className="min-w-0">
                       <FieldLabel>{t('admin.returns.details.tracking')}</FieldLabel>
-                      <p className="truncate text-sm font-medium leading-5 text-white">
+                      <p className="truncate text-sm font-medium leading-5 text-primary-text">
                         {returnDetail.bostaTrackingNumber}
                       </p>
                     </div>
@@ -340,7 +340,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
                   {returnDetail.bostaStateLabel ? (
                     <div className="min-w-0">
                       <FieldLabel>{t('admin.returns.details.bostaState')}</FieldLabel>
-                      <p className="truncate text-sm font-medium leading-5 text-white">
+                      <p className="truncate text-sm font-medium leading-5 text-primary-text">
                         {returnDetail.bostaStateLabel}
                       </p>
                     </div>
@@ -348,7 +348,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
                   {returnDetail.logisticsScheduledAt ? (
                     <div className="min-w-0">
                       <FieldLabel>{t('admin.returns.details.scheduledAt')}</FieldLabel>
-                      <p className="truncate text-sm font-medium leading-5 text-white">
+                      <p className="truncate text-sm font-medium leading-5 text-primary-text">
                         {formatAdminReturnDate(returnDetail.logisticsScheduledAt, locale)}
                       </p>
                     </div>
@@ -361,12 +361,12 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           {returnDetail.pickupAddress ? (
             <section className="flex flex-col gap-3" aria-labelledby="return-pickup-heading">
               <div className="flex items-center gap-2">
-                <MapPin size={13} className="text-[#a394ff]" aria-hidden />
-                <h4 id="return-pickup-heading" className="text-sm font-bold leading-5 text-white">
+                <MapPin size={13} className="text-accent" aria-hidden />
+                <h4 id="return-pickup-heading" className="text-sm font-bold leading-5 text-primary-text">
                   {t('admin.returns.details.pickupAddress')}
                 </h4>
               </div>
-              <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-5 text-white/80">
+              <p className="rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3 text-sm leading-5 text-primary-text/80">
                 {[
                   returnDetail.pickupAddress.firstLine,
                   returnDetail.pickupAddress.secondLine,
@@ -380,7 +380,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           ) : null}
 
           <section className="flex flex-col gap-3" aria-labelledby="return-items-heading">
-            <h4 id="return-items-heading" className="text-sm font-bold leading-5 text-white">
+            <h4 id="return-items-heading" className="text-sm font-bold leading-5 text-primary-text">
               {t('admin.returns.details.items')}
             </h4>
             {returnDetail.items.length === 0 ? (
@@ -390,12 +390,12 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
                 {returnDetail.items.map((item, index) => (
                   <li
                     key={`${item.orderItemId}-${index}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-primary-text/10 bg-card px-3.5 py-2.5"
                   >
-                    <span className="min-w-0 truncate text-sm font-medium text-white">
+                    <span className="min-w-0 truncate text-sm font-medium text-primary-text">
                       {item.name} × {item.quantity}
                     </span>
-                    <span className="shrink-0 text-sm font-semibold text-white/70">
+                    <span className="shrink-0 text-sm font-semibold text-primary-text/70">
                       {formatAdminReturnMoney(item.price * item.quantity, locale)}
                     </span>
                   </li>
@@ -405,7 +405,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
           </section>
 
           <section className="flex flex-col gap-3" aria-labelledby="return-proof-heading">
-            <h4 id="return-proof-heading" className="text-sm font-bold leading-5 text-white">
+            <h4 id="return-proof-heading" className="text-sm font-bold leading-5 text-primary-text">
               {t('admin.returns.details.proofImages')}
             </h4>
             <ReturnProofImages images={returnDetail.proofImages} />
@@ -555,13 +555,13 @@ function ReturnActionsFooter({
 
   return (
     <section
-      className="flex flex-wrap gap-2 border-t border-white/10 pt-4"
+      className="flex flex-wrap gap-2 border-t border-primary-text/10 pt-4"
       aria-label={t('admin.returns.actions.sectionAria')}
     >
       {showApprove ? (
-        <Button type="button" variant="gradient" onClick={onApproveClick}>
+        <AdminButton type="button" variant="primary" onClick={onApproveClick}>
           {t('admin.returns.actions.approveButton')}
-        </Button>
+        </AdminButton>
       ) : null}
       {showMarkPickedUp ? (
         <button
@@ -569,8 +569,8 @@ function ReturnActionsFooter({
           disabled={actions.advanceSubmitting}
           onClick={onMarkPickedUp}
           className={cn(
-            'inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5',
-            'text-sm font-semibold text-white transition-colors hover:bg-white/10',
+            'inline-flex items-center gap-2 rounded-full border border-primary-text/10 bg-card px-4 py-2.5',
+            'text-sm font-semibold text-primary-text transition-colors hover:bg-primary-text/10',
             'disabled:cursor-not-allowed disabled:opacity-50',
             focusRingClasses,
           )}
@@ -587,8 +587,8 @@ function ReturnActionsFooter({
           disabled={actions.advanceSubmitting}
           onClick={onMarkReceived}
           className={cn(
-            'inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2.5',
-            'text-sm font-semibold text-white transition-colors hover:bg-white/10',
+            'inline-flex items-center gap-2 rounded-full border border-primary-text/10 bg-card px-4 py-2.5',
+            'text-sm font-semibold text-primary-text transition-colors hover:bg-primary-text/10',
             'disabled:cursor-not-allowed disabled:opacity-50',
             focusRingClasses,
           )}
@@ -605,8 +605,8 @@ function ReturnActionsFooter({
           disabled={actions.scheduleSubmitting}
           onClick={onScheduleBosta}
           className={cn(
-            'inline-flex items-center gap-2 rounded-full border border-[#a394ff]/40 bg-[rgba(163,148,255,0.12)] px-4 py-2.5',
-            'text-sm font-semibold text-[#a394ff] transition-colors hover:bg-[rgba(163,148,255,0.2)]',
+            'inline-flex items-center gap-2 rounded-full border border-accent/40 bg-[rgba(163,148,255,0.12)] px-4 py-2.5',
+            'text-sm font-semibold text-accent transition-colors hover:bg-[rgba(163,148,255,0.2)]',
             'disabled:cursor-not-allowed disabled:opacity-50',
             focusRingClasses,
           )}
@@ -618,14 +618,14 @@ function ReturnActionsFooter({
         </button>
       ) : null}
       {showRefundAsGift ? (
-        <Button type="button" variant="gradient" onClick={onRefundGiftClick}>
+        <AdminButton type="button" variant="primary" onClick={onRefundGiftClick}>
           {t('admin.returns.actions.refundAsGift.button')}
-        </Button>
+        </AdminButton>
       ) : null}
       {showRefundGateway ? (
-        <Button type="button" variant="gradient" onClick={onRefundGatewayClick}>
+        <AdminButton type="button" variant="primary" onClick={onRefundGatewayClick}>
           {t('admin.returns.actions.refundButton')}
-        </Button>
+        </AdminButton>
       ) : null}
       {showReject ? (
         <button

@@ -1,6 +1,6 @@
 // src/components/admin/index.ts
-export { ADMIN_NAV_ITEMS, ADMIN_SETTINGS_NAV } from './config/adminNav'
-export type { AdminNavItem } from './config/adminNav'
+export { ADMIN_NAV_TREE } from './config/adminNav'
+export type { AdminNavGroup, AdminNavItem, AdminNavLeaf } from './config/adminNav'
 export { AdminLayout } from './layout/AdminLayout'
 export { AdminPageHeader } from './layout/AdminPageHeader'
 export { AdminSidebar } from './layout/AdminSidebar'

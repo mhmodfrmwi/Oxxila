@@ -17,8 +17,8 @@ import { Skeleton } from '../ui/Skeleton'
 import { StatusBadge } from '../ui/StatusBadge'
 
 const fieldClass = cn(
-  'w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2',
-  'text-xs text-white placeholder:text-white/40',
+  'w-full rounded-lg border border-primary-text/10 bg-card px-3 py-2',
+  'text-xs text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
@@ -44,10 +44,10 @@ function ColumnShell({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-white">
+        <h4 className="text-sm font-bold text-primary-text">
           {title}
           {typeof count === 'number' ? (
-            <span className="ms-1.5 text-xs font-normal text-white/40">({count})</span>
+            <span className="ms-1.5 text-xs font-normal text-primary-text/40">({count})</span>
           ) : null}
         </h4>
         <button
@@ -56,7 +56,7 @@ function ColumnShell({
           title={addLabel}
           aria-label={addLabel}
           className={cn(
-            'inline-flex size-7 items-center justify-center rounded-lg border border-[#a394ff]/20 bg-[rgba(163,148,255,0.1)] text-[#a394ff]',
+            'inline-flex size-7 items-center justify-center rounded-lg border border-accent/20 bg-[rgba(163,148,255,0.1)] text-accent',
             'hover:bg-[rgba(163,148,255,0.18)]',
             focusRingClasses,
           )}
@@ -64,7 +64,7 @@ function ColumnShell({
           <Plus size={12} aria-hidden />
         </button>
       </div>
-      <div className="flex min-h-[16rem] max-h-[min(26rem,58vh)] flex-col gap-1.5 overflow-y-auto overscroll-y-contain rounded-xl border border-white/5 bg-white/[0.02] p-2">
+      <div className="flex min-h-[16rem] max-h-[min(26rem,58vh)] flex-col gap-1.5 overflow-y-auto overscroll-y-contain rounded-xl border border-primary-text/5 bg-primary-text/[0.02] p-2">
         {children}
       </div>
     </div>
@@ -88,7 +88,7 @@ function AddCountryForm({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/5 p-2.5"
+      className="flex flex-col gap-2 rounded-lg border border-primary-text/10 bg-card p-2.5"
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit({ name, code, currency, flag })
@@ -129,14 +129,14 @@ function AddCountryForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg px-3 py-1.5 text-[10px] font-semibold text-white/50 hover:text-white/80"
+          className="rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold text-primary-text/50 hover:text-primary-text/80"
         >
           {t('admin.shipping.zones.form.cancel')}
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#a394ff] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-[0.6875rem] font-bold text-on-emphasis disabled:opacity-60"
         >
           {submitting ? <Loader2 size={11} className="animate-spin" aria-hidden /> : null}
           {t('admin.shipping.zones.form.add')}
@@ -161,7 +161,7 @@ function AddGovernorateForm({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/5 p-2.5"
+      className="flex flex-col gap-2 rounded-lg border border-primary-text/10 bg-card p-2.5"
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit({ name, shippingPrice })
@@ -188,14 +188,14 @@ function AddGovernorateForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg px-3 py-1.5 text-[10px] font-semibold text-white/50 hover:text-white/80"
+          className="rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold text-primary-text/50 hover:text-primary-text/80"
         >
           {t('admin.shipping.zones.form.cancel')}
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#a394ff] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-[0.6875rem] font-bold text-on-emphasis disabled:opacity-60"
         >
           {submitting ? <Loader2 size={11} className="animate-spin" aria-hidden /> : null}
           {t('admin.shipping.zones.form.add')}
@@ -220,7 +220,7 @@ function AddDistrictForm({
 
   return (
     <form
-      className="flex flex-col gap-2 rounded-lg border border-white/10 bg-white/5 p-2.5"
+      className="flex flex-col gap-2 rounded-lg border border-primary-text/10 bg-card p-2.5"
       onSubmit={(event) => {
         event.preventDefault()
         onSubmit({ name, shippingPrice })
@@ -247,14 +247,14 @@ function AddDistrictForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg px-3 py-1.5 text-[10px] font-semibold text-white/50 hover:text-white/80"
+          className="rounded-lg px-3 py-1.5 text-[0.6875rem] font-semibold text-primary-text/50 hover:text-primary-text/80"
         >
           {t('admin.shipping.zones.form.cancel')}
         </button>
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex items-center gap-1 rounded-lg bg-[#a394ff] px-3 py-1.5 text-[10px] font-bold text-white disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-lg bg-accent px-3 py-1.5 text-[0.6875rem] font-bold text-on-emphasis disabled:opacity-60"
         >
           {submitting ? <Loader2 size={11} className="animate-spin" aria-hidden /> : null}
           {t('admin.shipping.zones.form.add')}
@@ -285,8 +285,8 @@ function RowShell({
         'group flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors',
         onClick && 'cursor-pointer',
         active
-          ? 'bg-[rgba(163,148,255,0.12)] text-white'
-          : 'text-white/70 hover:bg-white/5',
+          ? 'bg-[rgba(163,148,255,0.12)] text-primary-text'
+          : 'text-primary-text/70 hover:bg-card',
       )}
       onClick={onClick}
     >
@@ -300,7 +300,7 @@ function RowShell({
           onDelete()
         }}
         className={cn(
-          'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-white/30',
+          'inline-flex size-6 shrink-0 items-center justify-center rounded-md text-primary-text/30',
           'opacity-0 transition-opacity group-hover:opacity-100 hover:bg-support-error/10 hover:text-support-error',
           'disabled:cursor-not-allowed disabled:opacity-50',
           focusRingClasses,
@@ -349,7 +349,7 @@ export function ZoneManager() {
         <h3 className="admin-card-title">
           {t('admin.shipping.zones.title')}
         </h3>
-        <p className="mt-1 text-xs text-white/40">{t('admin.shipping.zones.subtitle')}</p>
+        <p className="mt-1 text-xs text-primary-text/40">{t('admin.shipping.zones.subtitle')}</p>
       </div>
 
       <div className="flex min-h-0 flex-col gap-4 lg:flex-row lg:items-stretch">
@@ -376,7 +376,7 @@ export function ZoneManager() {
           ) : null}
 
           {zones.countriesError ? (
-            <p className="px-1 text-[10px] text-support-error">{zones.countriesError}</p>
+            <p className="px-1 text-[0.6875rem] text-support-error">{zones.countriesError}</p>
           ) : null}
 
           {zones.countriesLoading ? (
@@ -407,7 +407,7 @@ export function ZoneManager() {
             >
               <div className="flex items-center gap-2">
                 <span className="truncate font-medium">{country.name}</span>
-                <StatusBadge tone="neutral" className="shrink-0 text-[7px]">
+                <StatusBadge tone="neutral" className="shrink-0">
                   {country.code}
                 </StatusBadge>
               </div>
@@ -446,7 +446,7 @@ export function ZoneManager() {
               ) : null}
 
               {zones.governoratesError ? (
-                <p className="px-1 text-[10px] text-support-error">
+                <p className="px-1 text-[0.6875rem] text-support-error">
                   {zones.governoratesError}
                 </p>
               ) : null}
@@ -492,7 +492,7 @@ export function ZoneManager() {
                           void zones.editGovernorate(gov.id, { shippingPrice: next })
                         }
                       }}
-                      className="w-16 shrink-0 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-end text-[10px] text-white"
+                      className="w-16 shrink-0 rounded-md border border-primary-text/10 bg-card px-1.5 py-0.5 text-end text-[0.6875rem] text-primary-text"
                     />
                   </div>
                 </RowShell>
@@ -532,7 +532,7 @@ export function ZoneManager() {
               ) : null}
 
               {zones.districtsError ? (
-                <p className="px-1 text-[10px] text-support-error">
+                <p className="px-1 text-[0.6875rem] text-support-error">
                   {zones.districtsError}
                 </p>
               ) : null}
@@ -580,7 +580,7 @@ export function ZoneManager() {
                             void zones.editDistrict(district.id, { shippingPrice: next })
                           }
                         }}
-                        className="w-16 shrink-0 rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-end text-[10px] text-white"
+                        className="w-16 shrink-0 rounded-md border border-primary-text/10 bg-card px-1.5 py-0.5 text-end text-[0.6875rem] text-primary-text"
                       />
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -593,10 +593,10 @@ export function ZoneManager() {
                           })
                         }}
                         className={cn(
-                          'rounded-full px-2 py-0.5 text-[7px] font-bold uppercase tracking-[0.06em]',
+                          'rounded-full px-2 py-0.5 text-[0.6875rem] font-bold',
                           district.isCovered
                             ? 'bg-support-success/10 text-support-success'
-                            : 'bg-white/5 text-white/30',
+                            : 'bg-card text-primary-text/30',
                         )}
                       >
                         {district.isCovered
@@ -604,7 +604,7 @@ export function ZoneManager() {
                           : t('admin.shipping.zones.closed')}
                       </button>
                       {district.bostaCovered ? (
-                        <span className="rounded-full bg-[rgba(163,148,255,0.1)] px-2 py-0.5 text-[7px] font-bold uppercase text-[#a394ff]">
+                        <span className="rounded-full bg-[rgba(163,148,255,0.1)] px-2 py-0.5 text-[0.6875rem] font-bold text-accent">
                           {t('admin.shipping.zones.bostaCovered')}
                         </span>
                       ) : null}
@@ -632,7 +632,7 @@ export function ZoneManager() {
             <button
               type="button"
               onClick={() => setConfirmTarget(null)}
-              className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/70 hover:bg-white/10"
+              className="rounded-xl border border-primary-text/10 bg-card px-4 py-2 text-xs font-semibold text-primary-text/70 hover:bg-primary-text/10"
             >
               {t('admin.shipping.zones.form.cancel')}
             </button>
@@ -640,7 +640,7 @@ export function ZoneManager() {
               type="button"
               disabled={confirmBusy}
               onClick={() => void handleConfirmDelete()}
-              className="inline-flex items-center gap-2 rounded-xl bg-support-error/90 px-4 py-2 text-xs font-bold text-white disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-support-error/90 px-4 py-2 text-xs font-bold text-on-emphasis disabled:opacity-60"
             >
               {confirmBusy ? <Loader2 size={12} className="animate-spin" aria-hidden /> : null}
               {t('admin.shipping.zones.confirmDelete')}
@@ -648,7 +648,7 @@ export function ZoneManager() {
           </div>
         }
       >
-        <p className="text-sm text-white/60">
+        <p className="text-sm text-primary-text/60">
           {t('admin.shipping.zones.deleteWarning')}
         </p>
       </Dialog>

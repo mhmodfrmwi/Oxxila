@@ -7,7 +7,7 @@ import { useToast } from '../../../context/ToastContext'
 import { cn } from '../../../lib/cn'
 import { StarDisplay } from '../../product/reviews/StarDisplay'
 import { formatReviewDate, formatReviewMoney } from '../../../utils/adminReviewsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
@@ -26,7 +26,7 @@ interface ReviewDetailsDrawerProps {
 function ReviewDetailsSkeleton() {
   return (
     <div className="flex flex-col gap-8" aria-busy="true" aria-live="polite">
-      <GlassCard className="space-y-4 rounded-3xl border border-white/10 bg-white/5 p-5" padding="none">
+      <GlassCard className="space-y-4 rounded-3xl border border-primary-text/10 bg-card p-5" padding="none">
         <div className="flex items-center gap-4">
           <Skeleton className="size-12 rounded-full" />
           <div className="flex-1 space-y-2">
@@ -45,10 +45,10 @@ function ReviewDetailsSkeleton() {
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[8px] uppercase leading-[12px] tracking-[0.1em] text-white/30">
+      <p className="text-[0.6875rem] leading-4 tracking-[0.1em] text-primary-text/30">
         {label}
       </p>
-      <p className="truncate text-sm font-medium leading-5 text-white" title={value}>
+      <p className="truncate text-sm font-medium leading-5 text-primary-text" title={value}>
         {value}
       </p>
     </div>
@@ -125,9 +125,9 @@ export function ReviewDetailsDrawer({
             disabled={busy || review.isVisible}
             onClick={handleApprove}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3',
-              'text-sm font-medium text-white',
-              'transition-colors hover:bg-white/10',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-primary-text/10 bg-card px-4 py-3',
+              'text-sm font-medium text-primary-text',
+              'transition-colors hover:bg-primary-text/10',
               'disabled:cursor-not-allowed disabled:opacity-50',
               focusRingClasses,
             )}
@@ -140,9 +140,9 @@ export function ReviewDetailsDrawer({
             disabled={busy || !review.isVisible}
             onClick={handleHide}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-3',
-              'text-sm font-medium text-white',
-              'transition-colors hover:bg-white/10',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-primary-text/10 bg-card px-4 py-3',
+              'text-sm font-medium text-primary-text',
+              'transition-colors hover:bg-primary-text/10',
               'disabled:cursor-not-allowed disabled:opacity-50',
               focusRingClasses,
             )}
@@ -160,8 +160,8 @@ export function ReviewDetailsDrawer({
             'text-sm font-medium',
             'transition-colors disabled:cursor-not-allowed disabled:opacity-50',
             review.isFlagged
-              ? 'border-white/10 bg-white/5 text-white hover:bg-white/10'
-              : 'border-[rgba(255,100,103,0.2)] bg-[rgba(255,100,103,0.1)] text-[#ff6467] hover:bg-[rgba(255,100,103,0.18)]',
+              ? 'border-primary-text/10 bg-card text-primary-text hover:bg-primary-text/10'
+              : 'border-[rgba(255,100,103,0.2)] bg-[rgba(255,100,103,0.1)] text-support-error hover:bg-[rgba(255,100,103,0.18)]',
             focusRingClasses,
           )}
         >
@@ -190,9 +190,9 @@ export function ReviewDetailsDrawer({
           title={t('admin.reviews.details.loadErrorTitle')}
           description={error}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.reviews.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}
@@ -210,12 +210,12 @@ export function ReviewDetailsDrawer({
           <section aria-labelledby="review-reviewer-heading">
             <h3
               id="review-reviewer-heading"
-              className="mb-3 text-sm font-bold leading-5 text-white"
+              className="mb-3 text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.reviews.details.reviewer')}
             </h3>
             <GlassCard
-              className="flex flex-col gap-4 rounded-3xl border border-white/10 bg-white/5 p-5"
+              className="flex flex-col gap-4 rounded-3xl border border-primary-text/10 bg-card p-5"
               padding="none"
             >
               <div className="flex items-center gap-4">
@@ -227,17 +227,17 @@ export function ReviewDetailsDrawer({
                   />
                 ) : (
                   <span
-                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-sm font-bold text-[#a394ff]"
+                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-[rgba(163,148,255,0.2)] text-sm font-bold text-accent"
                     aria-hidden
                   >
                     {review.reviewer.initials}
                   </span>
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-base font-bold text-white">
+                  <p className="truncate text-base font-bold text-primary-text">
                     {review.reviewer.name}
                   </p>
-                  <p className="truncate text-xs text-white/40">
+                  <p className="truncate text-xs text-primary-text/40">
                     {t('admin.reviews.ordersCount', {
                       count: review.reviewer.totalOrders,
                     })}
@@ -260,15 +260,15 @@ export function ReviewDetailsDrawer({
           <section aria-labelledby="review-product-heading">
             <h3
               id="review-product-heading"
-              className="mb-3 text-sm font-bold leading-5 text-white"
+              className="mb-3 text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.reviews.details.product')}
             </h3>
             <GlassCard
-              className="flex items-center gap-4 rounded-2xl border border-white/10 bg-white/5 p-4"
+              className="flex items-center gap-4 rounded-2xl border border-primary-text/10 bg-card p-4"
               padding="none"
             >
-              <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-white/10 p-1">
+              <div className="size-14 shrink-0 overflow-hidden rounded-xl bg-primary-text/10 p-1">
                 {review.product.image ? (
                   <img
                     src={review.product.image}
@@ -276,14 +276,14 @@ export function ReviewDetailsDrawer({
                     className="size-full rounded-lg object-cover"
                   />
                 ) : (
-                  <div className="size-full rounded-lg bg-white/5" aria-hidden />
+                  <div className="size-full rounded-lg bg-card" aria-hidden />
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="truncate text-sm font-semibold text-primary-text">
                   {review.product.name}
                 </p>
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-primary-text/40">
                   {review.product.price == null
                     ? unavailable
                     : formatReviewMoney(review.product.price, locale)}
@@ -295,12 +295,12 @@ export function ReviewDetailsDrawer({
           <section aria-labelledby="review-content-heading">
             <h3
               id="review-content-heading"
-              className="mb-3 text-sm font-bold leading-5 text-white"
+              className="mb-3 text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.reviews.details.fullReview')}
             </h3>
             <GlassCard
-              className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-5"
+              className="flex flex-col gap-3 rounded-2xl border border-primary-text/10 bg-card p-5"
               padding="none"
             >
               <div
@@ -308,14 +308,14 @@ export function ReviewDetailsDrawer({
                 aria-label={t('admin.reviews.ratingAria', { rating: review.rating })}
               >
                 <StarDisplay rating={review.rating} size={13} />
-                <span className="text-sm font-medium text-white/70">
+                <span className="text-sm font-medium text-primary-text/70">
                   {review.rating}/5
                 </span>
               </div>
               {review.title ? (
-                <p className="text-sm font-semibold text-white">{review.title}</p>
+                <p className="text-sm font-semibold text-primary-text">{review.title}</p>
               ) : null}
-              <p className="whitespace-pre-wrap text-sm leading-6 text-white/70">
+              <p className="whitespace-pre-wrap text-sm leading-6 text-primary-text/70">
                 {review.comment}
               </p>
             </GlassCard>
@@ -324,12 +324,12 @@ export function ReviewDetailsDrawer({
           <section aria-labelledby="review-meta-heading">
             <h3
               id="review-meta-heading"
-              className="mb-3 text-sm font-bold leading-5 text-white"
+              className="mb-3 text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.reviews.details.meta')}
             </h3>
             <GlassCard
-              className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 sm:grid-cols-2"
+              className="grid gap-4 rounded-2xl border border-primary-text/10 bg-card p-5 sm:grid-cols-2"
               padding="none"
             >
               <DetailField
@@ -341,7 +341,7 @@ export function ReviewDetailsDrawer({
                 }
               />
               <div className="min-w-0">
-                <p className="text-[8px] uppercase leading-[12px] tracking-[0.1em] text-white/30">
+                <p className="text-[0.6875rem] leading-4 tracking-[0.1em] text-primary-text/30">
                   {t('admin.reviews.details.status')}
                 </p>
                 <div className="mt-1 flex flex-wrap gap-2">

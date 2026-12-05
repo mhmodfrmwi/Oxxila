@@ -30,14 +30,14 @@ function HistoryRow({
   locale: string
 }) {
   return (
-    <li className="flex flex-col gap-1 border-b border-white/10 py-3 last:border-b-0 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/40">
+    <li className="flex flex-col gap-1 border-b border-primary-text/10 py-3 last:border-b-0 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <span className="text-[11px] font-semibold text-primary-text/40">
         {label}
       </span>
       <div className="min-w-0 sm:text-end">
-        <p className="truncate text-sm font-medium text-white/90">{name}</p>
+        <p className="truncate text-sm font-medium text-primary-text/90">{name}</p>
         {date ? (
-          <p className="mt-0.5 text-[11px] text-white/45">{formatAdminAuditDate(date, locale)}</p>
+          <p className="mt-0.5 text-[11px] text-primary-text/45">{formatAdminAuditDate(date, locale)}</p>
         ) : null}
       </div>
     </li>
@@ -88,14 +88,14 @@ export function AuditMeta({ audit, className }: AuditMetaProps) {
   return (
     <section
       className={cn(
-        'overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]',
+        'overflow-hidden rounded-2xl border border-primary-text/10 bg-primary-text/[0.02]',
         className,
       )}
       aria-label={t('admin.audit.metaAria')}
     >
-      <div className="flex items-center gap-2 border-b border-white/10 bg-white/[0.03] px-4 py-3">
+      <div className="flex items-center gap-2 border-b border-primary-text/10 bg-primary-text/[0.03] px-4 py-3">
         <History size={14} className="shrink-0 text-accent/80" aria-hidden />
-        <h3 className="text-xs font-semibold tracking-wide text-white/75">
+        <h3 className="text-xs font-semibold text-primary-text/75">
           {t('admin.audit.title')}
         </h3>
       </div>

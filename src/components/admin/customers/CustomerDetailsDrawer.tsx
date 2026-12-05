@@ -12,12 +12,14 @@ import {
   formatCustomerMoney,
   formatUnavailableMetric,
 } from '../../../utils/adminCustomersFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
+import { CustomerLoyaltySection } from './CustomerLoyaltySection'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface CustomerDetailsDrawerProps {
   open: boolean
@@ -72,10 +74,10 @@ function CustomerDetailsSkeleton() {
 function DetailField({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <p className="text-[8px] uppercase leading-[12px] tracking-[0.1em] text-white/30">
+      <p className="text-[0.6875rem] leading-4 tracking-[0.1em] text-primary-text/30">
         {label}
       </p>
-      <p className="truncate text-sm font-medium leading-5 text-white" title={value}>
+      <p className="truncate text-sm font-medium leading-5 text-primary-text" title={value}>
         {value}
       </p>
     </div>
@@ -143,13 +145,7 @@ export function CustomerDetailsDrawer({
           {customer.email ? (
             <a
               href={`mailto:${customer.email}`}
-              className={cn(
-                'inline-flex flex-1 items-center justify-center rounded-2xl px-4 py-[13.6px]',
-                'bg-gradient-to-r from-[#a394ff] to-[#8e7dff] text-sm font-bold text-white',
-                'shadow-[0_10px_15px_-3px_rgba(163,148,255,0.2),0_4px_6px_-4px_rgba(163,148,255,0.2)]',
-                'transition-opacity hover:opacity-95',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }), 'flex-1')}
             >
               {t('admin.customers.details.contact')}
             </a>
@@ -158,12 +154,7 @@ export function CustomerDetailsDrawer({
               type="button"
               disabled
               title={t('admin.customers.details.contactUnavailable')}
-              className={cn(
-                'inline-flex flex-1 items-center justify-center rounded-2xl px-4 py-[13.6px]',
-                'bg-gradient-to-r from-[#a394ff] to-[#8e7dff] text-sm font-bold text-white',
-                'cursor-not-allowed opacity-50',
-                focusRingClasses,
-              )}
+              className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }), 'flex-1')}
             >
               {t('admin.customers.details.contact')}
             </button>
@@ -174,8 +165,8 @@ export function CustomerDetailsDrawer({
             type="button"
             onClick={() => onEdit?.(detailToRow(customer))}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5',
-              'text-xs font-semibold text-white/80 hover:bg-white/10',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-primary-text/10 bg-card px-3 py-2.5',
+              'text-xs font-semibold text-primary-text/80 hover:bg-primary-text/10',
               focusRingClasses,
             )}
           >
@@ -186,8 +177,8 @@ export function CustomerDetailsDrawer({
             type="button"
             onClick={() => onChangePassword?.(detailToRow(customer))}
             className={cn(
-              'inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5',
-              'text-xs font-semibold text-white/80 hover:bg-white/10',
+              'inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-primary-text/10 bg-card px-3 py-2.5',
+              'text-xs font-semibold text-primary-text/80 hover:bg-primary-text/10',
               focusRingClasses,
             )}
           >
@@ -227,9 +218,9 @@ export function CustomerDetailsDrawer({
           title={t('admin.customers.details.loadErrorTitle')}
           description={error}
           action={
-            <Button type="button" variant="outline" onClick={reload}>
+            <AdminButton type="button" variant="secondary" onClick={reload}>
               {t('admin.customers.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : null}
@@ -247,18 +238,18 @@ export function CustomerDetailsDrawer({
           <div className="relative flex min-h-[8.8rem] flex-col items-center">
             <div className="relative">
               <span
-                className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-r from-[#a394ff] to-[#8e7dff] opacity-30 blur-[6.4px]"
+                className="pointer-events-none absolute -inset-2 rounded-full bg-gradient-to-r from-accent to-accent-muted opacity-30 blur-[6.4px]"
                 aria-hidden
               />
               {customer.avatar ? (
                 <img
                   src={customer.avatar}
                   alt=""
-                  className="relative size-[5.6rem] rounded-full border-4 border-[#1a1c29] object-cover"
+                  className="relative size-[5.6rem] rounded-full border-4 border-background object-cover"
                 />
               ) : (
                 <span
-                  className="relative inline-flex size-[5.6rem] items-center justify-center rounded-full border-4 border-[#1a1c29] bg-[rgba(163,148,255,0.2)] text-xl font-bold text-[#a394ff]"
+                  className="relative inline-flex size-[5.6rem] items-center justify-center rounded-full border-4 border-background bg-[rgba(163,148,255,0.2)] text-xl font-bold text-accent"
                   aria-hidden
                 >
                   {customer.initials}
@@ -266,34 +257,34 @@ export function CustomerDetailsDrawer({
               )}
               <span
                 className={cn(
-                  'absolute bottom-1 end-1 size-6 rounded-full border-4 border-[#1a1c29]',
-                  customer.active ? 'bg-[#00d492]' : 'bg-white/30',
+                  'absolute bottom-1 end-1 size-6 rounded-full border-4 border-background',
+                  customer.active ? 'bg-support-success' : 'bg-primary-text/30',
                 )}
                 title={statusLabel ?? undefined}
                 aria-label={statusLabel ?? undefined}
               />
             </div>
-            <h3 className="mt-4 text-center text-xl font-bold leading-7 text-white">
+            <h3 className="mt-4 text-center text-xl font-bold leading-7 text-primary-text">
               {customer.name}
             </h3>
-            <p className="mt-1 text-center text-sm font-medium leading-5 text-[#a394ff]">
+            <p className="mt-1 text-center text-sm font-medium leading-5 text-accent">
               {statusLabel}
             </p>
           </div>
 
           <GlassCard
-            className="flex h-[140px] flex-col items-center justify-center rounded-3xl border border-white/10 bg-white/5 p-[13.6px] text-center"
+            className="flex h-[140px] flex-col items-center justify-center rounded-3xl border border-primary-text/10 bg-card p-[13.6px] text-center"
             padding="none"
           >
-            <p className="text-[8px] uppercase leading-[12px] tracking-[0.1em] text-white/40">
+            <p className="text-[0.6875rem] leading-4 tracking-[0.1em] text-primary-text/40">
               {t('admin.customers.details.totalSpend')}
             </p>
-            <p className="mt-2 text-2xl font-bold leading-8 text-white">
+            <p className="mt-2 text-2xl font-bold leading-8 text-primary-text">
               {customer.totalSpend == null
                 ? unavailable
                 : formatCustomerMoney(customer.totalSpend, locale)}
             </p>
-            <p className="mt-1 text-[8px] leading-[12px] text-white/30">
+            <p className="mt-1 text-[0.6875rem] leading-4 text-primary-text/30">
               {customer.ordersCount == null
                 ? unavailable
                 : t('admin.customers.details.ordersCount', {
@@ -305,12 +296,12 @@ export function CustomerDetailsDrawer({
           <section className="flex flex-col gap-4" aria-labelledby="customer-contact-heading">
             <h4
               id="customer-contact-heading"
-              className="text-sm font-bold leading-5 text-white"
+              className="text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.customers.details.contactInfo')}
             </h4>
             <GlassCard
-              className="grid gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2"
+              className="grid gap-4 rounded-2xl border border-primary-text/10 bg-card p-4 sm:grid-cols-2"
               padding="none"
             >
               <DetailField
@@ -352,17 +343,19 @@ export function CustomerDetailsDrawer({
             </GlassCard>
           </section>
 
+          <CustomerLoyaltySection customerId={customer.id} />
+
           <section className="flex flex-col gap-4" aria-labelledby="customer-addresses-heading">
             <h4
               id="customer-addresses-heading"
-              className="text-sm font-bold leading-5 text-white"
+              className="text-sm font-bold leading-5 text-primary-text"
             >
               {t('admin.customers.details.addresses')}
             </h4>
             {customer.addresses.length === 0 ? (
               <EmptyState
                 bare
-                className="rounded-2xl border border-white/10 bg-white/5 py-8"
+                className="rounded-2xl border border-primary-text/10 bg-card py-8"
                 title={t('admin.customers.details.addressesEmpty')}
               />
             ) : (
@@ -370,20 +363,20 @@ export function CustomerDetailsDrawer({
                 {customer.addresses.map((address) => (
                   <li key={address.id}>
                     <GlassCard
-                      className="rounded-2xl border border-white/10 bg-white/5 p-4"
+                      className="rounded-2xl border border-primary-text/10 bg-card p-4"
                       padding="none"
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <p className="text-xs font-semibold text-white">
+                        <p className="text-xs font-semibold text-primary-text">
                           {address.label || t('admin.customers.details.addressFallback')}
                         </p>
                         {address.isDefault ? (
-                          <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[8px] font-medium uppercase tracking-wide text-accent">
+                          <span className="shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-[0.6875rem] font-medium text-accent">
                             {t('admin.customers.details.defaultAddress')}
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-sm leading-5 text-white/60">{address.line}</p>
+                      <p className="mt-1 text-sm leading-5 text-primary-text/60">{address.line}</p>
                     </GlassCard>
                   </li>
                 ))}

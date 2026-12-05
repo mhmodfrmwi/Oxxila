@@ -20,7 +20,7 @@ export function AdminBrandLogo({
     <div className={cn('flex flex-col gap-1', className)}>
       <Logo linkTo={ADMIN_PATH} />
       {showSubtitle ? (
-        <p className="text-xs leading-4 tracking-[0.2em] text-white/40 uppercase">
+        <p className="text-[0.6875rem] leading-4 tracking-[0.2em] text-[var(--admin-nav-group-label)]">
           {t('admin.brand.subtitle')}
         </p>
       ) : null}

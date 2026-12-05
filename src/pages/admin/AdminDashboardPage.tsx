@@ -10,23 +10,29 @@ import {
   LOW_STOCK_THRESHOLD_MAX,
   LOW_STOCK_THRESHOLD_MIN,
 } from '../../components/admin/dashboard/DashboardLowStockCard'
+import { DashboardAttentionStrip } from '../../components/admin/dashboard/DashboardAttentionStrip'
+import { DashboardMarketingCards } from '../../components/admin/dashboard/DashboardMarketingRow'
+import { DashboardPaymentSummaryCard } from '../../components/admin/dashboard/DashboardPaymentSummaryCard'
 import { DashboardRecentOrdersCard } from '../../components/admin/dashboard/DashboardRecentOrdersCard'
 import { DashboardRevenueCard } from '../../components/admin/dashboard/DashboardRevenueCard'
 import { DashboardSegmentCard } from '../../components/admin/dashboard/DashboardSegmentCard'
 import { DashboardTopProductsCard } from '../../components/admin/dashboard/DashboardTopProductsCard'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
 import { STORAGE_KEYS } from '../../config/storage'
 import {
   useAdminDashboardOverview,
+  useAdminDashboardPaymentSummary,
   useAdminDashboardRevenue,
 } from '../../hooks/useAdminDashboard'
+import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import type { RevenueInterval } from '../../types/adminDashboard'
+import type { ReportPeriodPreset } from '../../types/adminReports'
 import { getDashboardLowStockAlerts } from '../../utils/adminDashboardFormat'
 
-const PERIOD_DAYS = 30
+const PERIOD_OPTIONS: readonly ReportPeriodPreset[] = [7, 30, 90]
 const THRESHOLD_DEBOUNCE_MS = 300
 
 function readSessionThreshold(): number {
@@ -49,7 +55,9 @@ function readSessionThreshold(): number {
  * Data access lives in hooks/API modules; this page only composes UI.
  */
 export function AdminDashboardPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const { can } = useAdminPermissions()
+  const [periodDays, setPeriodDays] = useState<ReportPeriodPreset>(30)
   const [interval, setInterval] = useState<RevenueInterval>('daily')
   const [searchQuery, setSearchQuery] = useState('')
   const [thresholdInput, setThresholdInput] = useState(readSessionThreshold)
@@ -70,11 +78,13 @@ export function AdminDashboardPage() {
     return () => window.clearTimeout(timer)
   }, [thresholdInput])
 
-  const overview = useAdminDashboardOverview({
-    periodDays: PERIOD_DAYS,
-    lowStockThreshold,
-  })
-  const revenue = useAdminDashboardRevenue({ periodDays: PERIOD_DAYS, interval })
+  const overview = useAdminDashboardOverview({ periodDays, lowStockThreshold })
+  const revenue = useAdminDashboardRevenue({ periodDays, interval })
+  // Daily series for the KPI sparklines, independent of the chart's interval toggle.
+  const sparkSeries = useAdminDashboardRevenue({ periodDays, interval: 'daily' })
+  const canSeePayments = can('settings', 'read')
+  const canSeeReports = can('reports', 'read')
+  const payments = useAdminDashboardPaymentSummary({ periodDays, enabled: canSeePayments })
 
   const firstName = overview.data?.greeting.firstName
   const title = t('admin.dashboard.title')
@@ -122,11 +132,38 @@ export function AdminDashboardPage() {
         title={title}
         subtitle={subtitle}
         actions={
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div
+            className="inline-flex shrink-0 self-start rounded-full border border-border-subtle bg-card p-0.5 sm:self-auto"
+            role="group"
+            aria-label={t('admin.dashboard.period.label')}
+          >
+            {PERIOD_OPTIONS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                onClick={() => setPeriodDays(option)}
+                aria-pressed={periodDays === option}
+                className={cn(
+                  'rounded-full px-3.5 py-1.5 text-xs font-semibold tabular-nums transition-colors',
+                  focusRingClasses,
+                  periodDays === option
+                    ? 'bg-accent text-on-emphasis'
+                    : 'text-secondary-text hover:text-primary-text',
+                )}
+              >
+                {t('admin.dashboard.period.days', {
+                  count: option,
+                  formatted: new Intl.NumberFormat(i18n.language).format(option),
+                })}
+              </button>
+            ))}
+          </div>
           <label className="relative block w-full sm:w-[var(--admin-search-width)]">
             <span className="sr-only">{t('admin.dashboard.searchLabel')}</span>
             <Search
               size={19}
-              className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-secondary-text"
+              className="pointer-events-none absolute z-10 start-4 top-1/2 -translate-y-1/2 text-secondary-text"
               aria-hidden
             />
             <input
@@ -142,6 +179,7 @@ export function AdminDashboardPage() {
               )}
             />
           </label>
+          </div>
         }
       />
 
@@ -150,17 +188,21 @@ export function AdminDashboardPage() {
           title={t('admin.dashboard.loadErrorTitle')}
           description={overview.error ?? t('admin.dashboard.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={() => void overview.reload()}>
+            <AdminButton type="button" variant="secondary" onClick={() => void overview.reload()}>
               {t('admin.dashboard.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
         <>
-          <DashboardKpiGrid kpis={overview.data?.kpis ?? null} loading={overview.loading} />
+          <DashboardKpiGrid
+            kpis={overview.data?.kpis ?? null}
+            loading={overview.loading}
+            series={sparkSeries.data?.points ?? []}
+          />
 
-          {/* Figma: flex gap-32 justify-center; Revenue Fixed 1056; Segment Fixed 512 */}
-          <div className="flex w-full flex-col gap-[var(--admin-content-gap-tight)] lg:flex-row lg:items-stretch lg:justify-center">
+          {/* Revenue fills the row; segments keep a rail (Figma 1056 / 512). */}
+          <div className="grid w-full gap-[var(--admin-content-gap-tight)] lg:grid-cols-[minmax(0,1fr)_minmax(16rem,25.6rem)]">
             <DashboardRevenueCard
               chart={revenue.data}
               loading={revenue.loading}
@@ -168,7 +210,7 @@ export function AdminDashboardPage() {
               interval={interval}
               onIntervalChange={setInterval}
               onRetry={() => void revenue.reload()}
-              periodDays={PERIOD_DAYS}
+              periodDays={periodDays}
             />
             <DashboardSegmentCard
               segments={overview.data?.customerSegments ?? null}
@@ -176,10 +218,20 @@ export function AdminDashboardPage() {
             />
           </div>
 
-          {/* Figma Section: three cards flex-[1_0_0] gap-32 Fill */}
-          <div className="flex w-full flex-col gap-[var(--admin-content-gap-tight)] lg:flex-row lg:items-stretch">
+          <DashboardAttentionStrip
+            loading={overview.loading}
+            lowStockAlerts={overview.data?.lowStock?.alertCount ?? null}
+            activeCarts={overview.data?.kpis.abandonedCart.activeCarts ?? null}
+          />
+
+          {/* Three equal cards on wide screens; two-up (last spans) on tablets. */}
+          <div className="grid w-full gap-[var(--admin-content-gap-tight)] md:grid-cols-2 md:[&>*:last-child]:col-span-2 xl:grid-cols-3 xl:[&>*:last-child]:col-span-1">
             <DashboardTopProductsCard
               products={filteredTopProducts}
+              loading={overview.loading}
+            />
+            <DashboardRecentOrdersCard
+              orders={filteredRecentOrders}
               loading={overview.loading}
             />
             <DashboardLowStockCard
@@ -191,11 +243,29 @@ export function AdminDashboardPage() {
               error={overview.error && !overview.data ? overview.error : null}
               onRetry={() => void overview.reload()}
             />
-            <DashboardRecentOrdersCard
-              orders={filteredRecentOrders}
-              loading={overview.loading}
-            />
           </div>
+
+          {/* Money + marketing snapshots — each card needs its own read permission. */}
+          {canSeePayments || canSeeReports ? (
+            <div
+              className={cn(
+                'grid w-full gap-[var(--admin-content-gap-tight)] md:grid-cols-2',
+                canSeePayments && canSeeReports &&
+                  'md:[&>*:first-child]:col-span-2 xl:grid-cols-3 xl:[&>*:first-child]:col-span-1',
+              )}
+            >
+              {canSeePayments ? (
+                <DashboardPaymentSummaryCard
+                  summary={payments.data}
+                  loading={payments.loading}
+                  error={payments.error}
+                  onRetry={() => void payments.reload()}
+                  periodDays={periodDays}
+                />
+              ) : null}
+              {canSeeReports ? <DashboardMarketingCards period={periodDays} /> : null}
+            </div>
+          ) : null}
         </>
       )}
     </>

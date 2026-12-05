@@ -1,129 +1,121 @@
 // src/components/admin/layout/AdminLayout.tsx
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource/playfair-display/400.css'
+import { X } from 'lucide-react'
 import type { CSSProperties } from 'react'
-import { useMemo } from 'react'
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import logoMark from '../../../assets/oxxila-logo-mark.svg'
-import { cn } from '../../../lib/cn'
+import { useAdminChromePrefs } from '../../../hooks/useAdminChromePrefs'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
-import { filterAdminNavItems } from '../../../utils/adminPermissions'
+import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminPermissionGate } from '../AdminPermissionGate'
-import {
-  adminPageShellStyle,
-  resolveAdminPageShell,
-} from '../config/adminPageShell'
-import { ADMIN_NAV_ITEMS, ADMIN_ACTIVITY_LOG_NAV, ADMIN_SETTINGS_NAV } from '../config/adminNav'
-import { AdminBrandLogo } from './AdminBrandLogo'
-import { AdminLogoutButton } from './AdminLogoutButton'
-import { AdminNavIcon } from './AdminNavIcon'
+import { filterAdminNavTree, findActiveNav } from '../config/adminNav'
+import { adminPageShellStyle, resolveAdminPageShell } from '../config/adminPageShell'
 import { AdminSidebar } from './AdminSidebar'
+import { AdminTopbar } from './AdminTopbar'
 
 /**
- * Admin chrome. Outer shell matches Settings Figma `937:21865` on every route.
- * Sidebar = Component 50 Fixed (~264px). Content start = `--admin-main-offset` (256).
+ * Admin chrome.
+ * ≥lg: fixed sidebar (full or icon rail). <lg: top bar + off-canvas drawer from the start edge.
  */
 export function AdminLayout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
-  const { permissions, canReadTab, isSuperAdmin } = useAdminPermissions()
+  const { permissions, isSuperAdmin } = useAdminPermissions()
+  const { theme, toggleTheme, collapsed, toggleCollapsed } = useAdminChromePrefs()
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const closeRef = useRef<HTMLButtonElement>(null)
   const shell = resolveAdminPageShell(pathname)
 
-  const visibleNavItems = useMemo(
-    () => filterAdminNavItems(ADMIN_NAV_ITEMS, permissions),
-    [permissions],
+  const groups = useMemo(
+    () => filterAdminNavTree(permissions, isSuperAdmin),
+    [permissions, isSuperAdmin],
   )
+  const active = useMemo(() => findActiveNav(pathname, groups), [pathname, groups])
 
-  const showSettings = canReadTab('settings')
+  // Close the drawer on navigation.
+  useEffect(() => setDrawerOpen(false), [pathname])
 
-  const mobileItems = useMemo(
-    () => [
-      ...(isSuperAdmin
-        ? [...visibleNavItems, ADMIN_ACTIVITY_LOG_NAV]
-        : visibleNavItems
-      ).map((item) => ({
-        id: item.id,
-        labelKey: item.labelKey,
-        to: item.to,
-        end: item.end,
-        iconSrc: item.iconSrc,
-        iconSize: item.iconSize,
-      })),
-      ...(showSettings
-        ? [
-            {
-              id: ADMIN_SETTINGS_NAV.id,
-              labelKey: ADMIN_SETTINGS_NAV.labelKey,
-              to: ADMIN_SETTINGS_NAV.to,
-              end: undefined as boolean | undefined,
-              iconSrc: logoMark as string | null,
-              iconSize: null as 20 | 24 | null,
-            },
-          ]
-        : []),
-    ],
-    [isSuperAdmin, showSettings, visibleNavItems],
-  )
+  useEffect(() => {
+    if (!drawerOpen) return
+    closeRef.current?.focus()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawerOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [drawerOpen])
 
   return (
     <div
       className="admin-shell flex min-h-dvh flex-col lg:block"
       data-admin-screen={shell.id}
+      data-admin-theme={theme}
+      data-sidebar={collapsed ? 'collapsed' : 'expanded'}
       style={adminPageShellStyle(shell) as CSSProperties}
     >
-      <AdminSidebar className="fixed inset-y-0 start-0 z-30 hidden lg:flex" />
+      <AdminSidebar
+        className="fixed inset-y-0 start-0 z-30 hidden lg:flex"
+        collapsed={collapsed}
+        onToggleCollapsed={toggleCollapsed}
+      />
 
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col lg:ps-[var(--admin-main-offset)]">
-        <header className="sticky top-0 z-20 border-b border-white/10 bg-white/5 backdrop-blur-[9.6px] lg:hidden">
-          <div className="flex items-center justify-between gap-3 px-4 py-4">
-            <AdminBrandLogo showSubtitle={false} />
-            <div className="flex items-center gap-2">
-              <span className="text-[0.52rem] font-medium tracking-[0.2em] text-white/40 uppercase">
-                {t('admin.brand.subtitle')}
-              </span>
-              <AdminLogoutButton compact />
-            </div>
-          </div>
-          <nav
-            className="flex gap-1 overflow-x-auto px-3 pb-3"
-            aria-label={t('admin.nav.ariaLabel')}
+      {/* Mobile / tablet drawer */}
+      <div
+        className={cn('fixed inset-0 z-40 lg:hidden', drawerOpen ? 'visible' : 'invisible')}
+        aria-hidden={!drawerOpen}
+        inert={!drawerOpen}
+      >
+        <div
+          className={cn(
+            'absolute inset-0 bg-[var(--admin-overlay)] transition-opacity duration-200',
+            drawerOpen ? 'opacity-100' : 'opacity-0',
+          )}
+          onClick={() => setDrawerOpen(false)}
+        />
+        <div
+          id="admin-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('admin.nav.ariaLabel')}
+          className={cn(
+            'absolute inset-y-0 start-0 transition-transform duration-250 ease-out',
+            drawerOpen ? 'translate-x-0' : '-translate-x-full rtl:translate-x-full',
+          )}
+        >
+          {drawerOpen ? (
+            <AdminSidebar variant="drawer" onNavigate={() => setDrawerOpen(false)} className="shadow-2xl" />
+          ) : null}
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            className={cn(
+              'absolute top-5 end-3 flex size-8 items-center justify-center rounded-lg text-secondary-text hover:bg-[var(--admin-nav-hover-bg)] hover:text-primary-text',
+              focusRingClasses,
+            )}
+            aria-label={t('nav.closeMenu')}
           >
-            {mobileItems.map((item) => (
-              <NavLink
-                key={item.id}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  cn(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium',
-                    focusRingClasses,
-                    isActive
-                      ? 'border border-[rgb(163_148_255_/_0.2)] bg-[rgb(163_148_255_/_0.1)] text-accent'
-                      : 'text-white/60 hover:bg-white/5 hover:text-white/80',
-                  )
-                }
-              >
-                {item.iconSrc && item.iconSize ? (
-                  <AdminNavIcon
-                    src={item.iconSrc}
-                    size={item.iconSize}
-                    className="!size-3.5"
-                  />
-                ) : item.iconSrc ? (
-                  <img
-                    src={item.iconSrc}
-                    alt=""
-                    width={14}
-                    height={14}
-                    className="size-3.5 shrink-0 object-contain"
-                    aria-hidden
-                  />
-                ) : null}
-                {t(item.labelKey)}
-              </NavLink>
-            ))}
-          </nav>
-        </header>
+            <X size={16} aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col transition-[padding] duration-200 lg:ps-[var(--admin-sidebar-width)]">
+        <AdminTopbar
+          active={active}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onOpenMenu={() => setDrawerOpen(true)}
+          menuOpen={drawerOpen}
+        />
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col px-4 py-5 sm:p-[var(--admin-content-padding)]">
           <div className="flex w-full min-w-0 flex-1 flex-col gap-[var(--admin-content-gap)]">

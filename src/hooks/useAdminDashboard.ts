@@ -183,9 +183,12 @@ export function useAdminDashboardRevenue(options?: {
 /** GET /payments/summary — same period + abort/reload pattern as revenue. */
 export function useAdminDashboardPaymentSummary(options?: {
   periodDays?: number
+  /** Skip the request (e.g. without settings.read). */
+  enabled?: boolean
 }) {
   const { t } = useTranslation()
   const periodDays = options?.periodDays ?? DEFAULT_PERIOD_DAYS
+  const enabled = options?.enabled ?? true
   const [state, setState] = useState<AsyncState<DashboardPaymentSummary>>({
     data: null,
     loading: true,
@@ -199,6 +202,7 @@ export function useAdminDashboardPaymentSummary(options?: {
   }, [])
 
   useEffect(() => {
+    if (!enabled) return
     const controller = new AbortController()
     const requestId = ++requestIdRef.current
 
@@ -231,7 +235,7 @@ export function useAdminDashboardPaymentSummary(options?: {
       requestIdRef.current += 1
       controller.abort()
     }
-  }, [periodDays, reloadToken, t])
+  }, [enabled, periodDays, reloadToken, t])
 
   return { ...state, reload }
 }

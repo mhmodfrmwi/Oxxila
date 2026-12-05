@@ -6,9 +6,8 @@ import { useAdminOffers } from '../../../hooks/useAdminOffers'
 import type { OfferDrawerMode } from '../../../hooks/useOfferDrawer'
 import { cn } from '../../../lib/cn'
 import type { AdminOfferRow } from '../../../types/adminOffers'
-import { Button } from '../../ui/Button'
-import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminButton } from '../ui/AdminButton'
+import { focusRingClasses } from '../../ui/interactionStyles'
 import { DataTable, type DataTableColumn } from '../ui/DataTable'
 import { EmptyState } from '../ui/EmptyState'
 import { DeleteAllOffersDialog } from './DeleteAllOffersDialog'
@@ -88,7 +87,7 @@ export function OffersManagerCard() {
         id: 'product',
         header: t('admin.settings.offers.columns.product'),
         cell: (row) => (
-          <span className="text-sm font-bold tracking-[0.05em] text-[#e2e2e2]">
+          <span className="text-sm font-bold tracking-[0.05em] text-primary-text/90">
             {row.productName}
           </span>
         ),
@@ -99,7 +98,7 @@ export function OffersManagerCard() {
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
-          <span className="text-sm font-semibold text-[#a394ff]">
+          <span className="text-sm font-semibold text-accent">
             {row.discountLabel}
           </span>
         ),
@@ -110,7 +109,7 @@ export function OffersManagerCard() {
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
-          <span className="text-sm font-medium tabular-nums text-[#e2e2e2]">
+          <span className="text-sm font-medium tabular-nums text-primary-text/90">
             {row.amountLabel}
           </span>
         ),
@@ -121,7 +120,7 @@ export function OffersManagerCard() {
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
-          <span className="text-sm font-medium whitespace-nowrap text-[#e2e2e2]">
+          <span className="text-sm font-medium whitespace-nowrap text-primary-text/90">
             {row.startLabel}
           </span>
         ),
@@ -132,7 +131,7 @@ export function OffersManagerCard() {
         headerClassName: 'text-center',
         className: 'text-center',
         cell: (row) => (
-          <span className="text-sm font-medium whitespace-nowrap text-[#e2e2e2]">
+          <span className="text-sm font-medium whitespace-nowrap text-primary-text/90">
             {row.endLabel}
           </span>
         ),
@@ -148,8 +147,8 @@ export function OffersManagerCard() {
               type="button"
               onClick={() => openEdit(row.id)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.settings.offers.editAria', {
@@ -163,7 +162,7 @@ export function OffersManagerCard() {
               onClick={() => openDelete(row)}
               disabled={deletingOfferId === row.id}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                 'transition-colors hover:bg-support-error/10 hover:text-support-error',
                 'disabled:pointer-events-none disabled:opacity-40',
                 focusRingClasses,
@@ -186,8 +185,6 @@ export function OffersManagerCard() {
   const currentPage = pagination?.currentPage ?? page
   const totalPages = Math.max(pagination?.numberOfPages ?? 1, 1)
   const totalOffers = pagination?.totalDocuments ?? offers.length
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
   const canDeleteAll = !loading && !deletingAll && totalOffers > 0
 
   if (failed) {
@@ -197,9 +194,9 @@ export function OffersManagerCard() {
         description={error ?? t('admin.settings.loadErrorTitle')}
         className="rounded-[2rem]"
         action={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
       />
     )
@@ -224,9 +221,9 @@ export function OffersManagerCard() {
         emptyTitle={t('admin.settings.offers.emptyTitle')}
         emptyDescription={t('admin.settings.offers.emptyDescription')}
         emptyAction={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
         aria-label={t('admin.settings.offers.aria')}
         className="rounded-[2rem]"
@@ -252,36 +249,11 @@ export function OffersManagerCard() {
             </div>
           </div>
         }
-        footer={
-          totalPages > 1 ? (
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={!canGoPrev || loading}
-                onClick={() => setPage(currentPage - 1)}
-                className={cn(
-                  'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                  'disabled:cursor-not-allowed disabled:opacity-40',
-                  focusRingClasses,
-                )}
-              >
-                {t('admin.settings.offers.prev')}
-              </button>
-              <button
-                type="button"
-                disabled={!canGoNext || loading}
-                onClick={() => setPage(currentPage + 1)}
-                className={cn(
-                  'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                  'disabled:cursor-not-allowed disabled:opacity-40',
-                  focusRingClasses,
-                )}
-              >
-                {t('admin.settings.offers.next')}
-              </button>
-            </div>
-          ) : undefined
-        }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange: setPage,
+      }}
       />
 
       <OfferDrawer

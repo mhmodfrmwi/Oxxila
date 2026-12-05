@@ -1,6 +1,7 @@
 // src/components/admin/reviews/ReviewsFlaggedQueueCard.tsx
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { AdminPagination } from '../ui/AdminPagination'
 import type { AdminFlaggedQueue } from '../../../types/adminReviews'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
@@ -30,8 +31,6 @@ export function ReviewsFlaggedQueueCard({
   const empty = !loading && (!data || data.items.length === 0)
   const currentPage = data?.pagination?.currentPage ?? 1
   const totalPages = Math.max(data?.pagination?.numberOfPages ?? 1, 1)
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
   const urgentCount = data?.urgent ?? data?.count ?? 0
 
   return (
@@ -40,7 +39,7 @@ export function ReviewsFlaggedQueueCard({
       className="flex min-w-0 flex-1 flex-col gap-6 rounded-[var(--admin-radius-2xl)]"
     >
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[14.4px] leading-7 font-bold text-white">
+        <h2 className="text-[14.4px] leading-7 font-bold text-primary-text">
           {t('admin.reviews.overview.flaggedQueue.title')}
         </h2>
         {loading ? (
@@ -79,7 +78,7 @@ export function ReviewsFlaggedQueueCard({
                 type="button"
                 onClick={() => onOpenReview?.(item.id)}
                 className={cn(
-                  'flex w-full flex-col gap-1 rounded-xl text-start transition-colors hover:bg-white/[0.03]',
+                  'flex w-full flex-col gap-1 rounded-xl text-start transition-colors hover:bg-primary-text/[0.03]',
                   focusRingClasses,
                 )}
               >
@@ -101,38 +100,12 @@ export function ReviewsFlaggedQueueCard({
       )}
 
       {!loading && !empty && totalPages > 1 ? (
-        <div
-          className="flex items-center justify-end gap-2"
-          role="group"
-          aria-label={t('admin.reviews.overview.flaggedQueue.paginationAria')}
-        >
-          <button
-            type="button"
-            disabled={!canGoPrev || queueLoading}
-            onClick={() => onPageChange(currentPage - 1)}
-            className={cn(
-              'rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/50',
-              'transition-colors hover:bg-white/10 hover:text-white/80',
-              'disabled:cursor-not-allowed disabled:opacity-40',
-              focusRingClasses,
-            )}
-          >
-            {t('admin.reviews.prev')}
-          </button>
-          <button
-            type="button"
-            disabled={!canGoNext || queueLoading}
-            onClick={() => onPageChange(currentPage + 1)}
-            className={cn(
-              'rounded-full bg-accent px-3 py-1.5 text-xs font-semibold text-white',
-              'transition-opacity hover:opacity-95',
-              'disabled:cursor-not-allowed disabled:opacity-40',
-              focusRingClasses,
-            )}
-          >
-            {t('admin.reviews.next')}
-          </button>
-        </div>
+        <AdminPagination
+          page={currentPage}
+          totalPages={totalPages}
+          onPageChange={onPageChange}
+          loading={queueLoading}
+        />
       ) : null}
     </GlassCard>
   )

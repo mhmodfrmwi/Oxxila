@@ -16,18 +16,15 @@ interface StatusBadgeProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 const toneClasses: Record<StatusBadgeTone, string> = {
-  success: 'bg-support-success/10 text-support-success',
-  warning: 'bg-support-warning/15 text-support-warning',
-  danger: 'bg-support-error/10 text-support-error',
-  info: 'bg-support-info/15 text-support-info',
-  neutral: 'bg-white/5 text-secondary-text',
-  accent: 'bg-[rgba(163,148,255,0.1)] text-[#a394ff]',
+  success: 'bg-support-success/10 text-support-success ring-support-success/20',
+  warning: 'bg-support-warning/12 text-support-warning ring-support-warning/25',
+  danger: 'bg-support-error/10 text-support-error ring-support-error/20',
+  info: 'bg-support-info/12 text-support-info ring-support-info/25',
+  neutral: 'bg-primary-text/[0.06] text-secondary-text ring-primary-text/10',
+  accent: 'bg-accent/10 text-accent ring-accent/20',
 }
 
-/**
- * Compact Figma overlay badge — ~10px bold, tight pad, soft rectangle (not a full pill).
- * Call sites may still override tone/size via className.
- */
+/** Status pill: tone dot + label, readable size, sentence case. */
 export function StatusBadge({
   children,
   tone = 'neutral',
@@ -37,14 +34,15 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        'inline-flex max-w-full items-center rounded-md',
-        'px-2.5 py-1 text-[10px] leading-none font-bold tracking-[0.04em] uppercase',
+        'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1',
+        'text-xs leading-none font-medium whitespace-nowrap ring-1 ring-inset',
         toneClasses[tone],
         className,
       )}
       {...props}
     >
-      {children}
+      <span className="size-1.5 shrink-0 rounded-full bg-current" aria-hidden />
+      <span className="min-w-0 truncate">{children}</span>
     </span>
   )
 }

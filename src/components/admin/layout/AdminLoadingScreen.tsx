@@ -3,12 +3,15 @@ import { Loader2 } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
+import { initialCollapsed, initialTheme } from '../../../hooks/useAdminChromePrefs'
 import { cn } from '../../../lib/cn'
 import {
   adminPageShellStyle,
   resolveAdminPageShell,
 } from '../config/adminPageShell'
 import { Skeleton } from '../ui/Skeleton'
+import { ADMIN_PATH } from '../../../config/routes'
+import { Logo } from '../../ui/Logo'
 import { AdminBrandLogo } from './AdminBrandLogo'
 
 interface AdminLoadingScreenProps {
@@ -23,11 +26,14 @@ export function AdminLoadingScreen({
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const shell = resolveAdminPageShell(pathname)
+  const rail = initialCollapsed()
 
   return (
     <div
       className={cn('admin-shell flex min-h-dvh flex-col lg:block', className)}
       style={adminPageShellStyle(shell) as CSSProperties}
+      data-admin-theme={initialTheme()}
+      data-sidebar={rail ? 'collapsed' : 'expanded'}
       aria-busy="true"
       aria-live="polite"
       aria-label={t(messageKey)}
@@ -35,25 +41,23 @@ export function AdminLoadingScreen({
       <aside
         className={cn(
           'fixed inset-y-0 start-0 z-30 hidden w-[var(--admin-sidebar-width)] flex-col',
-          'border-e border-white/10 bg-white/5 backdrop-blur-[9.6px] lg:flex',
+          'border-e border-border-subtle bg-[var(--admin-sidebar-bg)] lg:flex',
         )}
         aria-hidden
       >
-        <div className="shrink-0 p-8">
-          <AdminBrandLogo />
+        <div className="shrink-0 overflow-hidden p-5">
+          {rail ? <Logo variant="icon" linkTo={ADMIN_PATH} className="mx-auto h-7 w-7" /> : <AdminBrandLogo />}
         </div>
         <nav className="flex flex-1 flex-col gap-2 p-4">
           {Array.from({ length: 8 }).map((_, index) => (
             <Skeleton key={index} className="h-11 w-full rounded-xl" />
           ))}
         </nav>
-        <div className="shrink-0 border-t border-white/10 px-6 pt-5 pb-6">
-          <Skeleton className="h-12 w-full rounded-2xl" />
-        </div>
+        
       </aside>
 
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col lg:ps-[var(--admin-main-offset)]">
-        <header className="border-b border-white/10 bg-white/5 px-4 py-4 backdrop-blur-[9.6px] lg:hidden">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col lg:ps-[var(--admin-sidebar-width)]">
+        <header className="h-14 border-b border-border-subtle bg-[var(--admin-topbar-bg)] px-4 py-3 lg:hidden">
           <AdminBrandLogo showSubtitle={false} />
         </header>
 

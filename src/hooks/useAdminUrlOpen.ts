@@ -1,5 +1,5 @@
 // src/hooks/useAdminUrlOpen.ts
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 /**
@@ -11,7 +11,9 @@ export function useAdminUrlOpen(
 ) {
   const [searchParams, setSearchParams] = useSearchParams()
   const onOpenRef = useRef(onOpen)
-  onOpenRef.current = onOpen
+  useLayoutEffect(() => {
+    onOpenRef.current = onOpen
+  })
 
   useEffect(() => {
     const id = searchParams.get(paramName)?.trim()

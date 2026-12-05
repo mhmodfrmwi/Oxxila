@@ -9,7 +9,7 @@ import { ReviewsFlaggedQueueCard } from '../../components/admin/reviews/ReviewsF
 import { ReviewsListToolbar } from '../../components/admin/reviews/ReviewsListToolbar'
 import { ReviewsSentimentCard } from '../../components/admin/reviews/ReviewsSentimentCard'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { Button } from '../../components/ui/Button'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { useAdminReviews } from '../../hooks/useAdminReviews'
 import { useAdminReviewsOverview } from '../../hooks/useAdminReviewsOverview'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
@@ -107,9 +107,9 @@ export function AdminReviewsPage() {
           title={t('admin.reviews.loadErrorTitle')}
           description={list.error ?? t('admin.reviews.loadErrorDescription')}
           action={
-            <Button type="button" variant="outline" onClick={list.reload}>
+            <AdminButton type="button" variant="secondary" onClick={list.reload}>
               {t('admin.reviews.retry')}
-            </Button>
+            </AdminButton>
           }
         />
       ) : (
@@ -130,9 +130,9 @@ export function AdminReviewsPage() {
             emptyDescription={emptyDescription}
             emptyAction={
               list.hasActiveFilters ? (
-                <Button type="button" variant="outline" onClick={list.clearFilters}>
+                <AdminButton type="button" variant="secondary" onClick={list.clearFilters}>
                   {t('admin.reviews.clearFilters')}
-                </Button>
+                </AdminButton>
               ) : undefined
             }
             showingCount={showingCount}

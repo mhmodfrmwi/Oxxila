@@ -40,7 +40,7 @@ export function InventoryStatusCell({
       </p>
       {/* Flex fill grows from inline-start so RTL mirrors correctly. */}
       <div
-        className="flex h-1 w-24 overflow-hidden rounded-full bg-white/5"
+        className="flex h-1 w-24 overflow-hidden rounded-full bg-card"
         role="progressbar"
         aria-valuenow={clamped}
         aria-valuemin={0}

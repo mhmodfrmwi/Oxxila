@@ -15,6 +15,7 @@ import { AuditMeta } from '../ui/AuditMeta'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface CarrierDrawerProps {
   open: boolean
@@ -25,13 +26,13 @@ interface CarrierDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 /** Types offered in the drawer selector. API carriers remain supported when loaded from the backend. */
 const SELECTABLE_CARRIER_TYPES: Exclude<AdminCarrierType, 'api'>[] = [
@@ -77,7 +78,7 @@ function DeliveryDaysFields({
           />
           <FieldError message={form.errors.deliveryDaysMin} />
         </div>
-        <span className="shrink-0 text-sm text-white/40" aria-hidden>
+        <span className="shrink-0 text-sm text-primary-text/40" aria-hidden>
           —
         </span>
         <div className="min-w-0 flex-1">
@@ -97,7 +98,7 @@ function DeliveryDaysFields({
           <FieldError message={form.errors.deliveryDaysMax} />
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-white/40">
+      <p className="mt-2 text-[11px] text-primary-text/40">
         {t('admin.shipping.carriers.drawer.deliveryDaysHint')}
       </p>
       <FieldError message={form.errors.deliveryDays} />
@@ -166,13 +167,7 @@ export function CarrierDrawer({
       type="submit"
       form={formId}
       disabled={form.submitting}
-      className={cn(
-        'flex w-full items-center justify-center gap-2 rounded-2xl',
-        'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-        'text-sm font-bold text-white',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        focusRingClasses,
-      )}
+      className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
     >
       {form.submitting ? (
         <>
@@ -257,8 +252,8 @@ export function CarrierDrawer({
             <div className="mt-2">
               <span
                 className={cn(
-                  'inline-flex rounded-full border border-[#a394ff]/40 bg-[rgba(163,148,255,0.15)]',
-                  'px-4 py-1.5 text-xs font-medium text-[#a394ff]',
+                  'inline-flex rounded-full border border-accent/40 bg-[rgba(163,148,255,0.15)]',
+                  'px-4 py-1.5 text-xs font-medium text-accent',
                   'cursor-not-allowed opacity-70',
                 )}
                 title={t('admin.shipping.carriers.drawer.immutableHint')}
@@ -285,8 +280,8 @@ export function CarrierDrawer({
                       'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
                       focusRingClasses,
                       active
-                        ? 'border-[#a394ff]/40 bg-[rgba(163,148,255,0.15)] text-[#a394ff]'
-                        : 'border-white/10 bg-white/5 text-white/50 hover:text-white/80',
+                        ? 'border-accent/40 bg-[rgba(163,148,255,0.15)] text-accent'
+                        : 'border-primary-text/10 bg-card text-primary-text/50 hover:text-primary-text/80',
                       (form.submitting || mode === 'edit') &&
                         'cursor-not-allowed opacity-70',
                     )}
@@ -383,7 +378,7 @@ export function CarrierDrawer({
               )}
               aria-disabled={governoratesDisabled}
             >
-              <p className="text-xs font-bold uppercase leading-4 text-[#9ca3af]">
+              <p className="text-xs font-bold leading-4 text-secondary-text">
                 {t('admin.shipping.carriers.drawer.coveredGovernorates')}
               </p>
 
@@ -394,7 +389,7 @@ export function CarrierDrawer({
               ) : null}
 
               {coverage.loading || coverage.governoratesLoading ? (
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-primary-text/40">
                   {t('admin.shipping.carriers.drawer.coverageLoading')}
                 </p>
               ) : null}
@@ -410,7 +405,7 @@ export function CarrierDrawer({
               {!coverage.loading &&
               coverage.countries.length > 0 &&
               !countrySelected ? (
-                <p className="text-xs text-white/40">
+                <p className="text-xs text-primary-text/40">
                   {t('admin.shipping.carriers.drawer.selectCountryFirst')}
                 </p>
               ) : null}
@@ -442,8 +437,8 @@ export function CarrierDrawer({
                           'rounded-md border px-[13px] py-[7px] text-xs transition-colors',
                           focusRingClasses,
                           active
-                            ? 'border-[rgba(130,115,255,0.5)] bg-[rgba(130,115,255,0.2)] text-[#8273ff]'
-                            : 'border-[#2a2a3d] bg-[#1d1d2b] text-[#9ca3af] hover:text-white/80',
+                            ? 'border-[rgba(130,115,255,0.5)] bg-[rgba(130,115,255,0.2)] text-accent'
+                            : 'border-border-subtle bg-[#1d1d2b] text-secondary-text hover:text-primary-text/80',
                           (form.submitting || governoratesDisabled) &&
                             'cursor-not-allowed',
                         )}
@@ -467,8 +462,8 @@ export function CarrierDrawer({
                     disabled={!coverage.dirty || coverage.saving || form.submitting}
                     onClick={() => void coverage.save()}
                     className={cn(
-                      'inline-flex w-fit items-center gap-2 rounded-xl border border-[#a394ff]/20 bg-[rgba(163,148,255,0.1)] px-4 py-2',
-                      'text-xs font-bold uppercase text-[#a394ff]',
+                      'inline-flex w-fit items-center gap-2 rounded-xl border border-accent/20 bg-[rgba(163,148,255,0.1)] px-4 py-2',
+                      'text-xs font-bold text-accent',
                       'disabled:cursor-not-allowed disabled:opacity-50',
                       focusRingClasses,
                     )}
@@ -484,12 +479,12 @@ export function CarrierDrawer({
           </>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
           <div>
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-primary-text">
               {t('admin.shipping.carriers.drawer.active')}
             </p>
-            <p className="text-[8px] text-white/40">
+            <p className="text-[0.6875rem] text-primary-text/40">
               {t('admin.shipping.carriers.drawer.activeHint')}
             </p>
           </div>
@@ -503,7 +498,7 @@ export function CarrierDrawer({
             className={cn(
               'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
               focusRingClasses,
-              form.values.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+              form.values.isActive ? 'bg-accent' : 'bg-primary-text/15',
               form.submitting && 'cursor-not-allowed opacity-60',
             )}
           >
@@ -523,7 +518,7 @@ export function CarrierDrawer({
       </form>
 
       {showBostaPickups && carrier ? (
-        <div className="mt-6 border-t border-white/10 pt-6">
+        <div className="mt-6 border-t border-primary-text/10 pt-6">
           <BostaPickupsPanel carrierId={carrier.id} />
         </div>
       ) : null}

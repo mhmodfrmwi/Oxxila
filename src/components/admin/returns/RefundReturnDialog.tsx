@@ -2,7 +2,7 @@
 import { Loader2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatAdminReturnMoney } from '../../../utils/adminReturnsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface RefundReturnDialogProps {
@@ -69,23 +69,23 @@ export function RefundReturnDialog({
       size="sm"
       footer={
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="ghost" disabled={submitting} onClick={handleClose}>
+          <AdminButton type="button" variant="ghost" disabled={submitting} onClick={handleClose}>
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
-            variant="gradient"
+            variant="primary"
             disabled={submitting}
             onClick={() => void handleSubmit()}
           >
             {submitting ? <Loader2 size={13} className="animate-spin" aria-hidden /> : null}
             {t(confirmKey)}
-          </Button>
+          </AdminButton>
         </div>
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-5 text-white/80">
+        <p className="rounded-xl border border-primary-text/10 bg-primary-text/[0.03] p-3 text-sm leading-5 text-primary-text/80">
           {t(copyTextKey, { amount })}
         </p>
 
