@@ -1,54 +1,112 @@
 // src/config/accountNav.ts
 import type { LucideIcon } from 'lucide-react'
+import { Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
 import {
-  Gift,
-  Heart,
-  KeyRound,
-  MapPin,
-  RotateCcw,
-  Settings,
-  ShoppingCart,
-  Truck,
-} from 'lucide-react'
-import {
-  ACCOUNT_CHANGE_PASSWORD_PATH,
-  ACCOUNT_GIFT_CARDS_PATH,
   ACCOUNT_ORDERS_PATH,
-  ADDRESSES_PATH,
+  ACCOUNT_REWARDS_PATH,
   MY_ACCOUNT_PATH,
   RETURNS_HISTORY_PATH,
   RETURNS_PATH,
+  TRACK_ORDER_PATH,
   WISHLIST_PATH,
 } from './routes'
 
-/** Canonical account sidebar / dropdown navigation (text links). */
-export const ACCOUNT_SIDEBAR_NAV = [
-  { id: 'profile', labelKey: 'profile.nav.myProfile', to: MY_ACCOUNT_PATH, end: true },
-  { id: 'orders', labelKey: 'profile.nav.myOrders', to: ACCOUNT_ORDERS_PATH },
-  { id: 'wishlist', labelKey: 'profile.nav.wishlist', to: WISHLIST_PATH },
-  { id: 'giftCards', labelKey: 'giftCards.title', to: ACCOUNT_GIFT_CARDS_PATH },
-  { id: 'requestReturn', labelKey: 'profile.nav.requestReturn', to: RETURNS_PATH },
-  { id: 'returns', labelKey: 'profile.nav.myReturns', to: RETURNS_HISTORY_PATH },
-  { id: 'addresses', labelKey: 'profile.nav.myAddresses', to: ADDRESSES_PATH },
+export type AccountNavId = 'orders' | 'wishlist' | 'returns' | 'rewards' | 'settings'
+
+export interface AccountNavLink {
+  id: AccountNavId
+  labelKey: string
+  /** Short helper line shown under the label in the header dropdown. */
+  hintKey: string
+  to: string
+  icon: LucideIcon
+  /**
+   * Path prefixes that also mark this item active (e.g. `/returns` for the returns entry,
+   * whose link points at `/returns/history`). `to` is always matched.
+   */
+  activePrefixes?: readonly string[]
+  /** Match `to` exactly instead of as a prefix. */
+  end?: boolean
+}
+
+export interface AccountNavSection {
+  id: 'shopping' | 'account'
+  labelKey: string
+  items: readonly AccountNavLink[]
+}
+
+/**
+ * Canonical account navigation — shared by the header dropdown, the mobile drawer and the
+ * account sidebar. Gift cards are intentionally hidden for now (the page still exists at
+ * `ACCOUNT_GIFT_CARDS_PATH`).
+ */
+export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
   {
-    id: 'password',
-    labelKey: 'profile.nav.changePassword',
-    to: ACCOUNT_CHANGE_PASSWORD_PATH,
+    id: 'shopping',
+    labelKey: 'accountNav.sections.shopping',
+    items: [
+      {
+        id: 'orders',
+        labelKey: 'accountNav.orders',
+        hintKey: 'accountNav.ordersHint',
+        to: ACCOUNT_ORDERS_PATH,
+        icon: Package,
+        activePrefixes: [TRACK_ORDER_PATH],
+      },
+      {
+        id: 'returns',
+        labelKey: 'accountNav.returns',
+        hintKey: 'accountNav.returnsHint',
+        to: RETURNS_HISTORY_PATH,
+        icon: RotateCcw,
+        activePrefixes: [RETURNS_PATH],
+      },
+      {
+        id: 'rewards',
+        labelKey: 'accountNav.rewards',
+        hintKey: 'accountNav.rewardsHint',
+        to: ACCOUNT_REWARDS_PATH,
+        icon: Sparkles,
+      },
+      {
+        id: 'wishlist',
+        labelKey: 'accountNav.wishlist',
+        hintKey: 'accountNav.wishlistHint',
+        to: WISHLIST_PATH,
+        icon: Heart,
+      },
+    ],
   },
-] as const
+  {
+    id: 'account',
+    labelKey: 'accountNav.sections.account',
+    items: [
+      {
+        id: 'settings',
+        labelKey: 'accountNav.settings',
+        hintKey: 'accountNav.settingsHint',
+        to: MY_ACCOUNT_PATH,
+        icon: Settings,
+        // `/account/orders` is its own entry; every other `/account/*` page is a settings tab.
+        end: true,
+        activePrefixes: [`${MY_ACCOUNT_PATH}/addresses`, `${MY_ACCOUNT_PATH}/change-password`],
+      },
+    ],
+  },
+]
 
-export type AccountSidebarNavItem = (typeof ACCOUNT_SIDEBAR_NAV)[number]
+/** Flat list of every account nav link, in display order. */
+export const ACCOUNT_NAV_LINKS: readonly AccountNavLink[] = ACCOUNT_NAV_SECTIONS.flatMap(
+  (section) => section.items,
+)
 
-export type AccountNavId = AccountSidebarNavItem['id']
+function matchesPrefix(pathname: string, prefix: string) {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`)
+}
 
-/** Icons for account nav items — shared by sidebar dropdown + mobile menu. */
-export const ACCOUNT_NAV_ICONS = {
-  profile: Settings,
-  orders: ShoppingCart,
-  wishlist: Heart,
-  giftCards: Gift,
-  requestReturn: RotateCcw,
-  returns: Truck,
-  addresses: MapPin,
-  password: KeyRound,
-} as const satisfies Record<AccountNavId, LucideIcon>
+/** Whether `item` should render as the current page for `pathname`. */
+export function isAccountNavActive(item: AccountNavLink, pathname: string) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (item.end ? path === item.to : matchesPrefix(path, item.to)) return true
+  return (item.activePrefixes ?? []).some((prefix) => matchesPrefix(path, prefix))
+}

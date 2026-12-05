@@ -45,6 +45,8 @@ export interface EligibleReturnOrder {
   orderStatus: string
   deliveredAt: string
   daysSinceDelivery: number
+  returnWindowDays?: number
+  returnWindowEndsAt?: string | null
   totalPrice: number
   paymentMethod: 'cod' | 'card'
   items: EligibleReturnItem[]

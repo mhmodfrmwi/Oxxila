@@ -1,11 +1,11 @@
 // src/pages/AccountPage.tsx
 import { AccountLayout } from '../components/account/AccountLayout'
-import { ProfilePageContent } from '../components/account/ProfilePageContent'
+import { AccountSettingsContent } from '../components/account/AccountSettingsContent'
 
 export function AccountPage() {
   return (
     <AccountLayout>
-      <ProfilePageContent />
+      <AccountSettingsContent />
     </AccountLayout>
   )
 }

@@ -4,11 +4,13 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { getMe } from '../api/auth'
 import { cancelMyOrder, getMyOrder } from '../api/orders'
-import { LOGIN_PATH, RETURNS_PATH, SHOP_PATH } from '../config/routes'
+import { getMyReturns, type ReturnRequest } from '../api/returns'
+import { LOGIN_PATH, returnRequestPath, SHOP_PATH } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
 import type { ApiOrder } from '../types/order'
 import { canCancelOrder, canReturnOrder } from '../utils/orderTracking'
+import { getReturnOrderId } from '../utils/returnTracking'
 
 export function useTrackOrderPage() {
   const { t } = useTranslation()
@@ -21,6 +23,9 @@ export function useTrackOrderPage() {
   const [customerPhone, setCustomerPhone] = useState('')
   const [loading, setLoading] = useState(true)
   const [cancelling, setCancelling] = useState(false)
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
+  /** Newest return request already filed for this order (swaps Return → View return). */
+  const [existingReturn, setExistingReturn] = useState<ReturnRequest | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
@@ -37,9 +42,10 @@ export function useTrackOrderPage() {
       setError(null)
 
       try {
-        const [orderResponse, profileResponse] = await Promise.all([
+        const [orderResponse, profileResponse, returnsResponse] = await Promise.all([
           getMyOrder(orderId),
           getMe(),
+          getMyReturns({ limit: 50 }).catch(() => null),
         ])
         if (cancelled) return
 
@@ -49,6 +55,10 @@ export function useTrackOrderPage() {
         }
 
         setOrder(loadedOrder)
+        const returnsForOrder = (returnsResponse?.data ?? [])
+          .filter((entry) => getReturnOrderId(entry) === loadedOrder._id)
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        setExistingReturn(returnsForOrder[0] ?? null)
         const profile = profileResponse.data as { name?: string; phone?: string } | undefined
         setCustomerName(profile?.name ?? '')
         setCustomerPhone(profile?.phone ?? '')
@@ -68,24 +78,28 @@ export function useTrackOrderPage() {
     }
   }, [isAuthenticated, orderId, t])
 
-  async function handleCancelOrder() {
+  /** Confirmed from CancelMyOrderDialog; errors surface in the dialog and above the actions. */
+  async function handleCancelOrder(reason?: string) {
     if (!order || !canCancelOrder(order)) return
 
     setActionError(null)
     setCancelling(true)
 
     try {
-      const response = await cancelMyOrder(order._id)
+      const response = await cancelMyOrder(order._id, reason)
       if (response.data) setOrder(response.data)
+      setCancelDialogOpen(false)
     } catch (err) {
-      setActionError(err instanceof ApiError ? err.message : t('checkout.track.cancelError'))
+      const message = err instanceof ApiError ? err.message : t('checkout.track.cancelError')
+      setActionError(message)
+      throw err
     } finally {
       setCancelling(false)
     }
   }
 
   function handleReturnOrder() {
-    navigate(RETURNS_PATH)
+    if (order) navigate(returnRequestPath(order._id))
   }
 
   function handleContinueShopping() {
@@ -105,6 +119,12 @@ export function useTrackOrderPage() {
     actionError,
     canCancel: order ? canCancelOrder(order) : false,
     canReturn: order ? canReturnOrder(order) : false,
+    existingReturn,
+    cancelDialogOpen,
+    openCancelDialog: () => setCancelDialogOpen(true),
+    closeCancelDialog: () => {
+      if (!cancelling) setCancelDialogOpen(false)
+    },
     handleCancelOrder,
     handleReturnOrder,
     handleContinueShopping,

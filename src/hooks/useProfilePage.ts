@@ -78,6 +78,8 @@ export function useProfilePage() {
   }, [user])
 
   const [form, setForm] = useState<ProfileFormState>(emptyForm)
+  /** Last values loaded from / saved to the server — drives the unsaved-changes bar. */
+  const [savedForm, setSavedForm] = useState<ProfileFormState>(emptyForm)
   const [errors, setErrors] = useState<ProfileFormErrors>({})
   const [avatar, setAvatar] = useState(() => user?.avatar ?? '')
   const [loading, setLoading] = useState(true)
@@ -98,12 +100,14 @@ export function useProfilePage() {
       storeCreditBalance?: number
     }) => {
       const { firstName, lastName } = splitFullName(profile.name)
-      setForm({
+      const next = {
         firstName,
         lastName,
         email: profile.email ?? '',
         phone: profile.phone ?? '',
-      })
+      }
+      setForm(next)
+      setSavedForm(next)
       setAvatar(profile.avatar ?? '')
       setUser(profileToAuthUser(profile, userRef.current))
     },
@@ -183,6 +187,15 @@ export function useProfilePage() {
     }
   }, [applyProfile, t])
 
+  function resetForm() {
+    setForm(savedForm)
+    setErrors({})
+  }
+
+  const isDirty = (Object.keys(form) as Array<keyof ProfileFormState>).some(
+    (key) => form[key].trim() !== savedForm[key].trim(),
+  )
+
   function updateField<K extends keyof ProfileFormState>(
     field: K,
     value: ProfileFormState[K],
@@ -245,6 +258,7 @@ export function useProfilePage() {
       if (response.data) {
         applyProfile(response.data)
       } else {
+        setSavedForm(form)
         setUser(
           profileToAuthUser({
             name: joinFullName(form.firstName, form.lastName),
@@ -275,6 +289,8 @@ export function useProfilePage() {
     uploadingAvatar,
     loadError,
     displayName: joinFullName(form.firstName, form.lastName),
+    isDirty,
+    resetForm,
     updateField,
     handleAvatarChange,
     handleSubmit,

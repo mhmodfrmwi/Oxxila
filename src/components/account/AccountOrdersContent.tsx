@@ -1,25 +1,34 @@
 // src/components/account/AccountOrdersContent.tsx
+import { PackageSearch } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import type { MyOrdersGroup } from '../../api/orders'
 import { SHOP_PATH } from '../../config/routes'
 import { useAccountOrders } from '../../hooks/useAccountOrders'
+import { cn } from '../../lib/cn'
 import type { ApiOrder } from '../../types/order'
 import { formatOrderReferenceId } from '../../utils/orderFormat'
 import { FormMessage } from '../auth/FormMessage'
 import { Button } from '../ui/Button'
 import { Heading } from '../ui/Heading'
+import { focusRingClasses } from '../ui/interactionStyles'
 import { AccountOrderCard } from './AccountOrderCard'
 import { CancelMyOrderDialog } from './CancelMyOrderDialog'
+
+const FILTERS: ReadonlyArray<{ id: MyOrdersGroup | null; labelKey: string }> = [
+  { id: null, labelKey: 'profile.orders.filters.all' },
+  { id: 'active', labelKey: 'profile.orders.filters.active' },
+  { id: 'delivered', labelKey: 'profile.orders.filters.delivered' },
+  { id: 'cancelled', labelKey: 'profile.orders.filters.cancelled' },
+  { id: 'returns', labelKey: 'profile.orders.filters.returns' },
+]
 
 function AccountOrdersSkeleton() {
   return (
     <div className="space-y-4" aria-hidden>
       {[0, 1, 2].map((index) => (
-        <div
-          key={index}
-          className="h-48 animate-pulse rounded-2xl bg-surface-muted sm:h-44"
-        />
+        <div key={index} className="h-52 animate-pulse rounded-3xl bg-surface-muted sm:h-48" />
       ))}
     </div>
   )
@@ -36,6 +45,8 @@ export function AccountOrdersContent() {
     canGoPrev,
     canGoNext,
     setPage,
+    group,
+    setGroup,
     reload,
     cancellingId,
     cancelOrder,
@@ -46,12 +57,37 @@ export function AccountOrdersContent() {
 
   return (
     <div>
-      <header className="mb-8">
+      <header className="mb-6">
         <Heading variant="page">{t('profile.orders.title')}</Heading>
-        <p className="mt-2 text-sm text-secondary-text sm:text-base">
-          {t('profile.orders.subtitle')}
-        </p>
+        <p className="mt-2 text-sm text-secondary-text sm:text-base">{t('profile.orders.subtitle')}</p>
       </header>
+
+      <div
+        className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1"
+        role="group"
+        aria-label={t('profile.orders.filters.aria')}
+      >
+        {FILTERS.map((filter) => {
+          const selected = filter.id === group
+          return (
+            <button
+              key={filter.id ?? 'all'}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setGroup(filter.id)}
+              className={cn(
+                'shrink-0 rounded-full border px-4 py-2 text-sm transition-colors',
+                focusRingClasses,
+                selected
+                  ? 'border-button-primary bg-button-primary text-on-emphasis'
+                  : 'border-border-subtle text-secondary-text hover:border-button-primary hover:text-primary-text',
+              )}
+            >
+              {t(filter.labelKey)}
+            </button>
+          )
+        })}
+      </div>
 
       {loading ? (
         <AccountOrdersSkeleton />
@@ -63,18 +99,27 @@ export function AccountOrdersContent() {
           </Button>
         </div>
       ) : orders.length === 0 ? (
-        <div className="flex min-h-[14rem] flex-col items-start justify-center">
-          <h2 className="text-lg font-medium text-primary-text">
-            {t('profile.orders.emptyTitle')}
+        <div className="flex min-h-[16rem] flex-col items-center justify-center rounded-3xl border border-dashed border-border-subtle px-6 py-10 text-center">
+          <span className="flex size-14 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <PackageSearch size={26} strokeWidth={1.5} aria-hidden />
+          </span>
+          <h2 className="mt-4 font-serif text-lg text-primary-text">
+            {group ? t('profile.orders.emptyFilteredTitle') : t('profile.orders.emptyTitle')}
           </h2>
-          <p className="mt-2 max-w-lg text-sm text-secondary-text sm:text-base">
-            {t('profile.orders.empty')}
+          <p className="mt-2 max-w-md text-sm text-secondary-text">
+            {group ? t('profile.orders.emptyFiltered') : t('profile.orders.empty')}
           </p>
-          <Link to={SHOP_PATH} className="mt-6">
-            <Button variant="primary" pill>
-              {t('actions.continueShopping')}
+          {group ? (
+            <Button type="button" variant="outline" pill className="mt-6" onClick={() => setGroup(null)}>
+              {t('profile.orders.filters.showAll')}
             </Button>
-          </Link>
+          ) : (
+            <Link to={SHOP_PATH} className="mt-6">
+              <Button variant="primary" pill>
+                {t('actions.continueShopping')}
+              </Button>
+            </Link>
+          )}
         </div>
       ) : (
         <>
@@ -108,6 +153,7 @@ export function AccountOrdersContent() {
                 <Button
                   type="button"
                   variant="outline"
+                  pill
                   disabled={!canGoPrev}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                 >
@@ -116,10 +162,9 @@ export function AccountOrdersContent() {
                 <Button
                   type="button"
                   variant="outline"
+                  pill
                   disabled={!canGoNext}
-                  onClick={() =>
-                    setPage((current) => Math.min(totalPages, current + 1))
-                  }
+                  onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                 >
                   {t('profile.orders.next')}
                 </Button>
@@ -131,9 +176,7 @@ export function AccountOrdersContent() {
 
       <CancelMyOrderDialog
         open={cancelTarget !== null}
-        orderLabel={
-          cancelTarget ? formatOrderReferenceId(cancelTarget) : null
-        }
+        orderLabel={cancelTarget ? formatOrderReferenceId(cancelTarget) : null}
         submitting={cancellingId !== null}
         onClose={() => {
           if (cancellingId) return

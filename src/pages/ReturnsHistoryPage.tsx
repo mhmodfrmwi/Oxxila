@@ -1,14 +1,13 @@
 // src/pages/ReturnsHistoryPage.tsx
-import { Layout } from '../components/layout/Layout'
-import { PageBleed } from '../components/layout/PageBleed'
+import { useTranslation } from 'react-i18next'
+import { AccountLayout } from '../components/account/AccountLayout'
 import { ReturnsHistoryPageContent } from '../components/returns/ReturnsHistoryPageContent'
 
 export function ReturnsHistoryPage() {
+  const { t } = useTranslation()
   return (
-    <Layout>
-      <PageBleed>
-        <ReturnsHistoryPageContent />
-      </PageBleed>
-    </Layout>
+    <AccountLayout breadcrumbLabel={t('returnsHistory.title')}>
+      <ReturnsHistoryPageContent />
+    </AccountLayout>
   )
 }

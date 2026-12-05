@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import {
-  ADDRESSES_PATH,
+  accountSettingsPath,
   HOME_PATH,
   MY_ACCOUNT_PATH,
 } from '../../config/routes'
@@ -79,7 +79,7 @@ export function AddAddressPageContent() {
           items={[
             { label: t('nav.home'), href: HOME_PATH },
             { label: t('checkout.address.myAccount'), href: MY_ACCOUNT_PATH },
-            { label: t('checkout.address.addresses'), href: ADDRESSES_PATH },
+            { label: t('checkout.address.addresses'), href: accountSettingsPath('addresses') },
             { label: t('checkout.address.addAddress') },
           ]}
         />

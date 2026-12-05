@@ -1,13 +1,5 @@
 // src/components/returns/ReturnsPageContent.tsx
-import {
-  ChevronDown,
-  ChevronUp,
-  FlaskConical,
-  Globe2,
-  Image,
-  Info,
-} from 'lucide-react'
-import { useId, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router-dom'
 import { RETURNS_HISTORY_PATH, SHOP_PATH } from '../../config/routes'
@@ -25,7 +17,19 @@ import { focusRingClasses } from '../ui/interactionStyles'
 import { InputField } from '../ui/InputField'
 import { SelectField } from '../ui/SelectField'
 import { TextAreaField } from '../ui/TextAreaField'
+import chevronDownIcon from '../../assets/returns/chevron-down.png'
+import helpEligibilityIcon from '../../assets/returns/help-eligibility.png'
+import helpInternationalIcon from '../../assets/returns/help-international.png'
+import helpMedicalIcon from '../../assets/returns/help-medical.png'
+import uploadPhotoIcon from '../../assets/returns/upload-photo.png'
+import { MaskIcon } from '../ui/MaskIcon'
 import { ReturnsStepper } from './ReturnsStepper'
+
+const HELP_LINKS = [
+  { key: 'eligibility', icon: helpEligibilityIcon, width: 17, height: 17 },
+  { key: 'international', icon: helpInternationalIcon, width: 17, height: 17 },
+  { key: 'medical', icon: helpMedicalIcon, width: 14, height: 18 },
+] as const
 
 function ReturnsSkeleton() {
   return (
@@ -37,7 +41,12 @@ function ReturnsSkeleton() {
   )
 }
 
-export function ReturnsPageContent() {
+interface ReturnsPageContentProps {
+  /** Rendered inside the account settings tab — no page container/footer. */
+  embedded?: boolean
+}
+
+export function ReturnsPageContent({ embedded = false }: ReturnsPageContentProps) {
   const { t } = useTranslation()
   const proofInputId = useId()
   const proofInputRef = useRef<HTMLInputElement>(null)
@@ -49,6 +58,7 @@ export function ReturnsPageContent() {
     orders,
     ordersByDate,
     expandedDates,
+    focusedOrderId,
     toggleDate,
     shortOrderCode,
     selectedOrderId,
@@ -79,13 +89,21 @@ export function ReturnsPageContent() {
     handleSubmit,
   } = useReturnsPage()
 
+  // Deep link (`?order=`): bring the pre-selected order into view once it renders.
+  useEffect(() => {
+    if (loading || !focusedOrderId) return
+    document
+      .getElementById(`returns-order-${focusedOrderId}`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [loading, focusedOrderId])
+
   if (!isAuthenticated) {
     return <Navigate to={loginPath} replace />
   }
 
   return (
     <>
-      <div className="container-content returns-page">
+      <div className={cn('returns-page', embedded ? 'returns-page--embedded' : 'container-content')}>
         <ReturnsStepper currentStep={submitted ? 'approval' : 'request'} />
 
         {loadError && (
@@ -153,19 +171,29 @@ export function ReturnsPageContent() {
                 {ordersByDate.map(([dateKey, dateOrders]) => {
                   const expanded = expandedDates[dateKey] ?? false
                   return (
-                    <div key={dateKey} className="returns-order-group">
+                    <div
+                      key={dateKey}
+                      className={cn(
+                        'returns-order-group',
+                        expanded && 'returns-order-group--open',
+                      )}
+                    >
                       <button
                         type="button"
                         className={cn('returns-order-group-toggle', focusRingClasses)}
                         onClick={() => toggleDate(dateKey)}
                         aria-expanded={expanded}
                       >
-                        <span>{dateKey}</span>
-                        {expanded ? (
-                          <ChevronUp size={18} aria-hidden />
-                        ) : (
-                          <ChevronDown size={18} aria-hidden />
-                        )}
+                        <span dir="ltr">{dateKey}</span>
+                        <MaskIcon
+                          src={chevronDownIcon}
+                          width={11}
+                          height={7}
+                          className={cn(
+                            'returns-order-group-chevron',
+                            expanded && 'returns-order-group-chevron--open',
+                          )}
+                        />
                       </button>
 
                       {expanded && (
@@ -186,6 +214,11 @@ export function ReturnsPageContent() {
                               return (
                                 <article
                                   key={`${order._id}-${item.orderItemId}`}
+                                  id={
+                                    item === order.items[0]
+                                      ? `returns-order-${order._id}`
+                                      : undefined
+                                  }
                                   className={cn(
                                     'returns-item-card',
                                     selected && 'returns-item-card--selected',
@@ -219,6 +252,9 @@ export function ReturnsPageContent() {
                                   />
                                   <div className="min-w-0">
                                     <p className="returns-item-name">{item.name}</p>
+                                    <p className="returns-item-price">
+                                      {formatCartPrice(item.price)}
+                                    </p>
                                     {selected && item.returnableQuantity > 1 && (
                                       <div className="returns-item-qty">
                                         <button
@@ -251,9 +287,6 @@ export function ReturnsPageContent() {
                                       </div>
                                     )}
                                   </div>
-                                  <span className="returns-item-price">
-                                    {formatCartPrice(item.price)}
-                                  </span>
                                 </article>
                               )
                             }),
@@ -268,24 +301,14 @@ export function ReturnsPageContent() {
               <aside className="returns-assistance" aria-label={t('returns.needAssistance')}>
                 <h3 className="returns-assistance-title">{t('returns.needAssistance')}</h3>
                 <ul className="returns-assistance-list">
-                  <li>
-                    <span>
-                      <Info size={16} strokeWidth={1.5} aria-hidden />
-                      {t('returns.help.eligibility')}
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <Globe2 size={16} strokeWidth={1.5} aria-hidden />
-                      {t('returns.help.international')}
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <FlaskConical size={16} strokeWidth={1.5} aria-hidden />
-                      {t('returns.help.medical')}
-                    </span>
-                  </li>
+                  {HELP_LINKS.map((link) => (
+                    <li key={link.key}>
+                      <span>
+                        <MaskIcon src={link.icon} width={link.width} height={link.height} frame={18} />
+                        {t(`returns.help.${link.key}`)}
+                      </span>
+                    </li>
+                  ))}
                 </ul>
               </aside>
             </section>
@@ -308,6 +331,7 @@ export function ReturnsPageContent() {
                   }
                   error={pickupErrors.reason}
                   required
+                  className="returns-select"
                 >
                   <option value="" disabled>
                     {t('returns.reasonPlaceholder')}
@@ -325,6 +349,7 @@ export function ReturnsPageContent() {
                   value={note}
                   onChange={(event) => setNote(event.target.value)}
                   placeholder={t('returns.medicalNotePlaceholder')}
+                  className="returns-textarea"
                 />
 
                 <div>
@@ -349,7 +374,7 @@ export function ReturnsPageContent() {
                     className={cn('returns-upload', focusRingClasses)}
                     onClick={() => proofInputRef.current?.click()}
                   >
-                    <Image size={28} strokeWidth={1.5} aria-hidden className="text-button-primary" />
+                    <img src={uploadPhotoIcon} alt="" width={36} height={37} className="returns-upload-icon" />
                     <span className="returns-upload-title">{t('returns.uploadTitle')}</span>
                     <span className="returns-upload-hint">{t('returns.uploadHint')}</span>
                   </button>
@@ -399,6 +424,7 @@ export function ReturnsPageContent() {
                     }
                     error={pickupErrors.governorateId}
                     required
+                    className="returns-select"
                   >
                     <option value="" disabled>
                       {t('returns.cityPlaceholder')}
@@ -420,6 +446,7 @@ export function ReturnsPageContent() {
                     error={pickupErrors.districtId}
                     required
                     disabled={!pickup.governorateId}
+                    className="returns-select"
                   >
                     <option value="" disabled>
                       {t('returns.communityPlaceholder')}
@@ -449,6 +476,7 @@ export function ReturnsPageContent() {
                   placeholder={t('returns.addressPlaceholder')}
                   error={pickupErrors.addressLine}
                   required
+                  className="returns-input"
                 />
               </div>
 
@@ -462,7 +490,10 @@ export function ReturnsPageContent() {
                     }
                   />
                   <span>
-                    {t('returns.shipToSaved', { address: savedAddressLabel })}
+                    {t('returns.shipTo')}{' '}
+                    <span className="returns-saved-address-value">
+                      “{savedAddressLabel}”
+                    </span>
                   </span>
                 </label>
               )}
@@ -482,7 +513,7 @@ export function ReturnsPageContent() {
         )}
       </div>
 
-      <Footer />
+      {!embedded && <Footer />}
     </>
   )
 }

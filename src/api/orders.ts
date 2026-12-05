@@ -105,10 +105,14 @@ export function getEnabledPaymentGateways(options?: { signal?: AbortSignal }) {
   })
 }
 
+/** Server-side status buckets for the account orders page. */
+export type MyOrdersGroup = 'active' | 'delivered' | 'cancelled' | 'returns'
+
 export interface GetMyOrdersParams {
   page?: number
   limit?: number
   sort?: string
+  group?: MyOrdersGroup
 }
 
 export function getMyOrders(
@@ -119,6 +123,7 @@ export function getMyOrders(
   if (params.page) search.set('page', String(params.page))
   if (params.limit) search.set('limit', String(params.limit))
   if (params.sort) search.set('sort', params.sort)
+  if (params.group) search.set('group', params.group)
   const query = search.toString()
   return apiRequest<ApiOrder[]>(`/orders/my-orders${query ? `?${query}` : ''}`, {
     method: 'GET',

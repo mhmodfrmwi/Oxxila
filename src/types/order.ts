@@ -7,6 +7,13 @@ export interface ApiOrderItem {
   quantity: number
 }
 
+export interface ApiOrderItemPreview {
+  name: string
+  nameEn?: string
+  nameAr?: string
+  image: string | null
+}
+
 export interface ApiOrderShippingAddress {
   countryName: string
   governorateName: string
@@ -48,6 +55,8 @@ export interface ApiOrder {
   items?: ApiOrderItem[]
   /** Enriched on list responses when `items` is projected out. */
   itemCount?: number
+  /** First few items (name + image) — only on `GET /orders/my-orders` list rows. */
+  itemPreviews?: ApiOrderItemPreview[]
   shippingAddress: ApiOrderShippingAddress
   shipping: {
     methodName: string

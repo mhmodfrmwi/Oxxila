@@ -1,7 +1,7 @@
 // src/hooks/useAccountOrders.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cancelMyOrder, getMyOrders } from '../api/orders'
+import { cancelMyOrder, getMyOrders, type MyOrdersGroup } from '../api/orders'
 import {
   getEligibleReturnOrders,
   getMyReturns,
@@ -53,6 +53,7 @@ export function useAccountOrders() {
   const { t } = useTranslation()
   const toast = useToast()
   const [page, setPage] = useState(DEFAULT_PAGE)
+  const [group, setGroupState] = useState<MyOrdersGroup | null>(null)
   const [state, setState] = useState<AccountOrdersState>({
     orders: [],
     pagination: null,
@@ -81,7 +82,7 @@ export function useAccountOrders() {
       try {
         const [ordersResponse, returnsResponse, eligibleResponse] = await Promise.all([
           getMyOrders(
-            { page, limit: DEFAULT_LIMIT, sort: DEFAULT_SORT },
+            { page, limit: DEFAULT_LIMIT, sort: DEFAULT_SORT, group: group ?? undefined },
             { signal: controller.signal },
           ),
           getMyReturns({ limit: 50 }).catch(() => null),
@@ -139,7 +140,7 @@ export function useAccountOrders() {
     return () => {
       controller.abort()
     }
-  }, [page, reloadToken, t])
+  }, [page, group, reloadToken, t])
 
   const annotationsByOrderId = useMemo(() => {
     const map = new Map<string, AccountOrderAnnotations>()
@@ -172,6 +173,12 @@ export function useAccountOrders() {
     [reload, t, toast],
   )
 
+  /** Switch status filter — always restarts from page 1. */
+  const setGroup = useCallback((next: MyOrdersGroup | null) => {
+    setGroupState(next)
+    setPage(DEFAULT_PAGE)
+  }, [])
+
   const totalPages = Math.max(1, state.pagination?.numberOfPages ?? 1)
   const canGoPrev = page > 1
   const canGoNext = page < totalPages
@@ -186,6 +193,8 @@ export function useAccountOrders() {
     canGoPrev,
     canGoNext,
     setPage,
+    group,
+    setGroup,
     reload,
     cancellingId,
     cancelOrder,

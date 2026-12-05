@@ -17,7 +17,7 @@ import {
   type CreateAddressPayload,
   type UserAddress,
 } from '../api/users'
-import { ADDRESSES_PATH, LOGIN_PATH } from '../config/routes'
+import { accountSettingsPath, LOGIN_PATH } from '../config/routes'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
@@ -366,7 +366,7 @@ export function useAddAddressPage() {
   }
 
   function handleClose() {
-    navigate(ADDRESSES_PATH)
+    navigate(accountSettingsPath('addresses'))
   }
 
   return {

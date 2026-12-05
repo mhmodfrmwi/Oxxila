@@ -2,7 +2,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAccountChangePassword } from '../../hooks/useAccountChangePassword'
 import { Button } from '../ui/Button'
-import { Heading } from '../ui/Heading'
 import { InputField } from '../ui/InputField'
 
 export function AccountChangePasswordContent() {
@@ -12,14 +11,7 @@ export function AccountChangePasswordContent() {
 
   return (
     <div>
-      <header className="mb-8">
-        <Heading variant="page">{t('profile.password.title')}</Heading>
-        <p className="mt-2 text-sm text-secondary-text sm:text-base">
-          {t('profile.password.subtitle')}
-        </p>
-      </header>
-
-      <form className="mx-auto max-w-xl space-y-5" onSubmit={handleSubmit} noValidate>
+      <form className="max-w-xl space-y-5" onSubmit={handleSubmit} noValidate>
         <InputField
           label={t('profile.password.current')}
           type="password"

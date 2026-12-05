@@ -58,7 +58,7 @@ const MAX_PROOF_BYTES = 5 * 1024 * 1024
 function formatOrderDate(iso: string) {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
-  return `${date.getDate()} ${date.getMonth() + 1} ${date.getFullYear()}`
+  return `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`
 }
 
 function shortOrderCode(orderId: string) {
@@ -72,6 +72,8 @@ export function useReturnsPage() {
   const toast = useToast()
   const [searchParams] = useSearchParams()
   const previewEnabled = isReturnsPreviewEnabled(searchParams)
+  /** `?order=<id>` — opened from an order's "Return" button; focus that order. */
+  const deepLinkOrderId = searchParams.get('order')
   const { primaryAddress, loading: addressesLoading } = useCartAddresses()
 
   const [orders, setOrders] = useState<EligibleReturnOrder[]>([])
@@ -80,6 +82,8 @@ export function useReturnsPage() {
   const [loadError, setLoadError] = useState('')
   const [expandedDates, setExpandedDates] = useState<Record<string, boolean>>({})
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
+  /** Order the page should scroll to once rendered (deep link). */
+  const [focusedOrderId, setFocusedOrderId] = useState<string | null>(null)
   const [selectedItems, setSelectedItems] = useState<Record<string, number>>({})
   const [reason, setReason] = useState<ReturnReason | ''>('')
   const [note, setNote] = useState('')
@@ -141,13 +145,27 @@ export function useReturnsPage() {
       const dates = new Set(
         nextOrders.map((order) => formatOrderDate(order.deliveredAt || '')),
       )
+      const deepLinked = deepLinkOrderId
+        ? nextOrders.find((order) => order._id === deepLinkOrderId)
+        : undefined
+      const openDate = deepLinked ? formatOrderDate(deepLinked.deliveredAt || '') : null
       const expanded: Record<string, boolean> = {}
       let first = true
       for (const date of dates) {
-        expanded[date] = first
+        expanded[date] = openDate ? date === openDate : first
         first = false
       }
       setExpandedDates(expanded)
+
+      if (deepLinked) {
+        setSelectedOrderId(deepLinked._id)
+        // A single returnable line is the obvious choice — tick it for the shopper.
+        const returnable = deepLinked.items.filter((item) => item.returnableQuantity > 0)
+        setSelectedItems(
+          returnable.length === 1 ? { [returnable[0].orderItemId]: 1 } : {},
+        )
+        setFocusedOrderId(deepLinked._id)
+      }
 
       try {
         const profileResponse = await getUserProfile()
@@ -190,7 +208,7 @@ export function useReturnsPage() {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, previewEnabled, t])
+  }, [isAuthenticated, previewEnabled, deepLinkOrderId, t])
 
   useEffect(() => {
     if (!pickup.governorateId) return
@@ -466,6 +484,7 @@ export function useReturnsPage() {
     orders,
     ordersByDate,
     expandedDates,
+    focusedOrderId,
     toggleDate,
     formatOrderDate,
     shortOrderCode,

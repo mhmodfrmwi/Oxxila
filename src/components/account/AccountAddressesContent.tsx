@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useAccountAddresses } from '../../hooks/useAccountAddresses'
 import { cn } from '../../lib/cn'
 import { FormMessage } from '../auth/FormMessage'
-import { Heading } from '../ui/Heading'
 import { focusRingClasses } from '../ui/interactionStyles'
 import { SavedAddressCard } from './SavedAddressCard'
 
@@ -33,13 +32,6 @@ export function AccountAddressesContent() {
 
   return (
     <div>
-      <header className="mb-8">
-        <Heading variant="page">{t('profile.addresses.title')}</Heading>
-        <p className="mt-2 text-sm text-secondary-text sm:text-base">
-          {t('profile.addresses.description')}
-        </p>
-      </header>
-
       {loadError && (
         <div className="mb-6">
           <FormMessage message={loadError} />

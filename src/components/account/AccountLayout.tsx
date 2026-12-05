@@ -9,18 +9,16 @@ import { Footer } from '../landing/footer/Footer'
 import { Layout } from '../layout/Layout'
 import { PageBleed } from '../layout/PageBleed'
 import { Breadcrumb } from '../ui/Breadcrumb'
-import { AccountSidebar, type AccountNavItem } from './AccountSidebar'
+import { AccountSidebar } from './AccountSidebar'
 
 interface AccountLayoutProps {
   children: ReactNode
   breadcrumbLabel?: string
-  navItems?: AccountNavItem[]
 }
 
 export function AccountLayout({
   children,
   breadcrumbLabel,
-  navItems,
 }: AccountLayoutProps) {
   const { t } = useTranslation()
   const { isAuthenticated, user } = useAuth()
@@ -54,7 +52,6 @@ export function AccountLayout({
               email={email}
               avatar={src}
               avatarLoading={avatarLoading}
-              navItems={navItems}
               className="lg:sticky lg:top-6"
             />
 

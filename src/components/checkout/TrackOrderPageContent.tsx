@@ -2,18 +2,25 @@
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router-dom'
-import { HOME_PATH, ACCOUNT_ORDERS_PATH, SHOP_PATH } from '../../config/routes'
+import {
+  ACCOUNT_ORDERS_PATH,
+  HOME_PATH,
+  RETURNS_HISTORY_PATH,
+  SHOP_PATH,
+} from '../../config/routes'
 import { useTrackOrderPage } from '../../hooks/useTrackOrderPage'
 import { cn } from '../../lib/cn'
 import { OrderDeliveryBanner } from '../order/OrderDeliveryBanner'
 import { OrderPageHeader } from '../order/OrderPageHeader'
 import { OrderShippingInfoCard } from '../order/OrderShippingInfoCard'
 import { OrderSummarySection } from '../order/OrderSummarySection'
+import { CancelMyOrderDialog } from '../account/CancelMyOrderDialog'
 import { FormMessage } from '../auth/FormMessage'
 import { Footer } from '../landing/footer/Footer'
 import { Breadcrumb } from '../ui/Breadcrumb'
 import { Button } from '../ui/Button'
 import { focusRingClasses } from '../ui/interactionStyles'
+import { formatOrderDate, formatOrderReferenceId } from '../../utils/orderFormat'
 import { OrderStatusStepper } from './OrderStatusStepper'
 
 function TrackOrderSkeleton() {
@@ -31,7 +38,7 @@ function TrackOrderSkeleton() {
 }
 
 export function TrackOrderPageContent() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     isAuthenticated,
     loginPath,
@@ -44,6 +51,10 @@ export function TrackOrderPageContent() {
     actionError,
     canCancel,
     canReturn,
+    existingReturn,
+    cancelDialogOpen,
+    openCancelDialog,
+    closeCancelDialog,
     handleCancelOrder,
     handleReturnOrder,
     handleContinueShopping,
@@ -106,33 +117,64 @@ export function TrackOrderPageContent() {
                   phone={order.shippingAddress.phone || customerPhone}
                 />
 
-                {/* One action at a time: Cancel until it ships, Return after delivery (within the window). */}
-                {canReturn && (
-                  <Button
-                    type="button"
-                    variant="primary"
-                    fullWidth
-                    className="track-order-cancel-btn track-order-return-btn"
-                    onClick={handleReturnOrder}
-                  >
-                    {t('checkout.track.returnOrder')}
-                  </Button>
-                )}
-
-                {canCancel && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    fullWidth
-                    className="track-order-cancel-btn"
-                    disabled={cancelling}
-                    onClick={() => void handleCancelOrder()}
-                  >
-                    {cancelling
-                      ? t('checkout.track.cancelling')
-                      : t('checkout.track.cancelOrder')}
-                  </Button>
-                )}
+                {/*
+                  One action slot: Cancel until the order ships → Return once delivered (inside the
+                  return window) → View return after a request exists.
+                */}
+                {existingReturn ? (
+                  <div className="track-order-action-slot">
+                    <p className="track-order-action-note">
+                      {t('checkout.track.returnRequested', {
+                        status: t(`returnsHistory.status.${existingReturn.refundStatus}`, {
+                          defaultValue: existingReturn.refundStatus,
+                        }),
+                      })}
+                    </p>
+                    <Link
+                      to={RETURNS_HISTORY_PATH}
+                      className={cn(
+                        'track-order-cancel-btn track-order-return-btn inline-flex items-center justify-center',
+                        focusRingClasses,
+                      )}
+                    >
+                      {t('profile.orders.viewReturn')}
+                    </Link>
+                  </div>
+                ) : canReturn ? (
+                  <div className="track-order-action-slot">
+                    {order.returnWindowEndsAt && (
+                      <p className="track-order-action-note">
+                        {t('profile.orders.returnUntil', {
+                          date: formatOrderDate(order.returnWindowEndsAt, i18n.language),
+                        })}
+                      </p>
+                    )}
+                    <Button
+                      type="button"
+                      variant="primary"
+                      fullWidth
+                      className="track-order-cancel-btn track-order-return-btn"
+                      onClick={handleReturnOrder}
+                    >
+                      {t('checkout.track.returnOrder')}
+                    </Button>
+                  </div>
+                ) : canCancel ? (
+                  <div className="track-order-action-slot">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      fullWidth
+                      className="track-order-cancel-btn"
+                      disabled={cancelling}
+                      onClick={openCancelDialog}
+                    >
+                      {cancelling
+                        ? t('checkout.track.cancelling')
+                        : t('checkout.track.cancelOrder')}
+                    </Button>
+                  </div>
+                ) : null}
               </div>
 
               <div className="track-order-summary-card">
@@ -157,6 +199,14 @@ export function TrackOrderPageContent() {
           </div>
         ) : null}
       </div>
+
+      <CancelMyOrderDialog
+        open={cancelDialogOpen}
+        orderLabel={order ? formatOrderReferenceId(order) : null}
+        submitting={cancelling}
+        onClose={closeCancelDialog}
+        onConfirm={handleCancelOrder}
+      />
 
       <Footer />
     </>

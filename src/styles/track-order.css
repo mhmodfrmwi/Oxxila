@@ -279,6 +279,20 @@
   opacity: 0.55;
 }
 
+.track-order-action-slot {
+  margin-top: 1rem;
+}
+
+.track-order-action-slot .track-order-cancel-btn {
+  margin-top: 0.5rem;
+}
+
+.track-order-action-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--secondary-text);
+}
+
 .track-order-actions {
   display: flex;
   flex-direction: column;
