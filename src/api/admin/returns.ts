@@ -1,5 +1,6 @@
 // src/api/admin/returns.ts
 import { apiRequest } from '../../lib/api'
+import { clearCached } from '../../lib/requestCache'
 import type {
   AdminReturnsListParams,
   ApiAdminReturn,
@@ -26,6 +27,9 @@ function toQuery(params: AdminReturnsListParams): string {
 }
 
 /** GET /api/v1/returns — admin return requests list. */
+/** A status change can move a return out of "pending": drop the cached badge count. */
+const clearPendingReturnsCache = () => clearCached('admin-pending-returns')
+
 export function getAdminReturns(
   params: AdminReturnsListParams = {},
   options?: { signal?: AbortSignal },
@@ -57,7 +61,7 @@ export function updateAdminReturnStatus(
     auth: true,
     body: payload,
     signal: options?.signal,
-  })
+  }).finally(clearPendingReturnsCache)
 }
 
 /**
@@ -70,7 +74,7 @@ export function refundAdminReturn(returnId: string, options?: { signal?: AbortSi
     auth: true,
     body: { refundStatus: 'refunded' },
     signal: options?.signal,
-  })
+  }).finally(clearPendingReturnsCache)
 }
 
 /** POST /api/v1/returns/:id/refund-as-gift — COD returns only; issues store credit. */
@@ -82,7 +86,7 @@ export function refundReturnAsGift(returnId: string, options?: { signal?: AbortS
       auth: true,
       signal: options?.signal,
     },
-  )
+  ).finally(clearPendingReturnsCache)
 }
 
 /** POST /api/v1/returns/:id/bosta/schedule — schedule a Bosta customer-return pickup. */

@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getAdminReturns } from '../api/admin/returns'
-import { isAbortError } from '../lib/isAbortError'
+import { fetchCached, peekCached } from '../lib/requestCache'
 import type { ApiAdminReturn } from '../types/adminReturns'
 import { useAdminPermissions } from './useAdminPermissions'
+
+const PENDING_RETURNS_MAX_AGE_MS = 15_000
 
 interface PendingReturnsState {
   count: number
@@ -22,7 +24,10 @@ export function useAdminPendingReturns(limit = 1) {
   const allowed = can('returns', 'read')
   const { pathname } = useLocation()
   const [focusTick, setFocusTick] = useState(0)
-  const [state, setState] = useState<PendingReturnsState>({ count: 0, items: [], loading: allowed })
+  const cacheKey = `admin-pending-returns:${limit}`
+  const [state, setState] = useState<PendingReturnsState>(
+    () => peekCached<PendingReturnsState>(cacheKey) ?? { count: 0, items: [], loading: allowed },
+  )
 
   useEffect(() => {
     function onFocus() {
@@ -34,27 +39,28 @@ export function useAdminPendingReturns(limit = 1) {
 
   useEffect(() => {
     if (!allowed) return
-    const controller = new AbortController()
-
-    getAdminReturns(
-      { refundStatus: 'pending', limit, sort: '-createdAt' },
-      { signal: controller.signal },
-    )
-      .then((response) => {
+    let active = true
+    // Sidebar badge, attention strip and overview card share one request; a result
+    // younger than a few seconds is reused instead of asking again on every navigation.
+    fetchCached(
+      cacheKey,
+      async () => {
+        const response = await getAdminReturns({ refundStatus: 'pending', limit, sort: '-createdAt' })
         const items = response.data ?? []
-        setState({
-          count: response.pagination?.totalDocuments ?? items.length,
-          items,
-          loading: false,
-        })
+        return { count: response.pagination?.totalDocuments ?? items.length, items, loading: false }
+      },
+      PENDING_RETURNS_MAX_AGE_MS,
+    )
+      .then((next) => {
+        if (active) setState(next)
       })
-      .catch((error) => {
-        if (isAbortError(error)) return
-        setState((previous) => ({ ...previous, loading: false }))
+      .catch(() => {
+        if (active) setState((previous) => ({ ...previous, loading: false }))
       })
-
-    return () => controller.abort()
-  }, [allowed, limit, pathname, focusTick])
+    return () => {
+      active = false
+    }
+  }, [allowed, cacheKey, limit, pathname, focusTick])
 
   return { ...state, allowed }
 }

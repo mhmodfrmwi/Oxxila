@@ -1,6 +1,4 @@
 // src/hooks/useAdminDashboard.ts
-import { isAbortError } from '../lib/isAbortError'
-import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   getAdminDashboardOverview,
@@ -8,6 +6,7 @@ import {
 } from '../api/admin/dashboard'
 import { getAdminPaymentSummary } from '../api/admin/payments'
 import { ApiError } from '../lib/api'
+import { useCachedResource } from './useCachedResource'
 import type {
   DashboardOverviewData,
   DashboardPaymentSummary,
@@ -17,12 +16,6 @@ import type {
 
 const DEFAULT_PERIOD_DAYS = 30
 const DEFAULT_LIST_LIMIT = 5
-
-interface AsyncState<T> {
-  data: T | null
-  loading: boolean
-  error: string | null
-}
 
 function resolvePaymentSummaryError(
   error: unknown,
@@ -53,6 +46,9 @@ function resolvePaymentSummaryError(
   return t('admin.dashboard.paymentSummary.errors.unknown')
 }
 
+const apiErrorMessage = (fallback: string) => (error: unknown) =>
+  error instanceof ApiError ? error.message : fallback
+
 export function useAdminDashboardOverview(options?: {
   periodDays?: number
   limit?: number
@@ -61,63 +57,16 @@ export function useAdminDashboardOverview(options?: {
   const periodDays = options?.periodDays ?? DEFAULT_PERIOD_DAYS
   const limit = options?.limit ?? DEFAULT_LIST_LIMIT
   const lowStockThreshold = options?.lowStockThreshold
-  const [state, setState] = useState<AsyncState<DashboardOverviewData>>({
-    data: null,
-    loading: true,
-    error: null,
-  })
-  const [reloadToken, setReloadToken] = useState(0)
-  const requestIdRef = useRef(0)
-
-  const reload = useCallback(() => {
-    setReloadToken((token) => token + 1)
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const requestId = ++requestIdRef.current
-
-    setState((previous) => ({ ...previous, loading: true, error: null }))
-
-    void (async () => {
-      try {
-        const response = await getAdminDashboardOverview(
-          {
-            period: periodDays,
-            limit,
-            ...(typeof lowStockThreshold === 'number'
-              ? { lowStockThreshold }
-              : {}),
-          },
-          { signal: controller.signal },
-        )
-        if (requestId !== requestIdRef.current) return
-        setState({
-          data: response.data ?? null,
-          loading: false,
-          error: null,
-        })
-      } catch (error) {
-        if (requestId !== requestIdRef.current) return
-        if (controller.signal.aborted || isAbortError(error)) return
-        setState({
-          data: null,
-          loading: false,
-          error:
-            error instanceof ApiError
-              ? error.message
-              : 'Unable to load dashboard overview.',
-        })
-      }
-    })()
-
-    return () => {
-      requestIdRef.current += 1
-      controller.abort()
-    }
-  }, [periodDays, limit, lowStockThreshold, reloadToken])
-
-  return { ...state, reload }
+  const params = {
+    period: periodDays,
+    limit,
+    ...(typeof lowStockThreshold === 'number' ? { lowStockThreshold } : {}),
+  }
+  return useCachedResource<DashboardOverviewData | null>(
+    `admin-dashboard:overview:${JSON.stringify(params)}`,
+    async () => (await getAdminDashboardOverview(params)).data ?? null,
+    apiErrorMessage('Unable to load dashboard overview.'),
+  )
 }
 
 export function useAdminDashboardRevenue(options?: {
@@ -126,61 +75,15 @@ export function useAdminDashboardRevenue(options?: {
 }) {
   const periodDays = options?.periodDays ?? DEFAULT_PERIOD_DAYS
   const interval = options?.interval ?? 'daily'
-  const [state, setState] = useState<AsyncState<DashboardRevenueChartData>>({
-    data: null,
-    loading: true,
-    error: null,
-  })
-  const [reloadToken, setReloadToken] = useState(0)
-  const requestIdRef = useRef(0)
-
-  const reload = useCallback(() => {
-    setReloadToken((token) => token + 1)
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const requestId = ++requestIdRef.current
-
-    setState((previous) => ({ ...previous, loading: true, error: null }))
-
-    void (async () => {
-      try {
-        const response = await getAdminDashboardRevenue(
-          { period: periodDays, interval },
-          { signal: controller.signal },
-        )
-        if (requestId !== requestIdRef.current) return
-        setState({
-          data: response.data ?? null,
-          loading: false,
-          error: null,
-        })
-      } catch (error) {
-        if (requestId !== requestIdRef.current) return
-        if (controller.signal.aborted || isAbortError(error)) return
-        setState({
-          data: null,
-          loading: false,
-          error:
-            error instanceof ApiError
-              ? error.message
-              : 'Unable to load revenue chart.',
-        })
-      }
-    })()
-
-    return () => {
-      // Invalidate before abort so a late non-throwing response cannot apply.
-      requestIdRef.current += 1
-      controller.abort()
-    }
-  }, [periodDays, interval, reloadToken])
-
-  return { ...state, reload }
+  // The chart and the KPI sparklines ask for the same daily series: one shared request.
+  return useCachedResource<DashboardRevenueChartData | null>(
+    `admin-dashboard:revenue:${periodDays}:${interval}`,
+    async () => (await getAdminDashboardRevenue({ period: periodDays, interval })).data ?? null,
+    apiErrorMessage('Unable to load revenue chart.'),
+  )
 }
 
-/** GET /payments/summary — same period + abort/reload pattern as revenue. */
+/** GET /payments/summary — same period + caching as revenue. */
 export function useAdminDashboardPaymentSummary(options?: {
   periodDays?: number
   /** Skip the request (e.g. without settings.read). */
@@ -189,53 +92,9 @@ export function useAdminDashboardPaymentSummary(options?: {
   const { t } = useTranslation()
   const periodDays = options?.periodDays ?? DEFAULT_PERIOD_DAYS
   const enabled = options?.enabled ?? true
-  const [state, setState] = useState<AsyncState<DashboardPaymentSummary>>({
-    data: null,
-    loading: true,
-    error: null,
-  })
-  const [reloadToken, setReloadToken] = useState(0)
-  const requestIdRef = useRef(0)
-
-  const reload = useCallback(() => {
-    setReloadToken((token) => token + 1)
-  }, [])
-
-  useEffect(() => {
-    if (!enabled) return
-    const controller = new AbortController()
-    const requestId = ++requestIdRef.current
-
-    setState((previous) => ({ ...previous, loading: true, error: null }))
-
-    void (async () => {
-      try {
-        const response = await getAdminPaymentSummary(
-          { period: periodDays },
-          { signal: controller.signal },
-        )
-        if (requestId !== requestIdRef.current) return
-        setState({
-          data: response.data ?? null,
-          loading: false,
-          error: null,
-        })
-      } catch (error) {
-        if (requestId !== requestIdRef.current) return
-        if (controller.signal.aborted || isAbortError(error)) return
-        setState({
-          data: null,
-          loading: false,
-          error: resolvePaymentSummaryError(error, t),
-        })
-      }
-    })()
-
-    return () => {
-      requestIdRef.current += 1
-      controller.abort()
-    }
-  }, [enabled, periodDays, reloadToken, t])
-
-  return { ...state, reload }
+  return useCachedResource<DashboardPaymentSummary | null>(
+    enabled ? `admin-dashboard:payments:${periodDays}` : null,
+    async () => (await getAdminPaymentSummary({ period: periodDays })).data ?? null,
+    (error) => resolvePaymentSummaryError(error, t),
+  )
 }

@@ -42,13 +42,25 @@ import {
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
 
+const loadRequireAdmin = () => import('./components/admin/RequireAdmin')
+const loadAdminLayout = () => import('./components/admin/layout/AdminLayout')
+const loadAdminDashboardPage = () => import('./pages/admin/AdminDashboardPage')
+
+// Opening the dashboard directly: fetch the admin gate, layout and home page in parallel
+// instead of one after another as each lazy component renders.
+if (typeof window !== 'undefined' && window.location.pathname.startsWith(ADMIN_PATH)) {
+  void loadRequireAdmin()
+  void loadAdminLayout()
+  if (window.location.pathname.replace(/\/+$/, '') === ADMIN_PATH.replace(/\/+$/, '')) void loadAdminDashboardPage()
+}
+
 const RequireAdmin = lazy(() =>
-  import('./components/admin/RequireAdmin').then((module) => ({
+  loadRequireAdmin().then((module) => ({
     default: module.RequireAdmin,
   })),
 )
 const AdminLayout = lazy(() =>
-  import('./components/admin/layout/AdminLayout').then((module) => ({
+  loadAdminLayout().then((module) => ({
     default: module.AdminLayout,
   })),
 )
@@ -145,7 +157,7 @@ const WishlistPage = lazy(() =>
   })),
 )
 const AdminDashboardPage = lazy(() =>
-  import('./pages/admin/AdminDashboardPage').then((module) => ({
+  loadAdminDashboardPage().then((module) => ({
     default: module.AdminDashboardPage,
   })),
 )
