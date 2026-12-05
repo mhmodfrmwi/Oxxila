@@ -134,9 +134,9 @@
   "docs": {
     "navAria": "Documentation sections",
     "loadingPolicies": "Loading policies…",
-    "policiesEyebrow": "Policies",
-    "policiesHeading": "Store policies",
-    "policiesLede": "Clear rules for privacy, refunds, and shipping — updated from our content dashboard.",
+    "policiesEyebrow": "Guides & policies",
+    "policiesHeading": "Shop with confidence",
+    "policiesLede": "How ordering, payment, shipping, returns, and your data work at Oxxila — in plain language.",
     "nav": {
       "about": "About",
       "privacy": "Privacy Policy",
@@ -263,28 +263,13 @@
       "empty": "No best sellers available right now."
     },
     "howItWorks": {
-      "title": "How it works",
       "stepsAria": "How it works steps",
       "playVideo": "Play how it works video",
       "thumbAlt": "Hands applying skincare cream",
       "videoDialog": "Product video",
       "closeVideo": "Close video",
       "close": "Close",
-      "videoPlaceholder": "Video player placeholder — embed your product walkthrough here.",
-      "steps": {
-        "concern": {
-          "title": "Choose Your Skin Concern",
-          "description": "Select your main concern — acne, pigmentation, sensitivity, dryness, or pores — and we'll instantly filter the right products for you."
-        },
-        "explanations": {
-          "title": "Get Clear, Doctor-Based Explanations",
-          "description": "Understand ingredients and routines with expert-backed guidance tailored to your unique skin profile and goals."
-        },
-        "checkout": {
-          "title": "One Step Checkout & Delivery",
-          "description": "Add to cart, checkout securely, and get dermatologist-trusted products delivered straight to your door."
-        }
-      }
+      "videoPlaceholder": "Video player placeholder — embed your product walkthrough here."
     },
     "contact": {
       "title": "Contact us",
@@ -388,26 +373,6 @@
     "browsingHistoryTitle": "Picked for you, based on what you viewed",
     "relatedBrowsingTitle": "Related to what you viewed",
     "browsingHistoryAria": "Browsing history products"
-  },
-  "utilityBar": {
-    "fallbacks": {
-      "shipping": {
-        "title": "Free shipping over 50 EGP orders",
-        "subtitle": "Limited-time offer"
-      },
-      "returns": {
-        "title": "Return within 20 days",
-        "subtitle": "from purchase date"
-      },
-      "trusted": {
-        "title": "Dermatologist-trusted skincare",
-        "subtitle": "Authentic products only"
-      },
-      "delivery": {
-        "title": "Fast delivery across Egypt",
-        "subtitle": "2–5 business days"
-      }
-    }
   },
   "shop": {
     "promo": {
@@ -751,7 +716,9 @@
       "couponSavesPercent": "{{percent}}% off — you'll save {{amount}}. The code is only counted as used once your order is placed.",
       "off": "off",
       "couponApplied": "Code applied",
-      "youSave": "You save {{amount}}"
+      "youSave": "You save {{amount}}",
+      "promotionDiscount": "Promotion",
+      "freePromotion": "Free (promotion)"
     },
     "trust": {
       "securePayment": "Secure payment SSL",
@@ -781,6 +748,34 @@
       "inCart": "{{count}} in cart",
       "increase": "Increase quantity",
       "decrease": "Decrease quantity"
+    },
+    "drawer": {
+      "title": "Your bag",
+      "close": "Close bag",
+      "itemsAria": "Items in your bag",
+      "loading": "Loading your bag…",
+      "empty": "Your bag is empty",
+      "shopNow": "Shop now",
+      "decrease": "Decrease quantity of {{name}}",
+      "increase": "Increase quantity of {{name}}",
+      "remove": "Remove {{name}}",
+      "youMayAlsoLike": "You may also like",
+      "add": "Add",
+      "subtotal": "Subtotal",
+      "promotionDiscount": "Promotion",
+      "couponDiscount": "Coupon",
+      "total": "Total:",
+      "shippingNote": "Shipping and coupons are calculated at checkout.",
+      "viewCart": "View cart",
+      "checkout": "Checkout",
+      "continueShopping": "Continue shopping",
+      "bxgyApplied_one": "{{count}} item is free — you save {{amount}}",
+      "bxgyApplied_other": "{{count}} items are free — you save {{amount}}",
+      "bxgyHint_one": "Add {{count}} more item to get {{free}} free",
+      "bxgyHint_other": "Add {{count}} more items to get {{free}} free",
+      "freeShippingUnlocked": "You unlocked free shipping!",
+      "freeShippingAway": "{{amount}} away from free shipping",
+      "freeShippingProgress": "Progress to free shipping"
     }
   },
   "checkout": {
@@ -1006,7 +1001,8 @@
         "paid": "Paid",
         "refunded": "Refunded",
         "failed": "Payment failed"
-      }
+      },
+      "returnRequested": "Return requested · {{status}}"
     },
     "status": {
       "approved": "Approved",
@@ -1051,7 +1047,8 @@
       "successTitle": "Register successful",
       "successMessage": "Account created successfully. Please log in.",
       "failedTitle": "Register failed",
-      "failedFallback": "Unable to create account. Please try again."
+      "failedFallback": "Unable to create account. Please try again.",
+      "successMessageRewards": "Your account is ready — sign in to see your welcome points and your personal invite code."
     },
     "fields": {
       "email": "Email Address",
@@ -1198,7 +1195,7 @@
     },
     "orders": {
       "title": "My Orders",
-      "subtitle": "Track deliveries, cancel open orders, and manage returns from one place.",
+      "subtitle": "Track deliveries, cancel open orders and return delivered items.",
       "empty": "You have no orders to display yet. Start shopping to place your first order.",
       "emptyTitle": "No orders yet",
       "loadFailed": "Unable to load your orders. Please try again.",
@@ -1226,7 +1223,20 @@
       "confirmCancel": "Confirm cancel",
       "cancelling": "Cancelling...",
       "cancelSuccess": "Order cancelled successfully",
-      "cancelError": "Unable to cancel order"
+      "cancelError": "Unable to cancel order",
+      "returnItems": "Return items",
+      "returnUntil": "Returns open until {{date}}",
+      "emptyFilteredTitle": "Nothing here",
+      "emptyFiltered": "No orders match this filter yet.",
+      "filters": {
+        "aria": "Filter orders by status",
+        "all": "All",
+        "active": "In progress",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "returns": "Returns",
+        "showAll": "Show all orders"
+      }
     },
     "addresses": {
       "title": "My Addresses",
@@ -1263,7 +1273,7 @@
     },
     "selectItems": "Select Items",
     "selectItemsSubtitle": "Choose products from your recent eligible orders.",
-    "selectItemsSubtitleOrder": "Choose products from your recent order / {{order}}",
+    "selectItemsSubtitleOrder": "Choose products from your recent order #{{order}}",
     "selectProduct": "Select {{name}} for return",
     "decreaseQty": "Decrease quantity",
     "increaseQty": "Increase quantity",
@@ -1287,19 +1297,19 @@
     },
     "medicalNote": "Medical Note (Optional)",
     "medicalNotePlaceholder": "Describe any skin reactions or clinical concerns...",
-    "clinicalProof": "Clinical Proof - Photos",
+    "clinicalProof": "Clinical Proof / Photos",
     "uploadTitle": "Upload product photos",
-    "uploadHint": "(JPEG or PNG Max 20MB)",
+    "uploadHint": "JPEG, PNG or WebP (max 5MB each)",
     "removeImage": "Remove image",
     "invalidImageType": "Only JPEG, PNG, or WebP images are allowed",
     "imageTooLarge": "Each image must be 5MB or smaller",
     "pickupTitle": "Refund & Pickup",
     "pickupSubtitle": "Logistics and financial resolution.",
     "pickupAddress": "Pickup Address",
-    "city": "City",
-    "cityPlaceholder": "Select city",
-    "community": "Community",
-    "communityPlaceholder": "Select community",
+    "city": "Governorate",
+    "cityPlaceholder": "Select governorate",
+    "community": "Area",
+    "communityPlaceholder": "Select area",
     "address": "Address",
     "addressPlaceholder": "Street address, building, floor, apartment",
     "otherDistrict": "Other",
@@ -1323,7 +1333,8 @@
       "cityRequired": "Community is required",
       "addressRequired": "Pickup address is required",
       "proofRequired": "Proof photos are required for this reason"
-    }
+    },
+    "shipTo": "Ship to"
   },
   "wishlist": {
     "back": "Back",
@@ -1361,6 +1372,20 @@
     "toast": {
       "added": "Saved to your wishlist",
       "removed": "Removed from your wishlist"
+    },
+    "subtitle": "Products you saved for later.",
+    "removeNamed": "Remove {{name}} from wishlist",
+    "addToCart": "Add to cart",
+    "addAnother": "Add another",
+    "adding": "Adding...",
+    "lowStock": "Only {{count}} left",
+    "popover": {
+      "title": "Saved items",
+      "trigger_one": "Wishlist, {{count}} item",
+      "trigger_other": "Wishlist, {{count}} items",
+      "emptyHint": "Tap the heart on any product to save it here.",
+      "seeAll": "See all",
+      "seeAllCount": "See all ({{count}})"
     }
   },
   "returnsHistory": {
@@ -1394,7 +1419,17 @@
     "emptyMessage": "When you submit a return, you can track its progress here.",
     "startReturn": "Request a return",
     "requestAnother": "Request another return",
-    "loadFailed": "Unable to load your returns. Please try again."
+    "loadFailed": "Unable to load your returns. Please try again.",
+    "subtitle": "Track every return from pickup to refund.",
+    "newReturn": "New return",
+    "emptyFiltered": "No returns match this filter.",
+    "filters": {
+      "aria": "Filter returns by status",
+      "all": "All",
+      "inProgress": "In progress",
+      "refunded": "Refunded",
+      "rejected": "Rejected"
+    }
   },
   "admin": {
     "brand": {
@@ -1418,9 +1453,41 @@
       "shipping": "Shipping",
       "returns": "Returns",
       "activityLog": "Activity Log",
-      "settings": "Oxxila Settings",
+      "settings": "Settings",
       "logout": "Log out",
-      "logoutFailed": "Unable to log out. Please try again."
+      "logoutFailed": "Unable to log out. Please try again.",
+      "promotions": "Promotions",
+      "loyalty": "Points and rewards",
+      "catalog": "Catalog",
+      "allOrders": "All orders",
+      "allCustomers": "All customers",
+      "promotionsHub": "Promotions",
+      "autoPromotions": "Automatic promotions",
+      "coupons": "Coupons",
+      "offers": "Offers",
+      "banners": "Banners",
+      "loyaltyRules": "Points rules",
+      "loyaltyRewards": "Rewards",
+      "reportsOverview": "Overview",
+      "reportsProducts": "Product sales",
+      "reportsCoupons": "Coupons",
+      "reportsPoints": "Points",
+      "settingsGeneral": "General",
+      "roles": "Admin roles",
+      "breadcrumb": "Breadcrumb",
+      "switchLanguage": "Switch language",
+      "lightMode": "Switch to light mode",
+      "darkMode": "Switch to dark mode",
+      "collapseSidebar": "Collapse sidebar",
+      "expandSidebar": "Expand sidebar",
+      "groups": {
+        "catalog": "Catalog",
+        "sales": "Sales",
+        "marketing": "Marketing and loyalty",
+        "insights": "Insights",
+        "content": "Content",
+        "admin": "Administration"
+      }
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -1495,6 +1562,120 @@
           "quantity": "Qty",
           "lineRevenue": "Line revenue"
         }
+      },
+      "index": {
+        "title": "Reports",
+        "subtitle": "Pick a report.",
+        "back": "All reports",
+        "cards": {
+          "products": {
+            "title": "Product sales",
+            "description": "Units and revenue per product, with daily and weekly trends."
+          },
+          "coupons": {
+            "title": "Coupons",
+            "description": "Sales from store coupons vs. customer invite codes, discount given and top referrers."
+          },
+          "points": {
+            "title": "Points",
+            "description": "Points issued, claimed and outstanding, plus the most popular rewards."
+          }
+        }
+      },
+      "coupons": {
+        "title": "Coupons report",
+        "subtitle": "Orders that used a coupon — paid and not cancelled.",
+        "export": "Export CSV",
+        "exportFailed": "Unable to export the report",
+        "loadFailed": "Unable to load the coupons report",
+        "columns": {
+          "code": "Coupon",
+          "source": "Type",
+          "orders": "Orders",
+          "gross": "Gross sales",
+          "discount": "Discount",
+          "net": "Net sales",
+          "average": "Avg. order"
+        },
+        "buyers_one": "{{count}} buyer",
+        "buyers_other": "{{count}} buyers",
+        "kpis": {
+          "orders": "Coupon orders",
+          "shareOfOrders": "{{value}}% of all orders",
+          "net": "Net sales (after discount)",
+          "shareOfSales": "{{value}}% of all sales",
+          "discount": "Discount given",
+          "average": "Average coupon order",
+          "discountRate": "{{value}} of gross sales"
+        },
+        "bySource": "Store coupons vs. invite codes",
+        "netNote": "Net sales = what customers paid after discounts (no product cost data, so this is revenue, not profit).",
+        "sourceMeta": "{{orders}} orders · −{{discount}}",
+        "dailyTitle": "Daily net sales from coupons",
+        "noData": "No coupon orders in this period.",
+        "tableTitle": "Coupons",
+        "clearFilter": "Show all types",
+        "topReferrers": "Top customers by invite-code sales",
+        "noReferrers": "No invite-code orders in this period.",
+        "referrerMeta": "{{orders}} orders · {{buyers}} buyers",
+        "dailyHint": "Sales after discount from orders that used a coupon.",
+        "tableHint": "Every coupon used in this period, best first.",
+        "topReferrersHint": "Customers whose invite codes brought in the most sales.",
+        "sourceOrders_one": "{{count}} order",
+        "sourceOrders_other": "{{count}} orders"
+      },
+      "points": {
+        "title": "Points report",
+        "subtitle": "How the points program is being used.",
+        "loadFailed": "Unable to load the points report",
+        "kpis": {
+          "issued": "Points earned",
+          "adjusted": "{{value}} pts manual",
+          "redeemed": "Points claimed",
+          "pending": "Pending (awaiting delivery)",
+          "pendingHint": "All time",
+          "outstanding": "Outstanding balance",
+          "holders_one": "{{count}} customer holds points",
+          "holders_other": "{{count}} customers hold points"
+        },
+        "topEarners": "Top earners",
+        "noData": "No points earned in this period.",
+        "balance": "Balance {{value}} pts",
+        "rewardsRedeemed": "Rewards claimed",
+        "noRedemptions": "No rewards claimed in this period.",
+        "columns": {
+          "reward": "Reward",
+          "type": "Type",
+          "claimed": "Times claimed",
+          "pointsSpent": "Points spent"
+        },
+        "topEarnersHint": "Confirmed points earned in this period.",
+        "rewardsRedeemedHint": "What customers spent their points on.",
+        "sources": {
+          "title": "Where points come from",
+          "subtitle": "Points earned in this period, by reason.",
+          "total": "points earned",
+          "invites": "Invites",
+          "invitesHint": "Friends ordered with their code",
+          "purchases": "Own purchases",
+          "purchasesHint": "Delivered orders",
+          "signup": "Signup bonus",
+          "signupHint": "New accounts",
+          "manual": "Manual adjustments",
+          "manualHint": "Added by the team",
+          "times_one": "{{count}} time",
+          "times_other": "{{count}} times"
+        },
+        "outflow": {
+          "title": "Where points go",
+          "subtitle": "Spent, taken back, or still waiting.",
+          "redeemed": "Claimed as rewards",
+          "redeemedHint": "Turned into reward coupons",
+          "reversed": "Taken back",
+          "reversedHint": "Orders cancelled or returned",
+          "pending": "Waiting for delivery",
+          "pendingHint": "Usable once the order is delivered"
+        }
       }
     },
     "audit": {
@@ -1554,7 +1735,9 @@
         "faqs": "FAQs",
         "settings": "Settings",
         "roles": "Admin Roles",
-        "websiteContent": "Website Content"
+        "websiteContent": "Website Content",
+        "promotions": "Promotions",
+        "loyalty": "Loyalty & Points"
       },
       "actions": {
         "create": "Create",
@@ -1645,11 +1828,13 @@
         "totalRevenue": "Total Revenue",
         "orders": "Orders",
         "conversionRate": "Conversion Rate",
-        "abandonedCart": "Abandoned Cart"
+        "abandonedCart": "Abandoned Cart",
+        "activeCarts_one": "{{formatted}} active cart",
+        "activeCarts_other": "{{formatted}} active carts"
       },
       "revenue": {
         "title": "Revenue Analytics",
-        "subtitle": "Fiscal performance over the last {{days}} business days",
+        "subtitle": "Performance over the last {{days}} days",
         "intervalGroup": "Revenue interval",
         "intervals": {
           "daily": "Daily",
@@ -1659,7 +1844,20 @@
         "emptyDescription": "Paid orders in this period will appear here.",
         "errorTitle": "Unable to load revenue chart",
         "chartAria": "Revenue bar chart",
-        "chartEmptyAria": "Empty revenue chart"
+        "chartEmptyAria": "Empty revenue chart",
+        "metricGroup": "Chart metric",
+        "ordersChartAria": "Orders over time chart",
+        "metrics": {
+          "revenue": "Revenue",
+          "orders": "Orders"
+        },
+        "summary": {
+          "total": "Total revenue",
+          "dailyAverage": "Daily average",
+          "weeklyAverage": "Weekly average",
+          "best": "Best period",
+          "orders": "Orders"
+        }
       },
       "segments": {
         "title": "Customer Segment",
@@ -1697,7 +1895,17 @@
       "recentOrders": {
         "title": "Recent Orders",
         "emptyTitle": "No recent orders",
-        "emptyDescription": "New orders will appear here as they come in."
+        "emptyDescription": "New orders will appear here as they come in.",
+        "status": {
+          "PAID": "Paid",
+          "REFUNDED": "Refunded",
+          "PROCESSING": "Processing",
+          "CONFIRMED": "Confirmed",
+          "SHIPPED": "Shipped",
+          "DELIVERED": "Delivered",
+          "CANCELLED": "Cancelled",
+          "PENDING": "Pending"
+        }
       },
       "paymentSummary": {
         "title": "Payment Summary",
@@ -1722,6 +1930,63 @@
           "conflict": "Payment summary could not be loaded in the current state.",
           "server": "A server error occurred while loading payment summary.",
           "unknown": "Unable to load payment summary. Please try again."
+        },
+        "ordersCount_one": "· {{formatted}} order",
+        "ordersCount_other": "· {{formatted}} orders",
+        "refundsCount_one": "· {{formatted}} refund",
+        "refundsCount_other": "· {{formatted}} refunds"
+      },
+      "pendingReturns": {
+        "title": "Pending returns",
+        "count_one": "{{count}} request waiting for review",
+        "count_other": "{{count}} requests waiting for review",
+        "emptyTitle": "All caught up",
+        "emptyDescription": "No return requests are waiting for review."
+      },
+      "period": {
+        "label": "Reporting period",
+        "days_one": "{{formatted}} day",
+        "days_other": "{{formatted}} days"
+      },
+      "attention": {
+        "title": "Needs attention",
+        "allClear": "All clear",
+        "returns": {
+          "label": "Pending returns",
+          "detail_one": "request to review",
+          "detail_other": "requests to review"
+        },
+        "lowStock": {
+          "label": "Low stock alerts",
+          "detail_one": "product running low",
+          "detail_other": "products running low"
+        },
+        "carts": {
+          "label": "Active carts",
+          "detail_one": "cart not checked out",
+          "detail_other": "carts not checked out"
+        }
+      },
+      "marketing": {
+        "report": "Report",
+        "errorTitle": "Unable to load this report",
+        "coupons": {
+          "title": "Coupons",
+          "subtitle": "Orders that used a coupon",
+          "orders": "Orders",
+          "discount": "Discount given",
+          "share": "Share of sales",
+          "empty": "No coupon orders in this period"
+        },
+        "points": {
+          "title": "Loyalty points",
+          "subtitle_one": "{{formatted}} member holds points",
+          "subtitle_other": "{{formatted}} members hold points",
+          "issued": "Issued",
+          "redeemed": "Redeemed",
+          "outstanding": "Outstanding",
+          "redemptionRate": "{{rate}} of issued points redeemed",
+          "empty": "No points activity in this period"
         }
       }
     },
@@ -2304,7 +2569,7 @@
       "dateFrom": "From",
       "dateTo": "To",
       "statusFilterAria": "Filter orders by status",
-      "addOrder": "+ Add New Order (B2B)",
+      "addOrder": "Add New Order (B2B)",
       "tabs": {
         "all": "All Orders",
         "pending": "Pending",
@@ -2557,7 +2822,14 @@
           "submitting": "Updating…",
           "success": "Tracking status updated successfully",
           "bostaNote": "Bosta shipments update automatically via webhook — manual updates are disabled."
-        }
+        },
+        "returns": {
+          "title_one": "Return request",
+          "title_other": "{{count}} return requests",
+          "reason": "Reason",
+          "open": "Open in Returns"
+        },
+        "coupon": "Coupon"
       },
       "b2b": {
         "title": "Add New Order (B2B)",
@@ -2597,7 +2869,8 @@
           "productRequired": "Select a product",
           "addressRequired": "Provide a saved address or governorate + address line"
         }
-      }
+      },
+      "returnRequested": "Return requested"
     },
     "returns": {
       "title": "Return Requests",
@@ -2753,7 +3026,9 @@
             "card": "This order was paid by card. Confirming will trigger a gateway refund of {{amount}} and restock the returned items."
           }
         }
-      }
+      },
+      "pendingBadgeAria_one": "{{count}} return waiting for review",
+      "pendingBadgeAria_other": "{{count}} returns waiting for review"
     },
     "customers": {
       "title": "Customers",
@@ -3209,7 +3484,7 @@
         "utilityBar": "Utility bar",
         "howItWorks": "How it works",
         "instagram": "Footer Instagram",
-        "docs": "Docs & policies"
+        "certificate": "Health certificate"
       },
       "utilityBar": {
         "title": "Top utility bar",
@@ -3231,7 +3506,19 @@
         "save": "Save utility bar",
         "saving": "Saving…",
         "saveSuccess": "Utility bar updated successfully",
-        "saveError": "Unable to save utility bar settings"
+        "saveError": "Unable to save utility bar settings",
+        "cardTitle": "Offers bar",
+        "description": "Short messages that rotate at the very top of the store, above the menu.",
+        "where": "Every page · top bar",
+        "slidesTitle": "Messages",
+        "slidesHint": "They rotate in this order. Up to {{max}} messages, each in English and Arabic.",
+        "untitled": "Untitled message",
+        "secondsLabel": "Each message shows for",
+        "secondsRange": "Choose between 3 and 60 seconds",
+        "hiddenLabel": "Offers hidden — search and toggles stay",
+        "previewEmpty": "Add a title in this language to see the message here",
+        "previewNote": "Messages rotate automatically; hover a message on the store to pause it.",
+        "messageLabel": "Message {{number}}"
       },
       "howItWorks": {
         "title": "How it works",
@@ -3255,7 +3542,19 @@
         "save": "Save How it works",
         "saving": "Saving…",
         "saveSuccess": "How it works settings updated successfully",
-        "saveError": "Unable to save How it works settings"
+        "saveError": "Unable to save How it works settings",
+        "description": "Video and short steps that explain how ordering works.",
+        "where": "Home page · “How it works” section",
+        "headingLabel": "Heading",
+        "headingHint": "Shown above the video, in each language.",
+        "videoHint": "The thumbnail is shown with a play button; the video opens on click.",
+        "videoUrlHint": "YouTube or Vimeo link.",
+        "videoOk": "Video link recognised.",
+        "videoUnknown": "Use a YouTube or Vimeo link",
+        "stepsHint": "Customers open one step at a time. Up to {{max}} steps, each in English and Arabic.",
+        "previewNote": "Shows exactly what customers see in this language.",
+        "addStep": "Add step",
+        "removeStep": "Remove step"
       },
       "contentPages": {
         "title": "Content pages",
@@ -3304,6 +3603,99 @@
           "refund-policy": "Refund Policy",
           "shipping-policy": "Shipping Policy"
         }
+      },
+      "fields": {
+        "english": "English",
+        "arabic": "Arabic",
+        "required": "Required",
+        "missing": "Missing"
+      },
+      "imageFormats": "JPG, PNG or WebP · drag & drop or click",
+      "replace": "Replace",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "visibility": {
+        "visible": "Visible on store",
+        "hidden": "Hidden",
+        "switch": "Show on the store",
+        "onHint": "Customers can see this section.",
+        "offHint": "Turned off — customers won't see this section. Your content is kept."
+      },
+      "preview": {
+        "title": "Preview on store",
+        "subtitle": "Updates as you type — before you save.",
+        "language": "Preview language",
+        "open": "Open store",
+        "hiddenOnStore": "Hidden on the store",
+        "note": "Previews use the real store design in light mode. Buttons don't work here."
+      },
+      "save": {
+        "save": "Save changes",
+        "saving": "Saving…",
+        "unsaved": "You have unsaved changes",
+        "allSaved": "All changes saved",
+        "discard": "Discard",
+        "success": "Changes saved",
+        "error": "Couldn't save the changes"
+      },
+      "contact": {
+        "title": "Contact section",
+        "description": "Phone, email, address and WhatsApp shown under the “Contact us” form.",
+        "where": "Home page · bottom “Contact us” section",
+        "detailsTitle": "Contact details",
+        "detailsHint": "Shown as cards with icons under the contact form.",
+        "emailInvalid": "Enter a valid email address",
+        "whatsappHint": "Pick the country code, then type the local number. Leave it empty to hide WhatsApp.",
+        "whatsappNumber": "Local number",
+        "whatsappEmpty": "No WhatsApp number — the WhatsApp card is hidden.",
+        "previewLabel": "Home page · Contact us"
+      },
+      "social": {
+        "title": "Social icons",
+        "description": "Icon buttons that link to your social pages.",
+        "where": "Every page · footer, bottom corner",
+        "linksTitle": "Social links",
+        "linksHint": "Paste the full page link. Leave a field empty to hide that icon.",
+        "urlInvalid": "This doesn't look like a link",
+        "previewLabel": "Footer"
+      },
+      "instagram": {
+        "title": "Footer Instagram",
+        "description": "Photos under “Follow us on Instagram”; each opens its post.",
+        "where": "Every page · footer",
+        "tilesTitle": "Photos",
+        "tilesHint": "Square photos look best. Up to {{max}} photos.",
+        "upload": "Upload photo",
+        "altHint": "Short description for screen readers.",
+        "previewNote": "Tiles without a link open your Instagram profile (from Social links).",
+        "addPhoto": "Add photo",
+        "removePhoto": "Remove photo",
+        "photoLabel": "Photo {{number}}",
+        "needImage": "{{item}}: upload a photo or remove it"
+      },
+      "certificate": {
+        "description": "Ministry of Health certificate customers can open from the About page.",
+        "where": "About page · “Authenticity” panel",
+        "dropHint": "Image or PDF, up to 15 MB",
+        "newFile": "New file — save to upload",
+        "undoPick": "Undo",
+        "willRemove": "The certificate will be removed when you save.",
+        "captionTitle": "Caption",
+        "caption": "Caption",
+        "hiddenLabel": "Button hidden on the store",
+        "previewNote": "Customers press the button to open the certificate.",
+        "previewNoFile": "Upload a certificate — the button only appears once a file is uploaded."
+      },
+      "item": {
+        "shown": "Shown",
+        "hidden": "Hidden",
+        "showAria": "Show {{item}} on the store"
+      },
+      "missing": {
+        "titleEn": "{{item}}: add the English title",
+        "titleAr": "{{item}}: add the Arabic title",
+        "descriptionEn": "{{item}}: add the English description",
+        "descriptionAr": "{{item}}: add the Arabic description"
       }
     },
     "settings": {
@@ -3436,7 +3828,7 @@
         "next": "Next",
         "columns": {
           "code": "Code",
-          "discount": "Type",
+          "discount": "Discount",
           "usage": "Usage",
           "status": "Status",
           "action": "Action"
@@ -3689,6 +4081,372 @@
         "saveSuccess": "Delivery note saved",
         "saveError": "Unable to save the delivery note",
         "daysOrder": "“To” days must be greater than or equal to “From” days."
+      },
+      "certificate": {
+        "title": "Ministry of Health certificate",
+        "subtitle": "Upload the certificate (image or PDF). It opens from the “View Certificate” button in the Authenticity Seal section of the Docs page. The button is hidden until a file is uploaded.",
+        "file": "Certificate file",
+        "chooseFile": "Choose file",
+        "replaceFile": "Replace file",
+        "noFile": "No certificate uploaded yet",
+        "currentFile": "Current file",
+        "openFile": "Open",
+        "remove": "Remove certificate",
+        "titleEn": "Caption (English)",
+        "titleAr": "Caption (Arabic)",
+        "titleHint": "Optional — shown as the title when the certificate opens.",
+        "formats": "JPG, PNG, WebP or PDF · up to 15 MB",
+        "save": "Save",
+        "saving": "Saving…",
+        "saveSuccess": "Certificate saved",
+        "saveError": "Unable to save the certificate",
+        "removeSuccess": "Certificate removed",
+        "loadError": "Unable to load the certificate settings."
+      },
+      "rolesSubtitle": "Control who can access each part of the dashboard."
+    },
+    "promotions": {
+      "title": "Promotions",
+      "subtitle": "Store-wide flash sales applied automatically at checkout, with a live countdown on the storefront.",
+      "create": "New promotion",
+      "edit": "Edit promotion",
+      "delete": "Delete",
+      "save": "Save promotion",
+      "cancel": "Cancel",
+      "retry": "Try again",
+      "pause": "Pause",
+      "resume": "Resume",
+      "saved": "Promotion saved",
+      "saveFailed": "Unable to save the promotion",
+      "deleted": "Promotion deleted",
+      "deleteFailed": "Unable to delete the promotion",
+      "loadFailed": "Unable to load promotions",
+      "emptyTitle": "No promotions yet",
+      "emptyDescription": "Create a buy-X-get-Y deal or a free-shipping threshold to start a flash sale.",
+      "deleteTitle": "Delete this promotion?",
+      "deleteWarning": "Shoppers stop getting it immediately. Orders already placed keep their discount.",
+      "columns": {
+        "name": "Promotion",
+        "dates": "Runs",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "phase": {
+        "live": "Live",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "paused": "Paused"
+      },
+      "rule": {
+        "buyXGetY": "Buy {{buy}} get {{free}} free",
+        "freeShipping": "Free shipping over {{amount}}"
+      },
+      "types": {
+        "buyXGetY": "Buy X get Y",
+        "buyXGetYHint": "Cheapest items become free",
+        "freeShipping": "Free shipping",
+        "freeShippingHint": "Above an order amount"
+      },
+      "form": {
+        "type": "Promotion type",
+        "nameEn": "Name (English)",
+        "nameAr": "Name (Arabic)",
+        "buyQuantity": "Buy quantity",
+        "freeQuantity": "Free quantity",
+        "buyXGetYHelp": "Applies to any products in the store. In every group of (buy + free) items, the cheapest ones are free.",
+        "minSubtotal": "Minimum order amount (EGP)",
+        "startDate": "Starts",
+        "endDate": "Ends",
+        "isActive": "Active",
+        "namesRequired": "Enter both the Arabic and English names.",
+        "endAfterStart": "The end date must be after the start date."
+      }
+    },
+    "loyalty": {
+      "title": "Loyalty & Points",
+      "subtitle": "Invite codes, how many points each action earns, and the rewards customers can claim.",
+      "badge": "Every customer has an invite code",
+      "loadFailed": "Unable to load loyalty settings",
+      "cancel": "Cancel",
+      "pointsValue_one": "{{count}} pt",
+      "pointsValue_other": "{{count}} pts",
+      "settings": {
+        "title": "Program settings",
+        "subtitle": "Changes apply to every customer's invite code immediately.",
+        "enabled": "Program enabled",
+        "inviteCoupon": "Invite coupon (what friends get)",
+        "discountType": "Discount type",
+        "percentage": "Percentage",
+        "fixed": "Fixed amount (EGP)",
+        "discountValue": "Discount value",
+        "minOrder": "Minimum order (EGP)",
+        "points": "Points per event",
+        "fields": {
+          "firstOrderPoints": "New customer's 1st order",
+          "repeatCustomerPoints": "Existing customer",
+          "selfUsePoints": "Owner uses own code",
+          "ownPurchasePoints": "Own purchase",
+          "signupBonusPoints": "Signup bonus"
+        },
+        "hints": {
+          "firstOrderPoints": "To the code owner — highest reward",
+          "repeatCustomerPoints": "To the owner when a returning customer uses the code",
+          "selfUsePoints": "Replaces own-purchase points on that order",
+          "ownPurchasePoints": "To every buyer on a delivered order",
+          "signupBonusPoints": "Given once when an account is created"
+        },
+        "preview": "What customers will see",
+        "previewText": "Friends get {{discount}} off with an invite code. The owner earns {{first}} pts for a new customer's first order, {{repeat}} pts for a returning customer and {{self}} pts when using their own code. Every delivered order earns the buyer {{own}} pts, and new accounts start with {{bonus}} pts.",
+        "save": "Save settings",
+        "saved": "Loyalty settings saved",
+        "saveFailed": "Unable to save settings"
+      },
+      "rewards": {
+        "title": "Rewards catalog",
+        "subtitle": "What customers can claim with their points. Claiming creates a personal one-time coupon.",
+        "create": "New reward",
+        "edit": "Edit reward",
+        "delete": "Delete",
+        "save": "Save reward",
+        "saved": "Reward saved",
+        "saveFailed": "Unable to save the reward",
+        "deleted": "Reward deleted",
+        "deleteFailed": "Unable to delete the reward",
+        "deleteTitle": "Delete this reward?",
+        "deleteWarning": "Customers can no longer claim it. Coupons already claimed stay valid until they expire.",
+        "emptyTitle": "No rewards yet",
+        "emptyDescription": "Add discounts, free shipping or a free product customers can claim with points.",
+        "active": "Active",
+        "inactive": "Hidden",
+        "columns": {
+          "reward": "Reward",
+          "cost": "Cost",
+          "redeemed": "Claimed",
+          "status": "Status"
+        },
+        "rule": {
+          "fixed": "{{amount}} off the next order",
+          "percentage": "{{value}}% off the next order",
+          "freeShipping": "Free shipping on the next order",
+          "freeProduct": "Free {{product}}"
+        },
+        "types": {
+          "fixed": "Amount off",
+          "percentage": "% off",
+          "freeShipping": "Free shipping",
+          "freeProduct": "Free product"
+        },
+        "form": {
+          "type": "Reward type",
+          "nameAr": "Name (Arabic)",
+          "nameEn": "Name (English)",
+          "amount": "Amount off (EGP)",
+          "percent": "Percent off",
+          "product": "Free product",
+          "productPlaceholder": "Choose a product",
+          "pointsCost": "Points cost",
+          "minOrder": "Min. order (EGP)",
+          "validity": "Valid for (days)",
+          "descriptionAr": "Short description (Arabic)",
+          "descriptionEn": "Short description (English)",
+          "isActive": "Customers can claim it",
+          "namesRequired": "Enter both the Arabic and English names.",
+          "productRequired": "Choose the free product."
+        }
+      },
+      "customer": {
+        "loadFailed": "Unable to load points",
+        "points": "Points",
+        "adjust": "Adjust points",
+        "available": "Available",
+        "pending": "Pending",
+        "lifetime": "Lifetime earned",
+        "referredBy": "Joined through {{name}}'s invite",
+        "inviteCoupon": "Invite coupon",
+        "inviteTerms": "Friends get {{discount}} off",
+        "copied": "Copied",
+        "copyLink": "Copy link",
+        "uses": "Uses",
+        "buyers": "Unique buyers",
+        "salesGenerated": "Sales generated",
+        "grossSales": "Gross sales",
+        "discountGiven": "Discount given",
+        "pointsEarned": "Points earned",
+        "couponsUsed": "Coupons this customer used",
+        "noCoupons": "No coupons used yet.",
+        "adjusted": "Points updated",
+        "adjustFailed": "Unable to update points",
+        "adjustTitle": "Adjust points",
+        "adjustDescription": "Current balance: {{balance}} pts. Use a negative number to remove points.",
+        "applyAdjust": "Apply",
+        "adjustPoints": "Points (+ / −)",
+        "adjustReason": "Reason (shown in the history)"
+      },
+      "kinds": {
+        "referral_first": "New customer used their code",
+        "referral_repeat": "Customer used their code",
+        "referral_self": "Used own code",
+        "purchase": "Own purchase",
+        "signup_bonus": "Signup bonus",
+        "redeem": "Reward claimed",
+        "admin_adjust": "Manual adjustment",
+        "reversal": "Order cancelled / returned"
+      },
+      "status": {
+        "pending": "pending delivery",
+        "confirmed": "confirmed",
+        "reversed": "reversed"
+      },
+      "sources": {
+        "admin": "Store coupon",
+        "referral": "Invite code",
+        "reward": "Points reward"
+      },
+      "units": {
+        "points": "points",
+        "egp": "EGP",
+        "days": "days"
+      },
+      "preview": {
+        "title": "Preview on store",
+        "subtitle": "What customers see, using the values on this page (saved or not).",
+        "open": "Preview on store",
+        "whereLabel": "Shown on:",
+        "openOnStore": "Open on store",
+        "programOff": "The points program is off, so customers can't earn points right now.",
+        "sampleBalance": "Sample customer balance",
+        "inviteNote": "Every customer gets their own code. This sample uses SARA25.",
+        "bannerNote": "Appears at the bottom of the page when someone opens a friend's invite link.",
+        "where": {
+          "rewards": "Account → Rewards page",
+          "invite": "Account → Invite friends",
+          "banner": "Any page opened from an invite link"
+        },
+        "tabs": {
+          "rewards": "Rewards page",
+          "invite": "Invite card",
+          "banner": "Invite link banner"
+        }
+      },
+      "rules": {
+        "pageSubtitle": "Decide how customers earn points and what invited friends get.",
+        "unsaved": "You have unsaved changes.",
+        "allSaved": "All changes saved.",
+        "discard": "Discard changes",
+        "help": {
+          "firstOrderPoints": "Goes to the code owner when someone places their very first order with their code. Usually the biggest reward.",
+          "repeatCustomerPoints": "Goes to the code owner when a customer who already ordered before uses their code.",
+          "selfUsePoints": "Given when the owner uses their own code. Replaces the own-purchase points on that order.",
+          "ownPurchasePoints": "Given to the buyer for every delivered order, with or without a code.",
+          "signupBonusPoints": "Given once when an account is created. Usable right away. Set 0 to turn it off."
+        },
+        "program": {
+          "title": "Points program",
+          "description": "Turn the whole program on or off.",
+          "on": "Program is on",
+          "off": "Program is off",
+          "onHint": "Customers earn points and can claim rewards.",
+          "offHint": "No new points are earned. Existing balances stay and can still be spent.",
+          "onShort": "On",
+          "offShort": "Off"
+        },
+        "earn": {
+          "title": "How customers earn points",
+          "description": "A fixed number of points for each event. Set 0 to skip one.",
+          "fromInvites": "When someone uses their invite code",
+          "fromOwn": "From their own activity",
+          "pendingNote": "Order points stay pending until the order is delivered. If an order is cancelled or returned, its points are taken back."
+        },
+        "invite": {
+          "title": "What invited friends get",
+          "description": "Every customer has a personal invite code. This is the discount a friend gets when using it.",
+          "percentageHint": "A share of the order, e.g. 10% off.",
+          "fixedHint": "A set amount off, e.g. 50 EGP off.",
+          "valueHelp": "How much the friend saves on their order.",
+          "minOrderHelp": "The order must reach this amount for the code to work. 0 means no minimum.",
+          "percentMax": "A percentage can't be more than 100.",
+          "appliesToAll": "Saving updates every customer's invite code at once."
+        },
+        "summary": {
+          "title": "How it works",
+          "friend": "A friend gets {{discount}} off with an invite code{{min}}.",
+          "minOrder": " on orders over {{amount}}",
+          "owner": "The code owner earns {{first}} points for a new customer and {{repeat}} for a returning one.",
+          "buyer": "Every delivered order earns the buyer {{own}} points.",
+          "signup": "New accounts start with {{bonus}} points."
+        }
+      },
+      "form": {
+        "pageSubtitle": "Rewards customers can claim with their points.",
+        "untitledEn": "Reward name",
+        "untitledAr": "اسم المكافأة",
+        "drawerHint": "Changes show in the card below as you type.",
+        "livePreview": "How customers will see it",
+        "livePreviewHint": "Shown with a sample customer who has 60% of the points needed.",
+        "typeHints": {
+          "fixed": "Takes a set amount off the order.",
+          "percentage": "Takes a share off the order.",
+          "freeShipping": "The order ships for free.",
+          "freeProduct": "One unit of a product is added for free."
+        },
+        "sections": {
+          "what": "What the customer gets",
+          "whatHint": "Pick the kind of reward.",
+          "cost": "Cost and rules",
+          "costHint": "Claiming turns the reward into a personal coupon.",
+          "names": "Names and descriptions",
+          "namesHint": "Shown on the store in each language. Leave a description empty to use the automatic one.",
+          "visibility": "Visibility"
+        },
+        "help": {
+          "amount": "Taken off the order total.",
+          "percent": "Share of the order total, up to 100%.",
+          "product": "Customers get one unit of this product. Out-of-stock products can't be claimed.",
+          "pointsCost": "Points taken from the customer's balance when they claim it.",
+          "minOrder": "The coupon only works on orders above this. 0 means no minimum.",
+          "validity": "How long the coupon lasts after claiming.",
+          "activeOn": "Customers can see and claim this reward.",
+          "activeOff": "Hidden from customers. Already-claimed coupons still work."
+        }
+      }
+    },
+    "marketing": {
+      "couponsSubtitle": "Create discount codes and control their limits and validity.",
+      "offersSubtitle": "Manage limited-time offers shown on the storefront.",
+      "bannersSubtitle": "Manage promotional banners across the store."
+    },
+    "table": {
+      "paginationAria": "Pagination",
+      "prev": "Previous page",
+      "next": "Next page",
+      "pageOf": "Page {{page}} of {{total}}",
+      "goToPage": "Go to page {{page}}"
+    },
+    "topbar": {
+      "notifications": "Notifications",
+      "notificationsAria_one": "Notifications, {{count}} waiting",
+      "notificationsAria_other": "Notifications, {{count}} waiting",
+      "notificationsEmpty": "You're all caught up.",
+      "pendingCount_one": "{{count}} waiting",
+      "pendingCount_other": "{{count}} waiting",
+      "returnRequest": "Return request from {{name}}",
+      "viewAllReturns": "View all return requests",
+      "viewStore": "View store",
+      "displayOptions": "Language and theme",
+      "accountMenu": "Account menu",
+      "roleAdmin": "Administrator",
+      "logout": "Log out"
+    },
+    "coupons": {
+      "typeColumn": "Coupon type",
+      "sourceFilter": "Filter by coupon type",
+      "allTypes": "All",
+      "systemManaged": "Automatic",
+      "systemManagedHint": "Created by the points program. Change it from Points & Rewards.",
+      "sourceHints": {
+        "admin": "Made by the store team in the dashboard.",
+        "referral": "A customer's personal invite code. Friends get a discount; the owner earns points.",
+        "reward": "Issued when a customer spends points on a reward. Only that customer can use it."
       }
     }
   },
@@ -3696,5 +4454,238 @@
     "previous": "Previous",
     "next": "Next",
     "loading": "Loading…"
+  },
+  "accountNav": {
+    "sections": {
+      "shopping": "Shopping",
+      "account": "Account"
+    },
+    "orders": "My Orders",
+    "ordersHint": "Track, cancel or return",
+    "returns": "Returns",
+    "returnsHint": "Requests and refunds",
+    "wishlist": "Wishlist",
+    "wishlistHint": "Products you saved",
+    "settings": "Settings",
+    "settingsHint": "Profile, addresses, password",
+    "rewards": "Points & rewards",
+    "rewardsHint": "Your code, points and rewards"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your profile, saved addresses and account security.",
+    "tabsAria": "Settings sections",
+    "tabs": {
+      "profile": "Profile",
+      "addresses": "Addresses",
+      "security": "Security",
+      "returns": "Request a return",
+      "invite": "Invite & points"
+    },
+    "sections": {
+      "profile": {
+        "title": "Personal details",
+        "description": "This is how we address you and contact you about orders."
+      },
+      "addresses": {
+        "title": "Saved addresses",
+        "description": "Addresses you can pick at checkout and for return pickups."
+      },
+      "security": {
+        "title": "Password",
+        "description": "Choose a strong password you have not used before."
+      },
+      "returns": {
+        "title": "Request a return",
+        "description": "Pick a delivered order, choose the items and tell us why — we'll arrange the pickup."
+      },
+      "invite": {
+        "title": "Your invite code",
+        "description": "Share it with friends — they save on every order and you collect points."
+      }
+    },
+    "photo": {
+      "title": "Profile photo",
+      "hint": "JPEG, PNG or WebP, up to 2 MB.",
+      "change": "Change photo"
+    },
+    "unsaved": "You have unsaved changes",
+    "upToDate": "All changes saved",
+    "discard": "Discard",
+    "returns": {
+      "backToOrders": "Back to returnable orders",
+      "windowNote": "Delivered orders can be returned within {{days}} days.",
+      "history": "My returns",
+      "ordersAria": "Orders you can return",
+      "deliveredOn": "Delivered {{date}}",
+      "daysLeft_one": "{{count}} day left",
+      "daysLeft_other": "{{count}} days left",
+      "returnableUnits_one": "{{count}} item returnable",
+      "returnableUnits_other": "{{count}} items returnable",
+      "nothingLeft": "Already returned",
+      "start": "Start return"
+    }
+  },
+  "promotions": {
+    "barAria": "Current offers",
+    "endsIn": "Ends in",
+    "dismiss": "Hide offer",
+    "more_one": "+{{count}} more offer",
+    "more_other": "+{{count}} more offers",
+    "unit": {
+      "d": "d",
+      "h": "h",
+      "m": "m",
+      "s": "s"
+    },
+    "rule": {
+      "buyXGetY": "Buy {{buy}}, get {{free}} free",
+      "freeShipping": "Free shipping over {{amount}}"
+    }
+  },
+  "loyalty": {
+    "pointsCount_one": "{{count}} point",
+    "pointsCount_other": "{{count}} points",
+    "menu": {
+      "yourPoints": "Your points",
+      "pending_one": "+{{count}} pending",
+      "pending_other": "+{{count}} pending",
+      "redeem": "Redeem"
+    },
+    "invite": {
+      "title": "You've got {{discount}} off!",
+      "titleNamed": "{{name}} gave you {{discount}} off!",
+      "body": "Code {{code}} is saved and applies to your bag automatically.",
+      "minOrder": "On orders over {{amount}}.",
+      "cta": "Create your account",
+      "dismiss": "Close"
+    },
+    "inviteCard": {
+      "label": "Your personal invite code",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "Copied!",
+      "whatsapp": "WhatsApp",
+      "share": "Share",
+      "terms": "Friends get {{discount}} off every order — you earn up to {{points}} points each time.",
+      "minOrder": "On orders over {{amount}}.",
+      "shareText": "Use my code {{code}} on Oxxila and get {{discount}} off 💜 {{link}}",
+      "stats": {
+        "uses": "Uses",
+        "friends": "Friends",
+        "points": "Points earned"
+      }
+    },
+    "settingsTab": {
+      "seeRewards": "See rewards"
+    },
+    "rewardRule": {
+      "fixed": "{{amount}} off your next order",
+      "percentage": "{{value}}% off your next order",
+      "freeShipping": "Free shipping on your next order",
+      "freeProduct": "Free {{product}} in your bag"
+    },
+    "kinds": {
+      "referral_first": "A new customer used your code",
+      "referral_repeat": "Someone used your code",
+      "referral_self": "You used your own code",
+      "purchase": "Points for your order",
+      "signup_bonus": "Welcome bonus",
+      "redeem": "Reward claimed",
+      "admin_adjust": "Adjustment by Oxxila",
+      "reversal": "Order cancelled or returned"
+    },
+    "page": {
+      "title": "Points & rewards",
+      "subtitle": "Share your code, collect points and swap them for treats.",
+      "replayTour": "How it works",
+      "loadFailed": "Unable to load your points. Please try again.",
+      "balanceAria": "Your points",
+      "available": "Available",
+      "pointsWord_one": "point to spend",
+      "pointsWord_other": "points to spend",
+      "pending": "Pending",
+      "pendingHint": "Added once the order is delivered",
+      "lifetime": "Lifetime",
+      "lifetimeHint": "Total points earned",
+      "availableRewards": "Rewards you can claim",
+      "noRewards": "Rewards are coming soon.",
+      "missing_one": "{{count}} more point",
+      "missing_other": "{{count}} more points",
+      "validFor_one": "Valid for {{count}} day after claiming",
+      "validFor_other": "Valid for {{count}} days after claiming",
+      "minOrder": "min. order {{amount}}",
+      "claim": "Claim offer",
+      "claiming": "Claiming…",
+      "outOfStock": "Out of stock",
+      "myRewards": "My rewards",
+      "expires": "expires {{date}}",
+      "applyToBag": "Apply to bag",
+      "howToEarn": "How to earn points",
+      "deliveryNote": "Order points are pending until the order is delivered; cancelled or returned orders don't count.",
+      "history": "Points history",
+      "noHistory": "Your points activity will show up here.",
+      "statusPending": "pending delivery",
+      "statusReversed": "reversed"
+    },
+    "earn": {
+      "firstOrder": "A new customer's first order with your code",
+      "repeat": "Any order with your code",
+      "self": "When you use your own code",
+      "purchase": "Every order you place",
+      "signup": "Welcome bonus"
+    },
+    "claim": {
+      "confirmTitle": "Claim this reward?",
+      "confirmBody": "{{reward}} costs {{points}} points — you'll have {{after}} left. It goes straight into your bag.",
+      "confirm": "Claim offer",
+      "failed": "Couldn't claim the reward",
+      "savedTitle": "Reward saved",
+      "savedBody": "It will apply automatically once your bag qualifies."
+    },
+    "cart": {
+      "claimed": "Reward claimed",
+      "saved": "You saved {{amount}}",
+      "freeShippingAtCheckout": "Free shipping applies at checkout",
+      "remove": "Remove reward from bag",
+      "removeHint": "Stays in My rewards until it expires",
+      "freeBadge": "Free reward",
+      "oneFree": "1 free",
+      "rewardRow": "Reward"
+    },
+    "tour": {
+      "badge": "Step {{current}} of {{total}}",
+      "skip": "Skip tour",
+      "back": "Back",
+      "next": "Next",
+      "start": "Show me",
+      "done": "Got it",
+      "steps": {
+        "welcome": {
+          "title": "Welcome to Oxxila Points 🎉",
+          "body": "You have {{points}} points already. Here's a 30-second tour of how to earn more and spend them."
+        },
+        "menu": {
+          "title": "Your points are always here",
+          "body": "Tap your picture any time to see your balance and jump to your rewards."
+        },
+        "balance": {
+          "title": "Your balance",
+          "body": "Available points can be spent now. Pending points arrive once an order is delivered."
+        },
+        "invite": {
+          "title": "Your personal invite code",
+          "body": "Share it — friends save on every order and you earn points, the most for a new customer's first order."
+        },
+        "rewards": {
+          "title": "Claim rewards",
+          "body": "Swap points for discounts, free shipping or a free product. Claimed rewards go straight into your bag."
+        },
+        "bag": {
+          "title": "See it in your bag",
+          "body": "Claimed rewards show up here with a special banner — just check out as usual."
+        }
+      }
+    }
   }
 }

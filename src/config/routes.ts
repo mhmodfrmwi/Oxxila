@@ -46,6 +46,16 @@ export const ADD_ADDRESS_PATH = '/account/addresses/add'
 
 export const ACCOUNT_CHANGE_PASSWORD_PATH = '/account/change-password'
 
+export type AccountSettingsTab = 'profile' | 'addresses' | 'security' | 'returns' | 'invite'
+
+/** Settings page (`/account`) opened on a given tab. */
+export function accountSettingsPath(tab: AccountSettingsTab) {
+  return tab === 'profile' ? MY_ACCOUNT_PATH : `${MY_ACCOUNT_PATH}?tab=${tab}`
+}
+
+/** Points & rewards hub (balance, invite code, rewards to claim, history). */
+export const ACCOUNT_REWARDS_PATH = '/account/rewards'
+
 export const ACCOUNT_GIFT_CARDS_PATH = '/account/gift-cards'
 
 export const CHECKOUT_PATH = '/checkout'
@@ -79,6 +89,11 @@ export function collectionPath(slug: string) {
 
 export const RETURNS_PATH = '/returns'
 
+/** Settings → "Request a return" with one order pre-selected. */
+export function returnRequestPath(orderId: string) {
+  return `${accountSettingsPath('returns')}&order=${encodeURIComponent(orderId)}`
+}
+
 export const RETURNS_HISTORY_PATH = '/returns/history'
 
 export const WISHLIST_PATH = '/wishlist'
@@ -88,6 +103,9 @@ export const ADMIN_PATH = '/admin'
 
 export const ADMIN_DASHBOARD_PATH = ADMIN_PATH
 export const ADMIN_REPORTS_PATH = `${ADMIN_PATH}/reports`
+export const ADMIN_REPORTS_PRODUCTS_PATH = `${ADMIN_REPORTS_PATH}/products`
+export const ADMIN_REPORTS_COUPONS_PATH = `${ADMIN_REPORTS_PATH}/coupons`
+export const ADMIN_REPORTS_POINTS_PATH = `${ADMIN_REPORTS_PATH}/points`
 
 export function adminReportProductPath(productId: string) {
   return `${ADMIN_REPORTS_PATH}/products/${productId}`
@@ -103,8 +121,20 @@ export const ADMIN_CUSTOMERS_PATH = `${ADMIN_PATH}/customers`
 export const ADMIN_REVIEWS_PATH = `${ADMIN_PATH}/reviews`
 export const ADMIN_SHIPPING_PATH = `${ADMIN_PATH}/shipping`
 export const ADMIN_RETURNS_PATH = `${ADMIN_PATH}/returns`
+export const ADMIN_PROMOTIONS_PATH = `${ADMIN_PATH}/promotions`
+export const ADMIN_LOYALTY_PATH = `${ADMIN_PATH}/loyalty`
+export const ADMIN_LOYALTY_REWARDS_PATH = `${ADMIN_LOYALTY_PATH}/rewards`
+export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`
+export const ADMIN_MARKETING_COUPONS_PATH = `${ADMIN_MARKETING_PATH}/coupons`
+export const ADMIN_MARKETING_OFFERS_PATH = `${ADMIN_MARKETING_PATH}/offers`
+export const ADMIN_MARKETING_BANNERS_PATH = `${ADMIN_MARKETING_PATH}/banners`
 export const ADMIN_SETTINGS_PATH = `${ADMIN_PATH}/settings`
+export const ADMIN_SETTINGS_ROLES_PATH = `${ADMIN_SETTINGS_PATH}/roles`
 
 export const ADMIN_ACTIVITY_LOG_PATH = `${ADMIN_PATH}/activity-log`
 
 export const ADMIN_WEBSITE_CONTENT_PATH = `${ADMIN_PATH}/website-content`
+
+export function adminWebsiteContentTabPath(slug: string) {
+  return `${ADMIN_WEBSITE_CONTENT_PATH}/${slug}`
+}

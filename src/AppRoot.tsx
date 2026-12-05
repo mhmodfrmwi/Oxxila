@@ -3,6 +3,9 @@ import { OAuthCallbackHandler } from './components/auth/OAuthCallbackHandler'
 import { HashScrollHandler } from './components/routing/HashScrollHandler'
 import { ScrollToTop } from './components/routing/ScrollToTop'
 import { AuthProvider } from './context/AuthContext'
+import { CartDrawer } from './components/cart/CartDrawer'
+import { InviteCapture } from './components/loyalty/InviteCapture'
+import { ProductTour } from './components/onboarding/ProductTour'
 import { CartProvider } from './context/CartContext'
 import { LandingCatalogProvider } from './context/LandingCatalogContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -24,6 +27,9 @@ export function AppRoot() {
                 <LandingCatalogProvider>
                   <OAuthCallbackHandler />
                   <App />
+                  <CartDrawer />
+                  <InviteCapture />
+                  <ProductTour />
                 </LandingCatalogProvider>
               </WishlistProvider>
             </CartProvider>

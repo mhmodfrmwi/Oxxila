@@ -35,7 +35,6 @@ export class ApiError extends Error {
 interface RequestOptions extends Omit<RequestInit, 'body' | 'credentials'> {
   body?: unknown
   auth?: boolean
-  withCredentials?: boolean
   /** Internal: skip refresh+retry after a failed authenticated request. */
   _authRetry?: boolean
 }
@@ -103,7 +102,6 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const {
     body,
     auth = false,
-    withCredentials = false,
     headers,
     _authRetry = false,
     ...rest

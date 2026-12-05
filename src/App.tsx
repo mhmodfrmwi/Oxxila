@@ -4,9 +4,11 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   ACCOUNT_CHANGE_PASSWORD_PATH,
   ACCOUNT_GIFT_CARDS_PATH,
+  ACCOUNT_REWARDS_PATH,
   ACCOUNT_ORDERS_PATH,
   ADD_ADDRESS_PATH,
   ADDRESSES_PATH,
+  accountSettingsPath,
   CART_PATH,
   CATEGORIES_PATH,
   CHANGE_PASSWORD_PATH,
@@ -54,9 +56,6 @@ const AdminLayout = lazy(() =>
 const LandingPage = lazy(() =>
   import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })),
 )
-const ContentPage = lazy(() =>
-  import('./pages/ContentPage').then((module) => ({ default: module.ContentPage })),
-)
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((module) => ({ default: module.DocsPage })),
 )
@@ -74,16 +73,11 @@ const AccountOrdersPage = lazy(() =>
     default: module.AccountOrdersPage,
   })),
 )
-const AccountChangePasswordPage = lazy(() =>
-  import('./pages/AccountChangePasswordPage').then((module) => ({
-    default: module.AccountChangePasswordPage,
-  })),
+const RewardsPage = lazy(() =>
+  import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })),
 )
 const GiftCardsPage = lazy(() =>
   import('./pages/GiftCardsPage').then((module) => ({ default: module.GiftCardsPage })),
-)
-const AddressesPage = lazy(() =>
-  import('./pages/AddressesPage').then((module) => ({ default: module.AddressesPage })),
 )
 const CheckoutPage = lazy(() =>
   import('./pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
@@ -210,6 +204,31 @@ const AdminShippingPage = lazy(() =>
     default: module.AdminShippingPage,
   })),
 )
+const AdminReportsIndexPage = lazy(() =>
+  import('./pages/admin/AdminReportsIndexPage').then((module) => ({
+    default: module.AdminReportsIndexPage,
+  })),
+)
+const AdminCouponsReportPage = lazy(() =>
+  import('./pages/admin/AdminCouponsReportPage').then((module) => ({
+    default: module.AdminCouponsReportPage,
+  })),
+)
+const AdminPointsReportPage = lazy(() =>
+  import('./pages/admin/AdminPointsReportPage').then((module) => ({
+    default: module.AdminPointsReportPage,
+  })),
+)
+const AdminLoyaltyPage = lazy(() =>
+  import('./pages/admin/AdminLoyaltyPage').then((module) => ({
+    default: module.AdminLoyaltyPage,
+  })),
+)
+const AdminPromotionsPage = lazy(() =>
+  import('./pages/admin/AdminPromotionsPage').then((module) => ({
+    default: module.AdminPromotionsPage,
+  })),
+)
 const AdminReturnsPage = lazy(() =>
   import('./pages/admin/AdminReturnsPage').then((module) => ({
     default: module.AdminReturnsPage,
@@ -218,6 +237,31 @@ const AdminReturnsPage = lazy(() =>
 const AdminSettingsPage = lazy(() =>
   import('./pages/admin/AdminSettingsPage').then((module) => ({
     default: module.AdminSettingsPage,
+  })),
+)
+const AdminLoyaltyRewardsPage = lazy(() =>
+  import('./pages/admin/AdminLoyaltyPage').then((module) => ({
+    default: module.AdminLoyaltyRewardsPage,
+  })),
+)
+const AdminSettingsRolesPage = lazy(() =>
+  import('./pages/admin/AdminSettingsPage').then((module) => ({
+    default: module.AdminSettingsRolesPage,
+  })),
+)
+const AdminCouponsPage = lazy(() =>
+  import('./pages/admin/AdminMarketingPages').then((module) => ({
+    default: module.AdminCouponsPage,
+  })),
+)
+const AdminOffersPage = lazy(() =>
+  import('./pages/admin/AdminMarketingPages').then((module) => ({
+    default: module.AdminOffersPage,
+  })),
+)
+const AdminBannersPage = lazy(() =>
+  import('./pages/admin/AdminMarketingPages').then((module) => ({
+    default: module.AdminBannersPage,
   })),
 )
 const AdminWebsiteContentPage = lazy(() =>
@@ -239,7 +283,7 @@ export default function App() {
         <Route path={HOME_PATH} element={<LandingPage />} />
         <Route path={DOCS_PATH} element={<DocsPage />} />
         <Route path={ABOUT_PATH} element={<Navigate to={DOCS_PATH} replace />} />
-        <Route path={TERMS_PATH} element={<ContentPage slug="terms" />} />
+        <Route path={TERMS_PATH} element={<Navigate to={`${DOCS_PATH}#terms`} replace />} />
         <Route
           path={PRIVACY_PATH}
           element={<Navigate to={`${DOCS_PATH}#privacy`} replace />}
@@ -256,12 +300,17 @@ export default function App() {
         <Route path={CART_PATH} element={<CartPage />} />
         <Route path={MY_ACCOUNT_PATH} element={<AccountPage />} />
         <Route path={ACCOUNT_ORDERS_PATH} element={<AccountOrdersPage />} />
-        <Route path={ADDRESSES_PATH} element={<AddressesPage />} />
+        {/* Addresses + password now live as tabs on the settings page. */}
+        <Route
+          path={ADDRESSES_PATH}
+          element={<Navigate to={accountSettingsPath('addresses')} replace />}
+        />
         <Route
           path={ACCOUNT_CHANGE_PASSWORD_PATH}
-          element={<AccountChangePasswordPage />}
+          element={<Navigate to={accountSettingsPath('security')} replace />}
         />
         <Route path={ACCOUNT_GIFT_CARDS_PATH} element={<GiftCardsPage />} />
+        <Route path={ACCOUNT_REWARDS_PATH} element={<RewardsPage />} />
         <Route path={CHECKOUT_PATH} element={<CheckoutPage />} />
         <Route path={PAYMENT_PATH} element={<PaymentPage />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />
@@ -293,7 +342,10 @@ export default function App() {
           }
         >
           <Route index element={<AdminDashboardPage />} />
-          <Route path="reports" element={<AdminProductSalesReportPage />} />
+          <Route path="reports" element={<AdminReportsIndexPage />} />
+          <Route path="reports/products" element={<AdminProductSalesReportPage />} />
+          <Route path="reports/coupons" element={<AdminCouponsReportPage />} />
+          <Route path="reports/points" element={<AdminPointsReportPage />} />
           <Route
             path="reports/products/:productId"
             element={<AdminSingleProductSalesReportPage />}
@@ -308,9 +360,18 @@ export default function App() {
           <Route path="reviews" element={<AdminReviewsPage />} />
           <Route path="shipping" element={<AdminShippingPage />} />
           <Route path="returns" element={<AdminReturnsPage />} />
+          <Route path="promotions" element={<AdminPromotionsPage />} />
+          <Route path="loyalty" element={<AdminLoyaltyPage />} />
+          <Route path="loyalty/rewards" element={<AdminLoyaltyRewardsPage />} />
+          <Route path="marketing" element={<Navigate to="coupons" replace />} />
+          <Route path="marketing/coupons" element={<AdminCouponsPage />} />
+          <Route path="marketing/offers" element={<AdminOffersPage />} />
+          <Route path="marketing/banners" element={<AdminBannersPage />} />
           <Route path="website-content" element={<AdminWebsiteContentPage />} />
+          <Route path="website-content/:tab" element={<AdminWebsiteContentPage />} />
           <Route path="activity-log" element={<AdminActivityLogPage />} />
           <Route path="settings" element={<AdminSettingsPage />} />
+          <Route path="settings/roles" element={<AdminSettingsRolesPage />} />
         </Route>
       </Routes>
     </Suspense>

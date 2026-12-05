@@ -134,9 +134,9 @@
   "docs": {
     "navAria": "أقسام التوثيق",
     "loadingPolicies": "جارٍ تحميل السياسات…",
-    "policiesEyebrow": "السياسات",
-    "policiesHeading": "سياسات المتجر",
-    "policiesLede": "قواعد واضحة للخصوصية والاسترداد والشحن — تُحدَّث من لوحة المحتوى.",
+    "policiesEyebrow": "الأدلة والسياسات",
+    "policiesHeading": "تسوّق بثقة",
+    "policiesLede": "كيف يعمل الطلب والدفع والشحن والإرجاع وحماية بياناتك في أوكسيلا — بلغة واضحة.",
     "nav": {
       "about": "من نحن",
       "privacy": "سياسة الخصوصية",
@@ -263,28 +263,13 @@
       "empty": "لا توجد منتجات الأكثر مبيعًا حاليًا."
     },
     "howItWorks": {
-      "title": "كيف يعمل",
       "stepsAria": "خطوات كيف يعمل",
       "playVideo": "تشغيل فيديو كيف يعمل",
       "thumbAlt": "يدان تضعان كريم العناية بالبشرة",
       "videoDialog": "فيديو المنتج",
       "closeVideo": "إغلاق الفيديو",
       "close": "إغلاق",
-      "videoPlaceholder": "عنصر نائب لمشغل الفيديو — أدرج شرح المنتج هنا.",
-      "steps": {
-        "concern": {
-          "title": "اختر مشكلة بشرتك",
-          "description": "حدد مشكلتك الرئيسية — حب الشباب أو التصبغات أو الحساسية أو الجفاف أو المسام — وسنرشح لك المنتجات المناسبة فورًا."
-        },
-        "explanations": {
-          "title": "احصل على شرح واضح مبني على رأي الأطباء",
-          "description": "افهم المكونات والروتينات بإرشاد خبراء مصمم لملفك الشخصي وأهداف بشرتك."
-        },
-        "checkout": {
-          "title": "إتمام الشراء والتوصيل بخطوة واحدة",
-          "description": "أضف إلى السلة، وأكمل الدفع بأمان، واستلم منتجات موثوقة من أطباء الجلدية حتى باب منزلك."
-        }
-      }
+      "videoPlaceholder": "عنصر نائب لمشغل الفيديو — أدرج شرح المنتج هنا."
     },
     "contact": {
       "title": "اتصل بنا",
@@ -388,26 +373,6 @@
     "browsingHistoryTitle": "مختارة لك بناءً على ما شاهدته",
     "relatedBrowsingTitle": "منتجات ذات صلة بتصفحك السابق",
     "browsingHistoryAria": "منتجات من سجل التصفح"
-  },
-  "utilityBar": {
-    "fallbacks": {
-      "shipping": {
-        "title": "شحن مجاني للطلبات فوق 50 جنيه",
-        "subtitle": "عرض لفترة محدودة"
-      },
-      "returns": {
-        "title": "إرجاع خلال 20 يومًا",
-        "subtitle": "من تاريخ الشراء"
-      },
-      "trusted": {
-        "title": "عناية بالبشرة موثوقة من أطباء الجلدية",
-        "subtitle": "منتجات أصلية فقط"
-      },
-      "delivery": {
-        "title": "توصيل سريع في أنحاء مصر",
-        "subtitle": "خلال 2–5 أيام عمل"
-      }
-    }
   },
   "shop": {
     "promo": {
@@ -754,7 +719,9 @@
       "couponSavesPercent": "خصم {{percent}}٪ — ستوفّر {{amount}}. يُسجَّل استخدام الكود بعد إتمام طلبك فقط.",
       "off": "خصم",
       "couponApplied": "تم تطبيق الكود",
-      "youSave": "توفّر {{amount}}"
+      "youSave": "توفّر {{amount}}",
+      "promotionDiscount": "خصم العرض",
+      "freePromotion": "مجاني (عرض)"
     },
     "trust": {
       "securePayment": "دفع آمن SSL",
@@ -788,7 +755,43 @@
     "itemCount_zero": "لا توجد عناصر",
     "itemCount_two": "عنصران",
     "itemCount_few": "{{count}} عناصر",
-    "itemCount_many": "{{count}} عنصرًا"
+    "itemCount_many": "{{count}} عنصرًا",
+    "drawer": {
+      "title": "حقيبتك",
+      "close": "إغلاق الحقيبة",
+      "itemsAria": "المنتجات في حقيبتك",
+      "loading": "جارٍ تحميل الحقيبة…",
+      "empty": "حقيبتك فارغة",
+      "shopNow": "تسوّق الآن",
+      "decrease": "تقليل كمية {{name}}",
+      "increase": "زيادة كمية {{name}}",
+      "remove": "إزالة {{name}}",
+      "youMayAlsoLike": "قد يعجبك أيضًا",
+      "add": "أضف",
+      "subtotal": "المجموع الفرعي",
+      "promotionDiscount": "خصم العرض",
+      "couponDiscount": "الكوبون",
+      "total": "الإجمالي:",
+      "shippingNote": "الشحن والكوبونات تُحسب عند الدفع.",
+      "viewCart": "عرض السلة",
+      "checkout": "إتمام الشراء",
+      "continueShopping": "متابعة التسوق",
+      "bxgyApplied_zero": "",
+      "bxgyApplied_one": "منتج مجاني — وفّرت {{amount}}",
+      "bxgyApplied_two": "منتجان مجانيان — وفّرت {{amount}}",
+      "bxgyApplied_few": "{{count}} منتجات مجانية — وفّرت {{amount}}",
+      "bxgyApplied_many": "{{count}} منتجًا مجانيًا — وفّرت {{amount}}",
+      "bxgyApplied_other": "{{count}} منتج مجاني — وفّرت {{amount}}",
+      "bxgyHint_zero": "",
+      "bxgyHint_one": "أضف منتجًا واحدًا لتحصل على {{free}} مجانًا",
+      "bxgyHint_two": "أضف منتجين لتحصل على {{free}} مجانًا",
+      "bxgyHint_few": "أضف {{count}} منتجات لتحصل على {{free}} مجانًا",
+      "bxgyHint_many": "أضف {{count}} منتجًا لتحصل على {{free}} مجانًا",
+      "bxgyHint_other": "أضف {{count}} منتج لتحصل على {{free}} مجانًا",
+      "freeShippingUnlocked": "حصلت على شحن مجاني!",
+      "freeShippingAway": "باقي {{amount}} على الشحن المجاني",
+      "freeShippingProgress": "التقدم نحو الشحن المجاني"
+    }
   },
   "checkout": {
     "title": "إتمام الشراء",
@@ -1013,7 +1016,8 @@
         "paid": "مدفوع",
         "refunded": "تم الاسترداد",
         "failed": "فشل الدفع"
-      }
+      },
+      "returnRequested": "تم طلب الإرجاع · {{status}}"
     },
     "status": {
       "approved": "موافق عليه",
@@ -1058,7 +1062,8 @@
       "successTitle": "تم التسجيل بنجاح",
       "successMessage": "تم إنشاء الحساب بنجاح. يرجى تسجيل الدخول.",
       "failedTitle": "فشل التسجيل",
-      "failedFallback": "تعذر إنشاء الحساب. يرجى المحاولة مرة أخرى."
+      "failedFallback": "تعذر إنشاء الحساب. يرجى المحاولة مرة أخرى.",
+      "successMessageRewards": "حسابك جاهز — سجّل دخولك عشان تشوف نقاط الترحيب وكود الدعوة الخاص بيك."
     },
     "fields": {
       "email": "البريد الإلكتروني",
@@ -1205,7 +1210,7 @@
     },
     "orders": {
       "title": "طلباتي",
-      "subtitle": "تتبع الشحنات، وإلغاء الطلبات المفتوحة، وإدارة المرتجعات من مكان واحد.",
+      "subtitle": "تتبع شحناتك وألغِ الطلبات المفتوحة وأرجع المنتجات بعد التوصيل.",
       "empty": "لا توجد طلبات لعرضها بعد. ابدأ التسوق لتقديم طلبك الأول.",
       "emptyTitle": "لا توجد طلبات بعد",
       "loadFailed": "تعذر تحميل طلباتك. يرجى المحاولة مرة أخرى.",
@@ -1237,7 +1242,20 @@
       "itemCount_zero": "لا توجد عناصر",
       "itemCount_two": "عنصران",
       "itemCount_few": "{{count}} عناصر",
-      "itemCount_many": "{{count}} عنصرًا"
+      "itemCount_many": "{{count}} عنصرًا",
+      "returnItems": "إرجاع منتجات",
+      "returnUntil": "الإرجاع متاح حتى {{date}}",
+      "emptyFilteredTitle": "لا يوجد شيء هنا",
+      "emptyFiltered": "لا توجد طلبات تطابق هذا الفلتر حتى الآن.",
+      "filters": {
+        "aria": "تصفية الطلبات حسب الحالة",
+        "all": "الكل",
+        "active": "قيد التنفيذ",
+        "delivered": "تم التوصيل",
+        "cancelled": "ملغاة",
+        "returns": "مرتجعات",
+        "showAll": "عرض كل الطلبات"
+      }
     },
     "addresses": {
       "title": "عناويني",
@@ -1274,7 +1292,7 @@
     },
     "selectItems": "اختر المنتجات",
     "selectItemsSubtitle": "اختر منتجات من طلباتك المؤهلة الأخيرة.",
-    "selectItemsSubtitleOrder": "اختر منتجات من طلبك الأخير / {{order}}",
+    "selectItemsSubtitleOrder": "اختر منتجات من طلبك الأخير #{{order}}",
     "selectProduct": "اختر {{name}} للإرجاع",
     "decreaseQty": "تقليل الكمية",
     "increaseQty": "زيادة الكمية",
@@ -1298,19 +1316,19 @@
     },
     "medicalNote": "ملاحظة طبية (اختياري)",
     "medicalNotePlaceholder": "صف أي تفاعلات جلدية أو مخاوف سريرية...",
-    "clinicalProof": "إثبات سريري - صور",
+    "clinicalProof": "إثبات سريري / صور",
     "uploadTitle": "رفع صور المنتج",
-    "uploadHint": "(JPEG أو PNG بحد أقصى 20 ميجابايت)",
+    "uploadHint": "JPEG أو PNG أو WebP (بحد أقصى 5 ميجابايت للصورة)",
     "removeImage": "إزالة الصورة",
     "invalidImageType": "يُسمح فقط بصور JPEG أو PNG أو WebP",
     "imageTooLarge": "يجب ألا يتجاوز حجم كل صورة 5 ميجابايت",
     "pickupTitle": "الاسترداد والاستلام",
     "pickupSubtitle": "اللوجستيات والحل المالي.",
     "pickupAddress": "عنوان الاستلام",
-    "city": "المدينة",
-    "cityPlaceholder": "اختر المدينة",
-    "community": "المجتمع",
-    "communityPlaceholder": "اختر المجتمع",
+    "city": "المحافظة",
+    "cityPlaceholder": "اختر المحافظة",
+    "community": "المنطقة",
+    "communityPlaceholder": "اختر المنطقة",
     "address": "العنوان",
     "addressPlaceholder": "الشارع، المبنى، الطابق، الشقة",
     "otherDistrict": "أخرى",
@@ -1334,7 +1352,8 @@
       "cityRequired": "المجتمع مطلوب",
       "addressRequired": "عنوان الاستلام مطلوب",
       "proofRequired": "صور الإثبات مطلوبة لهذا السبب"
-    }
+    },
+    "shipTo": "الاستلام من"
   },
   "wishlist": {
     "back": "رجوع",
@@ -1376,6 +1395,24 @@
     "toast": {
       "added": "تمت الإضافة إلى المفضلة",
       "removed": "تمت الإزالة من المفضلة"
+    },
+    "subtitle": "المنتجات التي حفظتها لوقت لاحق.",
+    "removeNamed": "إزالة {{name}} من المفضلة",
+    "addToCart": "أضف إلى السلة",
+    "addAnother": "أضف قطعة أخرى",
+    "adding": "جارٍ الإضافة...",
+    "lowStock": "متبقٍ {{count}} فقط",
+    "popover": {
+      "title": "المحفوظات",
+      "trigger_zero": "المفضلة، فارغة",
+      "trigger_one": "المفضلة، منتج واحد",
+      "trigger_two": "المفضلة، منتجان",
+      "trigger_few": "المفضلة، {{count}} منتجات",
+      "trigger_many": "المفضلة، {{count}} منتجًا",
+      "trigger_other": "المفضلة، {{count}} منتج",
+      "emptyHint": "اضغط على القلب في أي منتج لحفظه هنا.",
+      "seeAll": "عرض الكل",
+      "seeAllCount": "عرض الكل ({{count}})"
     }
   },
   "returnsHistory": {
@@ -1409,7 +1446,17 @@
     "emptyMessage": "عند إرسال طلب إرجاع، يمكنك متابعة تقدمه هنا.",
     "startReturn": "طلب إرجاع",
     "requestAnother": "طلب إرجاع آخر",
-    "loadFailed": "تعذر تحميل المرتجعات. يرجى المحاولة مرة أخرى."
+    "loadFailed": "تعذر تحميل المرتجعات. يرجى المحاولة مرة أخرى.",
+    "subtitle": "تابع كل مرتجع من الاستلام حتى الاسترداد.",
+    "newReturn": "إرجاع جديد",
+    "emptyFiltered": "لا توجد مرتجعات تطابق هذا الفلتر.",
+    "filters": {
+      "aria": "تصفية المرتجعات حسب الحالة",
+      "all": "الكل",
+      "inProgress": "قيد التنفيذ",
+      "refunded": "تم الاسترداد",
+      "rejected": "مرفوض"
+    }
   },
   "admin": {
     "brand": {
@@ -1433,9 +1480,41 @@
       "shipping": "الشحن",
       "returns": "المرتجعات",
       "activityLog": "سجل النشاط",
-      "settings": "إعدادات أوكسيلا",
+      "settings": "الإعدادات",
       "logout": "تسجيل الخروج",
-      "logoutFailed": "تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى."
+      "logoutFailed": "تعذر تسجيل الخروج. يرجى المحاولة مرة أخرى.",
+      "promotions": "العروض",
+      "loyalty": "النقاط والمكافآت",
+      "catalog": "الكتالوج",
+      "allOrders": "كل الطلبات",
+      "allCustomers": "كل العملاء",
+      "promotionsHub": "العروض والكوبونات",
+      "autoPromotions": "العروض التلقائية",
+      "coupons": "الكوبونات",
+      "offers": "العروض المؤقتة",
+      "banners": "البانرات",
+      "loyaltyRules": "قواعد النقاط",
+      "loyaltyRewards": "المكافآت",
+      "reportsOverview": "نظرة عامة",
+      "reportsProducts": "مبيعات المنتجات",
+      "reportsCoupons": "الكوبونات",
+      "reportsPoints": "النقاط",
+      "settingsGeneral": "عام",
+      "roles": "أدوار المشرفين",
+      "breadcrumb": "مسار التنقل",
+      "switchLanguage": "تغيير اللغة",
+      "lightMode": "التبديل إلى الوضع الفاتح",
+      "darkMode": "التبديل إلى الوضع الداكن",
+      "collapseSidebar": "طي القائمة الجانبية",
+      "expandSidebar": "توسيع القائمة الجانبية",
+      "groups": {
+        "catalog": "الكتالوج",
+        "sales": "المبيعات",
+        "marketing": "التسويق والولاء",
+        "insights": "التحليلات",
+        "content": "المحتوى",
+        "admin": "الإدارة"
+      }
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",
@@ -1510,6 +1589,136 @@
           "quantity": "الكمية",
           "lineRevenue": "إيراد البند"
         }
+      },
+      "index": {
+        "title": "التقارير",
+        "subtitle": "اختر تقرير.",
+        "back": "كل التقارير",
+        "cards": {
+          "products": {
+            "title": "مبيعات المنتجات",
+            "description": "الكميات والإيرادات لكل منتج مع الاتجاه اليومي والأسبوعي."
+          },
+          "coupons": {
+            "title": "الكوبونات",
+            "description": "مبيعات كوبونات المتجر مقابل أكواد دعوة العملاء، والخصم الممنوح، وأفضل الداعين."
+          },
+          "points": {
+            "title": "النقاط",
+            "description": "النقاط المكتسبة والمستبدلة والمتبقية، وأكثر المكافآت طلبًا."
+          }
+        }
+      },
+      "coupons": {
+        "title": "تقرير الكوبونات",
+        "subtitle": "الطلبات اللي استخدمت كوبون — مدفوعة وغير ملغاة.",
+        "export": "تصدير CSV",
+        "exportFailed": "تعذّر تصدير التقرير",
+        "loadFailed": "تعذّر تحميل تقرير الكوبونات",
+        "columns": {
+          "code": "الكوبون",
+          "source": "النوع",
+          "orders": "الطلبات",
+          "gross": "قبل الخصم",
+          "discount": "الخصم",
+          "net": "صافي المبيعات",
+          "average": "متوسط الطلب"
+        },
+        "buyers_zero": "بدون مشترين",
+        "buyers_one": "مشترٍ واحد",
+        "buyers_two": "مشتريان",
+        "buyers_few": "{{count}} مشترين",
+        "buyers_many": "{{count}} مشتريًا",
+        "buyers_other": "{{count}} مشترٍ",
+        "kpis": {
+          "orders": "طلبات بكوبون",
+          "shareOfOrders": "{{value}}% من كل الطلبات",
+          "net": "صافي المبيعات (بعد الخصم)",
+          "shareOfSales": "{{value}}% من كل المبيعات",
+          "discount": "الخصم الممنوح",
+          "average": "متوسط طلب الكوبون",
+          "discountRate": "{{value}} من إجمالي المبيعات"
+        },
+        "bySource": "كوبونات المتجر مقابل أكواد الدعوة",
+        "netNote": "صافي المبيعات = اللي العملاء دفعوه بعد الخصم (مفيش تكلفة للمنتجات، فده إيراد مش ربح).",
+        "sourceMeta": "{{orders}} طلب · −{{discount}}",
+        "dailyTitle": "صافي مبيعات الكوبونات يوميًا",
+        "noData": "لا توجد طلبات بكوبون في الفترة دي.",
+        "tableTitle": "الكوبونات",
+        "clearFilter": "عرض كل الأنواع",
+        "topReferrers": "أكثر العملاء مبيعات بأكواد الدعوة",
+        "noReferrers": "لا توجد طلبات بأكواد دعوة في الفترة دي.",
+        "referrerMeta": "{{orders}} طلب · {{buyers}} مشتري",
+        "dailyHint": "المبيعات بعد الخصم من الطلبات التي استخدمت كوبونًا.",
+        "tableHint": "كل الكوبونات المستخدمة في هذه الفترة، الأعلى أولًا.",
+        "topReferrersHint": "العملاء الذين جلبت أكواد دعوتهم أعلى مبيعات.",
+        "sourceOrders_zero": "لا طلبات",
+        "sourceOrders_one": "طلب واحد",
+        "sourceOrders_two": "طلبان",
+        "sourceOrders_few": "{{count}} طلبات",
+        "sourceOrders_many": "{{count}} طلبًا",
+        "sourceOrders_other": "{{count}} طلب"
+      },
+      "points": {
+        "title": "تقرير النقاط",
+        "subtitle": "إزاي برنامج النقاط بيتستخدم.",
+        "loadFailed": "تعذّر تحميل تقرير النقاط",
+        "kpis": {
+          "issued": "نقاط مكتسبة",
+          "adjusted": "{{value}} نقطة يدوي",
+          "redeemed": "نقاط مستبدلة",
+          "pending": "معلّقة (في انتظار التوصيل)",
+          "pendingHint": "كل الوقت",
+          "outstanding": "الرصيد المتبقي",
+          "holders_zero": "لا أحد يملك نقاط",
+          "holders_one": "عميل واحد لديه نقاط",
+          "holders_two": "عميلان لديهما نقاط",
+          "holders_few": "{{count}} عملاء لديهم نقاط",
+          "holders_many": "{{count}} عميلًا لديهم نقاط",
+          "holders_other": "{{count}} عميل لديهم نقاط"
+        },
+        "topEarners": "أكثر العملاء كسبًا",
+        "noData": "لا توجد نقاط مكتسبة في الفترة دي.",
+        "balance": "الرصيد {{value}} نقطة",
+        "rewardsRedeemed": "المكافآت المستبدلة",
+        "noRedemptions": "لا توجد مكافآت مستبدلة في الفترة دي.",
+        "columns": {
+          "reward": "المكافأة",
+          "type": "النوع",
+          "claimed": "مرات الاستبدال",
+          "pointsSpent": "النقاط المستخدمة"
+        },
+        "topEarnersHint": "النقاط المؤكدة المكتسبة في هذه الفترة.",
+        "rewardsRedeemedHint": "ما استبدل به العملاء نقاطهم.",
+        "sources": {
+          "title": "من أين تأتي النقاط",
+          "subtitle": "النقاط المكتسبة في هذه الفترة حسب السبب.",
+          "total": "نقطة مكتسبة",
+          "invites": "الدعوات",
+          "invitesHint": "أصدقاء طلبوا بكود العميل",
+          "purchases": "مشتريات العميل",
+          "purchasesHint": "طلبات تم توصيلها",
+          "signup": "مكافأة التسجيل",
+          "signupHint": "حسابات جديدة",
+          "manual": "تعديلات يدوية",
+          "manualHint": "أضافها فريق العمل",
+          "times_zero": "{{count}} مرة",
+          "times_one": "مرة واحدة",
+          "times_two": "مرتان",
+          "times_few": "{{count}} مرات",
+          "times_many": "{{count}} مرة",
+          "times_other": "{{count}} مرة"
+        },
+        "outflow": {
+          "title": "أين تذهب النقاط",
+          "subtitle": "مستبدلة أو مسترجعة أو في الانتظار.",
+          "redeemed": "استُبدلت بمكافآت",
+          "redeemedHint": "تحولت إلى كوبونات مكافأة",
+          "reversed": "مسترجعة",
+          "reversedHint": "طلبات أُلغيت أو أُرجعت",
+          "pending": "في انتظار التوصيل",
+          "pendingHint": "تُستخدم بعد توصيل الطلب"
+        }
       }
     },
     "audit": {
@@ -1569,7 +1778,9 @@
         "faqs": "الأسئلة الشائعة",
         "settings": "الإعدادات",
         "roles": "أدوار المسؤولين",
-        "websiteContent": "محتوى الموقع"
+        "websiteContent": "محتوى الموقع",
+        "promotions": "العروض",
+        "loyalty": "النقاط والمكافآت"
       },
       "actions": {
         "create": "إنشاء",
@@ -1660,11 +1871,17 @@
         "totalRevenue": "إجمالي الإيرادات",
         "orders": "الطلبات",
         "conversionRate": "معدل التحويل",
-        "abandonedCart": "السلات المتروكة"
+        "abandonedCart": "السلات المتروكة",
+        "activeCarts_zero": "لا توجد سلات نشطة",
+        "activeCarts_one": "سلة نشطة واحدة",
+        "activeCarts_two": "سلتان نشطتان",
+        "activeCarts_few": "{{formatted}} سلات نشطة",
+        "activeCarts_many": "{{formatted}} سلة نشطة",
+        "activeCarts_other": "{{formatted}} سلة نشطة"
       },
       "revenue": {
         "title": "تحليلات الإيرادات",
-        "subtitle": "الأداء المالي خلال آخر {{days}} يوم عمل",
+        "subtitle": "الأداء خلال آخر {{days}} يوم",
         "intervalGroup": "فترة الإيرادات",
         "intervals": {
           "daily": "يومي",
@@ -1674,7 +1891,20 @@
         "emptyDescription": "ستظهر الطلبات المدفوعة في هذه الفترة هنا.",
         "errorTitle": "تعذر تحميل مخطط الإيرادات",
         "chartAria": "مخطط أعمدة الإيرادات",
-        "chartEmptyAria": "مخطط إيرادات فارغ"
+        "chartEmptyAria": "مخطط إيرادات فارغ",
+        "metricGroup": "مقياس الرسم البياني",
+        "ordersChartAria": "رسم بياني للطلبات عبر الوقت",
+        "metrics": {
+          "revenue": "الإيرادات",
+          "orders": "الطلبات"
+        },
+        "summary": {
+          "total": "إجمالي الإيرادات",
+          "dailyAverage": "المتوسط اليومي",
+          "weeklyAverage": "المتوسط الأسبوعي",
+          "best": "أفضل فترة",
+          "orders": "الطلبات"
+        }
       },
       "segments": {
         "title": "شرائح العملاء",
@@ -1720,7 +1950,17 @@
       "recentOrders": {
         "title": "أحدث الطلبات",
         "emptyTitle": "لا توجد طلبات حديثة",
-        "emptyDescription": "ستظهر الطلبات الجديدة هنا فور ورودها."
+        "emptyDescription": "ستظهر الطلبات الجديدة هنا فور ورودها.",
+        "status": {
+          "PAID": "مدفوع",
+          "REFUNDED": "مسترد",
+          "PROCESSING": "قيد المعالجة",
+          "CONFIRMED": "مؤكد",
+          "SHIPPED": "تم الشحن",
+          "DELIVERED": "تم التسليم",
+          "CANCELLED": "ملغى",
+          "PENDING": "قيد الانتظار"
+        }
       },
       "paymentSummary": {
         "title": "ملخص المدفوعات",
@@ -1745,6 +1985,95 @@
           "conflict": "تعذر تحميل ملخص المدفوعات في الحالة الحالية.",
           "server": "حدث خطأ في الخادم أثناء تحميل ملخص المدفوعات.",
           "unknown": "تعذر تحميل ملخص المدفوعات. يرجى المحاولة مرة أخرى."
+        },
+        "ordersCount_zero": "· بدون طلبات",
+        "ordersCount_one": "· طلب واحد",
+        "ordersCount_two": "· طلبان",
+        "ordersCount_few": "· {{formatted}} طلبات",
+        "ordersCount_many": "· {{formatted}} طلبًا",
+        "ordersCount_other": "· {{formatted}} طلب",
+        "refundsCount_zero": "· بدون استردادات",
+        "refundsCount_one": "· استرداد واحد",
+        "refundsCount_two": "· استردادان",
+        "refundsCount_few": "· {{formatted}} استردادات",
+        "refundsCount_many": "· {{formatted}} استردادًا",
+        "refundsCount_other": "· {{formatted}} استرداد"
+      },
+      "pendingReturns": {
+        "title": "مرتجعات قيد المراجعة",
+        "count_zero": "لا توجد طلبات بانتظار المراجعة",
+        "count_one": "طلب واحد بانتظار المراجعة",
+        "count_two": "طلبان بانتظار المراجعة",
+        "count_few": "{{count}} طلبات بانتظار المراجعة",
+        "count_many": "{{count}} طلبًا بانتظار المراجعة",
+        "count_other": "{{count}} طلب بانتظار المراجعة",
+        "emptyTitle": "لا يوجد شيء معلّق",
+        "emptyDescription": "لا توجد طلبات إرجاع بانتظار المراجعة."
+      },
+      "period": {
+        "label": "فترة التقرير",
+        "days_zero": "{{formatted}} يوم",
+        "days_one": "يوم",
+        "days_two": "يومان",
+        "days_few": "{{formatted}} أيام",
+        "days_many": "{{formatted}} يومًا",
+        "days_other": "{{formatted}} يوم"
+      },
+      "attention": {
+        "title": "يحتاج انتباهك",
+        "allClear": "لا شيء معلّق",
+        "returns": {
+          "label": "مرتجعات قيد المراجعة",
+          "detail_zero": "طلبات للمراجعة",
+          "detail_one": "طلب للمراجعة",
+          "detail_two": "طلبان للمراجعة",
+          "detail_few": "طلبات للمراجعة",
+          "detail_many": "طلبًا للمراجعة",
+          "detail_other": "طلب للمراجعة"
+        },
+        "lowStock": {
+          "label": "تنبيهات المخزون",
+          "detail_zero": "منتجات قاربت على النفاد",
+          "detail_one": "منتج قارب على النفاد",
+          "detail_two": "منتجان قاربا على النفاد",
+          "detail_few": "منتجات قاربت على النفاد",
+          "detail_many": "منتجًا قارب على النفاد",
+          "detail_other": "منتج قارب على النفاد"
+        },
+        "carts": {
+          "label": "السلات النشطة",
+          "detail_zero": "سلات لم تكتمل",
+          "detail_one": "سلة لم تكتمل",
+          "detail_two": "سلتان لم تكتملا",
+          "detail_few": "سلات لم تكتمل",
+          "detail_many": "سلة لم تكتمل",
+          "detail_other": "سلة لم تكتمل"
+        }
+      },
+      "marketing": {
+        "report": "التقرير",
+        "errorTitle": "تعذّر تحميل هذا التقرير",
+        "coupons": {
+          "title": "الكوبونات",
+          "subtitle": "الطلبات التي استخدمت كوبون",
+          "orders": "الطلبات",
+          "discount": "الخصم الممنوح",
+          "share": "من المبيعات",
+          "empty": "لا توجد طلبات بكوبونات في هذه الفترة"
+        },
+        "points": {
+          "title": "نقاط الولاء",
+          "subtitle_zero": "لا يوجد أعضاء لديهم نقاط",
+          "subtitle_one": "عضو واحد لديه نقاط",
+          "subtitle_two": "عضوان لديهما نقاط",
+          "subtitle_few": "{{formatted}} أعضاء لديهم نقاط",
+          "subtitle_many": "{{formatted}} عضوًا لديهم نقاط",
+          "subtitle_other": "{{formatted}} عضو لديهم نقاط",
+          "issued": "الممنوحة",
+          "redeemed": "المستبدلة",
+          "outstanding": "الرصيد القائم",
+          "redemptionRate": "تم استبدال {{rate}} من النقاط الممنوحة",
+          "empty": "لا يوجد نشاط نقاط في هذه الفترة"
         }
       }
     },
@@ -2327,7 +2656,7 @@
       "dateFrom": "من",
       "dateTo": "إلى",
       "statusFilterAria": "تصفية الطلبات حسب الحالة",
-      "addOrder": "+ إضافة طلب جديد (B2B)",
+      "addOrder": "إضافة طلب جديد (B2B)",
       "tabs": {
         "all": "كل الطلبات",
         "pending": "قيد الانتظار",
@@ -2588,7 +2917,18 @@
         "ordersCount_zero": "لا توجد طلبات",
         "ordersCount_two": "طلبان",
         "ordersCount_few": "{{count}} طلبات",
-        "ordersCount_many": "{{count}} طلبًا"
+        "ordersCount_many": "{{count}} طلبًا",
+        "returns": {
+          "title_zero": "طلبات الإرجاع",
+          "title_one": "طلب إرجاع",
+          "title_two": "طلبا إرجاع",
+          "title_few": "{{count}} طلبات إرجاع",
+          "title_many": "{{count}} طلب إرجاع",
+          "title_other": "{{count}} طلب إرجاع",
+          "reason": "السبب",
+          "open": "فتح في المرتجعات"
+        },
+        "coupon": "الكوبون"
       },
       "b2b": {
         "title": "إضافة طلب جديد (B2B)",
@@ -2628,7 +2968,8 @@
           "productRequired": "اختر منتجًا",
           "addressRequired": "أدخل عنوانًا محفوظًا أو محافظة وعنوانًا تفصيليًا"
         }
-      }
+      },
+      "returnRequested": "طلب إرجاع"
     },
     "returns": {
       "title": "طلبات الإرجاع",
@@ -2784,7 +3125,13 @@
             "card": "تم دفع هذا الطلب بالبطاقة. سيؤدي التأكيد إلى تنفيذ استرداد عبر بوابة الدفع بقيمة {{amount}} وإعادة المنتجات إلى المخزون."
           }
         }
-      }
+      },
+      "pendingBadgeAria_zero": "لا توجد مرتجعات بانتظار المراجعة",
+      "pendingBadgeAria_one": "مرتجع واحد بانتظار المراجعة",
+      "pendingBadgeAria_two": "مرتجعان بانتظار المراجعة",
+      "pendingBadgeAria_few": "{{count}} مرتجعات بانتظار المراجعة",
+      "pendingBadgeAria_many": "{{count}} مرتجعًا بانتظار المراجعة",
+      "pendingBadgeAria_other": "{{count}} مرتجع بانتظار المراجعة"
     },
     "customers": {
       "title": "العملاء",
@@ -3252,7 +3599,7 @@
         "utilityBar": "شريط العروض",
         "howItWorks": "كيف يعمل",
         "instagram": "إنستجرام الفوتر",
-        "docs": "الصفحات والسياسات"
+        "certificate": "شهادة وزارة الصحة"
       },
       "utilityBar": {
         "title": "شريط العروض العلوي",
@@ -3274,7 +3621,19 @@
         "save": "حفظ شريط العروض",
         "saving": "جارٍ الحفظ…",
         "saveSuccess": "تم تحديث شريط العروض بنجاح",
-        "saveError": "تعذّر حفظ إعدادات شريط العروض"
+        "saveError": "تعذّر حفظ إعدادات شريط العروض",
+        "cardTitle": "شريط العروض",
+        "description": "رسائل قصيرة بتتبدّل في أعلى المتجر فوق القائمة.",
+        "where": "كل الصفحات · الشريط العلوي",
+        "slidesTitle": "الرسائل",
+        "slidesHint": "تتبدل بهذا الترتيب. حتى {{max}} رسائل، كل رسالة بالإنجليزية والعربية.",
+        "untitled": "رسالة بدون عنوان",
+        "secondsLabel": "مدة ظهور كل رسالة",
+        "secondsRange": "اختار من 3 لـ 60 ثانية",
+        "hiddenLabel": "العروض مخفية — البحث والأزرار فاضلين",
+        "previewEmpty": "أضف عنوانًا بهذه اللغة لتظهر الرسالة هنا",
+        "previewNote": "الرسائل بتتبدّل تلقائيًا، ووقوف الماوس عليها في المتجر بيوقفها.",
+        "messageLabel": "رسالة {{number}}"
       },
       "howItWorks": {
         "title": "كيف يعمل",
@@ -3298,7 +3657,19 @@
         "save": "حفظ كيف يعمل",
         "saving": "جارٍ الحفظ…",
         "saveSuccess": "تم تحديث إعدادات كيف يعمل بنجاح",
-        "saveError": "تعذّر حفظ إعدادات كيف يعمل"
+        "saveError": "تعذّر حفظ إعدادات كيف يعمل",
+        "description": "فيديو وخطوات قصيرة توضح طريقة الطلب.",
+        "where": "الصفحة الرئيسية · قسم «إزاي بيشتغل»",
+        "headingLabel": "العنوان",
+        "headingHint": "يظهر فوق الفيديو، بكل لغة.",
+        "videoHint": "الصورة بتظهر بزرار تشغيل، والفيديو بيفتح لما العميل يضغط.",
+        "videoUrlHint": "رابط يوتيوب أو فيميو.",
+        "videoOk": "تم التعرّف على رابط الفيديو.",
+        "videoUnknown": "استخدم رابط يوتيوب أو فيميو",
+        "stepsHint": "العميل يفتح خطوة واحدة في كل مرة. حتى {{max}} خطوات، كل خطوة بالإنجليزية والعربية.",
+        "previewNote": "يعرض بالضبط ما يراه العميل بهذه اللغة.",
+        "addStep": "إضافة خطوة",
+        "removeStep": "حذف الخطوة"
       },
       "contentPages": {
         "title": "صفحات المحتوى",
@@ -3347,6 +3718,99 @@
           "refund-policy": "سياسة الاسترداد",
           "shipping-policy": "سياسة الشحن"
         }
+      },
+      "fields": {
+        "english": "إنجليزي",
+        "arabic": "عربي",
+        "required": "مطلوب",
+        "missing": "ناقص"
+      },
+      "imageFormats": "JPG أو PNG أو WebP · اسحب الصورة أو اضغط",
+      "replace": "استبدال",
+      "moveUp": "تحريك لأعلى",
+      "moveDown": "تحريك لأسفل",
+      "visibility": {
+        "visible": "ظاهر في المتجر",
+        "hidden": "مخفي",
+        "switch": "إظهار في المتجر",
+        "onHint": "العملاء يشوفوا الجزء ده.",
+        "offHint": "متوقف — العملاء مش هيشوفوا الجزء ده، والمحتوى محفوظ."
+      },
+      "preview": {
+        "title": "معاينة في المتجر",
+        "subtitle": "بتتحدث وانت بتكتب — قبل الحفظ.",
+        "language": "لغة المعاينة",
+        "open": "فتح المتجر",
+        "hiddenOnStore": "مخفي في المتجر",
+        "note": "المعاينة بتستخدم تصميم المتجر الحقيقي بالوضع الفاتح، والأزرار مش بتشتغل هنا."
+      },
+      "save": {
+        "save": "حفظ التغييرات",
+        "saving": "جارٍ الحفظ…",
+        "unsaved": "فيه تغييرات لسه ما اتحفظتش",
+        "allSaved": "كل التغييرات محفوظة",
+        "discard": "تجاهل",
+        "success": "تم حفظ التغييرات",
+        "error": "تعذّر حفظ التغييرات"
+      },
+      "contact": {
+        "title": "قسم التواصل",
+        "description": "التليفون والإيميل والعنوان وواتساب اللي بيظهروا تحت فورم «تواصل معنا».",
+        "where": "الصفحة الرئيسية · قسم «تواصل معنا» في الآخر",
+        "detailsTitle": "بيانات التواصل",
+        "detailsHint": "بتظهر ككروت بأيقونات تحت فورم التواصل.",
+        "emailInvalid": "اكتب إيميل صحيح",
+        "whatsappHint": "اختار كود الدولة واكتب الرقم المحلي. سيبه فاضي لإخفاء واتساب.",
+        "whatsappNumber": "الرقم المحلي",
+        "whatsappEmpty": "مفيش رقم واتساب — كارت واتساب مخفي.",
+        "previewLabel": "الصفحة الرئيسية · تواصل معنا"
+      },
+      "social": {
+        "title": "أيقونات السوشيال",
+        "description": "أزرار بأيقونات بتفتح صفحاتك على السوشيال ميديا.",
+        "where": "كل الصفحات · الفوتر في الركن السفلي",
+        "linksTitle": "روابط السوشيال",
+        "linksHint": "الصق رابط الصفحة كامل. سيب الخانة فاضية لإخفاء الأيقونة.",
+        "urlInvalid": "ده مش شكل رابط صحيح",
+        "previewLabel": "الفوتر"
+      },
+      "instagram": {
+        "title": "إنستجرام في الفوتر",
+        "description": "صور أسفل «تابعنا على إنستجرام»؛ كل صورة تفتح منشورها.",
+        "where": "كل الصفحات · الفوتر",
+        "tilesTitle": "الصور",
+        "tilesHint": "الصور المربعة تظهر أفضل. حتى {{max}} صورة.",
+        "upload": "رفع صورة",
+        "altHint": "وصف قصير لقارئات الشاشة.",
+        "previewNote": "الصور اللي من غير رابط بتفتح حساب إنستجرام (من روابط السوشيال).",
+        "addPhoto": "إضافة صورة",
+        "removePhoto": "حذف الصورة",
+        "photoLabel": "صورة {{number}}",
+        "needImage": "{{item}}: ارفع صورة أو احذفها"
+      },
+      "certificate": {
+        "description": "شهادة وزارة الصحة اللي العملاء يقدروا يفتحوها من صفحة «من نحن».",
+        "where": "صفحة من نحن · قسم «الأصالة»",
+        "dropHint": "صورة أو PDF، لحد 15 ميجا",
+        "newFile": "ملف جديد — احفظ علشان يترفع",
+        "undoPick": "تراجع",
+        "willRemove": "الشهادة هتتشال لما تحفظ.",
+        "captionTitle": "العنوان",
+        "caption": "العنوان",
+        "hiddenLabel": "الزرار مخفي في المتجر",
+        "previewNote": "العميل بيضغط الزرار علشان يفتح الشهادة.",
+        "previewNoFile": "ارفع الشهادة — الزرار مش بيظهر غير بعد رفع ملف."
+      },
+      "item": {
+        "shown": "ظاهر",
+        "hidden": "مخفي",
+        "showAria": "إظهار {{item}} في المتجر"
+      },
+      "missing": {
+        "titleEn": "{{item}}: أضف العنوان بالإنجليزية",
+        "titleAr": "{{item}}: أضف العنوان بالعربية",
+        "descriptionEn": "{{item}}: أضف الوصف بالإنجليزية",
+        "descriptionAr": "{{item}}: أضف الوصف بالعربية"
       }
     },
     "settings": {
@@ -3479,7 +3943,7 @@
         "next": "التالي",
         "columns": {
           "code": "الرمز",
-          "discount": "النوع",
+          "discount": "الخصم",
           "usage": "الاستخدام",
           "status": "الحالة",
           "action": "إجراء"
@@ -3732,6 +4196,384 @@
         "saveSuccess": "تم حفظ ملاحظة التوصيل",
         "saveError": "تعذر حفظ ملاحظة التوصيل",
         "daysOrder": "يجب أن يكون «إلى» أكبر من أو يساوي «من»."
+      },
+      "certificate": {
+        "title": "شهادة وزارة الصحة",
+        "subtitle": "ارفع الشهادة (صورة أو PDF). تُفتح من زر «عرض الشهادة» في قسم ختم الأصالة في صفحة الـdocs. يبقى الزر مخفيًا حتى ترفع ملفًا.",
+        "file": "ملف الشهادة",
+        "chooseFile": "اختر ملفًا",
+        "replaceFile": "استبدال الملف",
+        "noFile": "لم يتم رفع شهادة بعد",
+        "currentFile": "الملف الحالي",
+        "openFile": "فتح",
+        "remove": "حذف الشهادة",
+        "titleEn": "العنوان (إنجليزي)",
+        "titleAr": "العنوان (عربي)",
+        "titleHint": "اختياري — يظهر كعنوان عند فتح الشهادة.",
+        "formats": "JPG أو PNG أو WebP أو PDF · حتى 15 ميجابايت",
+        "save": "حفظ",
+        "saving": "جارٍ الحفظ…",
+        "saveSuccess": "تم حفظ الشهادة",
+        "saveError": "تعذر حفظ الشهادة",
+        "removeSuccess": "تم حذف الشهادة",
+        "loadError": "تعذر تحميل إعدادات الشهادة."
+      },
+      "rolesSubtitle": "تحكم في صلاحيات الوصول لكل جزء من لوحة التحكم."
+    },
+    "promotions": {
+      "title": "العروض",
+      "subtitle": "عروض على المتجر كله تُطبَّق تلقائيًا عند الدفع مع عدّاد تنازلي في المتجر.",
+      "create": "عرض جديد",
+      "edit": "تعديل العرض",
+      "delete": "حذف",
+      "save": "حفظ العرض",
+      "cancel": "إلغاء",
+      "retry": "إعادة المحاولة",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "saved": "تم حفظ العرض",
+      "saveFailed": "تعذّر حفظ العرض",
+      "deleted": "تم حذف العرض",
+      "deleteFailed": "تعذّر حذف العرض",
+      "loadFailed": "تعذّر تحميل العروض",
+      "emptyTitle": "لا توجد عروض بعد",
+      "emptyDescription": "أنشئ عرض «اشترِ X واحصل على Y» أو حدًّا للشحن المجاني لبدء عرض سريع.",
+      "deleteTitle": "حذف هذا العرض؟",
+      "deleteWarning": "سيتوقف العملاء عن الحصول عليه فورًا. الطلبات السابقة تحتفظ بخصمها.",
+      "columns": {
+        "name": "العرض",
+        "dates": "المدة",
+        "status": "الحالة",
+        "actions": "الإجراءات"
+      },
+      "phase": {
+        "live": "شغّال",
+        "scheduled": "مجدول",
+        "ended": "منتهٍ",
+        "paused": "متوقف"
+      },
+      "rule": {
+        "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
+        "freeShipping": "شحن مجاني فوق {{amount}}"
+      },
+      "types": {
+        "buyXGetY": "اشترِ X واحصل على Y",
+        "buyXGetYHint": "الأرخص يصبح مجانيًا",
+        "freeShipping": "شحن مجاني",
+        "freeShippingHint": "فوق مبلغ معيّن"
+      },
+      "form": {
+        "type": "نوع العرض",
+        "nameEn": "الاسم (إنجليزي)",
+        "nameAr": "الاسم (عربي)",
+        "buyQuantity": "كمية الشراء",
+        "freeQuantity": "الكمية المجانية",
+        "buyXGetYHelp": "ينطبق على أي منتجات في المتجر. في كل مجموعة من (الشراء + المجاني) تكون المنتجات الأرخص مجانية.",
+        "minSubtotal": "الحد الأدنى للطلب (ج.م)",
+        "startDate": "يبدأ",
+        "endDate": "ينتهي",
+        "isActive": "مفعّل",
+        "namesRequired": "أدخل الاسم بالعربي والإنجليزي.",
+        "endAfterStart": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء."
+      }
+    },
+    "loyalty": {
+      "title": "النقاط والمكافآت",
+      "subtitle": "أكواد الدعوة، وعدد النقاط لكل حدث، والمكافآت اللي العملاء يقدروا يستبدلوها.",
+      "badge": "كل عميل عنده كود دعوة",
+      "loadFailed": "تعذّر تحميل إعدادات النقاط",
+      "cancel": "إلغاء",
+      "pointsValue_zero": "٠ نقطة",
+      "pointsValue_one": "نقطة واحدة",
+      "pointsValue_two": "نقطتان",
+      "pointsValue_few": "{{count}} نقاط",
+      "pointsValue_many": "{{count}} نقطة",
+      "pointsValue_other": "{{count}} نقطة",
+      "settings": {
+        "title": "إعدادات البرنامج",
+        "subtitle": "التغييرات تتطبق على أكواد كل العملاء فورًا.",
+        "enabled": "البرنامج مفعّل",
+        "inviteCoupon": "كوبون الدعوة (اللي بياخده الصديق)",
+        "discountType": "نوع الخصم",
+        "percentage": "نسبة مئوية",
+        "fixed": "مبلغ ثابت (ج.م)",
+        "discountValue": "قيمة الخصم",
+        "minOrder": "الحد الأدنى للطلب (ج.م)",
+        "points": "النقاط لكل حدث",
+        "fields": {
+          "firstOrderPoints": "أول طلب لعميل جديد",
+          "repeatCustomerPoints": "عميل حالي",
+          "selfUsePoints": "صاحب الكود استخدمه",
+          "ownPurchasePoints": "مشترياته هو",
+          "signupBonusPoints": "مكافأة التسجيل"
+        },
+        "hints": {
+          "firstOrderPoints": "لصاحب الكود — أعلى مكافأة",
+          "repeatCustomerPoints": "لصاحب الكود لما عميل حالي يستخدمه",
+          "selfUsePoints": "بدل نقاط المشتريات في الطلب ده",
+          "ownPurchasePoints": "لأي مشتري بعد توصيل طلبه",
+          "signupBonusPoints": "مرة واحدة عند إنشاء الحساب"
+        },
+        "preview": "اللي العملاء هيشوفوه",
+        "previewText": "الأصدقاء ياخدوا خصم {{discount}} بكود الدعوة. صاحب الكود يكسب {{first}} نقطة لأول طلب عميل جديد، و{{repeat}} نقطة لعميل حالي، و{{self}} نقطة لما يستخدم كوده بنفسه. كل طلب يتوصل يدي المشتري {{own}} نقطة، والحسابات الجديدة تبدأ بـ {{bonus}} نقطة.",
+        "save": "حفظ الإعدادات",
+        "saved": "تم حفظ الإعدادات",
+        "saveFailed": "تعذّر حفظ الإعدادات"
+      },
+      "rewards": {
+        "title": "كتالوج المكافآت",
+        "subtitle": "اللي العملاء يقدروا يستبدلوه بالنقاط. الاستبدال بيعمل كوبون شخصي لمرة واحدة.",
+        "create": "مكافأة جديدة",
+        "edit": "تعديل المكافأة",
+        "delete": "حذف",
+        "save": "حفظ المكافأة",
+        "saved": "تم حفظ المكافأة",
+        "saveFailed": "تعذّر حفظ المكافأة",
+        "deleted": "تم حذف المكافأة",
+        "deleteFailed": "تعذّر حذف المكافأة",
+        "deleteTitle": "حذف المكافأة؟",
+        "deleteWarning": "العملاء مش هيقدروا يستبدلوها. الكوبونات اللي اتاخدت قبل كده تفضل صالحة لحد ما تنتهي.",
+        "emptyTitle": "لا توجد مكافآت بعد",
+        "emptyDescription": "ضيف خصومات أو شحن مجاني أو منتج مجاني يستبدله العملاء بالنقاط.",
+        "active": "مفعّلة",
+        "inactive": "مخفية",
+        "columns": {
+          "reward": "المكافأة",
+          "cost": "التكلفة",
+          "redeemed": "مرات الاستبدال",
+          "status": "الحالة"
+        },
+        "rule": {
+          "fixed": "خصم {{amount}} على الطلب الجاي",
+          "percentage": "خصم {{value}}% على الطلب الجاي",
+          "freeShipping": "شحن مجاني على الطلب الجاي",
+          "freeProduct": "{{product}} مجانًا"
+        },
+        "types": {
+          "fixed": "خصم مبلغ",
+          "percentage": "خصم نسبة",
+          "freeShipping": "شحن مجاني",
+          "freeProduct": "منتج مجاني"
+        },
+        "form": {
+          "type": "نوع المكافأة",
+          "nameAr": "الاسم (عربي)",
+          "nameEn": "الاسم (إنجليزي)",
+          "amount": "قيمة الخصم (ج.م)",
+          "percent": "نسبة الخصم",
+          "product": "المنتج المجاني",
+          "productPlaceholder": "اختر منتج",
+          "pointsCost": "عدد النقاط",
+          "minOrder": "أقل طلب (ج.م)",
+          "validity": "صالحة لمدة (يوم)",
+          "descriptionAr": "وصف قصير (عربي)",
+          "descriptionEn": "وصف قصير (إنجليزي)",
+          "isActive": "متاحة للعملاء",
+          "namesRequired": "أدخل الاسم بالعربي والإنجليزي.",
+          "productRequired": "اختر المنتج المجاني."
+        }
+      },
+      "customer": {
+        "loadFailed": "تعذّر تحميل النقاط",
+        "points": "النقاط",
+        "adjust": "تعديل النقاط",
+        "available": "متاحة",
+        "pending": "معلّقة",
+        "lifetime": "إجمالي المكتسب",
+        "referredBy": "انضم عن طريق دعوة {{name}}",
+        "inviteCoupon": "كوبون الدعوة",
+        "inviteTerms": "الأصدقاء ياخدوا خصم {{discount}}",
+        "copied": "تم النسخ",
+        "copyLink": "نسخ الرابط",
+        "uses": "مرات الاستخدام",
+        "buyers": "مشترين مختلفين",
+        "salesGenerated": "مبيعات جابها",
+        "grossSales": "المبيعات قبل الخصم",
+        "discountGiven": "الخصم الممنوح",
+        "pointsEarned": "النقاط المكتسبة",
+        "couponsUsed": "الكوبونات اللي استخدمها",
+        "noCoupons": "لم يستخدم أي كوبون بعد.",
+        "adjusted": "تم تحديث النقاط",
+        "adjustFailed": "تعذّر تحديث النقاط",
+        "adjustTitle": "تعديل النقاط",
+        "adjustDescription": "الرصيد الحالي: {{balance}} نقطة. استخدم رقم سالب لخصم نقاط.",
+        "applyAdjust": "تطبيق",
+        "adjustPoints": "النقاط (+ / −)",
+        "adjustReason": "السبب (يظهر في السجل)"
+      },
+      "kinds": {
+        "referral_first": "عميل جديد استخدم كوده",
+        "referral_repeat": "عميل استخدم كوده",
+        "referral_self": "استخدم كوده بنفسه",
+        "purchase": "مشترياته",
+        "signup_bonus": "مكافأة التسجيل",
+        "redeem": "استبدال مكافأة",
+        "admin_adjust": "تعديل يدوي",
+        "reversal": "طلب اتلغى / اترجع"
+      },
+      "status": {
+        "pending": "في انتظار التوصيل",
+        "confirmed": "مؤكدة",
+        "reversed": "ملغاة"
+      },
+      "sources": {
+        "admin": "كوبون المتجر",
+        "referral": "كود دعوة",
+        "reward": "مكافأة نقاط"
+      },
+      "units": {
+        "points": "نقطة",
+        "egp": "ج.م",
+        "days": "يوم"
+      },
+      "preview": {
+        "title": "معاينة في المتجر",
+        "subtitle": "ما يراه العملاء باستخدام القيم الموجودة في هذه الصفحة (محفوظة أو لا).",
+        "open": "معاينة في المتجر",
+        "whereLabel": "يظهر في:",
+        "openOnStore": "فتح في المتجر",
+        "programOff": "برنامج النقاط متوقف، لذلك لا يمكن للعملاء كسب نقاط الآن.",
+        "sampleBalance": "رصيد عميل تجريبي",
+        "inviteNote": "لكل عميل كود خاص به. هذه المعاينة تستخدم SARA25.",
+        "bannerNote": "يظهر أسفل الصفحة عندما يفتح شخص رابط دعوة من صديق.",
+        "where": {
+          "rewards": "الحساب ← صفحة المكافآت",
+          "invite": "الحساب ← دعوة الأصدقاء",
+          "banner": "أي صفحة تُفتح من رابط دعوة"
+        },
+        "tabs": {
+          "rewards": "صفحة المكافآت",
+          "invite": "بطاقة الدعوة",
+          "banner": "شريط رابط الدعوة"
+        }
+      },
+      "rules": {
+        "pageSubtitle": "حدد كيف يكسب العملاء النقاط وماذا يحصل الأصدقاء المدعوون.",
+        "unsaved": "لديك تغييرات غير محفوظة.",
+        "allSaved": "كل التغييرات محفوظة.",
+        "discard": "تجاهل التغييرات",
+        "help": {
+          "firstOrderPoints": "تُمنح لصاحب الكود عندما يطلب شخص أول طلب له بكوده. عادة أكبر مكافأة.",
+          "repeatCustomerPoints": "تُمنح لصاحب الكود عندما يستخدم كوده عميل سبق له الطلب.",
+          "selfUsePoints": "تُمنح عندما يستخدم صاحب الكود كوده بنفسه، وتحل محل نقاط الشراء في هذا الطلب.",
+          "ownPurchasePoints": "تُمنح للمشتري عن كل طلب يتم توصيله، بكود أو بدون.",
+          "signupBonusPoints": "تُمنح مرة واحدة عند إنشاء الحساب وتُستخدم فورًا. اجعلها 0 لإيقافها."
+        },
+        "program": {
+          "title": "برنامج النقاط",
+          "description": "تشغيل البرنامج بالكامل أو إيقافه.",
+          "on": "البرنامج يعمل",
+          "off": "البرنامج متوقف",
+          "onHint": "يكسب العملاء النقاط ويمكنهم استبدال المكافآت.",
+          "offHint": "لا تُكتسب نقاط جديدة. الأرصدة الحالية تبقى ويمكن استخدامها.",
+          "onShort": "يعمل",
+          "offShort": "متوقف"
+        },
+        "earn": {
+          "title": "كيف يكسب العملاء النقاط",
+          "description": "عدد ثابت من النقاط لكل حدث. اجعله 0 لتخطيه.",
+          "fromInvites": "عندما يستخدم شخص كود الدعوة الخاص بهم",
+          "fromOwn": "من نشاطهم الشخصي",
+          "pendingNote": "نقاط الطلبات تبقى معلّقة حتى توصيل الطلب. إذا أُلغي الطلب أو أُرجع تُسترجع نقاطه."
+        },
+        "invite": {
+          "title": "ماذا يحصل الأصدقاء المدعوون",
+          "description": "لكل عميل كود دعوة خاص. هذا هو الخصم الذي يحصل عليه الصديق عند استخدامه.",
+          "percentageHint": "نسبة من الطلب، مثل خصم 10%.",
+          "fixedHint": "مبلغ ثابت، مثل خصم 50 ج.م.",
+          "valueHelp": "قيمة ما يوفره الصديق في طلبه.",
+          "minOrderHelp": "يجب أن يصل الطلب لهذا المبلغ ليعمل الكود. 0 يعني بدون حد أدنى.",
+          "percentMax": "لا يمكن أن تزيد النسبة عن 100.",
+          "appliesToAll": "الحفظ يحدّث أكواد الدعوة لكل العملاء مرة واحدة."
+        },
+        "summary": {
+          "title": "كيف يعمل",
+          "friend": "يحصل الصديق على خصم {{discount}} بكود الدعوة{{min}}.",
+          "minOrder": " على الطلبات فوق {{amount}}",
+          "owner": "يكسب صاحب الكود {{first}} نقطة عن العميل الجديد و{{repeat}} عن العميل العائد.",
+          "buyer": "كل طلب يتم توصيله يمنح المشتري {{own}} نقطة.",
+          "signup": "الحسابات الجديدة تبدأ بـ {{bonus}} نقطة."
+        }
+      },
+      "form": {
+        "pageSubtitle": "المكافآت التي يمكن للعملاء استبدالها بنقاطهم.",
+        "untitledEn": "Reward name",
+        "untitledAr": "اسم المكافأة",
+        "drawerHint": "تظهر التغييرات في البطاقة بالأسفل أثناء الكتابة.",
+        "livePreview": "كيف سيراها العملاء",
+        "livePreviewHint": "معروضة لعميل تجريبي لديه 60% من النقاط المطلوبة.",
+        "typeHints": {
+          "fixed": "يخصم مبلغًا ثابتًا من الطلب.",
+          "percentage": "يخصم نسبة من الطلب.",
+          "freeShipping": "الشحن مجاني لهذا الطلب.",
+          "freeProduct": "تُضاف قطعة من منتج مجانًا."
+        },
+        "sections": {
+          "what": "ماذا يحصل العميل",
+          "whatHint": "اختر نوع المكافأة.",
+          "cost": "التكلفة والشروط",
+          "costHint": "الاستبدال يحوّل المكافأة إلى كوبون شخصي.",
+          "names": "الأسماء والأوصاف",
+          "namesHint": "تظهر في المتجر بكل لغة. اترك الوصف فارغًا لاستخدام الوصف التلقائي.",
+          "visibility": "الظهور"
+        },
+        "help": {
+          "amount": "يُخصم من إجمالي الطلب.",
+          "percent": "نسبة من إجمالي الطلب، حتى 100%.",
+          "product": "يحصل العميل على قطعة من هذا المنتج. لا يمكن استبدال منتج غير متوفر.",
+          "pointsCost": "النقاط التي تُخصم من رصيد العميل عند الاستبدال.",
+          "minOrder": "يعمل الكوبون فقط على الطلبات فوق هذا المبلغ. 0 يعني بدون حد أدنى.",
+          "validity": "مدة صلاحية الكوبون بعد الاستبدال.",
+          "activeOn": "يمكن للعملاء رؤية هذه المكافأة واستبدالها.",
+          "activeOff": "مخفية عن العملاء. الكوبونات المستبدلة سابقًا تظل تعمل."
+        }
+      }
+    },
+    "marketing": {
+      "couponsSubtitle": "أنشئ أكواد الخصم وتحكم في حدودها ومدة صلاحيتها.",
+      "offersSubtitle": "إدارة العروض المؤقتة المعروضة في المتجر.",
+      "bannersSubtitle": "إدارة البانرات الترويجية في المتجر."
+    },
+    "table": {
+      "paginationAria": "التنقل بين الصفحات",
+      "prev": "الصفحة السابقة",
+      "next": "الصفحة التالية",
+      "pageOf": "صفحة {{page}} من {{total}}",
+      "goToPage": "اذهب إلى صفحة {{page}}"
+    },
+    "topbar": {
+      "notifications": "الإشعارات",
+      "notificationsAria_zero": "الإشعارات، لا يوجد جديد",
+      "notificationsAria_one": "الإشعارات، {{count}} في الانتظار",
+      "notificationsAria_two": "الإشعارات، {{count}} في الانتظار",
+      "notificationsAria_few": "الإشعارات، {{count}} في الانتظار",
+      "notificationsAria_many": "الإشعارات، {{count}} في الانتظار",
+      "notificationsAria_other": "الإشعارات، {{count}} في الانتظار",
+      "notificationsEmpty": "لا يوجد شيء جديد.",
+      "pendingCount_zero": "{{count}} في الانتظار",
+      "pendingCount_one": "{{count}} في الانتظار",
+      "pendingCount_two": "{{count}} في الانتظار",
+      "pendingCount_few": "{{count}} في الانتظار",
+      "pendingCount_many": "{{count}} في الانتظار",
+      "pendingCount_other": "{{count}} في الانتظار",
+      "returnRequest": "طلب إرجاع من {{name}}",
+      "viewAllReturns": "عرض كل طلبات الإرجاع",
+      "viewStore": "عرض المتجر",
+      "displayOptions": "اللغة والمظهر",
+      "accountMenu": "قائمة الحساب",
+      "roleAdmin": "مدير",
+      "logout": "تسجيل الخروج"
+    },
+    "coupons": {
+      "typeColumn": "نوع الكوبون",
+      "sourceFilter": "تصفية حسب نوع الكوبون",
+      "allTypes": "الكل",
+      "systemManaged": "تلقائي",
+      "systemManagedHint": "أنشأه برنامج النقاط. عدّله من صفحة النقاط والمكافآت.",
+      "sourceHints": {
+        "admin": "أنشأه فريق المتجر من لوحة التحكم.",
+        "referral": "كود دعوة خاص بعميل. يحصل أصدقاؤه على خصم ويكسب هو نقاطًا.",
+        "reward": "يصدر عندما يستبدل العميل نقاطه بمكافأة. يستخدمه هذا العميل فقط."
       }
     }
   },
@@ -3739,5 +4581,270 @@
     "previous": "السابق",
     "next": "التالي",
     "loading": "جارٍ التحميل…"
+  },
+  "accountNav": {
+    "sections": {
+      "shopping": "التسوق",
+      "account": "الحساب"
+    },
+    "orders": "طلباتي",
+    "ordersHint": "تتبع أو إلغاء أو إرجاع",
+    "returns": "المرتجعات",
+    "returnsHint": "الطلبات والاسترداد",
+    "wishlist": "المفضلة",
+    "wishlistHint": "المنتجات المحفوظة",
+    "settings": "الإعدادات",
+    "settingsHint": "الملف الشخصي والعناوين وكلمة المرور",
+    "rewards": "النقاط والمكافآت",
+    "rewardsHint": "كودك ونقاطك ومكافآتك"
+  },
+  "settings": {
+    "title": "الإعدادات",
+    "subtitle": "أدر ملفك الشخصي وعناوينك المحفوظة وأمان حسابك.",
+    "tabsAria": "أقسام الإعدادات",
+    "tabs": {
+      "profile": "الملف الشخصي",
+      "addresses": "العناوين",
+      "security": "الأمان",
+      "returns": "طلب إرجاع",
+      "invite": "الدعوة والنقاط"
+    },
+    "sections": {
+      "profile": {
+        "title": "البيانات الشخصية",
+        "description": "هذه البيانات نستخدمها للتواصل معك بخصوص طلباتك."
+      },
+      "addresses": {
+        "title": "العناوين المحفوظة",
+        "description": "عناوين يمكنك اختيارها عند الدفع ولاستلام المرتجعات."
+      },
+      "security": {
+        "title": "كلمة المرور",
+        "description": "اختر كلمة مرور قوية لم تستخدمها من قبل."
+      },
+      "returns": {
+        "title": "طلب إرجاع",
+        "description": "اختر طلبًا تم توصيله، وحدّد المنتجات وسبب الإرجاع — وسنرتّب الاستلام."
+      },
+      "invite": {
+        "title": "كود الدعوة بتاعك",
+        "description": "شاركه مع أصحابك — هم يوفّروا في كل طلب وانت تجمع نقاط."
+      }
+    },
+    "photo": {
+      "title": "صورة الملف الشخصي",
+      "hint": "JPEG أو PNG أو WebP بحد أقصى 2 ميجابايت.",
+      "change": "تغيير الصورة"
+    },
+    "unsaved": "لديك تغييرات غير محفوظة",
+    "upToDate": "تم حفظ كل التغييرات",
+    "discard": "تجاهل",
+    "returns": {
+      "backToOrders": "العودة للطلبات القابلة للإرجاع",
+      "windowNote": "يمكن إرجاع الطلبات خلال {{days}} يومًا من التوصيل.",
+      "history": "مرتجعاتي",
+      "ordersAria": "الطلبات القابلة للإرجاع",
+      "deliveredOn": "تم التوصيل {{date}}",
+      "daysLeft_zero": "آخر يوم",
+      "daysLeft_one": "متبقٍ يوم واحد",
+      "daysLeft_two": "متبقٍ يومان",
+      "daysLeft_few": "متبقٍ {{count}} أيام",
+      "daysLeft_many": "متبقٍ {{count}} يومًا",
+      "daysLeft_other": "متبقٍ {{count}} يوم",
+      "returnableUnits_zero": "لا منتجات",
+      "returnableUnits_one": "منتج واحد قابل للإرجاع",
+      "returnableUnits_two": "منتجان قابلان للإرجاع",
+      "returnableUnits_few": "{{count}} منتجات قابلة للإرجاع",
+      "returnableUnits_many": "{{count}} منتجًا قابلًا للإرجاع",
+      "returnableUnits_other": "{{count}} منتج قابل للإرجاع",
+      "nothingLeft": "تم إرجاعه بالفعل",
+      "start": "ابدأ الإرجاع"
+    }
+  },
+  "promotions": {
+    "barAria": "العروض الحالية",
+    "endsIn": "ينتهي خلال",
+    "dismiss": "إخفاء العرض",
+    "more_zero": "",
+    "more_one": "+عرض آخر",
+    "more_two": "+عرضان آخران",
+    "more_few": "+{{count}} عروض أخرى",
+    "more_many": "+{{count}} عرضًا آخر",
+    "more_other": "+{{count}} عرض آخر",
+    "unit": {
+      "d": "يوم",
+      "h": "س",
+      "m": "د",
+      "s": "ث"
+    },
+    "rule": {
+      "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
+      "freeShipping": "شحن مجاني للطلبات فوق {{amount}}"
+    }
+  },
+  "loyalty": {
+    "pointsCount_zero": "٠ نقطة",
+    "pointsCount_one": "نقطة واحدة",
+    "pointsCount_two": "نقطتان",
+    "pointsCount_few": "{{count}} نقاط",
+    "pointsCount_many": "{{count}} نقطة",
+    "pointsCount_other": "{{count}} نقطة",
+    "menu": {
+      "yourPoints": "نقاطك",
+      "pending_zero": "",
+      "pending_one": "+نقطة معلّقة",
+      "pending_two": "+نقطتان معلّقتان",
+      "pending_few": "+{{count}} نقاط معلّقة",
+      "pending_many": "+{{count}} نقطة معلّقة",
+      "pending_other": "+{{count}} نقطة معلّقة",
+      "redeem": "استبدل"
+    },
+    "invite": {
+      "title": "معاك خصم {{discount}}!",
+      "titleNamed": "{{name}} بعتلك خصم {{discount}}!",
+      "body": "الكود {{code}} محفوظ وهيتطبق على سلتك تلقائيًا.",
+      "minOrder": "للطلبات فوق {{amount}}.",
+      "cta": "اعمل حسابك",
+      "dismiss": "إغلاق"
+    },
+    "inviteCard": {
+      "label": "كود الدعوة الخاص بك",
+      "copyCode": "نسخ الكود",
+      "copyLink": "نسخ الرابط",
+      "copied": "اتنسخ!",
+      "whatsapp": "واتساب",
+      "share": "مشاركة",
+      "terms": "أصحابك ياخدوا خصم {{discount}} على كل طلب — وانت تكسب لحد {{points}} نقطة كل مرة.",
+      "minOrder": "للطلبات فوق {{amount}}.",
+      "shareText": "استخدم كودي {{code}} على أوكسيلا وخد خصم {{discount}} 💜 {{link}}",
+      "stats": {
+        "uses": "مرات الاستخدام",
+        "friends": "أصحاب",
+        "points": "نقاط مكتسبة"
+      }
+    },
+    "settingsTab": {
+      "seeRewards": "شوف المكافآت"
+    },
+    "rewardRule": {
+      "fixed": "خصم {{amount}} على طلبك الجاي",
+      "percentage": "خصم {{value}}% على طلبك الجاي",
+      "freeShipping": "شحن مجاني على طلبك الجاي",
+      "freeProduct": "{{product}} مجانًا في سلتك"
+    },
+    "kinds": {
+      "referral_first": "عميل جديد استخدم كودك",
+      "referral_repeat": "حد استخدم كودك",
+      "referral_self": "استخدمت كودك بنفسك",
+      "purchase": "نقاط على طلبك",
+      "signup_bonus": "مكافأة الترحيب",
+      "redeem": "استبدال مكافأة",
+      "admin_adjust": "تعديل من أوكسيلا",
+      "reversal": "طلب اتلغى أو اترجع"
+    },
+    "page": {
+      "title": "النقاط والمكافآت",
+      "subtitle": "شارك كودك، اجمع نقاط، واستبدلها بهدايا.",
+      "replayTour": "إزاي بيشتغل",
+      "loadFailed": "تعذّر تحميل نقاطك. حاول تاني.",
+      "balanceAria": "نقاطك",
+      "available": "متاحة",
+      "pointsWord_zero": "نقطة للاستخدام",
+      "pointsWord_one": "نقطة للاستخدام",
+      "pointsWord_two": "نقطتان للاستخدام",
+      "pointsWord_few": "نقاط للاستخدام",
+      "pointsWord_many": "نقطة للاستخدام",
+      "pointsWord_other": "نقطة للاستخدام",
+      "pending": "معلّقة",
+      "pendingHint": "بتتضاف بعد توصيل الطلب",
+      "lifetime": "الإجمالي",
+      "lifetimeHint": "كل النقاط اللي كسبتها",
+      "availableRewards": "مكافآت تقدر تاخدها",
+      "noRewards": "المكافآت جاية قريب.",
+      "missing_zero": "",
+      "missing_one": "ناقص نقطة واحدة",
+      "missing_two": "ناقص نقطتان",
+      "missing_few": "ناقص {{count}} نقاط",
+      "missing_many": "ناقص {{count}} نقطة",
+      "missing_other": "ناقص {{count}} نقطة",
+      "validFor_zero": "",
+      "validFor_one": "صالحة يوم واحد بعد الاستبدال",
+      "validFor_two": "صالحة يومين بعد الاستبدال",
+      "validFor_few": "صالحة {{count}} أيام بعد الاستبدال",
+      "validFor_many": "صالحة {{count}} يومًا بعد الاستبدال",
+      "validFor_other": "صالحة {{count}} يوم بعد الاستبدال",
+      "minOrder": "أقل طلب {{amount}}",
+      "claim": "خد العرض",
+      "claiming": "جارٍ الاستبدال…",
+      "outOfStock": "نفدت الكمية",
+      "myRewards": "مكافآتي",
+      "expires": "تنتهي {{date}}",
+      "applyToBag": "طبّق على السلة",
+      "howToEarn": "إزاي تكسب نقاط",
+      "deliveryNote": "نقاط الطلبات بتفضل معلّقة لحد التوصيل؛ الطلبات الملغاة أو المرتجعة مش بتتحسب.",
+      "history": "سجل النقاط",
+      "noHistory": "نشاط نقاطك هيظهر هنا.",
+      "statusPending": "في انتظار التوصيل",
+      "statusReversed": "اتلغت"
+    },
+    "earn": {
+      "firstOrder": "أول طلب لعميل جديد بكودك",
+      "repeat": "أي طلب بكودك",
+      "self": "لما تستخدم كودك بنفسك",
+      "purchase": "كل طلب تعمله",
+      "signup": "مكافأة الترحيب"
+    },
+    "claim": {
+      "confirmTitle": "تاخد المكافأة دي؟",
+      "confirmBody": "{{reward}} بـ {{points}} نقطة — هيتبقى معاك {{after}}. هتتضاف لسلتك على طول.",
+      "confirm": "خد العرض",
+      "failed": "تعذّر استبدال المكافأة",
+      "savedTitle": "المكافأة اتحفظت",
+      "savedBody": "هتتطبق تلقائيًا أول ما سلتك تبقى مناسبة."
+    },
+    "cart": {
+      "claimed": "مكافأة اتاخدت",
+      "saved": "وفّرت {{amount}}",
+      "freeShippingAtCheckout": "الشحن المجاني بيتطبق عند الدفع",
+      "remove": "شيل المكافأة من السلة",
+      "removeHint": "هتفضل في مكافآتي لحد ما تنتهي",
+      "freeBadge": "مكافأة مجانية",
+      "oneFree": "قطعة مجانًا",
+      "rewardRow": "المكافأة"
+    },
+    "tour": {
+      "badge": "خطوة {{current}} من {{total}}",
+      "skip": "تخطي الجولة",
+      "back": "رجوع",
+      "next": "التالي",
+      "start": "ورّيني",
+      "done": "تمام",
+      "steps": {
+        "welcome": {
+          "title": "أهلًا بيك في نقاط أوكسيلا 🎉",
+          "body": "معاك {{points}} نقطة من دلوقتي. دي جولة سريعة تعرّفك إزاي تكسب أكتر وتستخدمها."
+        },
+        "menu": {
+          "title": "نقاطك دايمًا هنا",
+          "body": "اضغط على صورتك في أي وقت عشان تشوف رصيدك وتروح لمكافآتك."
+        },
+        "balance": {
+          "title": "رصيدك",
+          "body": "النقاط المتاحة تقدر تستخدمها دلوقتي. المعلّقة بتوصل بعد توصيل الطلب."
+        },
+        "invite": {
+          "title": "كود الدعوة الخاص بيك",
+          "body": "شاركه — أصحابك يوفّروا في كل طلب وانت تكسب نقاط، والأكتر لأول طلب لعميل جديد."
+        },
+        "rewards": {
+          "title": "استبدل مكافآت",
+          "body": "بدّل نقاطك بخصومات أو شحن مجاني أو منتج مجاني. المكافأة بتدخل سلتك على طول."
+        },
+        "bag": {
+          "title": "هتلاقيها في سلتك",
+          "body": "المكافآت بتظهر هنا ببانر مميز — كمّل الشراء عادي."
+        }
+      }
+    }
   }
 }
