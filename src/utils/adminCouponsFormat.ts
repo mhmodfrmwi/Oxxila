@@ -15,6 +15,7 @@ export function formatCouponDiscount(
   locale = 'en',
 ): string {
   if (type === 'freeShipping') return 'Free Shipping'
+  if (type === 'freeProduct') return 'Free product'
   if (type === 'percentage') return `${value}% OFF`
   return `${formatDashboardMoney(value, locale)} Credit`
 }
@@ -27,10 +28,16 @@ export function formatCouponUsage(
   return `${usageCount} / ${maxUsage}`
 }
 
+function personName(person: ApiAdminCoupon['owner']): string | null {
+  if (!person || typeof person !== 'object') return null
+  return person.name || person.email || null
+}
+
 export function mapApiCouponToAdminRow(
   coupon: ApiAdminCoupon,
   locale = 'en',
 ): AdminCouponRow {
+  const source = coupon.source === 'referral' || coupon.source === 'reward' ? coupon.source : 'admin'
   const usageCount = coupon.usageCount ?? 0
   const maxUsage =
     typeof coupon.maxUsage === 'number' && Number.isFinite(coupon.maxUsage)
@@ -53,6 +60,9 @@ export function mapApiCouponToAdminRow(
     isActive: coupon.isActive !== false,
     expiresAt: coupon.expiresAt ?? null,
     minOrderAmount: coupon.minOrderAmount ?? 0,
+    source,
+    customerName: personName(source === 'reward' ? coupon.assignedTo : coupon.owner),
+    systemManaged: source !== 'admin',
   }
 }
 

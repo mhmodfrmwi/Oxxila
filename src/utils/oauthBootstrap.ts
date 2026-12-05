@@ -18,6 +18,8 @@ import { consumeReturnTo } from './authReturnTo'
 const USER_KEY = STORAGE_KEYS.user
 const OAUTH_ERROR_KEY = STORAGE_KEYS.oauthError
 
+const OAUTH_URL_KEYS = ['accessToken', 'access_token', 'token', 'jwt', 'error', 'oauthError', 'user'] as const
+
 /**
  * Process OAuth redirects before React mounts.
  * Backend: success → /home#accessToken=…, failure → /login?error=google_failed
@@ -44,8 +46,14 @@ export function bootstrapOAuthFromUrl(): void {
     return
   }
 
-  if (pathname === HOME_PATH && (search || hash)) {
-    clearOAuthUrl(HOME_PATH)
+  // Only strip leftover OAuth keys — other params (`?ref=` invite codes, anchors) must survive.
+  const searchParams = new URLSearchParams(search)
+  const oauthKeys = OAUTH_URL_KEYS.filter((key) => searchParams.has(key))
+  const hashHasOAuth = OAUTH_URL_KEYS.some((key) => new RegExp(`(?:^#|&)${key}=`).test(hash))
+  if (pathname === HOME_PATH && (oauthKeys.length || hashHasOAuth)) {
+    for (const key of oauthKeys) searchParams.delete(key)
+    const rest = searchParams.toString()
+    clearOAuthUrl(`${HOME_PATH}${rest ? `?${rest}` : ''}${hashHasOAuth ? '' : hash}`)
   }
 }
 

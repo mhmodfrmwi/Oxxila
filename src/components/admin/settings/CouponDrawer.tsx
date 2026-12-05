@@ -13,6 +13,7 @@ import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
+import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface CouponDrawerProps {
   open: boolean
@@ -23,13 +24,13 @@ interface CouponDrawerProps {
 }
 
 const fieldClass = cn(
-  'w-full rounded-xl border border-white/10 bg-white/5 px-[13.6px] py-[10.4px]',
-  'text-sm text-white placeholder:text-white/40',
+  'w-full rounded-xl border border-primary-text/10 bg-card px-[13.6px] py-[10.4px]',
+  'text-sm text-primary-text placeholder:text-primary-text/40',
   'focus:outline-none focus:ring-2 focus:ring-accent/40',
   'disabled:cursor-not-allowed disabled:opacity-60',
 )
 
-const labelClass = 'block text-xs font-medium leading-4 text-white/60'
+const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
@@ -80,13 +81,7 @@ export function CouponDrawer({
         type="submit"
         form={formId}
         disabled={drawer.submitting}
-        className={cn(
-          'flex w-full items-center justify-center gap-2 rounded-2xl',
-          'bg-gradient-to-r from-[#a394ff] to-[#8274d6] px-4 py-3.5',
-          'text-sm font-bold text-white',
-          'disabled:cursor-not-allowed disabled:opacity-50',
-          focusRingClasses,
-        )}
+        className={cn(adminButtonClasses({ variant: 'primary', size: 'lg', fullWidth: true }))}
       >
         {drawer.submitting ? (
           <>
@@ -184,8 +179,8 @@ export function CouponDrawer({
                       'rounded-full border px-4 py-1.5 text-xs font-medium transition-colors',
                       focusRingClasses,
                       active
-                        ? 'border-[#a394ff]/40 bg-[rgba(163,148,255,0.15)] text-[#a394ff]'
-                        : 'border-white/10 bg-white/5 text-white/50 hover:text-white/80',
+                        ? 'border-accent/40 bg-[rgba(163,148,255,0.15)] text-accent'
+                        : 'border-primary-text/10 bg-card text-primary-text/50 hover:text-primary-text/80',
                       drawer.submitting && 'cursor-not-allowed opacity-60',
                     )}
                   >
@@ -276,12 +271,12 @@ export function CouponDrawer({
           </div>
 
           {mode === 'edit' ? (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4">
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
               <div>
-                <p className="text-sm font-semibold text-white">
+                <p className="text-sm font-semibold text-primary-text">
                   {t('admin.settings.coupons.drawer.active')}
                 </p>
-                <p className="text-[8px] text-white/40">
+                <p className="text-[0.6875rem] text-primary-text/40">
                   {t('admin.settings.coupons.drawer.activeHint')}
                 </p>
               </div>
@@ -297,7 +292,7 @@ export function CouponDrawer({
                 className={cn(
                   'relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors',
                   focusRingClasses,
-                  drawer.values.isActive ? 'bg-[#a394ff]' : 'bg-white/15',
+                  drawer.values.isActive ? 'bg-accent' : 'bg-primary-text/15',
                   drawer.submitting && 'cursor-not-allowed opacity-60',
                 )}
               >

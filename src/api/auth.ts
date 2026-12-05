@@ -29,6 +29,9 @@ export interface RegisterPayload {
   email: string
   password: string
   phone: string
+  /** Invite code from `?ref=` (attributes the signup to the inviter). */
+  ref?: string
+  locale?: 'ar' | 'en'
 }
 
 export interface LoginResponse {
@@ -46,7 +49,6 @@ export function login(payload: LoginPayload) {
     method: 'POST',
     body: payload,
     // Store httpOnly refresh cookie for later /auth/refresh.
-    withCredentials: true,
   })
 }
 
@@ -75,7 +77,6 @@ export function logout() {
   return apiRequest('/auth/logout', {
     method: 'POST',
     auth: true,
-    withCredentials: true,
   })
 }
 
@@ -86,6 +87,5 @@ export function getMe() {
 export function refreshAccessToken() {
   return apiRequest<{ accessToken: string }>('/auth/refresh', {
     method: 'POST',
-    withCredentials: true,
   })
 }

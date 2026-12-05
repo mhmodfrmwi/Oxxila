@@ -1,6 +1,15 @@
 // src/types/adminCoupons.ts
 
-export type AdminCouponDiscountType = 'percentage' | 'fixed' | 'freeShipping'
+export type AdminCouponDiscountType = 'percentage' | 'fixed' | 'freeShipping' | 'freeProduct'
+
+/** admin = made in the dashboard, referral = a customer's invite code, reward = points redemption. */
+export type AdminCouponSource = 'admin' | 'referral' | 'reward'
+
+export interface AdminCouponPerson {
+  _id: string
+  name?: string
+  email?: string
+}
 
 /** Raw coupon from /api/v1/coupons. */
 export interface ApiAdminCoupon {
@@ -15,6 +24,9 @@ export interface ApiAdminCoupon {
   isActive?: boolean
   createdAt?: string
   updatedAt?: string
+  source?: AdminCouponSource
+  owner?: AdminCouponPerson | string | null
+  assignedTo?: AdminCouponPerson | string | null
 }
 
 /** Normalized row for Coupon Manager table. */
@@ -30,12 +42,18 @@ export interface AdminCouponRow {
   isActive: boolean
   expiresAt: string | null
   minOrderAmount: number
+  source: AdminCouponSource
+  /** Invite-code owner or reward holder, when the coupon belongs to a customer. */
+  customerName: string | null
+  /** Invite and reward coupons are managed by the loyalty program. */
+  systemManaged: boolean
 }
 
 export interface AdminCouponsListParams {
   page?: number
   limit?: number
   sort?: string
+  source?: AdminCouponSource
 }
 
 /** Payload for POST /api/v1/coupons. */

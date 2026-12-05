@@ -1,16 +1,20 @@
 // src/components/admin/settings/CouponManagerCard.tsx
-import { Pencil, Trash2 } from 'lucide-react'
+import { Lock, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdminCoupons } from '../../../hooks/useAdminCoupons'
 import type { CouponDrawerMode } from '../../../hooks/useCouponDrawer'
 import { cn } from '../../../lib/cn'
 import type { AdminCouponRow } from '../../../types/adminCoupons'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { DataTable, type DataTableColumn } from '../ui/DataTable'
 import { EmptyState } from '../ui/EmptyState'
 import { StatusBadge } from '../ui/StatusBadge'
+import { AdminTabs } from '../ui/AdminTabs'
+import { CouponSourceBadge } from '../coupons/CouponSourceBadge'
+import { COUPON_SOURCES, COUPON_SOURCE_META } from '../coupons/couponSourceMeta'
+import type { AdminCouponSource } from '../../../types/adminCoupons'
 import { CouponDrawer } from './CouponDrawer'
 import { DeleteCouponDialog } from './DeleteCouponDialog'
 
@@ -26,6 +30,9 @@ export function CouponManagerCard() {
     loading,
     error,
     page,
+    source,
+    setSource,
+    sourceCounts,
     deletingCouponId,
     setPage,
     reload,
@@ -78,16 +85,28 @@ export function CouponManagerCard() {
         id: 'code',
         header: t('admin.settings.coupons.columns.code'),
         cell: (row) => (
-          <span className="text-sm font-bold tracking-[0.05em] text-[#e2e2e2]">
+          <span dir="ltr" className="font-mono text-sm font-semibold tracking-[0.05em] text-primary-text/90">
             {row.code}
           </span>
+        ),
+      },
+      {
+        id: 'type',
+        header: t('admin.coupons.typeColumn'),
+        cell: (row) => (
+          <div className="flex flex-col items-start gap-1">
+            <CouponSourceBadge source={row.source} />
+            {row.customerName ? (
+              <span className="max-w-[12rem] truncate text-xs text-primary-text/55">{row.customerName}</span>
+            ) : null}
+          </div>
         ),
       },
       {
         id: 'discount',
         header: t('admin.settings.coupons.columns.discount'),
         cell: (row) => (
-          <span className="text-sm font-semibold text-[#a394ff]">
+          <span className="text-sm font-semibold text-accent">
             {row.discountLabel}
           </span>
         ),
@@ -96,7 +115,7 @@ export function CouponManagerCard() {
         id: 'usage',
         header: t('admin.settings.coupons.columns.usage'),
         cell: (row) => (
-          <span className="text-sm font-medium tabular-nums text-[#e2e2e2]">
+          <span className="text-sm font-medium tabular-nums text-primary-text/90">
             {row.usageLabel}
           </span>
         ),
@@ -107,7 +126,7 @@ export function CouponManagerCard() {
         cell: (row) => (
           <StatusBadge
             tone={row.isActive ? 'success' : 'neutral'}
-            className="px-2 py-0.5 text-[8px] font-bold"
+            className="px-2 py-0.5"
           >
             {row.isActive
               ? t('admin.settings.coupons.active')
@@ -120,14 +139,23 @@ export function CouponManagerCard() {
         header: t('admin.settings.coupons.columns.action'),
         headerClassName: 'text-end',
         className: 'text-end',
-        cell: (row) => (
+        cell: (row) =>
+          row.systemManaged ? (
+            <span
+              className="inline-flex items-center gap-1.5 text-xs text-primary-text/50"
+              title={t('admin.coupons.systemManagedHint')}
+            >
+              <Lock size={12} aria-hidden />
+              {t('admin.coupons.systemManaged')}
+            </span>
+          ) : (
           <div className="inline-flex items-center justify-end gap-1">
             <button
               type="button"
               onClick={() => openEdit(row.id)}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
-                'transition-colors hover:bg-white/10 hover:text-white',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
+                'transition-colors hover:bg-primary-text/10 hover:text-primary-text',
                 focusRingClasses,
               )}
               aria-label={t('admin.settings.coupons.editAria', { code: row.code })}
@@ -139,7 +167,7 @@ export function CouponManagerCard() {
               onClick={() => openDelete(row)}
               disabled={deletingCouponId === row.id}
               className={cn(
-                'inline-flex size-8 items-center justify-center rounded-lg text-white/50',
+                'inline-flex size-8 items-center justify-center rounded-lg text-primary-text/50',
                 'transition-colors hover:bg-support-error/10 hover:text-support-error',
                 'disabled:pointer-events-none disabled:opacity-40',
                 focusRingClasses,
@@ -151,7 +179,7 @@ export function CouponManagerCard() {
               <Trash2 size={13} aria-hidden />
             </button>
           </div>
-        ),
+          ),
       },
     ],
     [deletingCouponId, openDelete, openEdit, t],
@@ -161,8 +189,6 @@ export function CouponManagerCard() {
   const staleError = Boolean(error) && coupons.length > 0
   const currentPage = pagination?.currentPage ?? page
   const totalPages = Math.max(pagination?.numberOfPages ?? 1, 1)
-  const canGoPrev = currentPage > 1
-  const canGoNext = currentPage < totalPages && totalPages > 1
 
   if (failed) {
     return (
@@ -171,9 +197,9 @@ export function CouponManagerCard() {
         description={error ?? t('admin.settings.loadErrorTitle')}
         className="rounded-[2rem]"
         action={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
       />
     )
@@ -198,13 +224,14 @@ export function CouponManagerCard() {
         emptyTitle={t('admin.settings.coupons.emptyTitle')}
         emptyDescription={t('admin.settings.coupons.emptyDescription')}
         emptyAction={
-          <Button type="button" variant="outline" onClick={reload}>
+          <AdminButton type="button" variant="secondary" onClick={reload}>
             {t('admin.settings.retry')}
-          </Button>
+          </AdminButton>
         }
         aria-label={t('admin.settings.coupons.aria')}
         className="rounded-[2rem]"
         toolbar={
+          <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <h3 className="admin-card-title">
               {t('admin.settings.coupons.title')}
@@ -213,7 +240,7 @@ export function CouponManagerCard() {
               type="button"
               onClick={openCreate}
               className={cn(
-                'text-sm font-semibold text-[#a394ff]',
+                'text-sm font-semibold text-accent',
                 'transition-opacity hover:opacity-80',
                 focusRingClasses,
               )}
@@ -221,37 +248,30 @@ export function CouponManagerCard() {
               {t('admin.settings.coupons.createCode')}
             </button>
           </div>
+          <AdminTabs<AdminCouponSource | 'all'>
+            aria-label={t('admin.coupons.sourceFilter')}
+            value={source}
+            onChange={setSource}
+            items={[
+              {
+                value: 'all',
+                label: t('admin.coupons.allTypes'),
+                count: sourceCounts ? Object.values(sourceCounts).reduce((sum, n) => sum + (n ?? 0), 0) : null,
+              },
+              ...COUPON_SOURCES.map((value) => ({
+                value,
+                label: t(COUPON_SOURCE_META[value].labelKey),
+                count: sourceCounts ? (sourceCounts[value] ?? 0) : null,
+              })),
+            ]}
+          />
+          </div>
         }
-        footer={
-          totalPages > 1 ? (
-            <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                disabled={!canGoPrev || loading}
-                onClick={() => setPage(currentPage - 1)}
-                className={cn(
-                  'rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-white/50',
-                  'disabled:cursor-not-allowed disabled:opacity-40',
-                  focusRingClasses,
-                )}
-              >
-                {t('admin.settings.coupons.prev')}
-              </button>
-              <button
-                type="button"
-                disabled={!canGoNext || loading}
-                onClick={() => setPage(currentPage + 1)}
-                className={cn(
-                  'rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white',
-                  'disabled:cursor-not-allowed disabled:opacity-40',
-                  focusRingClasses,
-                )}
-              >
-                {t('admin.settings.coupons.next')}
-              </button>
-            </div>
-          ) : undefined
-        }
+      pagination={{
+        page: currentPage,
+        totalPages,
+        onPageChange: setPage,
+      }}
       />
 
       <CouponDrawer

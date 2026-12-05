@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../../lib/api'
 import type { AdminCouponRow } from '../../../types/adminCoupons'
 import { formatCouponExpiry } from '../../../utils/adminCouponsFormat'
-import { Button } from '../../ui/Button'
+import { AdminButton } from '../ui/AdminButton'
 import { Dialog } from '../ui/Dialog'
 
 interface DeleteCouponDialogProps {
@@ -97,15 +97,15 @@ export function DeleteCouponDialog({
       size="sm"
       footer={
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
+          <AdminButton
             type="button"
             variant="ghost"
             disabled={submitting}
             onClick={handleClose}
           >
             {t('actions.cancel')}
-          </Button>
-          <Button
+          </AdminButton>
+          <AdminButton
             type="button"
             variant="outline"
             disabled={submitting || !coupon}
@@ -118,7 +118,7 @@ export function DeleteCouponDialog({
             {submitting
               ? t('admin.settings.coupons.delete.deleting')
               : t('admin.settings.coupons.delete.confirm')}
-          </Button>
+          </AdminButton>
         </div>
       }
     >

@@ -9,6 +9,7 @@ import type { ApiPagination } from '../lib/api'
 import type {
   AdminCouponRow,
   AdminCouponsListParams,
+  AdminCouponSource,
 } from '../types/adminCoupons'
 import { mapApiCouponToAdminRow } from '../utils/adminCouponsFormat'
 
@@ -28,6 +29,7 @@ export function useAdminCoupons() {
   const toast = useToast()
   const locale = i18n.language
   const [page, setPageState] = useState(DEFAULT_PAGE)
+  const [source, setSourceState] = useState<AdminCouponSource | 'all'>('all')
   const [deletingCouponId, setDeletingCouponId] = useState<string | null>(null)
   const deletingCouponIdRef = useRef<string | null>(null)
   const [state, setState] = useState<AsyncState>({
@@ -44,8 +46,9 @@ export function useAdminCoupons() {
       page,
       limit: DEFAULT_LIMIT,
       sort: DEFAULT_SORT,
+      source: source === 'all' ? undefined : source,
     }),
-    [page],
+    [page, source],
   )
 
   const reload = useCallback(() => {
@@ -54,6 +57,11 @@ export function useAdminCoupons() {
 
   const setPage = useCallback((next: number) => {
     setPageState(Math.max(1, next))
+  }, [])
+
+  const setSource = useCallback((next: AdminCouponSource | 'all') => {
+    setSourceState(next)
+    setPageState(DEFAULT_PAGE)
   }, [])
 
   useEffect(() => {
@@ -162,6 +170,9 @@ export function useAdminCoupons() {
     loading: state.loading,
     error: state.error,
     page,
+    source,
+    setSource,
+    sourceCounts: (state.pagination as { sourceCounts?: Partial<Record<AdminCouponSource, number>> } | null)?.sourceCounts ?? null,
     deletingCouponId,
     setPage,
     reload,

@@ -18,9 +18,10 @@ import { FormMessage } from './FormMessage'
 import { PasswordStrength } from './PasswordStrength'
 import { SocialLoginButtons } from './SocialLoginButtons'
 import { peekReturnTo } from '../../utils/authReturnTo'
+import { readInviteRef } from '../../lib/invite'
 
 export function RegisterForm() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
   const [password, setPassword] = useState('')
@@ -48,8 +49,15 @@ export function RegisterForm() {
     setLoading(true)
 
     try {
-      await register({ name, email, phone, password: nextPassword })
-      const successMessage = t('auth.register.successMessage')
+      await register({
+        name,
+        email,
+        phone,
+        password: nextPassword,
+        ref: readInviteRef() ?? undefined,
+        locale: i18n.language.startsWith('en') ? 'en' : 'ar',
+      })
+      const successMessage = t('auth.register.successMessageRewards')
       toast.success(t('auth.register.successTitle'), successMessage)
       // Keep the checkout return path (stored in sessionStorage) for the login step.
       navigate('/login', {
