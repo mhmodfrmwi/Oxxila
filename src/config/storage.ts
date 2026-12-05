@@ -2,6 +2,10 @@
 export const STORAGE_KEYS = {
   theme: 'oxxila-theme',
   language: 'oxxila-language',
+  /** Admin dashboard colour theme: 'dark' | 'light'. */
+  adminTheme: 'oxxila-admin-theme',
+  /** Admin desktop sidebar rail: '1' collapsed, '0' expanded. */
+  adminSidebarCollapsed: 'oxxila-admin-sidebar-collapsed',
   authToken: 'oxxila_access_token',
   user: 'oxxila_user',
   oauthError: 'oxxila_oauth_error',

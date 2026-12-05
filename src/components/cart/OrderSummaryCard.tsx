@@ -140,6 +140,8 @@ export function OrderSummaryCard({
   const subtotal = cart.subtotal
   const discountAmount = cart.discountAmount ?? 0
   const returnCredit = cart.storeCreditApplied ?? 0
+  const promotionDiscount = cart.promotionDiscount ?? 0
+  const promotionFreeShipping = Boolean(cart.promotion?.freeShipping?.qualifies)
   const total = totalPrice ?? cart.totalPrice
 
   async function handleApplyCoupon() {
@@ -234,9 +236,20 @@ export function OrderSummaryCard({
         {discountAmount > 0 && (
           <SummaryRow
             label={
-              percentOff ? `${t('cart.summary.discount')} (${percentOff}%)` : t('cart.summary.discount')
+              cart.reward
+                ? `🎁 ${t('loyalty.cart.rewardRow')}`
+                : percentOff
+                  ? `${t('cart.summary.discount')} (${percentOff}%)`
+                  : t('cart.summary.discount')
             }
             value={`-${formatCartPrice(discountAmount)}`}
+            valueClassName={cart.reward ? 'font-semibold text-accent' : 'text-support-success'}
+          />
+        )}
+        {promotionDiscount > 0 && (
+          <SummaryRow
+            label={t('cart.summary.promotionDiscount')}
+            value={`-${formatCartPrice(promotionDiscount)}`}
             valueClassName="text-support-success"
           />
         )}
@@ -253,7 +266,9 @@ export function OrderSummaryCard({
             value={
               shippingPrice > 0
                 ? formatCartPrice(shippingPrice)
-                : t('cart.summary.free')
+                : promotionFreeShipping
+                  ? t('cart.summary.freePromotion')
+                  : t('cart.summary.free')
             }
           />
         )}

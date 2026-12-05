@@ -90,14 +90,16 @@
 }
 
 .product-detail-description-tabs {
+  /* Segmented control: one rounded track, the active tab is a filled pill. */
   display: flex;
   flex-wrap: nowrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 4px;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1px solid var(--pd-hero-shell-border, var(--border-subtle));
+  border-radius: 9999px;
+  background: var(--card-background);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -322,32 +324,73 @@
   padding-top: 8px;
 }
 
-.product-detail-social-actions {
+.product-detail-actions-row {
+  /* "Buy now" + wishlist + share share one row (55px, like the outline CTA). In a narrow
+     purchase column "Buy now" takes the full width and the two icons wrap underneath. */
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: stretch;
   justify-content: center;
-  gap: 12px;
-  margin-top: 4px;
-  margin-bottom: 24px;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.product-detail-actions-row > .product-detail-cta {
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 .product-detail-icon-action {
+  position: relative;
   display: flex;
-  height: 48px;
-  width: 48px;
+  flex: 0 0 55px;
+  height: 55px;
+  width: 55px;
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1.5px solid var(--border-subtle);
+  border: 1px solid var(--primary-button);
   background-color: var(--card-background);
-  color: var(--primary-text);
+  color: var(--primary-button);
   box-shadow: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.15s ease;
 }
 
 .product-detail-icon-action:hover {
-  border-color: var(--accent-muted);
-  background-color: var(--card-background);
+  background-color: rgb(123 101 251 / 0.08);
+}
+
+.product-detail-icon-action:active {
+  transform: scale(0.95);
+}
+
+.product-detail-icon-action:focus-visible {
+  outline: 2px solid var(--primary-button);
+  outline-offset: 2px;
+}
+
+/* Hover/focus tooltip from aria-label (desktop pointers only). */
+@media (hover: hover) {
+  .product-detail-icon-action[data-tooltip]:hover::after,
+  .product-detail-icon-action[data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: var(--primary-text);
+    color: var(--background);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 5;
+  }
 }
 
 .product-detail-icon-action:disabled {
@@ -355,10 +398,11 @@
   opacity: 0.6;
 }
 
-.product-detail-icon-action-active {
-  border-color: var(--button-primary);
-  background-color: color-mix(in srgb, var(--button-primary) 14%, var(--card-background));
-  color: var(--button-primary);
+.product-detail-icon-action-active,
+.product-detail-icon-action-active:hover {
+  border-color: var(--primary-button);
+  background-color: var(--primary-button);
+  color: var(--text-on-color);
 }
 
 .product-detail-meta {
@@ -586,8 +630,8 @@
   margin-top: 0;
   min-height: 0;
   flex: 1;
-  padding: 24px 22px 26px;
-  border-radius: 0 20px 20px 20px;
+  padding: 22px 22px 24px;
+  border-radius: 20px;
   background-color: var(--card-background);
   font-family: var(--font-family-serif, var(--font-family-base));
   font-size: 0.9375rem;
@@ -598,13 +642,6 @@
   color: var(--primary-text);
 }
 
-.product-detail-description-shell[data-active-tab='advantages'] .product-detail-description-panel {
-  border-radius: 20px;
-}
-
-.product-detail-description-shell[data-active-tab='composition'] .product-detail-description-panel {
-  border-radius: 20px 0 20px 20px;
-}
 
 .product-detail-variant-btn {
   min-height: 40px;
@@ -724,9 +761,9 @@
   flex: 1 1 0;
   min-width: 0;
   border: none;
-  border-radius: 16px 16px 0 0;
+  border-radius: 9999px;
   background: transparent;
-  padding: 12px 10px 14px;
+  padding: 9px 12px;
   font-family: var(--font-family-serif, var(--font-family-base));
   font-size: 0.8125rem;
   line-height: 1.25rem;
@@ -742,24 +779,21 @@
 
 @media (width >= 1280px) {
   .product-detail-tab {
-    padding: 14px 16px 16px;
+    padding: 10px 16px;
     font-size: 0.9375rem;
   }
 }
 
-.product-detail-tab[data-active='true'] {
+.product-detail-tab[data-active='true'],
+[data-theme='dark'] .product-detail-tab[data-active='true'] {
   z-index: 1;
-  margin-bottom: -1px;
-  background-color: var(--card-background);
-  color: var(--primary-text);
+  background-color: var(--primary-button);
+  color: var(--text-on-color);
+  box-shadow: 0 6px 16px -8px rgb(123 101 251 / 0.7);
 }
 
 [data-theme='dark'] .product-detail-tab {
-  color: rgb(255 255 255 / 0.45);
-}
-
-[data-theme='dark'] .product-detail-tab[data-active='true'] {
-  color: var(--primary-text);
+  color: rgb(255 255 255 / 0.55);
 }
 
 .product-detail-tab:hover:not([data-active='true']) {

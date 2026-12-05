@@ -90,6 +90,7 @@ function SocialIconButton({
     <button
       type="button"
       aria-label={label}
+      data-tooltip={label}
       aria-pressed={filled || undefined}
       disabled={disabled}
       onClick={onClick}
@@ -98,7 +99,7 @@ function SocialIconButton({
         filled && 'product-detail-icon-action-active',
       )}
     >
-      <Icon size={20} strokeWidth={1.5} aria-hidden fill={filled ? 'currentColor' : 'none'} />
+      <Icon size={21} strokeWidth={1.6} aria-hidden fill={filled ? 'currentColor' : 'none'} />
     </button>
   )
 }
@@ -443,19 +444,42 @@ export function ProductHero({
                 <ShoppingBag size={18} strokeWidth={1.5} aria-hidden />
                 {cartLoading ? t('productDetail.adding') : t('actions.addToCart')}
               </Button>
-              <Button
-                variant="outline"
-                pill
-                fullWidth
-                className="product-detail-cta product-detail-cta-outline !border"
-                onClick={() => void handleOneClickCheckout()}
-                disabled={cartLoading || checkoutLoading || isOutOfStock}
-                aria-busy={checkoutLoading || undefined}
-              >
-                {checkoutLoading
-                  ? t('productDetail.oneClickCheckoutLoading')
-                  : t('productDetail.oneClickCheckout')}
-              </Button>
+
+              <div className="product-detail-actions-row">
+                <Button
+                  variant="outline"
+                  pill
+                  className="product-detail-cta product-detail-cta-outline !border"
+                  onClick={() => void handleOneClickCheckout()}
+                  disabled={cartLoading || checkoutLoading || isOutOfStock}
+                  aria-busy={checkoutLoading || undefined}
+                >
+                  {checkoutLoading
+                    ? t('productDetail.oneClickCheckoutLoading')
+                    : t('productDetail.oneClickCheckout')}
+                </Button>
+                <SocialIconButton
+                  icon={Heart}
+                  label={
+                    wishlisted
+                      ? t('wishlist.removeFromWishlist')
+                      : t('shop.product.addToWishlist')
+                  }
+                  filled={wishlisted}
+                  disabled={wishlistPending}
+                  onClick={() => {
+                    void handleWishlistToggle()
+                  }}
+                />
+                <SocialIconButton
+                  icon={Share2}
+                  label={t('productDetail.share')}
+                  disabled={sharePending}
+                  onClick={() => {
+                    void handleShare()
+                  }}
+                />
+              </div>
             </div>
 
             {cartMessage && (
@@ -469,30 +493,6 @@ export function ProductHero({
                 {cartMessage}
               </p>
             )}
-
-            <div className="product-detail-social-actions">
-              <SocialIconButton
-                icon={Heart}
-                label={
-                  wishlisted
-                    ? t('wishlist.removeFromWishlist')
-                    : t('shop.product.addToWishlist')
-                }
-                filled={wishlisted}
-                disabled={wishlistPending}
-                onClick={() => {
-                  void handleWishlistToggle()
-                }}
-              />
-              <SocialIconButton
-                icon={Share2}
-                label={t('productDetail.share')}
-                disabled={sharePending}
-                onClick={() => {
-                  void handleShare()
-                }}
-              />
-            </div>
 
             <dl className="product-detail-meta">
               <div>

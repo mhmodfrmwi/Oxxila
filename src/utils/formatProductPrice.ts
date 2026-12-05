@@ -27,6 +27,9 @@ export function formatProductPriceDetail(value: number, locale?: string | null) 
 
 /** Cart / checkout — `252.5 EGP` / `210.0 EGP` */
 export function formatCartPrice(value: number, locale?: string | null) {
+  // Round to cents and drop the sign of a rounded zero, so tiny negatives don't show "-0.0".
+  const rounded = Math.round((Number.isFinite(value) ? value : 0) * 100) / 100
+  value = rounded === 0 ? 0 : rounded
   const amount =
     value % 1 === 0
       ? value.toFixed(1)

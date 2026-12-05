@@ -1,11 +1,12 @@
 // src/components/layout/Navbar.tsx
 import { AnimatePresence, motion, type Variants } from 'framer-motion'
-import { ChevronDown, Heart, LogOut, ShoppingBag, User, X } from 'lucide-react'
+import { ChevronDown, Heart, LogOut, ShoppingBag, Sparkles, User, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { ACCOUNT_NAV_ICONS, ACCOUNT_SIDEBAR_NAV } from '../../config/accountNav'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { ACCOUNT_NAV_SECTIONS, isAccountNavActive } from '../../config/accountNav'
 import {
+  ACCOUNT_REWARDS_PATH,
   CART_PATH,
   WISHLIST_PATH,
   CATEGORIES_PATH,
@@ -18,7 +19,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
-import { useGiftCards } from '../../hooks/useGiftCards'
+import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useUserAvatar } from '../../hooks/useUserAvatar'
 import chevronDownIcon from '../../assets/header/chevron-down.svg'
 import basketIcon from '../../assets/header/shopping-basket-01.svg'
@@ -28,6 +29,7 @@ import { Logo } from '../ui/Logo'
 import { MaskIcon } from '../ui/MaskIcon'
 import { typeSmallClasses } from '../ui/typography'
 import { AccountDropdown } from './AccountDropdown'
+import { WishlistPopover } from './WishlistPopover'
 
 const drawerListVariants: Variants = {
   closed: {},
@@ -53,11 +55,11 @@ export function Navbar() {
   const { t, i18n } = useTranslation()
   const drawerOffset = i18n.dir() === 'rtl' ? '100%' : '-100%'
   const navigate = useNavigate()
-  const { isAuthenticated, logout } = useAuth()
+  const { pathname } = useLocation()
+  const { isAuthenticated, logout, user } = useAuth()
   const { name, src, loading: avatarLoading } = useUserAvatar()
-  const { balance: giftCardBalance, loading: giftCardsLoading, refresh: refreshGiftCards } =
-    useGiftCards()
-  const { itemCount } = useCart()
+  const loyalty = useLoyaltySummary()
+  const { itemCount, openCartDrawer } = useCart()
   const { itemCount: wishlistCount } = useWishlist()
   const toast = useToast()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -210,25 +212,16 @@ export function Navbar() {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-3 md:gap-medium">
-          <Link
-            to={WISHLIST_PATH}
-            className={[
-              // Phones: the wishlist lives in the menu (header only has room for account + cart).
-              'relative hidden size-11 shrink-0 items-center justify-center rounded-full transition-colors sm:flex',
-              'text-icon-primary hover:bg-input',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
-            ].join(' ')}
-            aria-label={t('wishlist.title', { defaultValue: 'Wishlist' })}
-          >
-            <Heart size={22} strokeWidth={1.6} aria-hidden />
-            {wishlistCount > 0 && (
-              <span className="absolute end-0 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-button-primary px-1 text-[11px] font-bold leading-none text-on-emphasis ring-2 ring-background">
-                {wishlistCount > 99 ? '99+' : wishlistCount}
-              </span>
-            )}
-          </Link>
-          <Link
-            to={CART_PATH}
+          <WishlistPopover />
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false)
+              setAccountOpen(false)
+              openCartDrawer()
+            }}
+            aria-haspopup="dialog"
+            data-tour="bag"
             className={[
               'relative flex size-9 shrink-0 items-center justify-center rounded-full transition-colors sm:size-11',
               'text-icon-primary hover:bg-input',
@@ -251,7 +244,7 @@ export function Navbar() {
                 {itemCount > 99 ? '99+' : itemCount}
               </span>
             )}
-          </Link>
+          </button>
           {/* Desktop: a hairline separates the shopping icons from the account area. */}
           <span className="mx-1 hidden h-6 w-px shrink-0 bg-border-subtle lg:block" aria-hidden />
           {isAuthenticated ? (
@@ -262,6 +255,7 @@ export function Navbar() {
                   // Phones: a plain 36px avatar target, same size as the cart icon next to it.
                   className={`${authActionClass} max-w-full max-sm:min-h-9 max-sm:min-w-9 max-sm:justify-center sm:gap-3 sm:rounded-xl sm:px-2 sm:transition-colors sm:hover:bg-input`}
                   aria-label={t('nav.openAccountMenu')}
+                  data-tour="account-menu"
                   aria-haspopup="menu"
                   aria-expanded={accountOpen}
                   aria-controls={accountMenuId}
@@ -291,23 +285,14 @@ export function Navbar() {
                   open={accountOpen}
                   onClose={closeAccountMenu}
                   rootRef={accountMenuRef}
-                  storeCreditBalance={giftCardBalance}
-                  giftCardsLoading={giftCardsLoading}
-                  onRefreshGiftCards={() => void refreshGiftCards()}
+                  name={name}
+                  email={user?.email}
+                  avatarSrc={src}
+                  avatarLoading={avatarLoading}
+                  onLogout={() => void handleLogout()}
+                  loggingOut={authLoading}
                 />
               </div>
-              {/* Phones: logout lives in the menu; the header keeps just account + cart. */}
-              <button
-                type="button"
-                className={`${authActionClass} size-11 shrink-0 justify-center rounded-full hover:bg-input max-sm:hidden`}
-                title={authLoading ? t('nav.loggingOut') : t('nav.logOut')}
-                onClick={() => void handleLogout()}
-                disabled={authLoading}
-                aria-busy={authLoading}
-                aria-label={authLoading ? t('nav.loggingOut') : t('nav.logOut')}
-              >
-                <LogOut size={20} strokeWidth={1.6} aria-hidden className="rtl:-scale-x-100" />
-              </button>
             </>
           ) : (
             <NavLink to={LOGIN_PATH} className={signInClass}>
@@ -418,33 +403,52 @@ export function Navbar() {
               <motion.li className="pt-2" variants={drawerItemVariants}>
                 {isAuthenticated ? (
                   <div className="space-y-1">
-                    {ACCOUNT_SIDEBAR_NAV.map((item) => {
-                      const Icon = ACCOUNT_NAV_ICONS[item.id]
+                    <div className="flex items-center gap-3 px-4 pb-2 pt-1">
+                      <UserAvatar
+                        name={name}
+                        src={src}
+                        size="sm"
+                        alt={name}
+                        loading={avatarLoading}
+                      />
+                      <span className="flex min-w-0 flex-col leading-tight">
+                        <span className={`truncate text-primary-text ${typeSmallClasses}`}>{name}</span>
+                        {user?.email ? (
+                          <span className="truncate text-xs text-secondary-text" dir="ltr">
+                            {user.email}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                    <Link
+                      to={ACCOUNT_REWARDS_PATH}
+                      onClick={() => setMenuOpen(false)}
+                      className="mx-4 mb-2 flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#7b65fb] to-[#c084fc] px-4 py-3 text-white"
+                    >
+                      <span className="inline-flex items-center gap-2 text-sm">
+                        <Sparkles size={16} aria-hidden />
+                        {t('loyalty.menu.yourPoints')}
+                      </span>
+                      <span className="font-serif text-lg tabular-nums">
+                        {loyalty.summary ? loyalty.summary.balance : '…'}
+                      </span>
+                    </Link>
+                    {ACCOUNT_NAV_SECTIONS.flatMap((section) => section.items).map((item) => {
+                      const Icon = item.icon
+                      const active = isAccountNavActive(item, pathname)
                       return (
-                        <NavLink
+                        <Link
                           key={item.id}
                           to={item.to}
-                          end={'end' in item ? item.end : undefined}
-                          className={mobileLinkClass}
+                          aria-current={active ? 'page' : undefined}
+                          className={mobileLinkClass({ isActive: active })}
                           onClick={() => setMenuOpen(false)}
                         >
                           <span className="inline-flex items-center gap-2">
-                            {item.id === 'profile' ? (
-                              <UserAvatar
-                                name={name}
-                                src={src}
-                                size="sm"
-                                alt={name}
-                                loading={avatarLoading}
-                              />
-                            ) : (
-                              <Icon size={18} strokeWidth={1.5} aria-hidden />
-                            )}
-                            {item.id === 'profile'
-                              ? name || t(item.labelKey)
-                              : t(item.labelKey)}
+                            <Icon size={18} strokeWidth={1.5} aria-hidden />
+                            {t(item.labelKey)}
                           </span>
-                        </NavLink>
+                        </Link>
                       )
                     })}
                     <button

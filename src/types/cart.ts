@@ -1,4 +1,6 @@
 // src/types/cart.ts
+import type { CartRewardSummary } from './loyalty'
+import type { CartPromotionSummary } from './promotions'
 export interface ApiCartProduct {
   _id: string
   name: string
@@ -29,6 +31,11 @@ export interface ApiCart {
   /** Percent for percentage coupons, EGP for fixed ones. */
   discountValue?: number | null
   discountAmount: number
+  /** Automatic store promotion discount (buy X get Y). */
+  promotionDiscount?: number
+  promotion?: CartPromotionSummary
+  /** Set when the applied coupon came from redeeming points (cart reward banner). */
+  reward?: CartRewardSummary | null
   storeCreditBalance: number
   storeCreditApplied: number
   subtotal: number

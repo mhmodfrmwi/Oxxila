@@ -20,6 +20,7 @@ import { ProductCarousel } from '../shop/recommended/ProductCarousel'
 import { FormMessage } from '../auth/FormMessage'
 import { Button } from '../ui/Button'
 import { CartEmptyState } from './CartEmptyState'
+import { CartRewardBanner } from '../loyalty/CartRewardBanner'
 import { CartItemRow } from './CartItemRow'
 import { CartPageSkeleton } from './CartPageSkeleton'
 import { CartShippingBar } from './CartShippingBar'
@@ -188,6 +189,7 @@ export function CartPageContent() {
             ) : (
               <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
                 <section aria-label={t('cart.itemsAria')} className="min-w-0">
+                  {cart?.reward && <CartRewardBanner reward={cart.reward} className="mb-4" />}
                   <div className="cart-items-list">
                     {items.map((item) => (
                       <CartItemRow

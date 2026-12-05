@@ -83,7 +83,10 @@ export function PaymentPageContent() {
   const summaryCart =
     cart && typeof effectiveShipping === 'number'
       ? (() => {
-          const base = Math.max(0, cart.subtotal - (cart.discountAmount ?? 0) + effectiveShipping)
+          const base = Math.max(
+            0,
+            cart.subtotal - (cart.discountAmount ?? 0) - (cart.promotionDiscount ?? 0) + effectiveShipping,
+          )
           const credit = Math.min(cart.storeCreditBalance ?? 0, base)
           return { ...cart, storeCreditApplied: credit, totalPrice: Math.max(0, base - credit) }
         })()

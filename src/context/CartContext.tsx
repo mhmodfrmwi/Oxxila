@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 import {
   addToCart as addToCartRequest,
   applyCoupon as applyCouponRequest,
@@ -26,7 +25,6 @@ import {
   type GuestCartLine,
 } from '../api/cart'
 import { getProductById } from '../api/catalog'
-import { CART_PATH } from '../config/routes'
 import { STORAGE_KEYS } from '../config/storage'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
@@ -58,6 +56,14 @@ interface CartContextValue {
   couponPreviewError: string | null
   /** Quantity of a product currently in the cart (0 when absent). */
   getProductQuantity: (productId: string) => number
+  /** Keep a coupon (e.g. from an invite link) without validating it yet; applied once the bag has items. */
+  rememberCoupon: (code: string) => void
+  /** Side cart drawer (opens after every add-to-cart and from the header bag icon). */
+  drawerOpen: boolean
+  openCartDrawer: () => void
+  closeCartDrawer: () => void
+  /** Product most recently added — seeds "You may also like" in the drawer. */
+  lastAddedProductId: string | null
   /** Cart line id for a product (server line id, or product id for guests). */
   getProductLineId: (productId: string) => string | null
 }
@@ -153,7 +159,6 @@ function writePendingCoupon(code: string | null) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const { isAuthenticated, user } = useAuth()
   const userId = user?.id ?? null
   const toast = useToast()
@@ -204,13 +209,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [t],
   )
 
-  const showAddedToast = useCallback(() => {
-    toast.toast({
-      title: t('cart.toast.added'),
-      variant: 'success',
-      action: { label: t('cart.toast.viewCart'), onClick: () => navigate(CART_PATH) },
-    })
-  }, [navigate, t, toast])
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const [lastAddedProductId, setLastAddedProductId] = useState<string | null>(null)
+  const openCartDrawer = useCallback(() => setDrawerOpen(true), [])
+
+  const rememberCoupon = useCallback((code: string) => {
+    const normalized = code.trim().toUpperCase()
+    if (!normalized) return
+    writePendingCoupon(normalized)
+    setPendingCoupon(normalized)
+  }, [])
+  const closeCartDrawer = useCallback(() => setDrawerOpen(false), [])
+
+  /** After a successful add: open the side cart instead of a toast. */
+  const showAddedToast = useCallback((productId: string) => {
+    setLastAddedProductId(productId)
+    setDrawerOpen(true)
+  }, [])
 
   /** Drop user-scoped client state without deleting the customer's server cart. */
   const resetServerState = useCallback(() => {
@@ -221,7 +236,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setCouponLoading(false)
     setClearingCart(false)
     clearingCartRef.current = false
-  }, [])
+  }, [setServerCart])
 
   // ---------- guest cart ----------
 
@@ -311,7 +326,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       // A code entered as a guest is applied now that there is an account to attach it to.
       const savedCode = readPendingCoupon()
-      if (savedCode) {
+      // Invite links save a code before anything is in the bag — keep it until there is.
+      if (savedCode && (response.data?.items?.length ?? 0) > 0) {
         writePendingCoupon(null)
         setPendingCoupon(null)
         try {
@@ -332,7 +348,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false)
     }
-  }, [commitGuestLines, errorDetail, resetServerState, t, toast])
+  }, [commitGuestLines, errorDetail, resetServerState, setServerCart, t, toast])
 
   const refreshCart = useCallback(async () => {
     if (!isAuthenticated) {
@@ -370,7 +386,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
               )
             : [...lines, { productId, quantity }],
         )
-        showAddedToast()
+        showAddedToast(productId)
         return
       }
       try {
@@ -378,13 +394,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (!response.data) throw new ApiError(t('cart.toast.tryAgain'))
         setServerCart(response.data)
         setLoadError(null)
-        showAddedToast()
+        showAddedToast(productId)
       } catch (error) {
         toast.error(t('cart.toast.addError'), errorDetail(error))
         throw error
       }
     },
-    [commitGuestLines, errorDetail, isGuest, showAddedToast, t, toast],
+    [commitGuestLines, errorDetail, isGuest, setServerCart, showAddedToast, t, toast],
   )
 
   const updateCartItem = useCallback(
@@ -413,7 +429,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [commitGuestLines, errorDetail, isGuest, t, toast],
+    [commitGuestLines, errorDetail, isGuest, setServerCart, t, toast],
   )
 
   const removeCartItem = useCallback(
@@ -440,7 +456,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [commitGuestLines, errorDetail, isGuest, t, toast],
+    [commitGuestLines, errorDetail, isGuest, setServerCart, t, toast],
   )
 
   const clearCart = useCallback(async () => {
@@ -505,7 +521,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setCouponLoading(false)
       }
     },
-    [errorDetail, isGuest, t, toast],
+    [errorDetail, isGuest, setServerCart, t, toast],
   )
 
   const removeCoupon = useCallback(async () => {
@@ -527,11 +543,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setCouponLoading(false)
     }
-  }, [errorDetail, isGuest, t, toast])
+  }, [errorDetail, isGuest, setServerCart, t, toast])
 
   // ---------- derived ----------
 
   const resolvedCart = isGuest ? (guestLines.length ? guestCart : EMPTY_CART) : serverCart
+
+  // Signed in with a remembered code (invite link) and items in the bag, but no coupon applied yet:
+  // apply it once. A coupon the shopper chose themselves always wins.
+  const applyingRememberedRef = useRef(false)
+  useEffect(() => {
+    if (isGuest || !pendingCoupon || applyingRememberedRef.current) return
+    if (!serverCart?.items?.length || serverCart.couponCode) return
+    applyingRememberedRef.current = true
+    const code = pendingCoupon
+    writePendingCoupon(null)
+    setPendingCoupon(null)
+    applyCouponRequest(code)
+      .then((applied) => {
+        if (applied.data) setServerCart(applied.data)
+        toast.success(t('cart.toast.couponApplied'))
+      })
+      .catch(() => {
+        /* invalid for this bag (e.g. min order) — the shopper can still enter it manually */
+      })
+      .finally(() => {
+        applyingRememberedRef.current = false
+      })
+  }, [isGuest, pendingCoupon, serverCart, setServerCart, t, toast])
   // Guests with items but no price yet are "loading" (skeleton), not empty.
   const resolvedLoading = isGuest ? guestLines.length > 0 && !guestCart : loading
 
@@ -586,6 +625,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       refreshCart,
       getProductQuantity,
       getProductLineId,
+      drawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+      lastAddedProductId,
+      rememberCoupon,
     }),
     [
       resolvedCart,
@@ -608,6 +652,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
       refreshCart,
       getProductQuantity,
       getProductLineId,
+      drawerOpen,
+      openCartDrawer,
+      closeCartDrawer,
+      lastAddedProductId,
+      rememberCoupon,
     ],
   )
 
