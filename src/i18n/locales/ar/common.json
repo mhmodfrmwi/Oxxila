@@ -720,8 +720,7 @@
       "off": "خصم",
       "couponApplied": "تم تطبيق الكود",
       "youSave": "توفّر {{amount}}",
-      "promotionDiscount": "خصم العرض",
-      "freePromotion": "مجاني (عرض)"
+      "promotionDiscount": "خصم العرض"
     },
     "trust": {
       "securePayment": "دفع آمن SSL",
@@ -791,6 +790,14 @@
       "freeShippingUnlocked": "حصلت على شحن مجاني!",
       "freeShippingAway": "باقي {{amount}} على الشحن المجاني",
       "freeShippingProgress": "التقدم نحو الشحن المجاني"
+    },
+    "sources": {
+      "coupon": "كوبون خصم",
+      "reward": "مكافأة من نقاطك",
+      "rewardApplied": "مكافأة من نقاطك اتطبّقت",
+      "promotion": "عرض المتجر",
+      "credit": "رصيد الإرجاع",
+      "freeShipping": "شحن مجاني"
     }
   },
   "checkout": {

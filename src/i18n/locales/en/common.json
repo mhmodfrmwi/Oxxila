@@ -717,8 +717,7 @@
       "off": "off",
       "couponApplied": "Code applied",
       "youSave": "You save {{amount}}",
-      "promotionDiscount": "Promotion",
-      "freePromotion": "Free (promotion)"
+      "promotionDiscount": "Promotion"
     },
     "trust": {
       "securePayment": "Secure payment SSL",
@@ -776,6 +775,14 @@
       "freeShippingUnlocked": "You unlocked free shipping!",
       "freeShippingAway": "{{amount}} away from free shipping",
       "freeShippingProgress": "Progress to free shipping"
+    },
+    "sources": {
+      "coupon": "Coupon",
+      "reward": "Points reward",
+      "rewardApplied": "Points reward applied",
+      "promotion": "Store offer",
+      "credit": "Return credit",
+      "freeShipping": "Free shipping"
     }
   },
   "checkout": {

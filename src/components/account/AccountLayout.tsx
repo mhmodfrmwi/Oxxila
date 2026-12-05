@@ -46,7 +46,7 @@ export function AccountLayout({
             ]}
           />
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:gap-8">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:gap-8">
             <AccountSidebar
               name={name}
               email={email}

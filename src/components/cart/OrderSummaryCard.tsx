@@ -1,5 +1,5 @@
 // src/components/cart/OrderSummaryCard.tsx
-import { Check, ChevronRight, Ticket, Truck, X } from 'lucide-react'
+import { Check, ChevronRight, Gift, Ticket, Truck, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
@@ -11,6 +11,7 @@ import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/p
 import { Button } from '../ui/Button'
 import { Heading } from '../ui/Heading'
 import { CartTrustBadges } from './CartTrustBadges'
+import { DiscountSourceRow, type DiscountSource } from './DiscountSourceRow'
 
 interface OrderSummaryCardProps {
   cart: ApiCart
@@ -115,7 +116,8 @@ export function OrderSummaryCard({
   showCta,
   totalLabel,
 }: OrderSummaryCardProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
   const [promoDraft, setPromoDraft] = useState('')
   const [promoError, setPromoError] = useState<string | null>(null)
   const promoCode = cart.couponCode ?? pendingCoupon ?? promoDraft
@@ -143,6 +145,30 @@ export function OrderSummaryCard({
   const promotionDiscount = cart.promotionDiscount ?? 0
   const promotionFreeShipping = Boolean(cart.promotion?.freeShipping?.qualifies)
   const total = totalPrice ?? cart.totalPrice
+  const reward = cart.reward ?? null
+  const rewardName = reward ? (isAr ? reward.nameAr : reward.nameEn) || reward.nameEn : ''
+  const bxgy = cart.promotion?.buyXGetY ?? null
+  const promotionName = bxgy ? (isAr ? bxgy.nameAr : bxgy.nameEn) || bxgy.nameEn : ''
+  const freeShippingPromo = cart.promotion?.freeShipping ?? null
+  // Who paid for free shipping, so the row can wear that source's colour.
+  const freeShippingSource: DiscountSource | null =
+    shippingPrice === 0
+      ? promotionFreeShipping
+        ? 'promotion'
+        : cart.freeShipping && cart.couponCode
+          ? reward
+            ? 'reward'
+            : 'coupon'
+          : null
+      : null
+  const freeShippingDetail =
+    freeShippingSource === 'promotion'
+      ? (isAr ? freeShippingPromo?.nameAr : freeShippingPromo?.nameEn) || freeShippingPromo?.nameEn
+      : freeShippingSource === 'reward'
+        ? rewardName
+        : freeShippingSource === 'coupon'
+          ? cart.couponCode
+          : null
 
   async function handleApplyCoupon() {
     const code = promoDraft.trim()
@@ -222,7 +248,7 @@ export function OrderSummaryCard({
           value={formatCartPrice(subtotal)}
         />
         {/* A placed order keeps the code it used, so show it even when it only waived shipping. */}
-        {(isReview || isConfirmation) && cart.couponCode && (
+        {(isReview || isConfirmation) && cart.couponCode && discountAmount <= 0 && !freeShippingSource && (
           <SummaryRow
             label={t('cart.summary.couponCode')}
             value={
@@ -233,42 +259,52 @@ export function OrderSummaryCard({
             }
           />
         )}
-        {discountAmount > 0 && (
-          <SummaryRow
-            label={
-              cart.reward
-                ? `🎁 ${t('loyalty.cart.rewardRow')}`
-                : percentOff
-                  ? `${t('cart.summary.discount')} (${percentOff}%)`
-                  : t('cart.summary.discount')
-            }
-            value={`-${formatCartPrice(discountAmount)}`}
-            valueClassName={cart.reward ? 'font-semibold text-accent' : 'text-support-success'}
-          />
-        )}
+        {discountAmount > 0 &&
+          (reward ? (
+            <DiscountSourceRow
+              source="reward"
+              label={t('cart.sources.reward')}
+              detail={rewardName}
+              value={`-${formatCartPrice(discountAmount)}`}
+            />
+          ) : (
+            <DiscountSourceRow
+              source="coupon"
+              label={percentOff ? `${t('cart.sources.coupon')} (${percentOff}%)` : t('cart.sources.coupon')}
+              detail={cart.couponCode ?? pendingCoupon}
+              detailIsCode
+              value={`-${formatCartPrice(discountAmount)}`}
+            />
+          ))}
         {promotionDiscount > 0 && (
-          <SummaryRow
-            label={t('cart.summary.promotionDiscount')}
+          <DiscountSourceRow
+            source="promotion"
+            label={t('cart.sources.promotion')}
+            detail={promotionName}
             value={`-${formatCartPrice(promotionDiscount)}`}
-            valueClassName="text-support-success"
           />
         )}
         {returnCredit > 0 && (
-          <SummaryRow
-            label={t('cart.summary.returnCredit')}
+          <DiscountSourceRow
+            source="credit"
+            label={t('cart.sources.credit')}
             value={`-${formatCartPrice(returnCredit)}`}
-            valueClassName="text-support-success"
           />
         )}
-        {showShipping && (
+        {freeShippingSource ? (
+          <DiscountSourceRow
+            source={freeShippingSource}
+            icon={Truck}
+            label={t('cart.sources.freeShipping')}
+            detail={freeShippingDetail}
+            detailIsCode={freeShippingSource === 'coupon'}
+            value={t('cart.summary.free')}
+          />
+        ) : showShipping && (
           <SummaryRow
             label={t('cart.summary.shipping')}
             value={
-              shippingPrice > 0
-                ? formatCartPrice(shippingPrice)
-                : promotionFreeShipping
-                  ? t('cart.summary.freePromotion')
-                  : t('cart.summary.free')
+              shippingPrice > 0 ? formatCartPrice(shippingPrice) : t('cart.summary.free')
             }
           />
         )}
@@ -278,9 +314,15 @@ export function OrderSummaryCard({
         <div className="mt-5">
           {hasCoupon ? (
             // Applied/saved code → a "coupon ticket": percent badge, code, savings, remove.
-            <div className="cart-coupon-ticket" data-pending={pendingCoupon ? 'true' : 'false'}>
+            <div
+              className="cart-coupon-ticket"
+              data-pending={pendingCoupon ? 'true' : 'false'}
+              data-source={reward ? 'reward' : 'coupon'}
+            >
               <div className="cart-coupon-ticket-badge" aria-hidden>
-                {percentOff ? (
+                {reward ? (
+                  <Gift size={26} strokeWidth={1.6} />
+                ) : percentOff ? (
                   <>
                     <span className="cart-coupon-ticket-percent">{percentOff}%</span>
                     <span className="cart-coupon-ticket-off">{t('cart.summary.off')}</span>
@@ -292,7 +334,7 @@ export function OrderSummaryCard({
               <div className="cart-coupon-ticket-body">
                 <span className="cart-coupon-ticket-label">
                   <Check size={13} strokeWidth={3} aria-hidden />
-                  {t('cart.summary.couponApplied')}
+                  {reward ? t('cart.sources.rewardApplied') : t('cart.summary.couponApplied')}
                 </span>
                 <span className="cart-coupon-ticket-code" dir="ltr">
                   {promoCode}

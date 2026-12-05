@@ -1,6 +1,6 @@
 // src/components/account/AccountSidebar.tsx
 import { LogOut, Sparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ACCOUNT_NAV_SECTIONS, isAccountNavActive } from '../../config/accountNav'
@@ -31,6 +31,18 @@ export function AccountSidebar({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { pathname } = useLocation()
+  const stripRef = useRef<HTMLDivElement>(null)
+
+  // Phones show the links as a sideways strip: bring the current page's tab into view.
+  useEffect(() => {
+    const strip = stripRef.current
+    if (!strip || strip.scrollWidth <= strip.clientWidth) return
+    const current = strip.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!current) return
+    const stripBox = strip.getBoundingClientRect()
+    const box = current.getBoundingClientRect()
+    strip.scrollBy({ left: box.left + box.width / 2 - (stripBox.left + stripBox.width / 2) })
+  }, [pathname])
   const { logout } = useAuth()
   const { itemCount: wishlistCount } = useWishlist()
   const { summary } = useLoyaltySummary()
@@ -55,7 +67,7 @@ export function AccountSidebar({
   return (
     <aside
       className={cn(
-        'rounded-3xl border border-border-subtle bg-card p-4 shadow-sm sm:p-5',
+        'min-w-0 rounded-3xl border border-border-subtle bg-card p-4 shadow-sm sm:p-5',
         className,
       )}
       aria-label={t('profile.sidebarAria')}
@@ -88,7 +100,7 @@ export function AccountSidebar({
 
       <nav aria-label={t('profile.navAria')} className="mt-4">
         {/* Phones/tablets: one horizontal scroller; desktop: grouped vertical list. */}
-        <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-4 lg:overflow-visible lg:pb-0">
+        <div ref={stripRef} className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-4 lg:overflow-visible lg:pb-0">
           {ACCOUNT_NAV_SECTIONS.map((section) => (
             <div key={section.id} className="contents lg:block">
               <p className="hidden px-3 pb-1.5 text-[11px] uppercase tracking-[0.08em] text-secondary-text/80 lg:block">

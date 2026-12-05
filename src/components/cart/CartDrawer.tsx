@@ -19,6 +19,7 @@ import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/p
 import { focusRingClasses } from '../ui/interactionStyles'
 import { PromoCountdown } from '../promotions/PromoCountdown'
 import { CartRewardBanner } from '../loyalty/CartRewardBanner'
+import { DiscountSourceRow } from './DiscountSourceRow'
 
 const SUGGESTION_LIMIT = 3
 
@@ -147,6 +148,7 @@ function DrawerLine({
 export function CartDrawer() {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
+  const isArabic = locale.startsWith('ar')
   const isAr = locale.startsWith('ar')
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -458,20 +460,33 @@ export function CartDrawer() {
                     <dd className="tabular-nums">{formatCartPrice(subtotal, locale)}</dd>
                   </div>
                   {promotionDiscount > 0 && (
-                    <div className="flex justify-between text-support-success">
-                      <dt>{t('cart.drawer.promotionDiscount')}</dt>
-                      <dd className="tabular-nums">−{formatCartPrice(promotionDiscount, locale)}</dd>
-                    </div>
+                    <DiscountSourceRow
+                      compact
+                      source="promotion"
+                      label={t('cart.sources.promotion')}
+                      detail={bxgy ? (isArabic ? bxgy.nameAr : bxgy.nameEn) || bxgy.nameEn : undefined}
+                      value={`−${formatCartPrice(promotionDiscount, locale)}`}
+                    />
                   )}
-                  {couponDiscount > 0 && (
-                    <div className={cn('flex justify-between', cart?.reward ? 'font-semibold text-accent' : 'text-support-success')}>
-                      <dt className="inline-flex items-center gap-1.5">
-                        {cart?.reward && <Gift size={14} aria-hidden />}
-                        {cart?.reward ? t('loyalty.cart.rewardRow') : t('cart.drawer.couponDiscount')}
-                      </dt>
-                      <dd className="tabular-nums">−{formatCartPrice(couponDiscount, locale)}</dd>
-                    </div>
-                  )}
+                  {couponDiscount > 0 &&
+                    (cart?.reward ? (
+                      <DiscountSourceRow
+                        compact
+                        source="reward"
+                        label={t('cart.sources.reward')}
+                        detail={(isArabic ? cart.reward.nameAr : cart.reward.nameEn) || cart.reward.nameEn}
+                        value={`−${formatCartPrice(couponDiscount, locale)}`}
+                      />
+                    ) : (
+                      <DiscountSourceRow
+                        compact
+                        source="coupon"
+                        label={t('cart.sources.coupon')}
+                        detail={cart?.couponCode}
+                        detailIsCode
+                        value={`−${formatCartPrice(couponDiscount, locale)}`}
+                      />
+                    ))}
                   <div className="flex items-baseline justify-between pt-1">
                     <dt className="font-display text-lg text-primary-text">{t('cart.drawer.total')}</dt>
                     <dd className="font-display text-2xl tabular-nums text-primary-text">

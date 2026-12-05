@@ -162,7 +162,9 @@ export function ProductTour() {
       ? { top: below, left, width: cardW }
       : { top: Math.max(12, rect.top - 12 - 220), left, width: cardW }
   } else {
-    cardStyle = { top: '50%', left: '50%', width: cardW, transform: 'translate(-50%, -50%)' }
+    // Centred by the flex wrapper below — not with a CSS transform, which framer-motion
+    // overwrites while it animates `y` (that pushed the card half off small screens).
+    cardStyle = { width: cardW, maxHeight: viewportH - 24, overflowY: 'auto' }
   }
 
   const bonus = summary?.balance ?? 0
@@ -181,6 +183,7 @@ export function ProductTour() {
         <div aria-hidden className="absolute inset-0 bg-[rgba(10,8,25,0.62)]" />
       )}
 
+      <div className={rect ? undefined : 'pointer-events-none absolute inset-0 flex items-center justify-center p-3'}>
       <AnimatePresence mode="wait">
         <motion.div
           key={step.id}
@@ -193,7 +196,10 @@ export function ProductTour() {
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
           transition={{ duration: 0.18 }}
-          className="absolute rounded-3xl border border-white/10 bg-card p-5 shadow-2xl outline-none"
+          className={cn(
+            'rounded-3xl border border-white/10 bg-card p-5 shadow-2xl outline-none',
+            rect ? 'absolute' : 'pointer-events-auto relative',
+          )}
           style={cardStyle}
         >
           <div className="flex items-start justify-between gap-3">
@@ -245,6 +251,7 @@ export function ProductTour() {
           </div>
         </motion.div>
       </AnimatePresence>
+      </div>
     </div>
   )
 }
