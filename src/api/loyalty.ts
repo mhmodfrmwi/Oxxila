@@ -13,6 +13,7 @@ import type {
   RedeemResult,
   ReportRangeParams,
   RewardPayload,
+  SignupPerks,
 } from '../types/loyalty'
 
 // ── Customer ──
@@ -26,6 +27,7 @@ export const redeemReward = (rewardId: string) =>
   })
 export const markRewardsTourSeen = (reset = false) =>
   apiRequest<{ reset: boolean }>('/loyalty/me/onboarding', { method: 'PATCH', auth: true, body: { reset } })
+export const getSignupPerks = () => apiRequest<SignupPerks>('/loyalty/perks')
 export const getInvite = (code: string) => apiRequest<InviteInfo>(`/loyalty/invite/${encodeURIComponent(code)}`)
 
 // ── Admin ──

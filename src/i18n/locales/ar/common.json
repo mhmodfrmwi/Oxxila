@@ -798,6 +798,40 @@
       "promotion": "عرض المتجر",
       "credit": "رصيد الإرجاع",
       "freeShipping": "شحن مجاني"
+    },
+    "notices": {
+      "title": "في تغييرات في سلتك",
+      "soldOut": "«{{name}}» خلص من المخزون واتشال من سلتك.",
+      "unavailable": "«{{name}}» مبقاش متاح واتشال من سلتك.",
+      "removedUnknown": "منتج في سلتك مبقاش متاح واتشال.",
+      "reduced_one": "«{{name}}» فاضل منه قطعة واحدة بس، فخلّينا الكمية ١ بدل {{from}}.",
+      "reduced_other": "«{{name}}» فاضل منه {{count}} بس، فخلّينا الكمية {{count}} بدل {{from}}.",
+      "reduced_zero": "«{{name}}» فاضل منه {{count}} بس، فخلّينا الكمية {{count}} بدل {{from}}.",
+      "reduced_two": "«{{name}}» فاضل منه قطعتين بس، فخلّينا الكمية ٢ بدل {{from}}.",
+      "reduced_few": "«{{name}}» فاضل منه {{count}} بس، فخلّينا الكمية {{count}} بدل {{from}}.",
+      "reduced_many": "«{{name}}» فاضل منه {{count}} بس، فخلّينا الكمية {{count}} بدل {{from}}.",
+      "priceChanged": "سعر «{{name}}» اتغيّر من {{from}} لـ {{to}}.",
+      "couponRemoved": "الكوبون {{code}} اتشال لأنه مبقاش ينفع مع سلتك.",
+      "dismiss": "إخفاء"
+    },
+    "stock": {
+      "onlyLeft_one": "فاضل قطعة واحدة بس من المنتج ده.",
+      "onlyLeft_other": "فاضل {{count}} بس من المنتج ده.",
+      "onlyLeft_zero": "فاضل {{count}} بس من المنتج ده.",
+      "onlyLeft_two": "فاضل قطعتين بس من المنتج ده.",
+      "onlyLeft_few": "فاضل {{count}} بس من المنتج ده.",
+      "onlyLeft_many": "فاضل {{count}} بس من المنتج ده.",
+      "soldOut": "المنتج ده خلص من المخزون.",
+      "lowBadge_one": "فاضل ١ بس",
+      "lowBadge_other": "فاضل {{count}} بس",
+      "lowBadge_zero": "فاضل {{count}} بس",
+      "lowBadge_two": "فاضل ٢ بس",
+      "lowBadge_few": "فاضل {{count}} بس",
+      "lowBadge_many": "فاضل {{count}} بس"
+    },
+    "checkoutErrors": {
+      "outOfStock": "في منتج في سلتك خلص أو الكمية المتاحة قلّت. حدّثنا السلة، راجعها وكمّل.",
+      "couponUsedUp": "الكوبون ده خلص عدد مرات استخدامه. شيله وكمّل."
     }
   },
   "checkout": {
@@ -914,6 +948,9 @@
       "total": "الإجمالي",
       "failedTitle": "حدث خطأ في الدفع",
       "failedMessage": "لم نتمكن من التحقق من الدفع. يرجى المحاولة مرة أخرى أو العودة للرئيسية.",
+      "soldOutTitle": "للأسف المنتج خلص قبل ما الدفع يوصل",
+      "soldOutMessage": "حد اشترى آخر قطعة وانت بتدفع، فمقدرناش نعمل الطلب. فلوسك بترجع كاملة على نفس الكارت، وعادةً البنك بيظهرها خلال كام يوم عمل.",
+      "backToBag": "ارجع للسلة",
       "retry": "حاول مرة أخرى",
       "goHome": "العودة للرئيسية",
       "previewBanner": "وضع المعاينة — عرض حالة {{state}} (بدون استدعاء API)",
@@ -1145,7 +1182,14 @@
       "fasterCheckout": "إتمام شراء أسرع",
       "fasterCheckoutDesc": "احفظ تفاصيل الفوترة والشحن بأمان لتجربة سلسة.",
       "trackOrders": "تتبع الطلبات",
-      "trackOrdersDesc": "تحديثات فورية وسجل طلبات كامل في متناول يدك."
+      "trackOrdersDesc": "تحديثات فورية وسجل طلبات كامل في متناول يدك.",
+      "welcomePoints_zero": "{{count}} نقطة هدية ترحيب",
+      "welcomePoints_one": "{{count}} نقطة هدية ترحيب",
+      "welcomePoints_two": "{{count}} نقطة هدية ترحيب",
+      "welcomePoints_few": "{{count}} نقطة هدية ترحيب",
+      "welcomePoints_many": "{{count}} نقطة هدية ترحيب",
+      "welcomePoints_other": "{{count}} نقطة هدية ترحيب",
+      "welcomePointsDesc": "أول ما تسجّل، واستبدلها بخصومات ومنتجات مجانية."
     },
     "passwordStrength": {
       "ariaLabel": "قوة كلمة المرور",
@@ -1163,6 +1207,32 @@
       "facebook_failed": "فشل تسجيل الدخول عبر Facebook. يرجى المحاولة مرة أخرى.",
       "access_denied": "تم إلغاء تسجيل الدخول.",
       "failed": "فشل تسجيل الدخول الاجتماعي. يرجى المحاولة مرة أخرى."
+    },
+    "perks": {
+      "aria": "مزايا التسجيل",
+      "pointsTitle_zero": "هدية ترحيب: {{count}} نقطة",
+      "pointsTitle_one": "هدية ترحيب: {{count}} نقطة",
+      "pointsTitle_two": "هدية ترحيب: {{count}} نقطة",
+      "pointsTitle_few": "هدية ترحيب: {{count}} نقطة",
+      "pointsTitle_many": "هدية ترحيب: {{count}} نقطة",
+      "pointsTitle_other": "هدية ترحيب: {{count}} نقطة",
+      "pointsBody": "بتتضاف لحسابك أول ما تسجّل، واستبدلها بخصومات أو منتجات مجانية.",
+      "inviteTitle": "معاك كود دعوة؟ خصم {{discount}} على أول طلب",
+      "inviteBody": "اكتب كود صاحبك في خانة «كود الدعوة» فوق، وهيتطبق لوحده على أول طلب.",
+      "haveCode": "معاك كود دعوة؟",
+      "codeLabel": "كود الدعوة (اختياري)",
+      "codePlaceholder": "مثلاً: SARA10",
+      "codeChecking": "بنتأكد من الكود…",
+      "codeValid": "تمام! هتاخد خصم {{discount}} على أول طلب.",
+      "codeValidNamed": "تمام! {{name}} هداك خصم {{discount}} على أول طلب.",
+      "codeInvalid": "الكود ده مش موجود. اتأكد منه أو سيب الخانة فاضية.",
+      "loginTitle_zero": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginTitle_one": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginTitle_two": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginTitle_few": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginTitle_many": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginTitle_other": "لسه ماعندكش حساب؟ خد {{count}} نقطة هدية",
+      "loginBody": "سجّل في أقل من دقيقة والنقاط تتضاف لحسابك على طول."
     }
   },
   "profile": {
@@ -4698,7 +4768,15 @@
       "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
       "freeShipping": "شحن مجاني للطلبات فوق {{amount}}"
     },
-    "showOffer": "عرض {{current}} من {{total}}"
+    "showOffer": "عرض {{current}} من {{total}}",
+    "signupTitle_zero": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupTitle_one": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupTitle_two": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupTitle_few": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupTitle_many": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupTitle_other": "سجّل دلوقتي وخد {{count}} نقطة هدية",
+    "signupBody": "استبدلها بخصومات ومنتجات مجانية",
+    "signupCta": "إنشاء حساب"
   },
   "loyalty": {
     "pointsCount_zero": "٠ نقطة",

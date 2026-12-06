@@ -783,6 +783,28 @@
       "promotion": "Store offer",
       "credit": "Return credit",
       "freeShipping": "Free shipping"
+    },
+    "notices": {
+      "title": "Your bag was updated",
+      "soldOut": "“{{name}}” sold out and was removed from your bag.",
+      "unavailable": "“{{name}}” is no longer available and was removed from your bag.",
+      "removedUnknown": "An item in your bag is no longer available and was removed.",
+      "reduced_one": "Only 1 “{{name}}” is left, so we set the quantity to 1 (was {{from}}).",
+      "reduced_other": "Only {{count}} “{{name}}” are left, so we set the quantity to {{count}} (was {{from}}).",
+      "priceChanged": "The price of “{{name}}” changed from {{from}} to {{to}}.",
+      "couponRemoved": "Coupon {{code}} was removed because it no longer applies to your bag.",
+      "dismiss": "Dismiss"
+    },
+    "stock": {
+      "onlyLeft_one": "Only 1 of this item is left.",
+      "onlyLeft_other": "Only {{count}} of this item are left.",
+      "soldOut": "This item is sold out.",
+      "lowBadge_one": "Only 1 left",
+      "lowBadge_other": "Only {{count}} left"
+    },
+    "checkoutErrors": {
+      "outOfStock": "An item in your bag sold out or has fewer left. We updated your bag — check it and continue.",
+      "couponUsedUp": "This coupon has reached its usage limit. Remove it to continue."
     }
   },
   "checkout": {
@@ -899,6 +921,9 @@
       "total": "Total",
       "failedTitle": "Payment verification failed",
       "failedMessage": "We couldn't verify your payment. Please try again or return home.",
+      "soldOutTitle": "Sorry — it sold out just before your payment",
+      "soldOutMessage": "Someone bought the last pieces while you were paying, so we couldn't create the order. Your payment is being refunded in full to the same card; banks usually show it within a few working days.",
+      "backToBag": "Back to my bag",
       "retry": "Try again",
       "goHome": "Back to home",
       "previewBanner": "Preview mode — showing {{state}} state (no API calls)",
@@ -1130,7 +1155,10 @@
       "fasterCheckout": "Faster Checkout",
       "fasterCheckoutDesc": "Securely save your billing and shipping details for a seamless experience.",
       "trackOrders": "Track Orders",
-      "trackOrdersDesc": "Real-time updates and full order history at your fingertips."
+      "trackOrdersDesc": "Real-time updates and full order history at your fingertips.",
+      "welcomePoints_one": "{{count}} welcome point",
+      "welcomePoints_other": "{{count}} welcome points",
+      "welcomePointsDesc": "Yours as soon as you sign up — swap them for discounts and free products."
     },
     "passwordStrength": {
       "ariaLabel": "Password strength",
@@ -1148,6 +1176,24 @@
       "facebook_failed": "Facebook sign-in failed. Please try again.",
       "access_denied": "Sign-in was cancelled.",
       "failed": "Social sign-in failed. Please try again."
+    },
+    "perks": {
+      "aria": "Sign-up perks",
+      "pointsTitle_one": "Welcome gift: {{count}} point",
+      "pointsTitle_other": "Welcome gift: {{count}} points",
+      "pointsBody": "Added to your account as soon as you sign up — swap them for discounts or free products.",
+      "inviteTitle": "Got an invite code? {{discount}} off your first order",
+      "inviteBody": "Enter your friend's code in the invite code field above and it's applied to your first order automatically.",
+      "haveCode": "Have an invite code?",
+      "codeLabel": "Invite code (optional)",
+      "codePlaceholder": "e.g. SARA10",
+      "codeChecking": "Checking the code…",
+      "codeValid": "Nice! You'll get {{discount}} off your first order.",
+      "codeValidNamed": "Nice! {{name}} gave you {{discount}} off your first order.",
+      "codeInvalid": "We couldn't find this code. Check it or leave the field empty.",
+      "loginTitle_one": "No account yet? Get {{count}} point free",
+      "loginTitle_other": "No account yet? Get {{count}} points free",
+      "loginBody": "Sign up in under a minute and the points land in your account right away."
     }
   },
   "profile": {
@@ -4559,7 +4605,11 @@
       "buyXGetY": "Buy {{buy}}, get {{free}} free",
       "freeShipping": "Free shipping over {{amount}}"
     },
-    "showOffer": "Offer {{current}} of {{total}}"
+    "showOffer": "Offer {{current}} of {{total}}",
+    "signupTitle_one": "Sign up now and get {{count}} point free",
+    "signupTitle_other": "Sign up now and get {{count}} points free",
+    "signupBody": "Swap them for discounts and free products",
+    "signupCta": "Create account"
   },
   "loyalty": {
     "pointsCount_one": "{{count}} point",

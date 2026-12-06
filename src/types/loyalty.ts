@@ -135,6 +135,14 @@ export interface RedeemResult {
   reward: { _id: string; type: RewardType; nameEn: string; nameAr: string }
 }
 
+/** Public: what signing up gets you (shown on the auth pages and the top bar). */
+export interface SignupPerks {
+  enabled: boolean
+  signupBonusPoints: number
+  referralDiscountType: 'percentage' | 'fixed'
+  referralDiscountValue: number
+}
+
 export interface InviteInfo {
   code: string
   inviterFirstName: string | null

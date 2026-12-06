@@ -24,11 +24,16 @@ export interface ApiResponse<T = unknown> {
 
 export class ApiError extends Error {
   statusCode?: number
+  /** Machine-readable reason from the API, e.g. 'OUT_OF_STOCK' or 'COUPON_USED_UP'. */
+  code?: string
+  details?: Record<string, unknown>
 
-  constructor(message: string, statusCode?: number) {
+  constructor(message: string, statusCode?: number, extra?: { code?: string; details?: Record<string, unknown> }) {
     super(message)
     this.name = 'ApiError'
     this.statusCode = statusCode
+    this.code = extra?.code
+    this.details = extra?.details
   }
 }
 
@@ -159,10 +164,11 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   }
 
   if (failed) {
-    throw new ApiError(
-      payload.message || 'Something went wrong. Please try again.',
-      statusCode,
-    )
+    const extra = payload as { code?: string; details?: Record<string, unknown> }
+    throw new ApiError(payload.message || 'Something went wrong. Please try again.', statusCode, {
+      code: typeof extra.code === 'string' ? extra.code : undefined,
+      details: extra.details && typeof extra.details === 'object' ? extra.details : undefined,
+    })
   }
 
   return payload

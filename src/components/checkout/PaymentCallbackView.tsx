@@ -1,5 +1,5 @@
 import { BrandLoader } from '../ui/BrandLoader'
-import { Check, X } from 'lucide-react'
+import { Check, RotateCcw, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { formatCartPrice } from '../../utils/formatProductPrice'
 import { formatOrderReferenceId } from '../../utils/orderFormat'
@@ -77,6 +77,24 @@ export function PaymentCallbackView({
                 )}
               </dl>
             )}
+          </div>
+        )}
+
+        {status === 'refunded' && (
+          <div className="payment-callback-state">
+            <div className="payment-callback-icon payment-callback-icon--failed" aria-hidden>
+              <RotateCcw size={34} strokeWidth={2} />
+            </div>
+            <h1 className="payment-callback-title">{t('checkout.callback.soldOutTitle')}</h1>
+            <p className="payment-callback-message">{t('checkout.callback.soldOutMessage')}</p>
+            <div className="payment-callback-actions">
+              <Button type="button" pill fullWidth onClick={onRetry}>
+                {t('checkout.callback.backToBag')}
+              </Button>
+              <Button type="button" variant="outline" pill fullWidth onClick={onGoHome}>
+                {t('checkout.callback.goHome')}
+              </Button>
+            </div>
           </div>
         )}
 

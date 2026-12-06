@@ -18,7 +18,15 @@ import { FormMessage } from './FormMessage'
 import { PasswordStrength } from './PasswordStrength'
 import { SocialLoginButtons } from './SocialLoginButtons'
 import { peekReturnTo } from '../../utils/authReturnTo'
-import { readInviteRef } from '../../lib/invite'
+import { readInviteRef, saveInviteRef } from '../../lib/invite'
+import { getInvite } from '../../api/loyalty'
+import { useCart } from '../../context/CartContext'
+import { formatCartPrice } from '../../utils/formatProductPrice'
+import { SignupPerksCard } from './SignupPerksCard'
+
+const INVITE_CODE_PATTERN = /^[A-Z0-9_-]{3,20}$/
+
+type InviteCheck = { state: 'idle' | 'checking' } | { state: 'valid'; message: string } | { state: 'invalid' }
 
 export function RegisterForm() {
   const { t, i18n } = useTranslation()
@@ -28,6 +36,43 @@ export function RegisterForm() {
   const [error, setError] = useState('')
   const [fieldErrors, setFieldErrors] = useState<RegisterFieldErrors>({})
   const [loading, setLoading] = useState(false)
+  const { rememberCoupon } = useCart()
+  const [inviteCode, setInviteCode] = useState(() => readInviteRef() ?? '')
+  const [inviteCheck, setInviteCheck] = useState<InviteCheck>({ state: 'idle' })
+  const [showInvite, setShowInvite] = useState(() => Boolean(readInviteRef()))
+
+  /** Look the code up so people know right away whether it works and what it gives. */
+  async function checkInvite(raw: string): Promise<boolean> {
+    const code = raw.trim().toUpperCase()
+    if (!code) {
+      setInviteCheck({ state: 'idle' })
+      return true
+    }
+    if (!INVITE_CODE_PATTERN.test(code)) {
+      setInviteCheck({ state: 'invalid' })
+      return false
+    }
+    setInviteCheck({ state: 'checking' })
+    try {
+      const response = await getInvite(code)
+      const invite = response.data
+      if (!invite) throw new Error('missing')
+      const discount =
+        invite.discountType === 'percentage'
+          ? `${invite.discountValue}%`
+          : formatCartPrice(invite.discountValue, i18n.language)
+      setInviteCheck({
+        state: 'valid',
+        message: invite.inviterFirstName
+          ? t('auth.perks.codeValidNamed', { name: invite.inviterFirstName, discount })
+          : t('auth.perks.codeValid', { discount }),
+      })
+      return true
+    } catch {
+      setInviteCheck({ state: 'invalid' })
+      return false
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -46,6 +91,9 @@ export function RegisterForm() {
     setFieldErrors(nextFieldErrors)
     if (hasFieldErrors(nextFieldErrors)) return
 
+    const code = inviteCode.trim().toUpperCase()
+    if (code && inviteCheck.state !== 'valid' && !(await checkInvite(code))) return
+
     setLoading(true)
 
     try {
@@ -54,9 +102,14 @@ export function RegisterForm() {
         email,
         phone,
         password: nextPassword,
-        ref: readInviteRef() ?? undefined,
+        ref: code || readInviteRef() || undefined,
         locale: i18n.language.startsWith('en') ? 'en' : 'ar',
       })
+      if (code) {
+        // Same as arriving through an invite link: the discount waits for the first order.
+        saveInviteRef(code)
+        rememberCoupon(code)
+      }
       const successMessage = t('auth.register.successMessageRewards')
       toast.success(t('auth.register.successTitle'), successMessage)
       // Keep the checkout return path (stored in sessionStorage) for the login step.
@@ -140,6 +193,46 @@ export function RegisterForm() {
           <PasswordStrength password={password} />
         </div>
 
+        {showInvite ? (
+          <div className="space-y-1.5">
+            <InputField
+              label={t('auth.perks.codeLabel')}
+              type="text"
+              name="inviteCode"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              dir="ltr"
+              placeholder={t('auth.perks.codePlaceholder')}
+              maxLength={20}
+              value={inviteCode}
+              error={inviteCheck.state === 'invalid' ? t('auth.perks.codeInvalid') : undefined}
+              onChange={(e) => {
+                setInviteCode(e.target.value.toUpperCase())
+                setInviteCheck({ state: 'idle' })
+              }}
+              onBlur={(e) => void checkInvite(e.target.value)}
+            />
+            {inviteCheck.state === 'valid' ? (
+              <p className="text-xs font-medium text-support-success" role="status">
+                {inviteCheck.message}
+              </p>
+            ) : inviteCheck.state === 'checking' ? (
+              <p className="text-xs text-secondary-text" role="status">
+                {t('auth.perks.codeChecking')}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowInvite(true)}
+            className="text-sm font-medium text-link hover:text-link-hover"
+          >
+            {t('auth.perks.haveCode')}
+          </button>
+        )}
+
         <Button type="submit" fullWidth pill className="h-14 sm:h-[65px]" disabled={loading}>
           {loading ? t('auth.register.submitting') : t('auth.register.submit')}
         </Button>
@@ -147,7 +240,9 @@ export function RegisterForm() {
         <SocialLoginButtons disabled={loading} />
       </form>
 
-      <p className="mt-6 text-center text-sm text-secondary-text">
+      <SignupPerksCard className="mt-6" />
+
+      <p className="mt-4 text-center text-sm text-secondary-text">
         {t('auth.register.hasAccount')}{' '}
         <Link to="/login" className="font-medium text-link hover:text-link-hover">
           {t('auth.register.loginHere')}

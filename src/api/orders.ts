@@ -86,6 +86,8 @@ export function getPaymentSessionStatus(sessionId: string) {
     provider: string
     totalPrice: number
     order?: ApiOrder | string
+    /** Set when the payment was given back, e.g. 'out_of_stock'. */
+    refundReason?: string | null
   }>(`/orders/payment-session/${sessionId}`, { auth: true })
 }
 

@@ -470,8 +470,16 @@ export function usePaymentPage() {
       toast.info(t('checkout.payment.redirecting'))
       window.location.assign(checkoutUrl)
     } catch (error) {
-      const message =
+      let message =
         error instanceof ApiError ? error.message : t('checkout.payment.paymentFailed')
+      if (error instanceof ApiError && error.code === 'OUT_OF_STOCK') {
+        // Someone bought the last pieces first: reload the bag so the notice shows what changed.
+        message = t('cart.checkoutErrors.outOfStock')
+        void refreshCart()
+      } else if (error instanceof ApiError && error.code === 'COUPON_USED_UP') {
+        message = t('cart.checkoutErrors.couponUsedUp')
+        void refreshCart()
+      }
       setSubmitError(message)
       toast.error(t('checkout.payment.paymentFailed'), message)
     } finally {

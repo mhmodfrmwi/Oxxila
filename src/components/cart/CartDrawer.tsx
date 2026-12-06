@@ -19,6 +19,8 @@ import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/p
 import { focusRingClasses } from '../ui/interactionStyles'
 import { PromoCountdown } from '../promotions/PromoCountdown'
 import { CartRewardBanner } from '../loyalty/CartRewardBanner'
+import { CartNoticesBanner } from './CartNoticesBanner'
+import { LOW_STOCK_THRESHOLD } from './stockLevels'
 import { DiscountSourceRow } from './DiscountSourceRow'
 
 const SUGGESTION_LIMIT = 3
@@ -98,6 +100,11 @@ function DrawerLine({
             ) : null}
           </span>
         </div>
+        {item.product.stock > 0 && item.product.stock <= LOW_STOCK_THRESHOLD ? (
+            <span className="mt-1 inline-flex w-fit whitespace-nowrap rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              {t('cart.stock.lowBadge', { count: item.product.stock })}
+            </span>
+          ) : null}
         <div className="mt-auto flex items-center justify-between pt-2">
           <div className="inline-flex items-center rounded-full border border-border-subtle bg-card">
             <button
@@ -310,6 +317,8 @@ export function CartDrawer() {
                 <X size={18} aria-hidden />
               </button>
             </header>
+
+            <CartNoticesBanner className="mx-5 mb-3" />
 
             {cart?.reward && items.length > 0 && (
               <CartRewardBanner reward={cart.reward} className="mx-5 mb-3" />

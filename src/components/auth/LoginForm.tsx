@@ -20,6 +20,7 @@ import { InputField } from '../ui/InputField'
 import { AuthCard } from './AuthCard'
 import { FormMessage } from './FormMessage'
 import { SocialLoginButtons } from './SocialLoginButtons'
+import { SignupPerksHint } from './SignupPerksCard'
 
 function readOAuthError(locationState: unknown): string {
   const fromBootstrap = consumeOAuthError()
@@ -163,7 +164,9 @@ export function LoginForm() {
           <SocialLoginButtons disabled={loading} />
       </form>
 
-      <p className="mt-6 text-center text-sm text-secondary-text">
+      <SignupPerksHint className="mt-6" />
+
+      <p className="mt-4 text-center text-sm text-secondary-text">
         {t('auth.login.noAccount')}{' '}
         <Link to="/register" className="font-medium text-link hover:text-link-hover">
           {t('auth.login.createAccount')}

@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { PRODUCTS_PATH } from '../../config/routes'
 import { cn } from '../../lib/cn'
 import type { ApiCartItem } from '../../types/cart'
+import { LOW_STOCK_THRESHOLD } from './stockLevels'
 import { catalogDisplayName } from '../../utils/catalogDisplayName'
 import { formatCartPrice } from '../../utils/formatProductPrice'
 import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
@@ -80,6 +81,11 @@ export function CartItemRow({
           </h3>
           {variant && <p className="cart-item-variant">{variant}</p>}
           <p className="cart-item-unit-price">{formatCartPrice(item.price, i18n.language)}</p>
+          {item.product.stock > 0 && item.product.stock <= LOW_STOCK_THRESHOLD ? (
+            <span className="mt-1 inline-flex w-fit whitespace-nowrap rounded-full bg-amber-500/15 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+              {t('cart.stock.lowBadge', { count: item.product.stock })}
+            </span>
+          ) : null}
         </div>
 
         <div className="cart-item-actions">

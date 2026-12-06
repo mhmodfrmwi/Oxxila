@@ -7,6 +7,7 @@ import { rememberReturnTo } from '../../utils/authReturnTo'
 import { usePaymentPage } from '../../hooks/usePaymentPage'
 import { cn } from '../../lib/cn'
 import { OrderSummaryCard } from '../cart/OrderSummaryCard'
+import { CartNoticesBanner } from '../cart/CartNoticesBanner'
 import { FormMessage } from '../auth/FormMessage'
 import { Footer } from '../landing/footer/Footer'
 import { Button } from '../ui/Button'
@@ -124,6 +125,7 @@ export function PaymentPageContent() {
           <PaymentPageSkeleton />
         ) : (
           <>
+            <CartNoticesBanner className="mb-4" />
             {submitError && (
               <div className="mb-4">
                 <FormMessage message={submitError} />

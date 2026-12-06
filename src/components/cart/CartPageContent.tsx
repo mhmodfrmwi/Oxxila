@@ -21,6 +21,7 @@ import { FormMessage } from '../auth/FormMessage'
 import { Button } from '../ui/Button'
 import { CartEmptyState } from './CartEmptyState'
 import { CartRewardBanner } from '../loyalty/CartRewardBanner'
+import { CartNoticesBanner } from './CartNoticesBanner'
 import { CartItemRow } from './CartItemRow'
 import { CartPageSkeleton } from './CartPageSkeleton'
 import { CartShippingBar } from './CartShippingBar'
@@ -183,6 +184,8 @@ export function CartPageContent() {
                 {actionError}
               </p>
             )}
+
+            <CartNoticesBanner className="mb-4" />
 
             {!hasItems ? (
               <CartEmptyState />

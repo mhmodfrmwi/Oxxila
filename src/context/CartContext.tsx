@@ -29,7 +29,7 @@ import { STORAGE_KEYS } from '../config/storage'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { ApiError } from '../lib/api'
-import type { ApiCart } from '../types/cart'
+import type { ApiCart, CartNotice } from '../types/cart'
 
 interface CartContextValue {
   cart: ApiCart | null
@@ -66,6 +66,9 @@ interface CartContextValue {
   lastAddedProductId: string | null
   /** Cart line id for a product (server line id, or product id for guests). */
   getProductLineId: (productId: string) => string | null
+  /** What changed in the bag (sold out, fewer left, new price, coupon dropped) until dismissed. */
+  cartNotices: CartNotice[]
+  dismissCartNotices: () => void
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -163,9 +166,22 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const userId = user?.id ?? null
   const toast = useToast()
   const [serverCart, setServerCartRaw] = useState<ApiCart | null>(null)
+  const [cartNotices, setCartNotices] = useState<CartNotice[]>([])
+  // Notices arrive once, on whichever response noticed the change: keep them until dismissed.
+  const addCartNotices = useCallback((incoming?: CartNotice[]) => {
+    if (!incoming?.length) return
+    setCartNotices((current) => {
+      const key = (n: CartNotice) => `${n.type}:${n.productId ?? n.code ?? ''}`
+      const byKey = new Map(current.map((n) => [key(n), n]))
+      for (const notice of incoming) byKey.set(key(notice), notice)
+      return [...byKey.values()]
+    })
+  }, [])
+  const dismissCartNotices = useCallback(() => setCartNotices([]), [])
   // Accounts with older carts can hold lines whose product was since deleted (product: null) or
   // that lack image data; drop/patch those so one bad line can't blank the whole app.
   const setServerCart = useCallback((next: ApiCart | null) => {
+    addCartNotices(next?.notices)
     setServerCartRaw(
       next
         ? {
@@ -185,7 +201,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           }
         : null,
     )
-  }, [])
+  }, [addCartNotices])
   const [guestLines, setGuestLines] = useState<GuestCartLine[]>(readGuestLines)
   // null until the guest lines are priced — the page shows a skeleton, never a false "empty" cart.
   const [guestCart, setGuestCart] = useState<ApiCart | null>(null)
@@ -205,7 +221,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const isGuest = !isAuthenticated
 
   const errorDetail = useCallback(
-    (error: unknown) => (error instanceof ApiError ? error.message : t('cart.toast.tryAgain')),
+    (error: unknown) => {
+      if (error instanceof ApiError && error.code === 'OUT_OF_STOCK') {
+        const available = Number(error.details?.available ?? 0)
+        return available > 0 ? t('cart.stock.onlyLeft', { count: available }) : t('cart.stock.soldOut')
+      }
+      return error instanceof ApiError ? error.message : t('cart.toast.tryAgain')
+    },
     [t],
   )
 
@@ -262,6 +284,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .catch(() => priceGuestLinesFromProducts(guestLines))
       .then((priced) => {
         if (cancelled) return
+        addCartNotices(priced.notices)
         setGuestCart(priced)
         setLoadError(null)
         // Drop lines the server rejected (inactive / out of stock) and apply stock clamps.
@@ -283,7 +306,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [isGuest, guestLines, commitGuestLines, errorDetail])
+  }, [isGuest, guestLines, commitGuestLines, errorDetail, addCartNotices])
 
   // Keep the guest's coupon savings in sync with the cart (items/quantities change the amount,
   // and a minimum-order rule can stop applying). Previewing never consumes the code.
@@ -630,6 +653,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeCartDrawer,
       lastAddedProductId,
       rememberCoupon,
+      cartNotices,
+      dismissCartNotices,
     }),
     [
       resolvedCart,
@@ -657,6 +682,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       closeCartDrawer,
       lastAddedProductId,
       rememberCoupon,
+      cartNotices,
+      dismissCartNotices,
     ],
   )
 

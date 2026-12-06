@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getPaymentSessionStatus } from '../api/orders'
-import { HOME_PATH, LOGIN_PATH, CHECKOUT_PATH, orderConfirmationPath } from '../config/routes'
+import { CART_PATH, HOME_PATH, LOGIN_PATH, CHECKOUT_PATH, orderConfirmationPath } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import type { ApiOrder } from '../types/order'
@@ -17,7 +17,8 @@ const MAX_ATTEMPTS = 20
 /** Brief "payment confirmed" beat, then the confirmation page. */
 const SUCCESS_REDIRECT_MS = 1200
 
-export type PaymentCallbackStatus = 'loading' | 'success' | 'failed'
+/** `refunded`: paid, but the last pieces sold before the payment came in, so the money went back. */
+export type PaymentCallbackStatus = 'loading' | 'success' | 'failed' | 'refunded'
 
 function resolveOrderId(order: ApiOrder | string | undefined): string | null {
   if (!order) return null
@@ -90,6 +91,13 @@ export function usePaymentCallbackPage() {
           // completed but order not populated yet — keep polling briefly
         }
 
+        if (data.status === 'refunded' || data.refundReason === 'out_of_stock_refund_failed') {
+          clearPaymentSessionId()
+          setStatus('refunded')
+          void refreshCart()
+          return
+        }
+
         if (data.status === 'failed' || data.status === 'expired') {
           clearPaymentSessionId()
           setStatus('failed')
@@ -131,7 +139,8 @@ export function usePaymentCallbackPage() {
   }, [searchParams])
 
   function handleRetry() {
-    navigate(CHECKOUT_PATH)
+    // After a sold-out refund the bag has changed, so send people to review it first.
+    navigate(status === 'refunded' ? CART_PATH : CHECKOUT_PATH)
   }
 
   function handleGoHome() {

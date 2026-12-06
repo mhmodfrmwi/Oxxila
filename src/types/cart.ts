@@ -21,6 +21,18 @@ export interface ApiCartItem {
   price: number
 }
 
+/** Something in the bag changed since the shopper last looked (sent once by the API). */
+export interface CartNotice {
+  type: 'removed' | 'reduced' | 'priceChanged' | 'couponRemoved'
+  productId?: string | null
+  name?: string
+  nameAr?: string
+  reason?: 'outOfStock' | 'unavailable'
+  from?: number
+  to?: number
+  code?: string
+}
+
 export interface ApiCart {
   _id?: string
   items: ApiCartItem[]
@@ -40,4 +52,5 @@ export interface ApiCart {
   storeCreditApplied: number
   subtotal: number
   totalPrice: number
+  notices?: CartNotice[]
 }

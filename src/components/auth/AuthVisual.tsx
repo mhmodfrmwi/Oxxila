@@ -1,4 +1,5 @@
-import { Truck, Zap } from "lucide-react";
+import { Gift, Truck, Zap } from "lucide-react";
+import { useSignupPerks } from "../../hooks/useSignupPerks";
 import { useTranslation } from "react-i18next";
 import { NavLink } from "react-router-dom";
 import authHeroImage from "../../assets/Auth-Pages-Image.svg";
@@ -18,6 +19,7 @@ export function AuthVisual({
   flipImage = false,
 }: AuthVisualProps) {
   const { t } = useTranslation();
+  const { points } = useSignupPerks();
 
   return (
     <aside
@@ -83,6 +85,14 @@ export function AuthVisual({
           </div>
 
           <div className="my-auto flex w-full flex-col gap-4">
+            {points > 0 ? (
+              <InfoCard
+                icon={Gift}
+                title={t("auth.visual.welcomePoints", { count: points })}
+                description={t("auth.visual.welcomePointsDesc")}
+                className="w-[300px] max-w-full self-center"
+              />
+            ) : null}
             <InfoCard
               icon={Zap}
               title={t("auth.visual.fasterCheckout")}
