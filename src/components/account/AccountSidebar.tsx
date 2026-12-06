@@ -120,59 +120,67 @@ export function AccountSidebar({
         </span>
       </Link>
 
-      <nav aria-label={t('profile.navAria')} className="mt-4 space-y-4">
+      <nav aria-label={t('profile.navAria')} className="mt-5 space-y-4">
         {ACCOUNT_NAV_SECTIONS.map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
-            <p className="mb-2 flex items-center gap-2 px-1 text-xs font-semibold text-secondary-text">
+            <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}
-              <span className="h-px flex-1 bg-border-subtle" aria-hidden />
             </p>
-            {/* Phones: two tiles a row (a lone last one takes the full row); tablets: four. Desktop: a list with hints. */}
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-1 [&>li:last-child:nth-child(odd)]:col-span-2 sm:[&>li:last-child:nth-child(odd)]:col-span-1 lg:[&>li]:col-span-1">
+            {/* Grouped list (one card per section, rows split by hairlines) — same on every size. */}
+            <ul className="overflow-hidden rounded-2xl border border-border-subtle bg-input/30">
               {section.items.map((item) => {
                 const Icon = item.icon
                 const active = isAccountNavActive(item, pathname)
                 const badge = item.id === 'wishlist' && wishlistCount > 0 ? wishlistCount : null
                 return (
-                  <li key={item.id} className="min-w-0">
+                  <li key={item.id} className="border-b border-border-subtle last:border-b-0">
                     <Link
                       to={item.to}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
-                        'relative flex h-full items-center gap-2.5 rounded-2xl border px-2.5 py-2.5 text-start transition-colors',
-                        'lg:gap-3 lg:border-transparent lg:px-3',
+                        'group relative flex items-center gap-3 px-3 py-3 transition-colors',
                         focusRingClasses,
-                        active
-                          ? 'border-accent/40 bg-accent/10 text-accent lg:bg-accent/10'
-                          : 'border-border-subtle text-primary-text hover:border-accent/30 hover:bg-accent/5 hover:text-accent',
+                        active ? 'bg-accent/10' : 'hover:bg-accent/5',
                       )}
                     >
+                      {/* Current page: accent bar on the reading-start edge. */}
+                      {active && (
+                        <span className="absolute inset-y-2 start-0 w-1 rounded-e-full bg-accent" aria-hidden />
+                      )}
                       <span
                         className={cn(
-                          'inline-flex size-9 shrink-0 items-center justify-center rounded-xl',
-                          active ? 'bg-button-primary text-on-emphasis' : 'bg-input text-current',
+                          'inline-flex size-9 shrink-0 items-center justify-center rounded-xl transition-colors',
+                          active
+                            ? 'bg-button-primary text-on-emphasis'
+                            : 'bg-card text-secondary-text ring-1 ring-border-subtle group-hover:text-accent',
                         )}
                       >
                         <Icon size={18} strokeWidth={1.7} aria-hidden />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col leading-tight">
-                        <span className="truncate text-[13px] font-medium lg:font-serif lg:text-sm lg:font-normal">
-                          {t(item.labelKey)}
-                        </span>
-                        <span className="mt-0.5 hidden truncate text-[11px] text-secondary-text lg:block">
-                          {t(item.hintKey)}
-                        </span>
-                      </span>
-                      {badge !== null && (
                         <span
                           className={cn(
-                            'min-w-6 shrink-0 rounded-full px-2 py-0.5 text-center text-xs font-semibold tabular-nums',
-                            active ? 'bg-button-primary text-on-emphasis' : 'bg-accent/15 text-accent',
+                            'truncate text-sm font-medium',
+                            active ? 'font-semibold text-primary-text' : 'text-primary-text',
                           )}
                         >
+                          {t(item.labelKey)}
+                        </span>
+                        <span className="mt-0.5 truncate text-xs text-secondary-text">{t(item.hintKey)}</span>
+                      </span>
+                      {badge !== null && (
+                        <span className="min-w-6 shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-accent">
                           {badge > 99 ? '99+' : badge}
                         </span>
                       )}
+                      <ChevronRight
+                        size={16}
+                        aria-hidden
+                        className={cn(
+                          'shrink-0 transition-transform rtl:-scale-x-100',
+                          active ? 'text-accent' : 'text-secondary-text/60 group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5',
+                        )}
+                      />
                     </Link>
                   </li>
                 )
@@ -184,8 +192,8 @@ export function AccountSidebar({
         <button
           type="button"
           className={cn(
-            'flex w-full items-center justify-center gap-2 rounded-2xl border border-support-error/25 bg-support-error/5 px-3 py-3 text-sm font-medium',
-            'text-support-error transition-colors hover:bg-support-error/10 lg:justify-start',
+            'flex w-full items-center gap-3 rounded-2xl border border-border-subtle px-3 py-3 text-start text-sm font-medium',
+            'text-support-error transition-colors hover:border-support-error/30 hover:bg-support-error/5',
             focusRingClasses,
             loggingOut && 'pointer-events-none opacity-60',
           )}
@@ -193,7 +201,9 @@ export function AccountSidebar({
           disabled={loggingOut}
           aria-busy={loggingOut}
         >
-          <LogOut size={18} strokeWidth={1.6} aria-hidden className="rtl:-scale-x-100" />
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-xl bg-support-error/10">
+            <LogOut size={17} strokeWidth={1.7} aria-hidden className="rtl:-scale-x-100" />
+          </span>
           {loggingOut ? t('nav.loggingOut') : t('profile.nav.logout')}
         </button>
       </nav>
