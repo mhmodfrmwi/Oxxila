@@ -40,6 +40,51 @@ const fieldClass = cn(
 )
 const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
+/** "In the top bar" on/off switch: shows the current state, flips it when clicked. */
+function BannerChip({ shown, onToggle }: { shown: boolean; onToggle?: () => void }) {
+  const { t } = useTranslation()
+  const Icon = shown ? Eye : EyeOff
+  const content = (
+    <>
+      <Icon size={12} aria-hidden />
+      {shown ? t('admin.promotions.bannerShown') : t('admin.promotions.bannerHidden')}
+      {onToggle ? (
+        <span
+          aria-hidden
+          className={cn(
+            'relative ms-1 inline-block h-3.5 w-6 rounded-full transition-colors',
+            shown ? 'bg-accent' : 'bg-primary-text/25',
+          )}
+        >
+          <span
+            className={cn(
+              'absolute top-0.5 size-2.5 rounded-full bg-white transition-all',
+              shown ? 'end-0.5' : 'start-0.5',
+            )}
+          />
+        </span>
+      ) : null}
+    </>
+  )
+  const chipClass = cn(
+    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
+    shown ? 'bg-accent/12 text-accent' : 'bg-primary-text/[0.06] text-primary-text/60',
+  )
+  if (!onToggle) return <span className={chipClass}>{content}</span>
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={shown}
+      onClick={onToggle}
+      title={shown ? t('admin.promotions.hideBanner') : t('admin.promotions.showBanner')}
+      className={cn(chipClass, 'hover:brightness-110', focusRingClasses)}
+    >
+      {content}
+    </button>
+  )
+}
+
 function promotionPhase(promo: ApiPromotion, now = Date.now()): PromotionPhase {
   if (promo.isActive === false) return 'paused'
   if (new Date(promo.startDate).getTime() > now) return 'scheduled'
@@ -265,11 +310,17 @@ export function AdminPromotionsPage() {
               <StatusBadge tone={PHASE_TONE[phase]} className="px-2 py-0.5">
                 {t(`admin.promotions.phase.${phase}`)}
               </StatusBadge>
-              {row.showBanner === false ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary-text/[0.06] px-2 py-0.5 text-[11px] text-primary-text/60">
-                  <EyeOff size={11} aria-hidden />
-                  {t('admin.promotions.bannerHidden')}
-                </span>
+              <AdminCan
+                tab="promotions"
+                action="update"
+                fallback={<BannerChip shown={row.showBanner !== false} />}
+              >
+                <BannerChip shown={row.showBanner !== false} onToggle={() => void toggleBanner(row)} />
+              </AdminCan>
+              {row.showBanner !== false && phase !== 'live' && phase !== 'ended' ? (
+                <p className="basis-full text-[11px] text-primary-text/55">
+                  {t(`admin.promotions.bannerWaits.${phase}`)}
+                </p>
               ) : null}
             </div>
           )
@@ -283,15 +334,6 @@ export function AdminPromotionsPage() {
         cell: (row) => (
           <div className="inline-flex items-center gap-1">
             <AdminCan tab="promotions" action="update">
-              <button
-                type="button"
-                onClick={() => void toggleBanner(row)}
-                aria-label={row.showBanner === false ? t('admin.promotions.showBanner') : t('admin.promotions.hideBanner')}
-                title={row.showBanner === false ? t('admin.promotions.showBanner') : t('admin.promotions.hideBanner')}
-                className={cn('rounded-lg p-2 text-primary-text/70 hover:bg-primary-text/10', focusRingClasses)}
-              >
-                {row.showBanner === false ? <Eye size={14} aria-hidden /> : <EyeOff size={14} aria-hidden />}
-              </button>
               <button
                 type="button"
                 onClick={() => void toggleActive(row)}

@@ -120,32 +120,37 @@ export function AccountDropdown({
         className,
       )}
     >
-      {/* Identity header — links to settings so the avatar is a shortcut to the profile. */}
+      {/* Identity header — the whole block opens the account page. */}
       <Link
         role="menuitem"
         to={MY_ACCOUNT_PATH}
         tabIndex={open ? 0 : -1}
         onClick={onClose}
         className={cn(
-          'group flex items-center gap-3 border-b border-border-subtle px-4 py-4 transition-colors',
-          'hover:bg-accent/5',
+          'group flex items-center gap-3 bg-gradient-to-b from-accent/10 to-transparent px-4 pb-3 pt-4 transition-colors',
+          'hover:from-accent/15',
           focusRingClasses,
         )}
       >
-        <UserAvatar name={name} src={avatarSrc} size="sm" alt={name} loading={avatarLoading} />
-        <span className="flex min-w-0 flex-1 flex-col text-start leading-tight">
-          <span className="truncate font-serif text-[15px] text-primary-text">{name}</span>
+        <span className="shrink-0 rounded-full ring-2 ring-accent/30 ring-offset-2 ring-offset-card">
+          <UserAvatar name={name} src={avatarSrc} size="sm" className="h-12 w-12 text-base" alt={name} loading={avatarLoading} />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-1 text-start leading-tight">
+          <span className="w-full truncate font-display text-base font-semibold text-primary-text">{name}</span>
           {email ? (
-            <span className="mt-1 truncate text-xs text-secondary-text" dir="ltr">
+            <span className="w-full truncate text-xs text-secondary-text" dir="ltr" style={{ textAlign: 'start' }}>
               {email}
             </span>
           ) : null}
+          <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-accent">
+            {t('loyalty.menu.viewAccount')}
+            <ChevronRight
+              size={12}
+              aria-hidden
+              className="transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
+            />
+          </span>
         </span>
-        <ChevronRight
-          size={16}
-          aria-hidden
-          className="shrink-0 text-secondary-text transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-        />
       </Link>
 
       {/* "Your points" — brand gradient so it stands out and nudges people to the rewards hub. */}
@@ -156,25 +161,34 @@ export function AccountDropdown({
         onClick={onClose}
         data-tour="points-strip"
         className={cn(
-          'group mx-2 mt-2 flex items-center gap-3 rounded-2xl bg-gradient-to-r from-[#7b65fb] via-[#9886ff] to-[#c084fc] px-3.5 py-3 text-white shadow-md transition-[filter] hover:brightness-110',
+          'group mx-3 mb-1 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-[#7b65fb] via-[#8f7bff] to-[#b78cff] p-3 text-white shadow-[0_8px_20px_-8px_rgba(123,101,251,0.7)] transition-[filter] hover:brightness-110',
           focusRingClasses,
         )}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/20">
-          <Sparkles size={18} aria-hidden />
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/20">
+          <Sparkles size={19} aria-hidden />
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="text-[11px] uppercase tracking-[0.08em] text-white/80">{t('loyalty.menu.yourPoints')}</span>
-          <span className="font-serif text-lg tabular-nums">
-            {summary ? t('loyalty.pointsCount', { count: summary.balance }) : '…'}
-          </span>
-          {summary && summary.pending > 0 && (
-            <span className="text-[11px] text-white/80">{t('loyalty.menu.pending', { count: summary.pending })}</span>
+          <span className="text-xs text-white/85">{t('loyalty.menu.yourPoints')}</span>
+          {summary ? (
+            <span className="mt-0.5 flex items-baseline gap-1.5">
+              <span dir="ltr" className="text-2xl font-extrabold tabular-nums">
+                {summary.balance.toLocaleString('en-US')}
+              </span>
+              <span className="text-xs text-white/85">{t('loyalty.menu.unit')}</span>
+            </span>
+          ) : (
+            <span className="mt-1 h-6 w-14 animate-pulse rounded-md bg-white/25" aria-hidden />
           )}
+          {summary && summary.pending > 0 ? (
+            <span className="mt-0.5 text-[11px] text-white/85">{t('loyalty.menu.pending', { count: summary.pending })}</span>
+          ) : summary && summary.balance === 0 ? (
+            <span className="mt-0.5 truncate text-[11px] text-white/85">{t('loyalty.menu.zeroHint')}</span>
+          ) : null}
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 text-xs">
-          {t('loyalty.menu.redeem')}
-          <ChevronRight size={14} aria-hidden className="rtl:-scale-x-100" />
+        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#6b55f0]">
+          {summary && summary.balance === 0 ? t('loyalty.menu.earn') : t('loyalty.menu.redeem')}
+          <ChevronRight size={13} aria-hidden className="rtl:-scale-x-100" />
         </span>
       </Link>
 

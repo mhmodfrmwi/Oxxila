@@ -4287,7 +4287,12 @@
       },
       "bannerHidden": "مخفي من الشريط",
       "showBanner": "إظهار في الشريط",
-      "hideBanner": "إخفاء من الشريط"
+      "hideBanner": "إخفاء من الشريط",
+      "bannerShown": "ظاهر في الشريط",
+      "bannerWaits": {
+        "paused": "العرض متوقف — مش هيظهر في الشريط لحد ما تعمل «استئناف».",
+        "scheduled": "هيظهر في الشريط أول ما العرض يبدأ."
+      }
     },
     "loyalty": {
       "title": "النقاط والمكافآت",
@@ -4710,7 +4715,11 @@
       "pending_few": "+{{count}} نقاط معلّقة",
       "pending_many": "+{{count}} نقطة معلّقة",
       "pending_other": "+{{count}} نقطة معلّقة",
-      "redeem": "استبدل"
+      "redeem": "استبدل",
+      "unit": "نقطة",
+      "earn": "اكسب",
+      "zeroHint": "أول طلب يجيبلك نقاط",
+      "viewAccount": "عرض الحساب"
     },
     "invite": {
       "title": "معاك خصم {{discount}}!",

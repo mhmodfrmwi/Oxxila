@@ -32,6 +32,16 @@ const STEPS: readonly TourStep[] = [
 
 const PAD = 8
 const CARD_WIDTH = 340
+/** Gap between the card and the screen edges / the highlighted element. */
+const EDGE = 12
+const GAP = 12
+
+/** Layout viewport without scrollbars (innerWidth counts the desktop scrollbar). */
+function readViewport() {
+  if (typeof document === 'undefined') return { w: 1024, h: 768 }
+  const root = document.documentElement
+  return { w: root.clientWidth || window.innerWidth, h: root.clientHeight || window.innerHeight }
+}
 
 type Rect = { top: number; left: number; width: number; height: number }
 
@@ -58,6 +68,8 @@ export function ProductTour() {
   const [active, setActive] = useState(false)
   const [index, setIndex] = useState(0)
   const [rect, setRect] = useState<Rect | null>(null)
+  const [viewport, setViewport] = useState(readViewport)
+  const [cardH, setCardH] = useState(220)
   const autoStartedRef = useRef(false)
 
   const step = STEPS[index]
@@ -106,7 +118,8 @@ export function ProductTour() {
       const node = findTarget(step.target)
       if (!node) {
         setRect(null)
-        if (step.target && tries++ < 40) frame = window.requestAnimationFrame(measure)
+        // The step's page may still be loading its data (~8s of frames before giving up).
+        if (step.target && tries++ < 480) frame = window.requestAnimationFrame(measure)
         return
       }
       if (!scrolled) {
@@ -132,6 +145,35 @@ export function ProductTour() {
     }
   }, [active, index, pathname, reduceMotion, step.target])
 
+  // Re-place on resize / rotation, also for steps without a target.
+  useEffect(() => {
+    if (!active) return
+    const onResize = () => setViewport(readViewport())
+    onResize()
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
+  }, [active])
+
+  // Real card height (it differs per step and per screen width) for the placement below.
+  // The card remounts each step (AnimatePresence), so watch whichever node is current.
+  const [cardNode, setCardNode] = useState<HTMLDivElement | null>(null)
+  const setCardRef = useCallback((node: HTMLDivElement | null) => {
+    cardRef.current = node
+    setCardNode(node)
+  }, [])
+  useLayoutEffect(() => {
+    if (!cardNode) return
+    const update = () => setCardH(cardNode.offsetHeight || 220)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(cardNode)
+    return () => observer.disconnect()
+  }, [cardNode])
+
   useEffect(() => {
     if (!active) return
     cardRef.current?.focus()
@@ -150,21 +192,27 @@ export function ProductTour() {
   if (!active || onAdmin) return null
 
   const isLast = index === STEPS.length - 1
-  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1024
-  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 768
-  const cardW = Math.min(CARD_WIDTH, viewportW - 24)
+  const { w: viewportW, h: viewportH } = viewport
+  const cardW = Math.min(CARD_WIDTH, viewportW - EDGE * 2)
+  const maxCardH = viewportH - EDGE * 2
+  const height = Math.min(cardH, maxCardH)
   let cardStyle: CSSProperties
   if (rect) {
-    const below = rect.top + rect.height + 12
-    const fitsBelow = below + 220 < viewportH
-    const left = Math.min(Math.max(12, rect.left + rect.width / 2 - cardW / 2), viewportW - cardW - 12)
-    cardStyle = fitsBelow
-      ? { top: below, left, width: cardW }
-      : { top: Math.max(12, rect.top - 12 - 220), left, width: cardW }
+    // Below the target if it fits, else above, else (target taller than the screen) the side
+    // with more room — always clamped so the whole card stays on screen.
+    const spaceBelow = viewportH - (rect.top + rect.height) - GAP - EDGE
+    const spaceAbove = rect.top - GAP - EDGE
+    let top: number
+    if (height <= spaceBelow) top = rect.top + rect.height + GAP
+    else if (height <= spaceAbove) top = rect.top - GAP - height
+    else top = spaceBelow >= spaceAbove ? viewportH - EDGE - height : EDGE
+    top = Math.min(Math.max(EDGE, top), viewportH - EDGE - height)
+    const left = Math.min(Math.max(EDGE, rect.left + rect.width / 2 - cardW / 2), viewportW - cardW - EDGE)
+    cardStyle = { top, left, width: cardW, maxHeight: maxCardH, overflowY: 'auto' }
   } else {
     // Centred by the flex wrapper below — not with a CSS transform, which framer-motion
     // overwrites while it animates `y` (that pushed the card half off small screens).
-    cardStyle = { width: cardW, maxHeight: viewportH - 24, overflowY: 'auto' }
+    cardStyle = { width: cardW, maxHeight: maxCardH, overflowY: 'auto' }
   }
 
   const bonus = summary?.balance ?? 0
@@ -187,7 +235,7 @@ export function ProductTour() {
       <AnimatePresence mode="wait">
         <motion.div
           key={step.id}
-          ref={cardRef}
+          ref={setCardRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby={titleId}

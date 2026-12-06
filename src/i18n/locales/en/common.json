@@ -4172,7 +4172,12 @@
       },
       "bannerHidden": "Hidden from bar",
       "showBanner": "Show in top bar",
-      "hideBanner": "Hide from top bar"
+      "hideBanner": "Hide from top bar",
+      "bannerShown": "Shown in top bar",
+      "bannerWaits": {
+        "paused": "Paused — it won't show in the bar until you resume it.",
+        "scheduled": "Shows in the bar once the offer starts."
+      }
     },
     "loyalty": {
       "title": "Loyalty & Points",
@@ -4563,7 +4568,11 @@
       "yourPoints": "Your points",
       "pending_one": "+{{count}} pending",
       "pending_other": "+{{count}} pending",
-      "redeem": "Redeem"
+      "redeem": "Redeem",
+      "unit": "points",
+      "earn": "Earn",
+      "zeroHint": "Your first order earns points",
+      "viewAccount": "View account"
     },
     "invite": {
       "title": "You've got {{discount}} off!",

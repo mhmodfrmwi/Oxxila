@@ -8,3 +8,15 @@
   --promo-shadow: rgb(0 0 0 / 0.15);
   --promo-ring-active: rgb(255 255 255 / 0.1);
 }
+
+/* Invite card: thin bar that empties while the card is up, then the card hides itself. */
+.invite-timer {
+  transform-origin: var(--invite-timer-origin, left);
+  animation: invite-timer var(--invite-timer-ms, 8000ms) linear forwards;
+}
+[dir='rtl'] .invite-timer { --invite-timer-origin: right; }
+.invite-timer[data-paused='true'] { animation-play-state: paused; }
+@keyframes invite-timer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}

@@ -1,6 +1,6 @@
 // src/components/loyalty/InviteCapture.tsx
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { getInvite } from '../../api/loyalty'
 import { useAuth } from '../../context/AuthContext'
@@ -10,6 +10,8 @@ import type { InviteInfo } from '../../types/loyalty'
 import { InviteBannerCard } from './InviteBannerCard'
 
 const CODE_PATTERN = /^[A-Z0-9_-]{3,20}$/
+/** How long the card stays before hiding itself (paused while hovered / focused). */
+const VISIBLE_MS = 8000
 
 /**
  * Handles invite links (`/?ref=CODE` on any page): remembers the code for signup attribution,
@@ -22,6 +24,7 @@ export function InviteCapture() {
   const { isAuthenticated } = useAuth()
   const { rememberCoupon } = useCart()
   const [invite, setInvite] = useState<InviteInfo | null>(null)
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -71,8 +74,22 @@ export function InviteCapture() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
           className="fixed inset-x-3 bottom-3 z-[75] mx-auto max-w-md sm:inset-x-auto sm:end-5 sm:bottom-5"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
         >
-          <InviteBannerCard invite={invite} showCta={!isAuthenticated} onClose={close} />
+          <div className="relative">
+            <InviteBannerCard invite={invite} showCta={!isAuthenticated} onClose={close} />
+            {/* Empties over VISIBLE_MS; when it ends the card closes (the code stays saved). */}
+            <span
+              aria-hidden
+              className="invite-timer pointer-events-none absolute inset-x-6 bottom-1.5 h-0.5 rounded-full bg-accent/70"
+              data-paused={paused ? 'true' : 'false'}
+              style={{ '--invite-timer-ms': `${VISIBLE_MS}ms` } as CSSProperties}
+              onAnimationEnd={close}
+            />
+          </div>
         </motion.aside>
       ) : null}
     </AnimatePresence>
