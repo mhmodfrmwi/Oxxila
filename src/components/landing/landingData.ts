@@ -1,8 +1,8 @@
 import heroBrushDark from '../../assets/landing/Subtract(3).svg'
 import heroImage from '../../assets/landing/sections/hero-image0_110_4575.webp'
 import heroCollageImage from '../../assets/landing/sections/hero-image1_110_4575.png'
-import heroRightProduct from '../../assets/landing/sections/hero-image2_110_4575.webp'
-import heroLeftProduct from '../../assets/landing/sections/hero-image3_110_4575.webp'
+import heroRightProduct from '../../assets/landing/sections/hero-right-cleanser.webp'
+import heroLeftProduct from '../../assets/landing/sections/hero-left-serum.webp'
 import howItWorksThumb from '../../assets/landing/image14_47_362.jpg'
 
 export const HERO_BLOB_PATH =

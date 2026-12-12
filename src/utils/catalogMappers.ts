@@ -29,9 +29,9 @@ const SKIN_CONCERN_LABELS: Record<string, string> = {
   "wide-pores": "Wide pores",
 };
 
-export function mapProductToBestSeller(product: ApiProduct): BestSellerProduct {
+export function mapProductToBestSeller(product: ApiProduct, locale?: string): BestSellerProduct {
   const { price, originalPrice } = resolveProductPricing(product);
-  const title = catalogDisplayName(product);
+  const title = catalogDisplayName(product, locale);
 
   return {
     id: product._id,
@@ -46,7 +46,7 @@ export function mapProductToBestSeller(product: ApiProduct): BestSellerProduct {
 }
 
 /** Maps API products to best sellers. Returns [] when nothing usable — never mock commerce data. */
-export function buildBestSellers(products: ApiProduct[]): BestSellerProduct[] {
+export function buildBestSellers(products: ApiProduct[], locale?: string): BestSellerProduct[] {
   const flagged = products.filter((product) => product.isBestSeller);
   const pool =
     flagged.length >= 5
@@ -60,7 +60,7 @@ export function buildBestSellers(products: ApiProduct[]): BestSellerProduct[] {
 
   return pool
     .slice(0, 5)
-    .map(mapProductToBestSeller)
+    .map((product) => mapProductToBestSeller(product, locale))
     .filter((product) => product.image);
 }
 

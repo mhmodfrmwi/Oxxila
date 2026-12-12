@@ -1,7 +1,7 @@
 // src/components/landing/best-seller/ProductCard.tsx
 import { ProductBadge } from '../../ui/ProductBadge'
 import { motion } from 'framer-motion'
-import { useState, type MouseEvent } from 'react'
+import { useMemo, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import favouriteIcon from '../../../assets/landing/home/favourite.svg'
@@ -34,16 +34,42 @@ interface ProductCardProps {
   /** +1 / -1 for the fan's last move; 0 before any move. */
   direction: number
   layout: CoverflowLayout
+  /** 1 in LTR, -1 in RTL: mirrors the fan so the next card sits on the reading side. */
+  dirSign: number
   onSelect: () => void
 }
 
 const MOVE_TRANSITION = { duration: 0.6, ease: 'easeInOut' } as const
-/** Jump straight to the new slot and fade in, so a wrapping card never sweeps back across the fan. */
-const WRAP_TRANSITION = { duration: 0, opacity: { duration: 0.45, ease: 'easeOut', delay: 0.15 } } as const
+/**
+ * A wrapping card leaves through its own edge and comes back in from the opposite edge
+ * (fading out, hopping while invisible, fading in) instead of sweeping across the fan.
+ * Keyframes start at the card's current slot, so nothing teleports or flashes mid-move.
+ */
+const WRAP_TIMES = [0, 0.42, 0.43, 1]
+const WRAP_TRANSITION = { duration: 0.7, ease: 'easeInOut', times: WRAP_TIMES } as const
 
-function getCardMotion(offset: number, { steps, cardWidth }: CoverflowLayout) {
+type CardMotion = ReturnType<typeof getCardMotion>
+
+/** Slot just outside the fan on the given side (sign), where a wrapping card exits or enters. */
+function edgeSlot(motion: CardMotion, sign: number, cardWidth: number) {
+  return { x: sign * (Math.abs(motion.x) + cardWidth * 0.6), rotate: motion.rotate + sign * 4 }
+}
+
+function wrapKeyframes(from: CardMotion, to: CardMotion, cardWidth: number) {
+  const exit = edgeSlot(from, Math.sign(from.x) || -1, cardWidth)
+  const enter = edgeSlot(to, Math.sign(to.x) || 1, cardWidth)
+  return {
+    x: [from.x, exit.x, enter.x, to.x],
+    y: [from.y, from.y, to.y, to.y],
+    rotate: [from.rotate, exit.rotate, enter.rotate, to.rotate],
+    scale: [from.scale, from.scale * 0.92, to.scale * 0.92, to.scale],
+    opacity: [from.opacity, 0, 0, to.opacity],
+  }
+}
+
+function getCardMotion(offset: number, { steps, cardWidth }: CoverflowLayout, dirSign: number) {
   const distance = Math.abs(offset)
-  const direction = Math.sign(offset)
+  const direction = Math.sign(offset) * dirSign
 
   if (distance >= steps.length) {
     const last = steps[steps.length - 1]
@@ -74,18 +100,36 @@ const actionButtonClasses = cn(
   'disabled:pointer-events-none disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:scale-100',
 )
 
-export function ProductCard({ product, offset, isActive, direction, layout, onSelect }: ProductCardProps) {
+export function ProductCard({
+  product,
+  offset,
+  isActive,
+  direction,
+  layout,
+  dirSign,
+  onSelect,
+}: ProductCardProps) {
   const { t, i18n } = useTranslation()
   const { wishlisted, wishlistPending, addingToCart, handleAddToCart, handleWishlistToggle } =
     useProductCardActions(product.id)
   const [prevOffset, setPrevOffset] = useState(offset)
-  const [wrapped, setWrapped] = useState(false)
+  /** Offset the card wrapped from on its last move, or null when it moved normally. */
+  const [wrapFrom, setWrapFrom] = useState<number | null>(null)
   if (offset !== prevOffset) {
     setPrevOffset(offset)
     // Moving forward shrinks every offset; a card whose offset grew instead wrapped around the loop.
-    setWrapped(direction !== 0 && (offset - prevOffset) * direction > 0)
+    setWrapFrom(direction !== 0 && (offset - prevOffset) * direction > 0 ? prevOffset : null)
   }
-  const motionProps = getCardMotion(offset, layout)
+  const motionProps = getCardMotion(offset, layout, dirSign)
+  const wrapMotion = useMemo(
+    () =>
+      wrapFrom === null
+        ? null
+        : wrapKeyframes(getCardMotion(wrapFrom, layout, dirSign), motionProps, layout.cardWidth),
+    // motionProps is derived from offset/layout/dirSign; keep keyframes stable between re-renders.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [wrapFrom, offset, layout, dirSign],
+  )
   const isVisible = Math.abs(offset) < layout.steps.length
   const { originalPrice } = product
   const hasDiscount = originalPrice != null && originalPrice > product.price
@@ -109,8 +153,8 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
   return (
     <motion.article
       initial={false}
-      animate={wrapped ? { ...motionProps, opacity: [0, motionProps.opacity] } : motionProps}
-      transition={wrapped ? WRAP_TRANSITION : MOVE_TRANSITION}
+      animate={wrapMotion ?? motionProps}
+      transition={wrapMotion ? WRAP_TRANSITION : MOVE_TRANSITION}
       className={cn(
         'group/card self-start justify-self-center [grid-area:1/1]',
         !isVisible && 'pointer-events-none',
@@ -123,9 +167,11 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
       <div
         dir={i18n.dir()}
         className={cn(
-          'relative flex flex-col gap-2 overflow-hidden rounded-small bg-background p-2',
-          'transition-[transform,box-shadow] duration-300 ease-out motion-reduce:transition-none',
-          isActive && 'shadow-[0_18px_40px_-22px_rgb(0_0_0/0.35)]',
+          'relative flex flex-col gap-2 overflow-hidden rounded-small border border-border-subtle bg-background p-2',
+          'transition-[transform,box-shadow,border-color] duration-300 ease-out motion-reduce:transition-none',
+          isActive
+            ? 'border-button-primary/25 shadow-[0_24px_48px_-26px_rgb(93_90_136/0.55)]'
+            : 'shadow-[0_10px_24px_-20px_rgb(93_90_136/0.4)]',
           isActive &&
             '[@media(hover:hover)]:group-hover/card:-translate-y-2 [@media(hover:hover)]:group-hover/card:shadow-xl [@media(hover:hover)]:group-hover/card:shadow-black/10',
         )}
@@ -139,8 +185,8 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
               loading="lazy"
               draggable={false}
             />
-            {/* Inside the image frame so it always sits a clear 10px from the top/right edges. */}
-            <span className="pointer-events-none absolute right-2.5 top-2.5 z-10">
+            {/* Inside the image frame, a clear 10px from the top and the reading-end edge. */}
+            <span className="pointer-events-none absolute end-2.5 top-2.5 z-10">
               <ProductBadge kind="bestSeller" size="sm">
                 {t('home.bestSellers.badge')}
               </ProductBadge>
@@ -175,7 +221,7 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
 
         <div className="landing-type flex flex-col gap-2 px-1 pb-1">
           <h3
-            className="landing-fixed-text line-clamp-2 min-h-[2.4em] text-primary-text [--landing-size:1rem] [overflow-wrap:anywhere]"
+            className="landing-fixed-text line-clamp-2 min-h-[2.4em] text-start text-primary-text [--landing-size:1rem] [overflow-wrap:anywhere]"
             title={product.title}
           >
             {product.slug ? (
@@ -195,7 +241,7 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
 
           <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1">
             <p className="flex items-baseline gap-1.5">
-              <span className="landing-fixed-text text-icon-primary [--landing-size:1rem]">
+              <span className="landing-fixed-text font-semibold text-accent [--landing-size:1.0625rem]">
                 {formatProductPrice(product.price)}
               </span>
               {hasDiscount && (
@@ -204,8 +250,8 @@ export function ProductCard({ product, offset, isActive, direction, layout, onSe
                 </span>
               )}
             </p>
-            <div className="flex shrink-0 items-center gap-1.5 text-helper-text">
-              <img src={starIcon} alt="" width={16} height={16} className="size-4" />
+            <div className="flex shrink-0 items-center gap-1 rounded-full bg-input px-2 py-0.5 text-secondary-text">
+              <img src={starIcon} alt="" width={14} height={14} className="size-3.5" />
               <span className="landing-fixed-text [--landing-size:0.8125rem]">
                 {product.rating}{' '}
                 <span className="landing-fixed-text [--landing-size:0.75rem]">

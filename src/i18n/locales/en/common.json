@@ -13,6 +13,8 @@
     "mainNavigation": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
+    "drawerGuestHint": "Sign in to track your orders and earn points on every order",
+    "drawerBrowse": "Browse",
     "closeMenuOverlay": "Close menu overlay",
     "shoppingBag": "Shopping bag",
     "shoppingBagWithCount": "Shopping bag, {{count}} items",
@@ -260,6 +262,8 @@
       "carouselAria": "Product carousel",
       "goToProduct": "Go to product {{number}}",
       "addToWishlist": "Add to wishlist",
+      "prev": "Previous product",
+      "next": "Next product",
       "empty": "No best sellers available right now."
     },
     "howItWorks": {
@@ -1879,7 +1883,8 @@
       "kpis": {
         "ariaLabel": "Key performance indicators",
         "totalRevenue": "Total Revenue",
-        "orders": "Orders",
+        "orders": "New orders",
+        "ordersLinkLabel": "View all orders",
         "conversionRate": "Conversion Rate",
         "abandonedCart": "Abandoned Cart",
         "activeCarts_one": "{{formatted}} active cart",

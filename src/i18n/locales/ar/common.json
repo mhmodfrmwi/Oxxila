@@ -13,6 +13,8 @@
     "mainNavigation": "التنقل الرئيسي",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
+    "drawerGuestHint": "سجّل دخولك لتتابع طلباتك وتجمع نقاط مع كل طلب",
+    "drawerBrowse": "تصفح",
     "closeMenuOverlay": "إغلاق طبقة القائمة",
     "shoppingBag": "حقيبة التسوق",
     "shoppingBagWithCount": "حقيبة التسوق، {{count}} عناصر",
@@ -260,6 +262,8 @@
       "carouselAria": "عرض المنتجات",
       "goToProduct": "الانتقال إلى المنتج {{number}}",
       "addToWishlist": "أضف إلى المفضلة",
+      "prev": "المنتج السابق",
+      "next": "المنتج التالي",
       "empty": "لا توجد منتجات الأكثر مبيعًا حاليًا."
     },
     "howItWorks": {
@@ -1946,7 +1950,8 @@
       "kpis": {
         "ariaLabel": "مؤشرات الأداء الرئيسية",
         "totalRevenue": "إجمالي الإيرادات",
-        "orders": "الطلبات",
+        "orders": "الطلبات الجديدة",
+        "ordersLinkLabel": "عرض كل الطلبات",
         "conversionRate": "معدل التحويل",
         "abandonedCart": "السلات المتروكة",
         "activeCarts_zero": "لا توجد سلات نشطة",

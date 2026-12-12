@@ -8,6 +8,20 @@ function telHref(phone: string): string | undefined {
   return digits ? `tel:${digits}` : undefined
 }
 
+/** Countries whose local numbers are written with a leading 0 (e.g. Egypt 010…), dialled without it after +code. */
+const TRUNK_ZERO_DIAL_CODES = new Set(['20', '966', '971', '965', '974', '973', '968', '962', '961', '212', '44'])
+
+/**
+ * How the WhatsApp number reads on the page: the local form with its leading 0 (01029177121).
+ * The stored value stays without it, so the wa link (country code + number) is unchanged.
+ */
+function whatsappDisplay(whatsapp: string, dialCode = '20'): string {
+  const value = whatsapp.trim()
+  if (!value || value.startsWith('0') || value.startsWith('+')) return value
+  const code = dialCode.replace(/\D/g, '')
+  return TRUNK_ZERO_DIAL_CODES.has(code) ? `0${value}` : value
+}
+
 const FIELD_BY_ITEM = { call: 'phone', email: 'email', whatsapp: 'whatsapp', location: 'location' } as const
 
 /**
@@ -24,7 +38,7 @@ export function buildContactItems(data: ApiContactSettings): ContactInfoItem[] {
     {
       id: 'whatsapp',
       label: 'WhatsApp',
-      value: data.whatsapp?.trim() ?? '',
+      value: whatsappDisplay(data.whatsapp ?? '', data.whatsappDialCode),
       href: buildWhatsAppUrl(data.whatsapp, data.whatsappDialCode, data.whatsappUrl),
     },
     { id: 'location', label: 'Location', value: data.location?.trim() ?? '', href: undefined },

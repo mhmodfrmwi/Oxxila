@@ -1,6 +1,8 @@
 // src/components/admin/dashboard/DashboardKpiGrid.tsx
 import { DollarSign, MousePointerClick, ShoppingCart, ShoppingBag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
+import { ADMIN_PATH } from '../../../config/routes'
 import type { DashboardKpis, DashboardRevenuePoint } from '../../../types/adminDashboard'
 import {
   formatDashboardMoney,
@@ -57,15 +59,21 @@ export function DashboardKpiGrid({ kpis, loading = false, series = [] }: Dashboa
         trend={formatTrendLabel(kpis.totalRevenue.trend, locale)}
         trendTone={trendTone(kpis.totalRevenue.trend)}
       />
-      <StatCard
-        className="min-w-0 flex-1"
-        icon={<ShoppingBag size={15} />}
-        sparkline={<Sparkline values={series.map((p) => p.orders)} />}
-        label={t('admin.dashboard.kpis.orders')}
-        value={formatDashboardNumber(kpis.orders.value, locale)}
-        trend={formatTrendLabel(kpis.orders.trend, locale)}
-        trendTone={trendTone(kpis.orders.trend)}
-      />
+      <Link
+        to={`${ADMIN_PATH}/orders`}
+        title={t('admin.dashboard.kpis.ordersLinkLabel')}
+        className="flex min-w-0 rounded-[var(--admin-radius-lg)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <StatCard
+          className="min-w-0 flex-1"
+          icon={<ShoppingBag size={15} />}
+          sparkline={<Sparkline values={series.map((p) => p.orders)} />}
+          label={t('admin.dashboard.kpis.orders')}
+          value={formatDashboardNumber(kpis.orders.value, locale)}
+          trend={formatTrendLabel(kpis.orders.trend, locale)}
+          trendTone={trendTone(kpis.orders.trend)}
+        />
+      </Link>
       <StatCard
         className="min-w-0 flex-1"
         icon={<MousePointerClick size={15} />}

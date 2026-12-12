@@ -92,7 +92,7 @@ export function getCoverflowLayout(frameWidth: number, viewportHeight: number): 
     y: 0,
     rotate: 0,
     scale,
-    opacity: 0.55,
+    opacity: 0.8,
   }
   return {
     cardWidth,

@@ -17,7 +17,7 @@ import { CarouselControls } from './CarouselControls'
 import { getCoverflowLayout } from './coverflowLayout'
 import { ProductCard } from './ProductCard'
 
-const AUTOPLAY_MS = 2000
+const AUTOPLAY_MS = 3500
 const SWIPE_THRESHOLD = 50
 const MAX_SWIPE_STEPS = 3
 /** Keeps the active card's hover lift and shadow inside the clipped frame. */
@@ -59,7 +59,9 @@ function useViewportHeight() {
 }
 
 export function BestSellerSection() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  /** Arabic reads right→left: the next card sits on the left, and swipes/wheel mirror too. */
+  const dirSign = i18n.dir() === 'rtl' ? -1 : 1
   const { bestSellers, loading, error } = useLandingCatalogContext()
   const [activeIndex, setActiveIndex] = useState(0)
   /** +1 when the fan moved forward, -1 backward; lets wrapping cards skip the reverse fly-across. */
@@ -93,7 +95,9 @@ export function BestSellerSection() {
     intervalMs: AUTOPLAY_MS,
     onAdvance: goNext,
   })
-  const onWheel = useHorizontalWheel({ onNext: goNext, onPrev: goPrev })
+  const onWheel = useHorizontalWheel(
+    dirSign === 1 ? { onNext: goNext, onPrev: goPrev } : { onNext: goPrev, onPrev: goNext },
+  )
 
   return (
     <section
@@ -162,7 +166,9 @@ export function BestSellerSection() {
                     MAX_SWIPE_STEPS,
                     Math.max(1, Math.round(Math.abs(swipe) / layout.cardWidth)),
                   )
-                  goTo(activeSlide + (swipe < 0 ? steps : -steps), swipe < 0 ? 1 : -1)
+                  // LTR: swiping left brings the next card; RTL mirrors it.
+                  const forward = swipe * dirSign < 0
+                  goTo(activeSlide + (forward ? steps : -steps), forward ? 1 : -1)
                 }}
                 onClickCapture={(event) => {
                   // A swipe must not also open the product or select a side card.
@@ -180,6 +186,7 @@ export function BestSellerSection() {
                     isActive={index === activeSlide}
                     direction={direction}
                     layout={layout}
+                    dirSign={dirSign}
                     onSelect={() => goTo(index)}
                   />
                 ))}
@@ -198,6 +205,8 @@ export function BestSellerSection() {
             count={total}
             activeIndex={activeSlide}
             onSelect={goTo}
+            onPrev={goPrev}
+            onNext={goNext}
             className="relative z-50"
           />
         )}

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getBrands, getCategories, getProducts } from '../api/catalog'
 import type { BestSellerProduct } from '../components/landing/best-seller/ProductCard'
 import { ApiError } from '../lib/api'
@@ -20,20 +21,24 @@ export interface LandingCatalogState {
   featuredImages: FeaturedImage[]
 }
 
-const initialState: LandingCatalogState = {
+/** Fetched data; best sellers stay raw so their names follow the language at render time. */
+type FetchedCatalog = Omit<LandingCatalogState, 'bestSellers'> & { bestSellerSource: ApiProduct[] }
+
+const initialState: FetchedCatalog = {
   loading: true,
   error: null,
   products: [],
   categories: [],
   brands: [],
-  bestSellers: [],
+  bestSellerSource: [],
   skinConcerns: [],
   featuredImages: [],
 }
 
 /** `enabled` gates the network work so pages that never read the catalog (docs, cart, account…) skip it. */
 export function useLandingCatalog(enabled = true): LandingCatalogState {
-  const [state, setState] = useState<LandingCatalogState>(initialState)
+  const { i18n } = useTranslation()
+  const [state, setState] = useState<FetchedCatalog>(initialState)
 
   useEffect(() => {
     if (!enabled) return
@@ -65,7 +70,7 @@ export function useLandingCatalog(enabled = true): LandingCatalogState {
           products,
           categories: categoriesResult.status === 'fulfilled' ? (categoriesResult.value.data ?? []) : [],
           brands: brandsResult.status === 'fulfilled' ? (brandsResult.value.data ?? []) : [],
-          bestSellers: buildBestSellers(bestSellerProducts.length > 0 ? bestSellerProducts : products),
+          bestSellerSource: bestSellerProducts.length > 0 ? bestSellerProducts : products,
           skinConcerns: buildSkinConcerns(),
           featuredImages: buildFeaturedImages(products),
         })
@@ -78,7 +83,7 @@ export function useLandingCatalog(enabled = true): LandingCatalogState {
           products: [],
           categories: [],
           brands: [],
-          bestSellers: buildBestSellers([]),
+          bestSellerSource: [],
           skinConcerns: buildSkinConcerns(),
           featuredImages: buildFeaturedImages([]),
         })
@@ -92,5 +97,10 @@ export function useLandingCatalog(enabled = true): LandingCatalogState {
     }
   }, [enabled])
 
-  return state
+  // Re-map on language switch: the products carry both names, only the chosen one changes.
+  const language = i18n.language
+  return useMemo(() => {
+    const { bestSellerSource, ...rest } = state
+    return { ...rest, bestSellers: buildBestSellers(bestSellerSource, language) }
+  }, [state, language])
 }
