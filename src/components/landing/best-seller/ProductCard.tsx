@@ -1,6 +1,6 @@
 // src/components/landing/best-seller/ProductCard.tsx
 import { ProductBadge } from '../../ui/ProductBadge'
-import { motion } from 'framer-motion'
+import { motion, useMotionValue, useTransform, type Transition } from 'framer-motion'
 import { useMemo, useState, type MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -39,14 +39,20 @@ interface ProductCardProps {
   onSelect: () => void
 }
 
-const MOVE_TRANSITION = { duration: 0.6, ease: 'easeInOut' } as const
+const MOVE_DURATION = 0.6
+const MOVE_TRANSITION = { duration: MOVE_DURATION, ease: 'easeInOut' } as const
 /**
  * A wrapping card leaves through its own edge and comes back in from the opposite edge
  * (fading out, hopping while invisible, fading in) instead of sweeping across the fan.
  * Keyframes start at the card's current slot, so nothing teleports or flashes mid-move.
  */
 const WRAP_TIMES = [0, 0.42, 0.43, 1]
-const WRAP_TRANSITION = { duration: 0.7, ease: 'easeInOut', times: WRAP_TIMES } as const
+/** Same length as a normal move; speeds out of the old slot and settles into the new one. */
+const WRAP_TRANSITION: Transition = {
+  duration: MOVE_DURATION,
+  ease: ['easeIn', 'linear', 'easeOut'],
+  times: WRAP_TIMES,
+}
 
 type CardMotion = ReturnType<typeof getCardMotion>
 
@@ -58,12 +64,13 @@ function edgeSlot(motion: CardMotion, sign: number, cardWidth: number) {
 function wrapKeyframes(from: CardMotion, to: CardMotion, cardWidth: number) {
   const exit = edgeSlot(from, Math.sign(from.x) || -1, cardWidth)
   const enter = edgeSlot(to, Math.sign(to.x) || 1, cardWidth)
+  // null = start from wherever the card is now, so a second click mid-move never makes it jump.
   return {
-    x: [from.x, exit.x, enter.x, to.x],
-    y: [from.y, from.y, to.y, to.y],
-    rotate: [from.rotate, exit.rotate, enter.rotate, to.rotate],
-    scale: [from.scale, from.scale * 0.92, to.scale * 0.92, to.scale],
-    opacity: [from.opacity, 0, 0, to.opacity],
+    x: [null, exit.x, enter.x, to.x],
+    y: [null, from.y, to.y, to.y],
+    rotate: [null, exit.rotate, enter.rotate, to.rotate],
+    scale: [null, from.scale * 0.92, to.scale * 0.92, to.scale],
+    opacity: [null, 0, 0, to.opacity],
   }
 }
 
@@ -121,6 +128,11 @@ export function ProductCard({
     setWrapFrom(direction !== 0 && (offset - prevOffset) * direction > 0 ? prevOffset : null)
   }
   const motionProps = getCardMotion(offset, layout, dirSign)
+  // Layer from the card's live distance to the centre (not its target slot): whichever card is
+  // nearer the middle right now is on top, so cards cross over mid-move instead of popping.
+  const x = useMotionValue(motionProps.x)
+  const slotWidth = layout.steps[1]?.x || layout.cardWidth
+  const zIndex = useTransform(x, (value) => 30 - Math.round(Math.min(Math.abs(value) / slotWidth, 2.5) * 10))
   const wrapMotion = useMemo(
     () =>
       wrapFrom === null
@@ -160,7 +172,7 @@ export function ProductCard({
         !isVisible && 'pointer-events-none',
         !product.slug && 'cursor-pointer',
       )}
-      style={{ width: layout.cardWidth, zIndex: 30 - Math.abs(offset) * 10 }}
+      style={{ width: layout.cardWidth, x, zIndex }}
       onClick={onSelect}
       aria-hidden={!isVisible}
     >
