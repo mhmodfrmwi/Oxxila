@@ -146,6 +146,8 @@ export function usePaymentPage() {
 
   // Account phone — only used to prefill the new-address form.
   const [profilePhone, setProfilePhone] = useState('')
+  // Numbers used before (account + past orders/addresses) — offered as suggestions on the phone field.
+  const [savedPhones, setSavedPhones] = useState<string[]>([])
   const [governorates, setGovernorates] = useState<ShippingGovernorate[]>([])
   const [districts, setDistricts] = useState<ShippingDistrict[]>([])
   const [hasDistricts, setHasDistricts] = useState(true)
@@ -183,7 +185,11 @@ export function usePaymentPage() {
         if (cancelled) return
 
         if (profileResult.status === 'fulfilled') {
-          setProfilePhone(profileResult.value.data?.phone ?? '')
+          const profile = profileResult.value.data
+          setProfilePhone(profile?.phone ?? '')
+          setSavedPhones(
+            [...new Set([profile?.phone, ...(profile?.phones ?? [])].filter((p): p is string => Boolean(p?.trim())))],
+          )
         }
 
         if (gatewaysResult.status === 'fulfilled') {
@@ -509,6 +515,7 @@ export function usePaymentPage() {
     applyCoupon,
     removeCoupon,
     profilePhone,
+    savedPhones,
     addresses,
     selectedAddressId,
     selectedAddress,

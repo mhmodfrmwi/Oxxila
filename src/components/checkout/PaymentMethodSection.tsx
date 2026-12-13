@@ -31,6 +31,7 @@ interface PaymentMethodSectionProps {
   paymentMethod: PaymentPageState['paymentMethod']
   setPaymentMethod: PaymentPageState['setPaymentMethod']
   enabledPaymentMethods: PaymentPageState['enabledPaymentMethods']
+  savedPhones?: PaymentPageState['savedPhones']
   className?: string
 }
 
@@ -52,6 +53,7 @@ export function PaymentMethodSection({
   paymentMethod,
   setPaymentMethod,
   enabledPaymentMethods,
+  savedPhones = [],
   className,
 }: PaymentMethodSectionProps) {
   const { t } = useTranslation()
@@ -121,8 +123,16 @@ export function PaymentMethodSection({
                     placeholder={t('checkout.payment.phonePlaceholder')}
                     error={newAddressErrors.phone}
                     required
+                    list={savedPhones.length > 0 ? 'checkout-saved-phones' : undefined}
                     className="payment-field-input"
                   />
+                  {savedPhones.length > 0 ? (
+                    <datalist id="checkout-saved-phones">
+                      {savedPhones.map((phone) => (
+                        <option key={phone} value={phone} />
+                      ))}
+                    </datalist>
+                  ) : null}
 
                   <SelectField
                     label={t('checkout.payment.government')}

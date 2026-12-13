@@ -58,6 +58,7 @@ export function PaymentPageContent() {
     paymentMethod,
     setPaymentMethod,
     enabledPaymentMethods,
+    savedPhones,
     pageLoading,
     submitting,
     submitError,
@@ -157,6 +158,7 @@ export function PaymentPageContent() {
                   paymentMethod={paymentMethod}
                   setPaymentMethod={setPaymentMethod}
                   enabledPaymentMethods={enabledPaymentMethods}
+                  savedPhones={savedPhones}
                 />
 
                 <Button

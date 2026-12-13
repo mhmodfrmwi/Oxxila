@@ -1,5 +1,5 @@
 // src/components/admin/customers/CustomersCatalogTable.tsx
-import { ChevronRight, KeyRound, Pencil, Trash2 } from 'lucide-react'
+import { BadgeCheck, ChevronRight, KeyRound, Pencil, Trash2 } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminCustomerRow } from '../../../types/adminCustomers'
@@ -72,16 +72,73 @@ function ActiveSwitch({
   )
 }
 
+/** "5 دقايق" / "3 days ago" style, from an ISO date. */
+function relativeTime(iso: string, locale: string): string {
+  const diffSeconds = (new Date(iso).getTime() - Date.now()) / 1000
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const abs = Math.abs(diffSeconds)
+  if (abs < 60) return rtf.format(Math.round(diffSeconds), 'second')
+  if (abs < 3600) return rtf.format(Math.round(diffSeconds / 60), 'minute')
+  if (abs < 86400) return rtf.format(Math.round(diffSeconds / 3600), 'hour')
+  if (abs < 86400 * 30) return rtf.format(Math.round(diffSeconds / 86400), 'day')
+  return rtf.format(Math.round(diffSeconds / (86400 * 30)), 'month')
+}
+
+/** Primary phone, plus a "+N" chip that lists every other number the customer has used. */
+function PhonesCell({ phones, emptyLabel, moreLabel }: { phones: string[]; emptyLabel: string; moreLabel: string }) {
+  if (phones.length === 0) {
+    return <span className="text-xs italic text-support-error/80">{emptyLabel}</span>
+  }
+  const [primary, ...others] = phones
+  return (
+    <div className="flex min-w-[7.5rem] flex-col gap-1">
+      <a
+        href={`tel:${primary}`}
+        dir="ltr"
+        className={cn('w-fit text-sm font-semibold text-primary-text hover:text-accent', focusRingClasses)}
+      >
+        {primary}
+      </a>
+      {others.length > 0 ? (
+        <details className="group w-fit text-xs">
+          <summary
+            className={cn(
+              'cursor-pointer list-none rounded-full bg-accent/10 px-2 py-0.5 font-medium text-accent marker:hidden hover:bg-accent/20',
+              focusRingClasses,
+            )}
+            title={others.join(' / ')}
+          >
+            {moreLabel}
+          </summary>
+          <ul className="mt-1 flex flex-col gap-0.5">
+            {others.map((phone) => (
+              <li key={phone}>
+                <a href={`tel:${phone}`} dir="ltr" className="text-primary-text/70 hover:text-accent">
+                  {phone}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  )
+}
+
 function CustomerNameCell({
   name,
   email,
   avatar,
   initials,
+  isPartner = false,
+  partnerLabel,
 }: {
   name: string
   email: string
   avatar: string | null
   initials: string
+  isPartner?: boolean
+  partnerLabel?: string
 }) {
   return (
     <div className="flex min-w-[9.6rem] items-center gap-4">
@@ -100,8 +157,11 @@ function CustomerNameCell({
         </span>
       )}
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold leading-5 text-primary-text" title={name}>
+        <p className="flex items-center gap-1 truncate text-sm font-semibold leading-5 text-primary-text" title={name}>
           {name}
+          {isPartner ? (
+            <BadgeCheck size={14} className="shrink-0 text-accent" aria-label={partnerLabel} />
+          ) : null}
         </p>
         <p className="truncate text-[0.6875rem] leading-3 text-primary-text/40" title={email}>
           {email}
@@ -145,6 +205,19 @@ export function CustomersCatalogTable({
             email={row.email}
             avatar={row.avatar}
             initials={row.initials}
+            isPartner={row.isPartner}
+            partnerLabel={t('admin.customers.partnerBadge')}
+          />
+        ),
+      },
+      {
+        id: 'phones',
+        header: t('admin.customers.columns.phones'),
+        cell: (row) => (
+          <PhonesCell
+            phones={row.phones}
+            emptyLabel={t('admin.customers.noPhone')}
+            moreLabel={t('admin.customers.morePhones', { count: row.phones.length - 1 })}
           />
         ),
       },
@@ -160,14 +233,20 @@ export function CustomersCatalogTable({
         ),
       },
       {
-        id: 'totalPaid',
-        header: t('admin.customers.columns.ltv'),
+        id: 'ordersValue',
+        header: t('admin.customers.columns.ordersValue'),
         cell: (row) => (
-          <span className="text-sm font-medium text-primary-text">
-            {row.totalSpend == null
-              ? unavailable
-              : formatCustomerMoney(row.totalSpend, locale)}
-          </span>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium text-primary-text">
+              {row.ordersValue == null
+                ? unavailable
+                : formatCustomerMoney(row.ordersValue, locale)}
+            </span>
+            <span className="text-[0.6875rem] text-primary-text/45">
+              {t('admin.customers.paidLabel')}{' '}
+              {row.totalSpend == null ? unavailable : formatCustomerMoney(row.totalSpend, locale)}
+            </span>
+          </div>
         ),
       },
       {
@@ -177,6 +256,25 @@ export function CustomersCatalogTable({
           row.lastOrderAt ? (
             <time dateTime={row.lastOrderAt} className="text-sm text-primary-text/60">
               {formatCustomerDate(row.lastOrderAt, locale)}
+            </time>
+          ) : (
+            <span className="text-sm text-primary-text/40">{unavailable}</span>
+          ),
+      },
+      {
+        id: 'lastActive',
+        header: t('admin.customers.columns.lastActive'),
+        cell: (row) =>
+          row.lastActiveAt ? (
+            <time
+              dateTime={row.lastActiveAt}
+              title={new Date(row.lastActiveAt).toLocaleString(locale)}
+              className="inline-flex items-center gap-1.5 text-sm text-primary-text/60"
+            >
+              {Date.now() - new Date(row.lastActiveAt).getTime() < 15 * 60 * 1000 ? (
+                <span className="size-2 rounded-full bg-support-success" aria-hidden />
+              ) : null}
+              {relativeTime(row.lastActiveAt, locale)}
             </time>
           ) : (
             <span className="text-sm text-primary-text/40">{unavailable}</span>

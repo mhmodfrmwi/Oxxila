@@ -3145,8 +3145,15 @@
         "averageLtv": "Average LTV"
       },
       "tabs": {
-        "all": "All Customers",
-        "inactive": "Inactive"
+        "all": "All customers",
+        "inactive": "Deactivated",
+        "activeToday": "Active today",
+        "orderedToday": "Ordered today",
+        "new": "New (7 days)",
+        "repeat": "Repeat buyers",
+        "noOrders": "No orders yet",
+        "noPhone": "No phone",
+        "partners": "Partners"
       },
       "columns": {
         "customerName": "Customer Name",
@@ -3154,7 +3161,10 @@
         "ltv": "Total Paid",
         "lastVisit": "Last Order",
         "status": "Status",
-        "actions": "Actions"
+        "actions": "Actions",
+        "phones": "Phone",
+        "ordersValue": "Orders value",
+        "lastActive": "Last active"
       },
       "tableAria": "Customers list",
       "paginationAria": "Customers pagination",
@@ -3305,6 +3315,66 @@
         "phonesHint": "Every number this customer used on orders and addresses",
         "primaryPhone": "Primary",
         "noPhones": "No phone on file yet"
+      },
+      "exportExcel": "Export Excel",
+      "exportFailed": "Could not export the customers. Try again.",
+      "noPhone": "No phone",
+      "morePhones_one": "+{{count}} more number",
+      "morePhones_other": "+{{count}} more numbers",
+      "paidLabel": "Paid:",
+      "partnerBadge": "Certified partner",
+      "filters": {
+        "title": "Filters & sort",
+        "clear": "Clear filters",
+        "orders": {
+          "label": "Orders",
+          "any": "At least one",
+          "none": "No orders",
+          "repeat": "More than one",
+          "unset": "All"
+        },
+        "lastOrder": {
+          "label": "Last order",
+          "today": "Today",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+          "90d": "Last 90 days",
+          "over90d": "Over 90 days ago",
+          "unset": "Any time"
+        },
+        "activity": {
+          "label": "Last active on the site",
+          "today": "Today",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+          "never": "No recorded activity",
+          "unset": "Any time"
+        },
+        "registered": {
+          "label": "Signed up",
+          "today": "Today",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+          "90d": "Last 90 days",
+          "unset": "Any time"
+        },
+        "phone": {
+          "label": "Phone number",
+          "with": "Has a phone",
+          "without": "No phone",
+          "unset": "All"
+        },
+        "sort": {
+          "label": "Sort by",
+          "-createdAt": "Newest signups",
+          "createdAt": "Oldest signups",
+          "-lastActiveAt": "Last active",
+          "-lastOrder": "Last order",
+          "-orders": "Most orders",
+          "-ordersValue": "Highest orders value",
+          "-totalPaid": "Highest paid",
+          "name": "Name (A-Z)"
+        }
       }
     },
     "reviews": {

@@ -13,8 +13,10 @@ import { ApiError } from '../lib/api'
 import type { ApiPagination } from '../lib/api'
 import type {
   AdminCustomerRow,
+  AdminCustomersAdvancedFilters,
   AdminCustomersListParams,
   AdminCustomersSegmentTab,
+  AdminCustomersSort,
 } from '../types/adminCustomers'
 import {
   mapApiCustomerToAdminRow,
@@ -23,15 +25,24 @@ import {
 
 const DEFAULT_PAGE = 1
 const DEFAULT_LIMIT = 10
-const DEFAULT_SORT = '-createdAt'
+const DEFAULT_SORT: AdminCustomersSort = '-createdAt'
 const SEARCH_DEBOUNCE_MS = 300
+
+export const EMPTY_ADVANCED_FILTERS: AdminCustomersAdvancedFilters = {
+  orders: '',
+  lastOrder: '',
+  activity: '',
+  registered: '',
+  phone: '',
+}
 
 export interface AdminCustomersFilters {
   keyword: string
   segmentTab: AdminCustomersSegmentTab
+  advanced: AdminCustomersAdvancedFilters
   page: number
   limit: number
-  sort: string
+  sort: AdminCustomersSort
 }
 
 interface UseAdminCustomersOptions {
@@ -51,6 +62,7 @@ function normalizeFilters(
   return {
     keyword: partial?.keyword ?? '',
     segmentTab: partial?.segmentTab ?? 'all',
+    advanced: { ...EMPTY_ADVANCED_FILTERS, ...partial?.advanced },
     page: partial?.page ?? DEFAULT_PAGE,
     limit: partial?.limit ?? DEFAULT_LIMIT,
     sort: partial?.sort ?? DEFAULT_SORT,
@@ -118,15 +130,20 @@ export function useAdminCustomers(options?: UseAdminCustomersOptions) {
 
   const queryParams = useMemo<AdminCustomersListParams>(() => {
     const segment = segmentTabToListParams(filters.segmentTab)
+    const advanced = Object.fromEntries(
+      Object.entries(filters.advanced).filter(([, value]) => value),
+    )
     return {
       page: filters.page,
       limit: filters.limit,
       sort: filters.sort,
       ...segment,
+      ...advanced,
       ...(debouncedKeyword ? { keyword: debouncedKeyword } : {}),
     }
   }, [
     debouncedKeyword,
+    filters.advanced,
     filters.limit,
     filters.page,
     filters.segmentTab,
@@ -193,6 +210,24 @@ export function useAdminCustomers(options?: UseAdminCustomersOptions) {
     setFilters((previous) => ({ ...previous, segmentTab, page: 1 }))
   }, [])
 
+  const setAdvancedFilter = useCallback(
+    <K extends keyof AdminCustomersAdvancedFilters>(
+      key: K,
+      value: AdminCustomersAdvancedFilters[K],
+    ) => {
+      setFilters((previous) => ({
+        ...previous,
+        advanced: { ...previous.advanced, [key]: value },
+        page: 1,
+      }))
+    },
+    [],
+  )
+
+  const setSort = useCallback((sort: AdminCustomersSort) => {
+    setFilters((previous) => ({ ...previous, sort, page: 1 }))
+  }, [])
+
   const setPage = useCallback((page: number) => {
     setFilters((previous) => ({ ...previous, page: Math.max(1, page) }))
   }, [])
@@ -202,6 +237,8 @@ export function useAdminCustomers(options?: UseAdminCustomersOptions) {
       ...previous,
       keyword: '',
       segmentTab: 'all',
+      advanced: EMPTY_ADVANCED_FILTERS,
+      sort: DEFAULT_SORT,
       page: 1,
     }))
   }, [])
@@ -326,19 +363,24 @@ export function useAdminCustomers(options?: UseAdminCustomersOptions) {
     [filters.segmentTab, reload, state.customers, t, toast, upsertCustomer],
   )
 
+  const advancedCount = Object.values(filters.advanced).filter(Boolean).length
   const hasActiveFilters = Boolean(
-    debouncedKeyword || filters.segmentTab !== 'all',
+    debouncedKeyword || filters.segmentTab !== 'all' || advancedCount > 0,
   )
 
   return {
     ...state,
     filters,
+    queryParams,
+    advancedCount,
     debouncedKeyword,
     hasActiveFilters,
     deletingCustomerId,
     togglingCustomerId,
     setKeyword,
     setSegmentTab,
+    setAdvancedFilter,
+    setSort,
     setPage,
     clearFilters,
     reload,

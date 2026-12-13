@@ -15,6 +15,8 @@ export interface UserProfile {
   name: string
   email: string
   phone?: string
+  /** Every number the customer has used on orders / addresses (normalised). */
+  phones?: string[]
   avatar?: string
   role?: string
   adminRole?: ApiAdminRole | null

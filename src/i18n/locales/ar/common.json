@@ -3277,7 +3277,14 @@
       },
       "tabs": {
         "all": "كل العملاء",
-        "inactive": "غير نشطين"
+        "inactive": "موقوفين",
+        "activeToday": "نشطين النهارده",
+        "orderedToday": "طلبوا النهارده",
+        "new": "جداد (7 أيام)",
+        "repeat": "طلبوا أكتر من مرة",
+        "noOrders": "ماطلبوش لسه",
+        "noPhone": "من غير رقم",
+        "partners": "شركاء"
       },
       "columns": {
         "customerName": "اسم العميل",
@@ -3285,7 +3292,10 @@
         "ltv": "إجمالي المدفوع",
         "lastVisit": "آخر طلب",
         "status": "الحالة",
-        "actions": "إجراءات"
+        "actions": "إجراءات",
+        "phones": "الموبايل",
+        "ordersValue": "قيمة الطلبات",
+        "lastActive": "آخر نشاط"
       },
       "tableAria": "قائمة العملاء",
       "paginationAria": "ترقيم العملاء",
@@ -3440,6 +3450,69 @@
         "phonesHint": "كل الأرقام التي استخدمها العميل في طلباته وعناوينه",
         "primaryPhone": "أساسي",
         "noPhones": "لم يُسجَّل أي رقم بعد"
+      },
+      "exportExcel": "تصدير Excel",
+      "exportFailed": "تعذّر تصدير العملاء. حاول تاني.",
+      "noPhone": "لا يوجد رقم",
+      "morePhones_one": "+{{count}} رقم تاني",
+      "morePhones_two": "+{{count}} رقمين",
+      "morePhones_few": "+{{count}} أرقام تانية",
+      "morePhones_many": "+{{count}} رقم تاني",
+      "morePhones_other": "+{{count}} أرقام تانية",
+      "paidLabel": "اتدفع:",
+      "partnerBadge": "شريك معتمد",
+      "filters": {
+        "title": "فلاتر وترتيب",
+        "clear": "مسح الفلاتر",
+        "orders": {
+          "label": "الطلبات",
+          "any": "طلبوا مرة على الأقل",
+          "none": "ماطلبوش",
+          "repeat": "أكتر من طلب",
+          "unset": "الكل"
+        },
+        "lastOrder": {
+          "label": "آخر طلب",
+          "today": "النهارده",
+          "7d": "آخر 7 أيام",
+          "30d": "آخر 30 يوم",
+          "90d": "آخر 90 يوم",
+          "over90d": "من أكتر من 90 يوم",
+          "unset": "أي وقت"
+        },
+        "activity": {
+          "label": "آخر نشاط على الموقع",
+          "today": "النهارده",
+          "7d": "آخر 7 أيام",
+          "30d": "آخر 30 يوم",
+          "never": "مالوش نشاط مسجّل",
+          "unset": "أي وقت"
+        },
+        "registered": {
+          "label": "تاريخ التسجيل",
+          "today": "النهارده",
+          "7d": "آخر 7 أيام",
+          "30d": "آخر 30 يوم",
+          "90d": "آخر 90 يوم",
+          "unset": "أي وقت"
+        },
+        "phone": {
+          "label": "رقم الموبايل",
+          "with": "ليهم رقم",
+          "without": "من غير رقم",
+          "unset": "الكل"
+        },
+        "sort": {
+          "label": "الترتيب",
+          "-createdAt": "الأحدث تسجيلًا",
+          "createdAt": "الأقدم تسجيلًا",
+          "-lastActiveAt": "آخر نشاط",
+          "-lastOrder": "آخر طلب",
+          "-orders": "الأكتر طلبات",
+          "-ordersValue": "الأعلى في قيمة الطلبات",
+          "-totalPaid": "الأعلى في المدفوع",
+          "name": "الاسم (أ-ي)"
+        }
       }
     },
     "reviews": {

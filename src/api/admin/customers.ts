@@ -1,5 +1,6 @@
 // src/api/admin/customers.ts
-import { apiRequest } from '../../lib/api'
+import { API_BASE_URL } from '../../config/api'
+import { ApiError, apiRequest, getAccessToken } from '../../lib/api'
 import type {
   AdminCustomerCreateFields,
   AdminCustomersListParams,
@@ -16,6 +17,12 @@ function toQuery(params: AdminCustomersListParams): string {
     ['sort', params.sort],
     ['keyword', params.keyword],
     ['role', params.role],
+    ['segment', params.segment === 'all' ? undefined : params.segment],
+    ['orders', params.orders],
+    ['lastOrder', params.lastOrder],
+    ['activity', params.activity],
+    ['registered', params.registered],
+    ['phone', params.phone],
   ]
   for (const [key, value] of entries) {
     if (value === undefined || value === '') continue
@@ -129,4 +136,23 @@ export function changeAdminCustomerPassword(
       body: { password },
     },
   )
+}
+
+/** GET /users/export — styled .xlsx of the customers (same filters and sort as the list). */
+export async function downloadCustomersExcel(params: AdminCustomersListParams) {
+  const token = getAccessToken()
+  if (!token) throw new ApiError('You are not logged in. Please log in to continue.', 401)
+  const response = await fetch(`${API_BASE_URL}/users/export${toQuery({ ...params, page: undefined, limit: undefined })}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+  if (!response.ok) throw new ApiError('Unable to export the customers.', response.status)
+  const blob = await response.blob()
+  const filename =
+    (response.headers.get('Content-Disposition') ?? '').match(/filename="([^"]+)"/)?.[1] ?? 'oxxila-customers.xlsx'
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  anchor.click()
+  URL.revokeObjectURL(url)
 }

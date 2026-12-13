@@ -1,11 +1,14 @@
 // src/pages/admin/AdminCustomersPage.tsx
-import { Plus } from 'lucide-react'
+import { FileSpreadsheet, Loader2, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { downloadCustomersExcel } from '../../api/admin/customers'
+import { useToast } from '../../context/ToastContext'
 import { ChangeCustomerPasswordDialog } from '../../components/admin/customers/ChangeCustomerPasswordDialog'
 import { CustomerDetailsDrawer } from '../../components/admin/customers/CustomerDetailsDrawer'
 import { CustomerDrawer } from '../../components/admin/customers/CustomerDrawer'
 import { CustomersCatalogTable } from '../../components/admin/customers/CustomersCatalogTable'
+import { CustomersFiltersBar } from '../../components/admin/customers/CustomersFiltersBar'
 import { CustomersListToolbar } from '../../components/admin/customers/CustomersListToolbar'
 import { CustomersSegmentTabs } from '../../components/admin/customers/CustomersSegmentTabs'
 import { CustomersStatsRow } from '../../components/admin/customers/CustomersStatsRow'
@@ -35,6 +38,20 @@ export function AdminCustomersPage() {
   const [deleteTarget, setDeleteTarget] = useState<AdminCustomerRow | null>(null)
   const [passwordTarget, setPasswordTarget] =
     useState<AdminCustomerRow | null>(null)
+  const toast = useToast()
+  const [exporting, setExporting] = useState(false)
+
+  // Exports what the list shows: current tab (all / inactive) and search.
+  const exportExcel = useCallback(async () => {
+    setExporting(true)
+    try {
+      await downloadCustomersExcel(list.queryParams)
+    } catch {
+      toast.error(t('admin.customers.exportFailed'))
+    } finally {
+      setExporting(false)
+    }
+  }, [list.queryParams, t, toast])
 
   const openCreate = useCallback(() => {
     setFormMode('create')
@@ -112,6 +129,19 @@ export function AdminCustomersPage() {
             />
             <button
               type="button"
+              onClick={() => void exportExcel()}
+              disabled={exporting}
+              className={cn(adminButtonClasses({ variant: 'secondary', size: 'md' }))}
+            >
+              {exporting ? (
+                <Loader2 size={13} className="animate-spin" aria-hidden />
+              ) : (
+                <FileSpreadsheet size={13} aria-hidden />
+              )}
+              {t('admin.customers.exportExcel')}
+            </button>
+            <button
+              type="button"
               onClick={openCreate}
               className={cn(adminButtonClasses({ variant: 'primary', size: 'md' }))}
               aria-label={t('admin.customers.addCustomer')}
@@ -131,8 +161,19 @@ export function AdminCustomersPage() {
       <CustomersSegmentTabs
         active={list.filters.segmentTab}
         activeCount={totalCount}
+        counts={stats.stats?.segments}
         onChange={list.setSegmentTab}
         disabled={list.loading && list.customers.length === 0}
+      />
+
+      <CustomersFiltersBar
+        filters={list.filters.advanced}
+        sort={list.filters.sort}
+        activeCount={list.advancedCount}
+        disabled={list.loading && list.customers.length === 0}
+        onFilterChange={list.setAdvancedFilter}
+        onSortChange={list.setSort}
+        onClear={list.clearFilters}
       />
 
       {failed ? (

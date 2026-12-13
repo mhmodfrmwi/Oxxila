@@ -1,7 +1,35 @@
 // src/types/adminCustomers.ts
 
-/** Segment tabs — only All / Inactive are API-backed. */
-export type AdminCustomersSegmentTab = 'all' | 'inactive'
+/** Quick tabs on the customers page (presets of the filters below; see API utils/customerQuery.js). */
+export type AdminCustomersSegmentTab =
+  | 'all'
+  | 'activeToday'
+  | 'orderedToday'
+  | 'new'
+  | 'noOrders'
+  | 'repeat'
+  | 'partners'
+  | 'noPhone'
+  | 'inactive'
+
+/** Extra filters in the filter bar ('' = any). */
+export interface AdminCustomersAdvancedFilters {
+  orders: '' | 'none' | 'any' | 'repeat'
+  lastOrder: '' | 'today' | '7d' | '30d' | '90d' | 'over90d'
+  activity: '' | 'today' | '7d' | '30d' | 'never'
+  registered: '' | 'today' | '7d' | '30d' | '90d'
+  phone: '' | 'with' | 'without'
+}
+
+export type AdminCustomersSort =
+  | '-createdAt'
+  | 'createdAt'
+  | '-orders'
+  | '-ordersValue'
+  | '-totalPaid'
+  | '-lastOrder'
+  | '-lastActiveAt'
+  | 'name'
 
 export interface AdminCustomerStatsKpi {
   value: number
@@ -13,6 +41,8 @@ export interface AdminCustomerStatsKpi {
 export interface AdminCustomerStats {
   totalCustomers: AdminCustomerStatsKpi
   averageLtv: AdminCustomerStatsKpi
+  /** Customers per quick tab. */
+  segments: Partial<Record<AdminCustomersSegmentTab, number>>
 }
 
 export interface ApiAdminCustomerStats {
@@ -27,6 +57,7 @@ export interface ApiAdminCustomerStats {
     trend?: number
     trendLabel?: string
   }
+  segments?: Partial<Record<AdminCustomersSegmentTab, number>>
 }
 
 export interface AdminCustomerRow {
@@ -34,6 +65,8 @@ export interface AdminCustomerRow {
   name: string
   email: string
   phone: string | null
+  /** Every number on file, primary first. */
+  phones: string[]
   avatar: string | null
   initials: string
   active: boolean
@@ -42,6 +75,10 @@ export interface AdminCustomerRow {
   ordersCount: number | null
   /** totalPaid / totalSpend from API */
   totalSpend: number | null
+  /** Value of all non-cancelled orders (COD included before it is collected). */
+  ordersValue: number | null
+  lastActiveAt: string | null
+  isPartner: boolean
   lastOrderAt: string | null
 }
 
@@ -64,6 +101,9 @@ export interface ApiAdminCustomer {
   totalPaid?: number
   totalSpend?: number
   lastOrder?: string | null
+  ordersValue?: number
+  lastActiveAt?: string | null
+  partner?: { isPartner?: boolean }
 }
 
 export interface ApiAdminCustomerAddress {
@@ -112,6 +152,12 @@ export interface AdminCustomersListParams {
   role?: 'user' | 'admin'
   /** Account active flag (`active=true|false`). */
   active?: boolean
+  segment?: AdminCustomersSegmentTab
+  orders?: string
+  lastOrder?: string
+  activity?: string
+  registered?: string
+  phone?: string
 }
 
 /** Fields accepted by POST /api/v1/users (customers always use role `user`). */

@@ -45,14 +45,8 @@ export function formatUnavailableMetric(): string {
 
 export function segmentTabToListParams(
   tab: AdminCustomersSegmentTab,
-): Pick<AdminCustomersListParams, 'role' | 'active'> {
-  const base: Pick<AdminCustomersListParams, 'role' | 'active'> = {
-    role: 'user',
-  }
-  if (tab === 'inactive') {
-    return { ...base, active: false }
-  }
-  return base
+): Pick<AdminCustomersListParams, 'role' | 'segment'> {
+  return { role: 'user', segment: tab }
 }
 
 function resolveSpend(user: ApiAdminCustomer): number | null {
@@ -89,6 +83,7 @@ export function mapApiCustomerStats(
           : Number(ltv.trend),
       trendLabel: ltv?.trendLabel?.trim() || null,
     },
+    segments: raw.segments ?? {},
   }
 }
 
@@ -96,7 +91,14 @@ export function mapApiCustomerToAdminRow(user: ApiAdminCustomer): AdminCustomerR
   const id = String(user._id)
   const name = user.name?.trim() || '—'
   const email = user.email?.trim() || '—'
-  const phone = user.phone?.trim() || user.phones?.[0]?.trim() || null
+  const phones = [
+    ...new Set(
+      [user.phone, ...(user.phones ?? [])]
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ]
+  const phone = phones[0] ?? null
   const avatar = user.avatar?.trim() || null
   const orders =
     user.orders == null || !Number.isFinite(Number(user.orders))
@@ -117,6 +119,10 @@ export function mapApiCustomerToAdminRow(user: ApiAdminCustomer): AdminCustomerR
     ordersCount: orders,
     totalSpend: resolveSpend(user),
     lastOrderAt: lastOrder,
+    phones,
+    ordersValue: user.ordersValue == null ? null : Number(user.ordersValue),
+    lastActiveAt: user.lastActiveAt ?? null,
+    isPartner: Boolean(user.partner?.isPartner),
   }
 }
 
