@@ -2959,7 +2959,21 @@
           "download": "تحميل",
           "printFailed": "تعذّر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.",
           "languageEnglish": "English",
-          "languageArabic": "العربية"
+          "languageArabic": "العربية",
+          "customer": "بيانات العميل",
+          "name": "الاسم",
+          "address": "العنوان",
+          "paymentMethod": "طريقة الدفع",
+          "orderStatus": "حالة الطلب",
+          "orderNumber": "رقم الطلب",
+          "couponDiscount": "خصم الكوبون",
+          "offersDiscount": "خصم العروض",
+          "pointsCredit": "خصم النقاط (رصيد المتجر)",
+          "free": "مجاني",
+          "totalSavings": "إجمالي التوفير",
+          "itemsCount": "عدد القطع",
+          "contactUs": "للاستفسار: order@oxxilapharma.com",
+          "notProvided": "غير مسجّل"
         },
         "loadErrorTitle": "تعذّر تحميل الطلب",
         "emptyTitle": "الطلب غير موجود",
@@ -3030,7 +3044,16 @@
           "reason": "السبب",
           "open": "فتح في المرتجعات"
         },
-        "coupon": "الكوبون"
+        "coupon": "الكوبون",
+        "phone": "الهاتف",
+        "phoneMissing": "لا يوجد رقم على هذا الطلب",
+        "call": "اتصال",
+        "whatsapp": "واتساب",
+        "collectOnDelivery": "يُحصَّل عند الاستلام",
+        "paymentMethods": {
+          "cod": "الدفع عند الاستلام",
+          "card": "بطاقة"
+        }
       },
       "b2b": {
         "title": "إضافة طلب جديد (B2B)",
@@ -3412,7 +3435,11 @@
         "ordersCount_zero": "لا توجد طلبات",
         "ordersCount_two": "طلبان",
         "ordersCount_few": "{{count}} طلبات",
-        "ordersCount_many": "{{count}} طلبًا"
+        "ordersCount_many": "{{count}} طلبًا",
+        "phones": "أرقام الهاتف",
+        "phonesHint": "كل الأرقام التي استخدمها العميل في طلباته وعناوينه",
+        "primaryPhone": "أساسي",
+        "noPhones": "لم يُسجَّل أي رقم بعد"
       }
     },
     "reviews": {

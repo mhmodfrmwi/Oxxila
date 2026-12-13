@@ -51,6 +51,8 @@ export interface ApiAdminCustomer {
   name?: string
   email?: string
   phone?: string
+  /** Every phone the customer has used (orders, addresses, profile), normalised. */
+  phones?: string[]
   avatar?: string
   role?: string
   active?: boolean
@@ -80,6 +82,8 @@ export interface AdminCustomerDetail {
   name: string
   email: string | null
   phone: string | null
+  /** All contact numbers on file, account phone first. */
+  phones: string[]
   avatar: string | null
   initials: string
   active: boolean

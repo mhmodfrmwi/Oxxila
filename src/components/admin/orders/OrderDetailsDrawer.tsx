@@ -1,6 +1,6 @@
 // src/components/admin/orders/OrderDetailsDrawer.tsx
 import { CouponSourceBadge } from '../coupons/CouponSourceBadge'
-import { FileText, Loader2, XCircle } from 'lucide-react'
+import { FileText, Loader2, MessageCircle, Phone, XCircle } from 'lucide-react'
 import { useCallback, useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '../../../context/ToastContext'
@@ -15,7 +15,9 @@ import {
   formatAdminOrderMoney,
   resolveOrderDetailsPhase,
   orderStatusBadgeTone,
+  whatsappLinkForPhone,
 } from '../../../utils/adminOrdersFormat'
+import type { AdminOrderDetail } from '../../../types/adminOrders'
 import { printAdminOrderInvoice, type OrderInvoiceLabels } from '../../../utils/printAdminOrderInvoice'
 import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
@@ -50,41 +52,64 @@ const MANUAL_STATUSES = [
   'cancelled',
 ] as const
 
-function buildOrderInvoiceLabels(t: (key: string) => string): OrderInvoiceLabels {
+function buildOrderInvoiceLabels(
+  t: (key: string) => string,
+  order: AdminOrderDetail,
+): OrderInvoiceLabels {
+  const p = (key: string) => t(`admin.orders.details.invoicePrint.${key}`)
+  const statusKey = `admin.orders.orderStatus.${order.orderStatus}`
+  const orderStatus = t(statusKey)
   return {
-    documentTitle: t('admin.orders.details.invoicePrint.documentTitle'),
-    brand: t('admin.orders.details.invoicePrint.brand'),
-    invoice: t('admin.orders.details.invoicePrint.invoice'),
-    order: t('admin.orders.details.invoicePrint.order'),
-    date: t('admin.orders.details.invoicePrint.date'),
-    billTo: t('admin.orders.details.invoicePrint.billTo'),
-    shipTo: t('admin.orders.details.invoicePrint.shipTo'),
-    phone: t('admin.orders.details.invoicePrint.phone'),
-    email: t('admin.orders.details.invoicePrint.email'),
-    items: t('admin.orders.details.invoicePrint.items'),
-    product: t('admin.orders.details.invoicePrint.product'),
-    qty: t('admin.orders.details.invoicePrint.qty'),
-    unitPrice: t('admin.orders.details.invoicePrint.unitPrice'),
-    lineTotal: t('admin.orders.details.invoicePrint.lineTotal'),
-    subtotal: t('admin.orders.details.invoicePrint.subtotal'),
-    shipping: t('admin.orders.details.invoicePrint.shipping'),
-    discount: t('admin.orders.details.invoicePrint.discount'),
-    storeCredit: t('admin.orders.details.invoicePrint.storeCredit'),
-    coupon: t('admin.orders.details.invoicePrint.coupon'),
-    total: t('admin.orders.details.invoicePrint.total'),
-    payment: t('admin.orders.details.invoicePrint.payment'),
-    paymentStatus: t('admin.orders.details.invoicePrint.paymentStatus'),
-    carrier: t('admin.orders.details.invoicePrint.carrier'),
-    carrierNotSelected: t('admin.orders.details.invoicePrint.carrierNotSelected'),
-    tracking: t('admin.orders.details.invoicePrint.tracking'),
-    orderDetails: t('admin.orders.details.invoicePrint.orderDetails'),
-    thankYou: t('admin.orders.details.invoicePrint.thankYou'),
-    thankYouSub: t('admin.orders.details.invoicePrint.thankYouSub'),
-    print: t('admin.orders.details.invoicePrint.print'),
-    download: t('admin.orders.details.invoicePrint.download'),
-    printFailed: t('admin.orders.details.invoicePrint.printFailed'),
-    languageEnglish: t('admin.orders.details.invoicePrint.languageEnglish'),
-    languageArabic: t('admin.orders.details.invoicePrint.languageArabic'),
+    documentTitle: p('documentTitle'),
+    brand: p('brand'),
+    invoice: p('invoice'),
+    order: p('order'),
+    orderNumber: p('orderNumber'),
+    date: p('date'),
+    billTo: p('billTo'),
+    shipTo: p('shipTo'),
+    customer: p('customer'),
+    name: p('name'),
+    address: p('address'),
+    phone: p('phone'),
+    email: p('email'),
+    items: p('items'),
+    itemsCount: p('itemsCount'),
+    product: p('product'),
+    qty: p('qty'),
+    unitPrice: p('unitPrice'),
+    lineTotal: p('lineTotal'),
+    subtotal: p('subtotal'),
+    shipping: p('shipping'),
+    free: p('free'),
+    discount: p('discount'),
+    couponDiscount: p('couponDiscount'),
+    offersDiscount: p('offersDiscount'),
+    pointsCredit: p('pointsCredit'),
+    storeCredit: p('storeCredit'),
+    totalSavings: p('totalSavings'),
+    coupon: p('coupon'),
+    total: p('total'),
+    payment: p('payment'),
+    paymentMethod: p('paymentMethod'),
+    paymentStatus: p('paymentStatus'),
+    orderStatus: p('orderStatus'),
+    carrier: p('carrier'),
+    carrierNotSelected: p('carrierNotSelected'),
+    tracking: p('tracking'),
+    orderDetails: p('orderDetails'),
+    notProvided: p('notProvided'),
+    contactUs: p('contactUs'),
+    thankYou: p('thankYou'),
+    thankYouSub: p('thankYouSub'),
+    print: p('print'),
+    download: p('download'),
+    printFailed: p('printFailed'),
+    languageEnglish: p('languageEnglish'),
+    languageArabic: p('languageArabic'),
+    paymentMethodValue: paymentMethodLabel(order, t),
+    paymentStatusValue: paymentStatusText(order, t),
+    orderStatusValue: orderStatus === statusKey ? order.orderStatusLabel : orderStatus,
   }
 }
 
@@ -96,6 +121,28 @@ const fieldClass = cn(
 )
 
 const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
+
+/** "Cash on delivery" / "Card · Stripe", in the dashboard language. */
+function paymentMethodLabel(order: AdminOrderDetail, t: (key: string) => string): string {
+  if (order.paymentMethod === 'cod') return t('admin.orders.details.paymentMethods.cod')
+  if (order.paymentMethod === 'card') {
+    const provider = order.paymentProvider
+      ? ` · ${order.paymentProvider.charAt(0).toUpperCase()}${order.paymentProvider.slice(1)}`
+      : ''
+    return `${t('admin.orders.details.paymentMethods.card')}${provider}`
+  }
+  return order.paymentSummary
+}
+
+/** Unpaid cash orders read "collect on delivery" rather than a bare "pending". */
+function paymentStatusText(order: AdminOrderDetail, t: (key: string) => string): string {
+  if (order.paymentMethod === 'cod' && order.paymentStatus !== 'paid' && order.paymentStatus !== 'refunded') {
+    return t('admin.orders.details.collectOnDelivery')
+  }
+  const key = `admin.orders.paymentStatus.${order.paymentStatus}`
+  const label = t(key)
+  return label === key ? order.paymentStatusLabel : label
+}
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -176,8 +223,8 @@ export function OrderDetailsDrawer({
     const opened = printAdminOrderInvoice(
       order,
       {
-        en: buildOrderInvoiceLabels(i18n.getFixedT('en')),
-        ar: buildOrderInvoiceLabels(i18n.getFixedT('ar')),
+        en: buildOrderInvoiceLabels(i18n.getFixedT('en'), order),
+        ar: buildOrderInvoiceLabels(i18n.getFixedT('ar'), order),
       },
       locale,
     )
@@ -366,16 +413,43 @@ export function OrderDetailsDrawer({
                 </DetailRow>
                 <DetailRow label={t('admin.orders.details.customer')}>
                   {order.customerName}
-                  {order.customerPhone ? (
-                    <span className="text-primary-text/50"> · {order.customerPhone}</span>
-                  ) : null}
-                  {!order.customerPhone && order.customerEmail ? (
-                    <span className="text-primary-text/50"> · {order.customerEmail}</span>
-                  ) : null}
                 </DetailRow>
-                {order.customerEmail && order.customerPhone ? (
+                <DetailRow label={t('admin.orders.details.phone')}>
+                  {order.customerPhone ? (
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <a
+                        href={`tel:${order.customerPhone}`}
+                        dir="ltr"
+                        className="font-semibold text-primary-text underline-offset-2 hover:underline"
+                      >
+                        {order.customerPhone}
+                      </a>
+                      <a
+                        href={`tel:${order.customerPhone}`}
+                        className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent hover:bg-accent/20"
+                      >
+                        <Phone size={12} aria-hidden />
+                        {t('admin.orders.details.call')}
+                      </a>
+                      {whatsappLinkForPhone(order.customerPhone) ? (
+                        <a
+                          href={whatsappLinkForPhone(order.customerPhone) ?? undefined}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-support-success/10 px-2 py-0.5 text-xs font-medium text-support-success hover:bg-support-success/20"
+                        >
+                          <MessageCircle size={12} aria-hidden />
+                          {t('admin.orders.details.whatsapp')}
+                        </a>
+                      ) : null}
+                    </span>
+                  ) : (
+                    <span className="text-primary-text/45 italic">{t('admin.orders.details.phoneMissing')}</span>
+                  )}
+                </DetailRow>
+                {order.customerEmail ? (
                   <DetailRow label={t('admin.orders.details.email')}>
-                    {order.customerEmail}
+                    <span dir="ltr">{order.customerEmail}</span>
                   </DetailRow>
                 ) : null}
                 <DetailRow label={t('admin.orders.details.address')}>
@@ -401,8 +475,8 @@ export function OrderDetailsDrawer({
                   </DetailRow>
                 ) : null}
                 <DetailRow label={t('admin.orders.details.payment')}>
-                  {order.paymentSummary}
-                  <span className="text-primary-text/50"> · {order.paymentStatusLabel}</span>
+                  {paymentMethodLabel(order, t)}
+                  <span className="text-primary-text/50"> · {paymentStatusText(order, t)}</span>
                 </DetailRow>
                 {order.couponCode ? (
                   <DetailRow label={t('admin.orders.details.coupon')}>

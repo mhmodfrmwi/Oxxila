@@ -96,7 +96,7 @@ export function mapApiCustomerToAdminRow(user: ApiAdminCustomer): AdminCustomerR
   const id = String(user._id)
   const name = user.name?.trim() || '—'
   const email = user.email?.trim() || '—'
-  const phone = user.phone?.trim() || null
+  const phone = user.phone?.trim() || user.phones?.[0]?.trim() || null
   const avatar = user.avatar?.trim() || null
   const orders =
     user.orders == null || !Number.isFinite(Number(user.orders))
@@ -147,7 +147,14 @@ export function mapApiCustomerToAdminDetail(
   const id = String(user._id)
   const name = user.name?.trim() || '—'
   const email = user.email?.trim() || null
-  const phone = user.phone?.trim() || null
+  const phones = [
+    ...new Set(
+      [user.phone, ...(user.phones ?? [])]
+        .map((value) => value?.trim())
+        .filter((value): value is string => Boolean(value)),
+    ),
+  ]
+  const phone = phones[0] ?? null
   const avatar = user.avatar?.trim() || null
   const orders =
     user.orders == null || !Number.isFinite(Number(user.orders))
@@ -159,6 +166,7 @@ export function mapApiCustomerToAdminDetail(
     name,
     email,
     phone,
+    phones,
     avatar,
     initials: customerInitials(name === '—' ? '' : name),
     active: user.active !== false,

@@ -2844,7 +2844,21 @@
           "download": "Download",
           "printFailed": "Could not open the print window. Allow pop-ups and try again.",
           "languageEnglish": "English",
-          "languageArabic": "Arabic"
+          "languageArabic": "Arabic",
+          "customer": "Customer details",
+          "name": "Name",
+          "address": "Address",
+          "paymentMethod": "Payment method",
+          "orderStatus": "Order status",
+          "orderNumber": "Order number",
+          "couponDiscount": "Coupon discount",
+          "offersDiscount": "Offers discount",
+          "pointsCredit": "Points (store credit)",
+          "free": "Free",
+          "totalSavings": "Total savings",
+          "itemsCount": "Items",
+          "contactUs": "Questions? order@oxxilapharma.com",
+          "notProvided": "Not provided"
         },
         "loadErrorTitle": "Unable to load order",
         "emptyTitle": "Order not found",
@@ -2903,7 +2917,16 @@
           "reason": "Reason",
           "open": "Open in Returns"
         },
-        "coupon": "Coupon"
+        "coupon": "Coupon",
+        "phone": "Phone",
+        "phoneMissing": "No phone on this order",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "collectOnDelivery": "Collect on delivery",
+        "paymentMethods": {
+          "cod": "Cash on delivery",
+          "card": "Card"
+        }
       },
       "b2b": {
         "title": "Add New Order (B2B)",
@@ -3277,7 +3300,11 @@
         "contactUnavailable": "No email on file for this customer.",
         "loadErrorTitle": "Unable to load customer",
         "emptyTitle": "Customer not found",
-        "emptyDescription": "This customer could not be loaded."
+        "emptyDescription": "This customer could not be loaded.",
+        "phones": "Phone numbers",
+        "phonesHint": "Every number this customer used on orders and addresses",
+        "primaryPhone": "Primary",
+        "noPhones": "No phone on file yet"
       }
     },
     "reviews": {

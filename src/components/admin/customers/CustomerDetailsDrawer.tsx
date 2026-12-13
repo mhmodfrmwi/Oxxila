@@ -1,5 +1,5 @@
 // src/components/admin/customers/CustomerDetailsDrawer.tsx
-import { KeyRound, Loader2, Pencil, Trash2 } from 'lucide-react'
+import { KeyRound, Loader2, MessageCircle, Pencil, Phone, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCustomerDetailsDrawer } from '../../../hooks/useCustomerDetailsDrawer'
 import { cn } from '../../../lib/cn'
@@ -12,6 +12,7 @@ import {
   formatCustomerMoney,
   formatUnavailableMetric,
 } from '../../../utils/adminCustomersFormat'
+import { whatsappLinkForPhone } from '../../../utils/adminOrdersFormat'
 import { AdminButton } from '../ui/AdminButton'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
@@ -82,6 +83,70 @@ function DetailField({ label, value }: { label: string; value: string }) {
         {value}
       </p>
     </div>
+  )
+}
+
+/** Every number on file, each with call / WhatsApp shortcuts (account phone first). */
+function CustomerPhonesList({ phones }: { phones: string[] }) {
+  const { t } = useTranslation()
+  if (phones.length === 0) {
+    return (
+      <p className="text-sm italic leading-5 text-primary-text/45">
+        {t('admin.customers.details.noPhones')}
+      </p>
+    )
+  }
+  return (
+    <ul className="flex flex-col divide-y divide-primary-text/10">
+      {phones.map((phone, index) => {
+        const whatsapp = whatsappLinkForPhone(phone)
+        return (
+          <li key={phone} className="flex flex-wrap items-center gap-2 py-2 first:pt-0 last:pb-0">
+            <a
+              href={`tel:${phone}`}
+              dir="ltr"
+              className={cn(
+                'text-sm font-semibold leading-5 text-primary-text underline-offset-2 hover:underline',
+                focusRingClasses,
+              )}
+            >
+              {phone}
+            </a>
+            {index === 0 ? (
+              <span className="rounded-full bg-primary-text/5 px-2 py-0.5 text-[0.6875rem] font-medium text-primary-text/60">
+                {t('admin.customers.details.primaryPhone')}
+              </span>
+            ) : null}
+            <span className="ms-auto inline-flex items-center gap-1.5">
+              <a
+                href={`tel:${phone}`}
+                className={cn(
+                  'inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-xs font-medium text-accent hover:bg-accent/20',
+                  focusRingClasses,
+                )}
+              >
+                <Phone size={12} aria-hidden />
+                {t('admin.orders.details.call')}
+              </a>
+              {whatsapp ? (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={cn(
+                    'inline-flex items-center gap-1 rounded-full bg-support-success/10 px-2 py-0.5 text-xs font-medium text-support-success hover:bg-support-success/20',
+                    focusRingClasses,
+                  )}
+                >
+                  <MessageCircle size={12} aria-hidden />
+                  {t('admin.orders.details.whatsapp')}
+                </a>
+              ) : null}
+            </span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -313,6 +378,15 @@ export function CustomerDetailsDrawer({
                 label={t('admin.customers.details.phone')}
                 value={customer.phone ?? unavailable}
               />
+              <div className="sm:col-span-2">
+                <p className="text-[0.6875rem] leading-4 tracking-[0.1em] text-primary-text/30">
+                  {t('admin.customers.details.phones')}
+                  <span className="ms-1 text-primary-text/25">· {t('admin.customers.details.phonesHint')}</span>
+                </p>
+                <div className="mt-2">
+                  <CustomerPhonesList phones={customer.phones} />
+                </div>
+              </div>
               <DetailField
                 label={t('admin.customers.details.accountStatus')}
                 value={statusLabel ?? unavailable}

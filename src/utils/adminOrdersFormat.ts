@@ -217,7 +217,8 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
     customerId: user?._id ?? user?.id ?? null,
     customerName,
     customerEmail: user?.email?.trim() || null,
-    customerPhone: user?.phone?.trim() || null,
+    // The order keeps the phone typed at checkout; the account phone is often empty.
+    customerPhone: address?.phone?.trim() || user?.phone?.trim() || null,
     customerAvatar: user?.avatar?.trim() || null,
     customerInitials: customerInitials(customerName === '—' ? '' : customerName),
     paymentMethod: order.paymentMethod ?? null,
@@ -236,6 +237,10 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
     subtotal: Number(order.subtotal) || 0,
     shippingPrice: Number(order.shippingPrice ?? order.shipping?.price) || 0,
     discountAmount: Number(order.discountAmount) || 0,
+    couponDiscountAmount:
+      order.couponDiscountAmount == null ? null : Number(order.couponDiscountAmount) || 0,
+    promotionDiscountAmount:
+      order.promotionDiscountAmount == null ? null : Number(order.promotionDiscountAmount) || 0,
     storeCreditApplied: Number(order.storeCreditApplied) || 0,
     couponCode: order.couponCode?.trim() || null,
     couponSource: order.couponSource ?? null,
@@ -245,6 +250,7 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
           governorateName: address.governorateName ?? '',
           districtName: address.districtName ?? '',
           addressLine: address.addressLine ?? '',
+          phone: address.phone?.trim() || undefined,
           isOther: address.isOther,
         }
       : null,
@@ -281,7 +287,7 @@ export function formatAdminOrderAddress(
 
   const parts = [
     address.addressLine,
-    address.districtName,
+    address.isOther ? '' : address.districtName,
     address.governorateName,
     address.countryName,
   ]
@@ -298,4 +304,12 @@ export function formatAdminOrderCarrierLabel(
   const carrier = order.carrierName?.trim()
   if (order.hasAssignedCarrier && carrier) return carrier
   return notSelectedLabel
+}
+
+/** wa.me link for an Egyptian mobile (01xxxxxxxxx → 201xxxxxxxxx); null when it isn't a number. */
+export function whatsappLinkForPhone(phone: string | null | undefined): string | null {
+  const digits = (phone ?? '').replace(/\D/g, '')
+  if (digits.length < 8) return null
+  const international = digits.startsWith('0') && digits.length === 11 ? `2${digits}` : digits
+  return `https://wa.me/${international}`
 }

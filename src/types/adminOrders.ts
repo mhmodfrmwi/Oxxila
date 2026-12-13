@@ -75,6 +75,8 @@ export interface AdminOrderRow {
 export interface ApiAdminOrderItem {
   product: string
   name: string
+  nameAr?: string
+  nameEn?: string
   image: string | null
   price: number
   quantity: number
@@ -85,6 +87,8 @@ export interface ApiAdminOrderShippingAddress {
   governorateName: string
   districtName: string
   addressLine: string
+  /** Delivery phone typed at checkout (falls back to the account phone when empty). */
+  phone?: string
   isOther?: boolean
 }
 
@@ -130,6 +134,8 @@ export interface ApiAdminOrder {
   subtotal?: number
   shippingPrice?: number
   discountAmount?: number
+  couponDiscountAmount?: number | null
+  promotionDiscountAmount?: number | null
   storeCreditApplied?: number
   totalPrice: number
   couponCode?: string | null
@@ -185,6 +191,9 @@ export interface AdminOrderDetail {
   subtotal: number
   shippingPrice: number
   discountAmount: number
+  /** Split of discountAmount (null on orders placed before the split was stored). */
+  couponDiscountAmount: number | null
+  promotionDiscountAmount: number | null
   storeCreditApplied: number
   couponCode: string | null
   couponSource: 'admin' | 'referral' | 'reward' | null

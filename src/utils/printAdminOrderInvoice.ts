@@ -6,34 +6,49 @@ import {
   formatAdminOrderDateTime,
   formatAdminOrderMoney,
 } from "./adminOrdersFormat";
+import { optimizeImageUrl } from "./productImage";
 
 export interface OrderInvoiceLabels {
   documentTitle: string;
   brand: string;
   invoice: string;
   order: string;
+  orderNumber: string;
   date: string;
   billTo: string;
   shipTo: string;
+  customer: string;
+  name: string;
+  address: string;
   phone: string;
   email: string;
   items: string;
+  itemsCount: string;
   product: string;
   qty: string;
   unitPrice: string;
   lineTotal: string;
   subtotal: string;
   shipping: string;
+  free: string;
   discount: string;
+  couponDiscount: string;
+  offersDiscount: string;
+  pointsCredit: string;
   storeCredit: string;
+  totalSavings: string;
   coupon: string;
   total: string;
   payment: string;
+  paymentMethod: string;
   paymentStatus: string;
+  orderStatus: string;
   carrier: string;
   carrierNotSelected: string;
   tracking: string;
   orderDetails: string;
+  notProvided: string;
+  contactUs: string;
   thankYou: string;
   thankYouSub: string;
   print: string;
@@ -41,6 +56,10 @@ export interface OrderInvoiceLabels {
   printFailed: string;
   languageEnglish: string;
   languageArabic: string;
+  /** Values already translated for this sheet's language. */
+  paymentMethodValue: string;
+  paymentStatusValue: string;
+  orderStatusValue: string;
 }
 
 function escapeHtml(value: string): string {
@@ -61,13 +80,14 @@ function formatAddress(order: AdminOrderDetail): string {
   return (
     [
       address.addressLine,
-      address.districtName,
+      // "Other" is a placeholder district, not part of the address.
+      address.isOther ? "" : address.districtName,
       address.governorateName,
       address.countryName,
     ]
       .map((part) => part?.trim())
       .filter(Boolean)
-      .join(", ") ||
+      .join("، ") ||
     order.zoneLabel ||
     "—"
   );
@@ -82,6 +102,36 @@ function resolveCarrierLabel(
   return notSelected;
 }
 
+/** Item name in the sheet's language (Arabic name when there is one). */
+function itemName(item: AdminOrderDetail["items"][number], locale: string): string {
+  if (locale === "ar") return item.nameAr?.trim() || item.name;
+  return item.nameEn?.trim() || item.name;
+}
+
+/** Discount lines: coupon / offers / points, or one combined line for older orders. */
+function discountLines(order: AdminOrderDetail, labels: OrderInvoiceLabels) {
+  const lines: { label: string; amount: number }[] = [];
+  const couponTag = order.couponCode ? ` (${order.couponCode})` : "";
+  const split = order.couponDiscountAmount != null || order.promotionDiscountAmount != null;
+  if (split) {
+    if ((order.couponDiscountAmount ?? 0) > 0) {
+      lines.push({ label: `${labels.couponDiscount}${couponTag}`, amount: order.couponDiscountAmount ?? 0 });
+    }
+    if ((order.promotionDiscountAmount ?? 0) > 0) {
+      lines.push({ label: labels.offersDiscount, amount: order.promotionDiscountAmount ?? 0 });
+    }
+  } else if (order.discountAmount > 0) {
+    lines.push({
+      label: order.couponCode ? `${labels.couponDiscount}${couponTag}` : labels.discount,
+      amount: order.discountAmount,
+    });
+  }
+  if (order.storeCreditApplied > 0) {
+    lines.push({ label: labels.pointsCredit, amount: order.storeCreditApplied });
+  }
+  return lines;
+}
+
 function buildInvoiceSheet(
   order: AdminOrderDetail,
   labels: OrderInvoiceLabels,
@@ -92,53 +142,45 @@ function buildInvoiceSheet(
   const money = (value: number) => formatAdminOrderMoney(value, locale);
   const date = formatAdminOrderDateTime(order.createdAt, locale);
   const carrierLabel = resolveCarrierLabel(order, labels.carrierNotSelected);
-
-  const trackingMeta = order.trackingNumber?.trim()
-    ? `<div class="meta-item">
-            <span class="label">${escapeHtml(labels.tracking)}</span>
-            <span class="value">${escapeHtml(order.trackingNumber.trim())}</span>
-          </div>`
-    : "";
+  const hasCarrier = Boolean(order.hasAssignedCarrier && order.carrierName);
+  const pieces = order.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+  const isPaid = order.paymentStatus === "paid";
 
   const itemRows =
     order.items.length === 0
-      ? `<tr><td colspan="4" class="empty">—</td></tr>`
+      ? `<tr><td colspan="5" class="empty">—</td></tr>`
       : order.items
-          .map((item) => {
+          .map((item, index) => {
             const qty = Number(item.quantity) || 0;
             const unit = Number(item.price) || 0;
-            const line = unit * qty;
+            const image = item.image?.trim()
+              ? `<img class="thumb" src="${escapeHtml(optimizeImageUrl(item.image.trim(), 120))}" alt="${escapeHtml(itemName(item, locale))}" />`
+              : `<span class="thumb thumb-empty" aria-hidden="true"></span>`;
             return `<tr>
-              <td class="product">${escapeHtml(item.name)}</td>
-              <td class="center">${qty}</td>
+              <td class="idx">${index + 1}</td>
+              <td>
+                <div class="product">
+                  ${image}
+                  <span class="product-name">${escapeHtml(itemName(item, locale))}</span>
+                </div>
+              </td>
+              <td class="center"><span class="qty">${qty}</span></td>
               <td class="end nowrap">${escapeHtml(money(unit))}</td>
-              <td class="end nowrap strong">${escapeHtml(money(line))}</td>
+              <td class="end nowrap strong">${escapeHtml(money(unit * qty))}</td>
             </tr>`;
           })
           .join("");
 
-  const discountRow =
-    order.discountAmount > 0
-      ? `<div class="total-row">
-          <span>${escapeHtml(labels.discount)}${order.couponCode ? ` (${escapeHtml(order.couponCode)})` : ""}</span>
-          <span class="save">−${escapeHtml(money(order.discountAmount))}</span>
-        </div>`
-      : "";
-
-  const creditRow =
-    order.storeCreditApplied > 0
-      ? `<div class="total-row">
-          <span>${escapeHtml(labels.storeCredit)}</span>
-          <span class="save">−${escapeHtml(money(order.storeCreditApplied))}</span>
-        </div>`
-      : "";
-
-  const phone = order.customerPhone
-    ? `<p class="detail-line">${escapeHtml(labels.phone)}: <strong>${escapeHtml(order.customerPhone)}</strong></p>`
-    : "";
-  const email = order.customerEmail
-    ? `<p class="detail-line">${escapeHtml(labels.email)}: <strong>${escapeHtml(order.customerEmail)}</strong></p>`
-    : "";
+  const discounts = discountLines(order, labels);
+  const savings = discounts.reduce((sum, line) => sum + line.amount, 0);
+  const discountRows = discounts
+    .map(
+      (line) => `<div class="total-row">
+          <span>${escapeHtml(line.label)}</span>
+          <span class="save">−${escapeHtml(money(line.amount))}</span>
+        </div>`,
+    )
+    .join("");
 
   const subtotal =
     order.subtotal > 0
@@ -149,6 +191,18 @@ function buildInvoiceSheet(
           0,
         );
 
+  const phone = order.customerPhone
+    ? `<a class="phone" dir="ltr" href="tel:${escapeHtml(order.customerPhone)}">${escapeHtml(order.customerPhone)}</a>`
+    : `<span class="missing">${escapeHtml(labels.notProvided)}</span>`;
+  const email = order.customerEmail
+    ? `<span dir="ltr">${escapeHtml(order.customerEmail)}</span>`
+    : `<span class="missing">${escapeHtml(labels.notProvided)}</span>`;
+
+  const field = (label: string, value: string) => `<div class="field">
+          <span class="field-label">${escapeHtml(label)}</span>
+          <span class="field-value">${value}</span>
+        </div>`;
+
   return `<article class="sheet" data-locale="${escapeHtml(locale)}">
       <header class="topbar">
         <div class="brand">
@@ -156,46 +210,55 @@ function buildInvoiceSheet(
           <img class="wordmark" src="${logoWordmarkUrl}" alt="${escapeHtml(labels.brand)}" />
         </div>
         <div class="invoice-badge">
-          <p class="kicker">${escapeHtml(labels.invoice)}</p>
-          <p class="number">${escapeHtml(order.orderNumber)}</p>
-          <p class="date">${escapeHtml(labels.date)}: ${escapeHtml(date)}</p>
+          <p class="kicker">${escapeHtml(labels.documentTitle)}</p>
+          <p class="number" dir="ltr">${escapeHtml(order.orderNumber)}</p>
+          <p class="date">${escapeHtml(date)}</p>
         </div>
       </header>
 
-      <div class="body">
-        <div class="meta-grid">
-          <div class="meta-item">
-            <span class="label">${escapeHtml(labels.payment)}</span>
-            <span class="value">${escapeHtml(order.paymentSummary)}</span>
-          </div>
-          <div class="meta-item">
-            <span class="label">${escapeHtml(labels.paymentStatus)}</span>
-            <span class="value">${escapeHtml(order.paymentStatusLabel)}</span>
-          </div>
-          <div class="meta-item">
-            <span class="label">${escapeHtml(labels.carrier)}</span>
-            <span class="value${order.hasAssignedCarrier && order.carrierName ? "" : " muted-value"}">${escapeHtml(carrierLabel)}</span>
-          </div>
-          ${trackingMeta}
+      <div class="status-strip">
+        <div class="status-cell">
+          <span class="field-label">${escapeHtml(labels.paymentMethod)}</span>
+          <span class="status-value">${escapeHtml(labels.paymentMethodValue)}</span>
         </div>
+        <div class="status-cell">
+          <span class="field-label">${escapeHtml(labels.paymentStatus)}</span>
+          <span class="chip ${isPaid ? "chip-ok" : "chip-wait"}">${escapeHtml(labels.paymentStatusValue)}</span>
+        </div>
+        <div class="status-cell">
+          <span class="field-label">${escapeHtml(labels.orderStatus)}</span>
+          <span class="status-value">${escapeHtml(labels.orderStatusValue)}</span>
+        </div>
+        <div class="status-cell">
+          <span class="field-label">${escapeHtml(labels.carrier)}</span>
+          <span class="status-value${hasCarrier ? "" : " muted-value"}">${escapeHtml(carrierLabel)}</span>
+          ${order.trackingNumber?.trim() ? `<span class="tracking" dir="ltr">${escapeHtml(labels.tracking)}: ${escapeHtml(order.trackingNumber.trim())}</span>` : ""}
+        </div>
+      </div>
 
+      <div class="body">
         <div class="parties">
           <section class="party">
-            <h2>${escapeHtml(labels.billTo)}</h2>
+            <h2>${escapeHtml(labels.customer)}</h2>
             <p class="name">${escapeHtml(order.customerName)}</p>
-            ${phone}
-            ${email}
+            ${field(labels.phone, phone)}
+            ${field(labels.email, email)}
           </section>
           <section class="party">
             <h2>${escapeHtml(labels.shipTo)}</h2>
-            <p class="detail-line" style="margin:0;color:var(--ink);font-size:14px;">${escapeHtml(formatAddress(order))}</p>
+            <p class="address">${escapeHtml(formatAddress(order))}</p>
+            ${field(labels.phone, phone)}
           </section>
         </div>
 
-        <h2 class="section-title">${escapeHtml(labels.items)}</h2>
+        <div class="section-head">
+          <h2 class="section-title">${escapeHtml(labels.items)}</h2>
+          <span class="section-meta">${escapeHtml(labels.itemsCount)}: ${pieces}</span>
+        </div>
         <table class="items">
           <thead>
             <tr>
+              <th class="idx">#</th>
               <th>${escapeHtml(labels.product)}</th>
               <th class="center">${escapeHtml(labels.qty)}</th>
               <th class="end">${escapeHtml(labels.unitPrice)}</th>
@@ -205,7 +268,12 @@ function buildInvoiceSheet(
           <tbody>${itemRows}</tbody>
         </table>
 
-        <div class="totals-wrap">
+        <div class="bottom">
+          <div class="note">
+            <p class="note-main">${escapeHtml(labels.thankYou)}</p>
+            <p class="note-sub">${escapeHtml(labels.thankYouSub)}</p>
+            <p class="note-sub" dir="auto">${escapeHtml(labels.contactUs)}</p>
+          </div>
           <div class="totals">
             <div class="totals-head">${escapeHtml(labels.orderDetails)}</div>
             <div class="totals-body">
@@ -213,23 +281,25 @@ function buildInvoiceSheet(
                 <span>${escapeHtml(labels.subtotal)}</span>
                 <span>${escapeHtml(money(subtotal))}</span>
               </div>
+              ${discountRows}
               <div class="total-row">
                 <span>${escapeHtml(labels.shipping)}</span>
-                <span>${escapeHtml(money(order.shippingPrice))}</span>
+                <span${order.shippingPrice > 0 ? "" : ' class="save"'}>${escapeHtml(order.shippingPrice > 0 ? money(order.shippingPrice) : labels.free)}</span>
               </div>
-              ${discountRow}
-              ${creditRow}
-              <div class="total-row grand">
-                <span>${escapeHtml(labels.total)}</span>
-                <span>${escapeHtml(money(order.totalPrice))}</span>
-              </div>
+              ${
+                savings > 0
+                  ? `<div class="total-row savings">
+                <span>${escapeHtml(labels.totalSavings)}</span>
+                <span>${escapeHtml(money(savings))}</span>
+              </div>`
+                  : ""
+              }
+            </div>
+            <div class="grand">
+              <span>${escapeHtml(labels.total)}</span>
+              <span>${escapeHtml(money(order.totalPrice))}</span>
             </div>
           </div>
-        </div>
-
-        <div class="footer">
-          <p class="footer-main">${escapeHtml(labels.thankYou)}</p>
-          <p class="footer-sub">${escapeHtml(labels.thankYouSub)}</p>
         </div>
       </div>
     </article>`;
@@ -264,16 +334,22 @@ function buildInvoiceHtml(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
   <title>${escapeHtml(uiLabels.documentTitle)} ${escapeHtml(order.orderNumber)}</title>
   <style>
     :root {
-      --ink: #1a1733;
-      --muted: #6f6b8f;
-      --line: #ddd9ef;
-      --soft: #f8f7fc;
+      --ink: #1f1b3d;
+      --text: #4a4770;
+      --muted: #7c79a3;
+      --line: #e4e0f3;
+      --soft: #f7f6fd;
+      --tint: #f0edff;
       --brand: #7b65fb;
-      --brand-soft: #9179d2;
+      --brand-deep: #5b45d6;
       --save: #0d8a52;
+      --save-bg: #e6f6ee;
+      --wait: #8a6a00;
+      --wait-bg: #fdf6d8;
     }
     * { box-sizing: border-box; }
     body {
@@ -281,230 +357,216 @@ function buildInvoiceHtml(
       min-height: 100vh;
       color: var(--ink);
       background: #eceaf5;
-      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
-    .page {
-      max-width: 800px;
-      margin: 24px auto 36px;
-      padding: 0 16px 20px;
-    }
+    .page { max-width: 820px; margin: 24px auto 36px; padding: 0 16px 20px; }
     .sheet {
       background: #fff;
       border: 1px solid var(--line);
+      border-radius: 18px;
       overflow: hidden;
+      box-shadow: 0 24px 48px -32px rgba(61, 48, 130, 0.35);
     }
     .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 20px;
-      padding: 28px 32px 22px;
-      border-bottom: 3px solid var(--brand);
+      padding: 26px 32px;
+      background: linear-gradient(120deg, var(--tint) 0%, #fff 70%);
+      border-bottom: 1px solid var(--line);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-    .brand img.icon {
-      width: 52px;
-      height: 52px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
-    .brand img.wordmark {
-      height: 28px;
-      width: auto;
-      object-fit: contain;
-    }
-    .invoice-badge {
-      text-align: end;
-      flex-shrink: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand img.icon { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
+    .brand img.wordmark { height: 26px; width: auto; object-fit: contain; }
+    .invoice-badge { text-align: end; flex-shrink: 0; }
     .invoice-badge .kicker {
       margin: 0;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .invoice-badge .number { margin: 4px 0 0; font-size: 26px; font-weight: 800; color: var(--ink); }
+    .invoice-badge .date { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .status-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: 1px solid var(--line);
+    }
+    .status-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 20px;
+      border-inline-end: 1px solid var(--line);
+      min-width: 0;
+    }
+    .status-cell:last-child { border-inline-end: none; }
+    .field-label {
       font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      font-weight: 700;
-    }
-    .invoice-badge .number {
-      margin: 6px 0 0;
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--ink);
-      letter-spacing: 0.02em;
-    }
-    .invoice-badge .date {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .body { padding: 24px 32px 32px; }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px 24px;
-      margin-bottom: 24px;
-      padding: 18px 20px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-    }
-    .meta-item .label {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .meta-item .value {
-      font-size: 14px;
       font-weight: 600;
-      color: var(--ink);
-      line-height: 1.4;
     }
-    .meta-item .value.muted-value {
-      color: var(--muted);
-      font-weight: 500;
-      font-style: italic;
+    .status-value { font-size: 14px; font-weight: 700; color: var(--ink); }
+    .muted-value { color: var(--muted); font-weight: 500; font-style: italic; }
+    .tracking { font-size: 11px; color: var(--muted); }
+    .chip {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .parties {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 28px;
-    }
+    .chip-ok { background: var(--save-bg); color: var(--save); }
+    .chip-wait { background: var(--wait-bg); color: var(--wait); }
+    .body { padding: 26px 32px 30px; }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 26px; }
     .party {
       border: 1px solid var(--line);
+      border-radius: 14px;
       padding: 16px 18px;
-      min-height: 110px;
+      background: var(--soft);
     }
     .party h2 {
       margin: 0 0 10px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      font-size: 11px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--brand);
       font-weight: 700;
     }
-    .party .name {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.35;
-    }
-    .detail-line {
-      margin: 8px 0 0;
+    .party .name { margin: 0 0 10px; font-size: 17px; font-weight: 700; line-height: 1.35; }
+    .party .address { margin: 0 0 10px; font-size: 14px; line-height: 1.6; color: var(--ink); font-weight: 600; }
+    .field {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding: 7px 0;
+      border-top: 1px dashed var(--line);
       font-size: 13px;
-      color: var(--muted);
-      line-height: 1.45;
     }
-    .detail-line strong { color: var(--ink); font-weight: 600; }
+    .field-value { color: var(--ink); font-weight: 600; text-align: end; word-break: break-word; }
+    .field-value .phone { color: var(--ink); font-size: 15px; font-weight: 800; text-decoration: none; letter-spacing: 0.02em; }
+    .field-value .missing { color: var(--muted); font-weight: 500; font-style: italic; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
     .section-title {
-      margin: 0 0 10px;
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      margin: 0;
+      font-size: 11px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--muted);
+      color: var(--brand);
       font-weight: 700;
     }
+    .section-meta { font-size: 12px; color: var(--muted); }
     table.items {
       width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: 13px;
       border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
     }
     table.items thead th {
       background: var(--ink);
       color: #fff;
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
       font-weight: 700;
-      padding: 11px 14px;
+      padding: 11px 12px;
       text-align: start;
-      border-bottom: 1px solid var(--line);
     }
     table.items tbody td {
-      padding: 13px 14px;
-      border-bottom: 1px solid var(--line);
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
       vertical-align: middle;
+      color: var(--text);
     }
-    table.items tbody tr:nth-child(even) td { background: #faf9fd; }
-    table.items tbody tr:last-child td { border-bottom: none; }
-    .product { font-weight: 600; }
+    table.items tbody tr:nth-child(even) td { background: #fbfaff; }
+    .idx { width: 36px; color: var(--muted); text-align: center; }
+    .product { display: flex; align-items: center; gap: 12px; }
+    .thumb {
+      width: 46px;
+      height: 46px;
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--tint);
+    }
+    .thumb-empty { display: inline-block; }
+    .product-name { font-weight: 600; color: var(--ink); line-height: 1.45; }
+    .qty {
+      display: inline-block;
+      min-width: 30px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--brand-deep);
+      font-weight: 700;
+    }
     .center { text-align: center; }
     .end { text-align: end; }
     .nowrap { white-space: nowrap; }
-    .strong { font-weight: 700; }
+    .strong { font-weight: 700; color: var(--ink) !important; }
     .empty { padding: 18px; color: var(--muted); text-align: center; }
-    .totals-wrap {
-      display: flex;
-      justify-content: flex-end;
+    .bottom {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+      align-items: end;
       margin-top: 22px;
     }
-    .totals {
-      width: min(100%, 300px);
-      border: 1px solid var(--line);
-      background: #fff;
-    }
+    .note { padding: 4px 2px; }
+    .note-main { margin: 0; color: var(--brand-deep); font-size: 15px; font-weight: 700; line-height: 1.6; }
+    .note-sub { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .totals { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
     .totals-head {
       padding: 10px 16px;
       background: var(--soft);
       border-bottom: 1px solid var(--line);
-      font-size: 10px;
-      letter-spacing: 0.1em;
+      font-size: 11px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--muted);
       font-weight: 700;
     }
-    .totals-body { padding: 12px 16px 14px; }
+    .totals-body { padding: 10px 16px 12px; }
     .total-row {
       display: flex;
       justify-content: space-between;
       gap: 16px;
-      padding: 6px 0;
+      padding: 5px 0;
       font-size: 14px;
       color: var(--muted);
     }
-    .total-row span:last-child { color: var(--ink); font-weight: 600; }
-    .total-row .save { color: var(--save); }
-    .total-row.grand {
-      margin-top: 8px;
-      padding-top: 12px;
-      border-top: 2px solid var(--ink);
-      color: var(--ink);
-      font-size: 16px;
+    .total-row span:last-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+    .total-row span.save, .total-row .save { color: var(--save) !important; }
+    .total-row.savings {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--line);
+      font-size: 12px;
+    }
+    .total-row.savings span:last-child { color: var(--save); }
+    .grand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      background: var(--brand);
+      color: #fff;
+      font-size: 15px;
       font-weight: 700;
     }
-    .total-row.grand span:last-child { color: var(--brand); font-size: 18px; }
-    .footer {
-      margin-top: 28px;
-      padding: 22px 24px;
-      border-top: 1px solid var(--line);
-      text-align: center;
-      background: linear-gradient(180deg, #fff 0%, var(--soft) 100%);
-    }
-    .footer-main {
-      margin: 0;
-      color: var(--brand-deep);
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.6;
-      font-style: italic;
-    }
-    .footer-sub {
-      margin: 8px 0 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-    }
+    .grand span:last-child { font-size: 20px; font-weight: 800; white-space: nowrap; }
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -533,10 +595,7 @@ function buildInvoiceHtml(
       font-size: 14px;
       font-weight: 600;
     }
-    .lang-btn.active {
-      background: var(--brand);
-      color: #fff;
-    }
+    .lang-btn.active { background: var(--brand); color: #fff; }
     .lang-btn:hover:not(.active) { background: var(--soft); color: var(--ink); }
     .sheet[hidden] { display: none !important; }
     .print-btn {
@@ -550,10 +609,8 @@ function buildInvoiceHtml(
       color: #fff;
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.02em;
     }
     .print-btn:hover { filter: brightness(1.05); }
-    .print-btn:active { transform: translateY(1px); }
     .download-btn {
       appearance: none;
       border: 1.5px solid var(--brand);
@@ -565,27 +622,24 @@ function buildInvoiceHtml(
       color: var(--brand);
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.02em;
     }
     .download-btn:hover { background: var(--soft); }
-    .download-btn:active { transform: translateY(1px); }
-    .action-group {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .action-group { display: inline-flex; flex-wrap: wrap; gap: 10px; }
     @media (max-width: 720px) {
-      .topbar, .parties, .meta-grid { grid-template-columns: 1fr; display: grid; }
-      .topbar { padding: 22px; }
-      .body { padding: 20px 22px 24px; }
+      .topbar { flex-direction: column; align-items: flex-start; padding: 22px; }
       .invoice-badge { text-align: start; }
+      .status-strip { grid-template-columns: 1fr 1fr; }
+      .status-cell:nth-child(2n) { border-inline-end: none; }
+      .parties, .bottom { grid-template-columns: 1fr; }
+      .body { padding: 20px 18px 24px; }
     }
     @media print {
       body { background: #fff; }
       .page { margin: 0; max-width: none; padding: 0; }
-      .sheet { border: none; }
+      .sheet { border: none; border-radius: 0; box-shadow: none; }
       .sheet[hidden] { display: none !important; }
       .actions { display: none !important; }
+      table.items tr { break-inside: avoid; }
       @page { margin: 10mm; }
     }
   </style>
