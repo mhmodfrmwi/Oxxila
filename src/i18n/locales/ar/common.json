@@ -10,6 +10,8 @@
     "signInRegister": "تسجيل الدخول / إنشاء حساب",
     "logOut": "تسجيل الخروج",
     "loggingOut": "جاري تسجيل الخروج...",
+    "adminDashboard": "لوحة التحكم",
+    "backToDashboard": "الرجوع إلى لوحة التحكم",
     "mainNavigation": "التنقل الرئيسي",
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",

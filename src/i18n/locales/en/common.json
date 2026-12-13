@@ -10,6 +10,8 @@
     "signInRegister": "Sign in / Register",
     "logOut": "Log out",
     "loggingOut": "Logging out...",
+    "adminDashboard": "Dashboard",
+    "backToDashboard": "Back to dashboard",
     "mainNavigation": "Main navigation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",

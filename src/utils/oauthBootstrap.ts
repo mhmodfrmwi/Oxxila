@@ -12,7 +12,8 @@ import {
   OAUTH_FAILURE_PATH,
   parseOAuthUserFromToken,
 } from './oauth'
-import { resolvePostLoginPath } from './postLoginRedirect'
+import { isAdminRole, resolvePostLoginPath } from './postLoginRedirect'
+import { markPostLoginLanding } from './adminReturn'
 import { consumeReturnTo } from './authReturnTo'
 
 const USER_KEY = STORAGE_KEYS.user
@@ -35,7 +36,10 @@ export function bootstrapOAuthFromUrl(): void {
 
     localStorage.setItem(AUTH_TOKEN_KEY, accessToken)
     localStorage.setItem(USER_KEY, JSON.stringify(resolvedUser))
-    clearOAuthUrl(resolvePostLoginPath(resolvedUser.role, consumeReturnTo()))
+    const landing = resolvePostLoginPath(resolvedUser.role, consumeReturnTo())
+    // The token only carries the user id: the role is confirmed when the profile loads.
+    if (!isAdminRole(resolvedUser.role)) markPostLoginLanding(landing)
+    clearOAuthUrl(landing)
     return
   }
 

@@ -19,6 +19,10 @@ export const STORAGE_KEYS = {
   pendingCoupon: 'oxxila_pending_coupon',
   /** Path to return to after login/register/OAuth (e.g. checkout). */
   authReturnTo: 'oxxila_auth_return_to',
+  /** Last dashboard page an admin had open; the storefront "Dashboard" button returns there. */
+  adminLastPath: 'oxxila_admin_last_path',
+  /** Path a fresh sign-in landed on before the role was known (OAuth); corrected once the profile loads. */
+  postLoginLanding: 'oxxila_post_login_landing',
   /** Session-only dashboard low-stock threshold preference. */
   dashboardLowStockThreshold: 'oxxila_dashboard_low_stock_threshold',
 } as const

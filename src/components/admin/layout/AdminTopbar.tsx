@@ -3,7 +3,7 @@ import {
   Bell,
   ChevronDown,
   ChevronRight,
-  ExternalLink,
+  Store,
   Languages,
   LogOut,
   Menu,
@@ -249,12 +249,12 @@ function UserMenu({ theme, onToggleTheme }: { theme: AdminTheme; onToggleTheme: 
             <MenuButton icon={<Languages size={15} />} onClick={() => void i18n.changeLanguage(isArabic ? 'en' : 'ar')}>
               <span lang={isArabic ? 'en' : 'ar'}>{isArabic ? 'English' : 'العربية'}</span>
             </MenuButton>
-            <a href={HOME_PATH} target="_blank" rel="noreferrer" className={menuRow} onClick={() => setOpen(false)}>
+            <Link to={HOME_PATH} className={menuRow} onClick={() => setOpen(false)}>
               <span className="text-primary-text/50" aria-hidden>
-                <ExternalLink size={15} />
+                <Store size={15} />
               </span>
               {t('admin.topbar.viewStore')}
-            </a>
+            </Link>
           </div>
           <div className="border-t border-primary-text/10 py-1">
             <MenuButton
@@ -343,16 +343,14 @@ export function AdminTopbar({ active, theme, onToggleTheme, onOpenMenu, menuOpen
 
         <NotificationsMenu />
 
-        <a
-          href={HOME_PATH}
-          target="_blank"
-          rel="noreferrer"
+        <Link
+          to={HOME_PATH}
           className={cn(iconButton, 'hidden w-auto gap-1.5 px-3 text-xs font-medium sm:flex')}
         >
-          <ExternalLink size={14} aria-hidden />
+          <Store size={14} aria-hidden />
           <span className="hidden xl:inline">{t('admin.topbar.viewStore')}</span>
           <span className="sr-only xl:hidden">{t('admin.topbar.viewStore')}</span>
-        </a>
+        </Link>
 
         <div
           role="group"

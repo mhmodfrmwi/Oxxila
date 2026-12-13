@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useAdminChromePrefs } from '../../../hooks/useAdminChromePrefs'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { cn } from '../../../lib/cn'
+import { rememberAdminPath } from '../../../utils/adminReturn'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminPermissionGate } from '../AdminPermissionGate'
 import { filterAdminNavTree, findActiveNav } from '../config/adminNav'
@@ -22,7 +23,7 @@ import { AdminTopbar } from './AdminTopbar'
  */
 export function AdminLayout() {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { permissions, isSuperAdmin } = useAdminPermissions()
   const { theme, toggleTheme, collapsed, toggleCollapsed } = useAdminChromePrefs()
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -37,6 +38,7 @@ export function AdminLayout() {
 
   // Close the drawer on navigation.
   useEffect(() => setDrawerOpen(false), [pathname])
+  useEffect(() => rememberAdminPath(`${pathname}${search}`), [pathname, search])
 
   useEffect(() => {
     if (!drawerOpen) return

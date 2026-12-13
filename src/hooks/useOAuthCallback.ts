@@ -9,7 +9,8 @@ import {
   OAUTH_FAILURE_PATH,
 } from '../utils/oauth'
 import { consumeOAuthError } from '../utils/oauthBootstrap'
-import { resolvePostLoginPath } from '../utils/postLoginRedirect'
+import { isAdminRole, resolvePostLoginPath } from '../utils/postLoginRedirect'
+import { markPostLoginLanding } from '../utils/adminReturn'
 import { consumeReturnTo } from '../utils/authReturnTo'
 
 const OAUTH_URL_KEYS = ['accessToken', 'access_token', 'token', 'jwt', 'error', 'oauthError', 'user'] as const
@@ -35,6 +36,8 @@ export function useOAuthCallback() {
       handledRef.current = true
       setSession(accessToken, user)
       const nextPath = resolvePostLoginPath(user?.role, consumeReturnTo())
+      // Role is unknown until the profile loads; AdminLandingRedirect moves admins on.
+      if (!isAdminRole(user?.role)) markPostLoginLanding(nextPath)
       clearOAuthUrl(nextPath)
       if (location.pathname !== nextPath) {
         navigate(nextPath, { replace: true })

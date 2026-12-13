@@ -84,9 +84,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setProfileLoading(false)
 
       if (!isAuthEntryPath(window.location.pathname)) {
+        const { pathname, search } = window.location
         navigate(LOGIN_PATH, {
           replace: true,
-          state: { sessionExpired: true },
+          state: { sessionExpired: true, from: `${pathname}${search}` },
         })
       }
     })

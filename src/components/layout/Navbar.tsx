@@ -7,6 +7,7 @@ import {
   Compass,
   Heart,
   Home,
+  LayoutDashboard,
   LayoutGrid,
   LogOut,
   ShoppingBag,
@@ -36,6 +37,8 @@ import { useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useUserAvatar } from '../../hooks/useUserAvatar'
+import { adminReturnPath } from '../../utils/adminReturn'
+import { isAdminRole } from '../../utils/postLoginRedirect'
 import chevronDownIcon from '../../assets/header/chevron-down.svg'
 import basketIcon from '../../assets/header/shopping-basket-01.svg'
 import userIcon from '../../assets/header/user.svg'
@@ -88,6 +91,7 @@ export function Navbar() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const { isAuthenticated, logout, user } = useAuth()
+  const isAdmin = isAuthenticated && isAdminRole(user?.role)
   const { name, src, loading: avatarLoading } = useUserAvatar()
   const loyalty = useLoyaltySummary()
   const { itemCount, openCartDrawer } = useCart()
@@ -286,6 +290,21 @@ export function Navbar() {
         </div>
 
         <div className="flex min-w-0 items-center justify-end gap-1 sm:gap-3 md:gap-medium">
+          {isAdmin ? (
+            <Link
+              to={adminReturnPath()}
+              title={t('nav.backToDashboard')}
+              aria-label={t('nav.backToDashboard')}
+              className={[
+                'inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full sm:size-11 lg:size-auto lg:h-10 lg:px-4',
+                'bg-button-primary text-sm font-semibold text-on-emphasis transition-[filter] hover:brightness-110',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+              ].join(' ')}
+            >
+              <LayoutDashboard size={18} aria-hidden />
+              <span className="hidden lg:inline">{t('nav.adminDashboard')}</span>
+            </Link>
+          ) : null}
           <WishlistPopover />
           <button
             type="button"
@@ -430,6 +449,18 @@ export function Navbar() {
               initial="closed"
               animate="open"
             >
+              {isAdmin ? (
+                <motion.div variants={drawerItemVariants} className="mb-2">
+                  <Link
+                    to={adminReturnPath()}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-button-primary px-4 py-3 text-sm font-semibold text-on-emphasis transition-[filter] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                  >
+                    <LayoutDashboard size={18} aria-hidden />
+                    {t('nav.backToDashboard')}
+                  </Link>
+                </motion.div>
+              ) : null}
               {isAuthenticated ? (
                 <motion.div variants={drawerItemVariants} className="mb-2 overflow-hidden rounded-3xl bg-gradient-to-b from-accent/10 to-accent/[0.03] p-2">
                   <Link

@@ -20,15 +20,23 @@ function isSafeCustomerReturnPath(path: string): boolean {
   return true
 }
 
+function isSafeAdminReturnPath(path: string): boolean {
+  return path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`) || path.startsWith(`${ADMIN_PATH}?`)
+}
+
 /**
  * Post-login destination from the authenticated user's role.
- * Admins → admin dashboard. Customers → optional `from`, else storefront home.
+ * Admins → the admin page they came from, else the dashboard. Customers → optional `from`, else storefront home.
  */
 export function resolvePostLoginPath(
   role: string | undefined | null,
   from?: string | null,
 ): string {
-  if (isAdminRole(role)) return ADMIN_DASHBOARD_PATH
+  if (isAdminRole(role)) {
+    // Back to the dashboard page they were on (session expired, or opened a dashboard link).
+    if (typeof from === 'string' && isSafeAdminReturnPath(from)) return from
+    return ADMIN_DASHBOARD_PATH
+  }
 
   if (typeof from === 'string' && isSafeCustomerReturnPath(from)) {
     return from

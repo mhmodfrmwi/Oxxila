@@ -1,5 +1,6 @@
 import { BrowserRouter } from 'react-router-dom'
 import { OAuthCallbackHandler } from './components/auth/OAuthCallbackHandler'
+import { AdminLandingRedirect } from './components/routing/AdminLandingRedirect'
 import { HashScrollHandler } from './components/routing/HashScrollHandler'
 import { ScrollToTop } from './components/routing/ScrollToTop'
 import { AuthProvider } from './context/AuthContext'
@@ -26,6 +27,7 @@ export function AppRoot() {
               <WishlistProvider>
                 <LandingCatalogProvider>
                   <OAuthCallbackHandler />
+                  <AdminLandingRedirect />
                   <App />
                   <CartDrawer />
                   <InviteCapture />
