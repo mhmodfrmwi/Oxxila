@@ -911,7 +911,7 @@
       "phoneLabel": "Phone number",
       "phonePlaceholder": "01xxxxxxxxx",
       "phoneRequired": "Enter a phone number so the courier can reach you",
-      "phoneInvalid": "Enter a valid phone number (8–15 digits)",
+      "phoneInvalid": "Enter a valid phone number — Egyptian mobiles are 11 digits starting with 01",
       "saveAddress": "Save this address to my addresses",
       "saveAddressHint": "Next time you can pick it from your saved addresses.",
       "stripeHint": "Visa & Mastercard",

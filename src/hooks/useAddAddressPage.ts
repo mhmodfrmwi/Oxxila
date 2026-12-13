@@ -1,4 +1,5 @@
 // src/hooks/useAddAddressPage.ts
+import { isValidContactPhone } from '../utils/contactPhone'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import {
@@ -65,7 +66,7 @@ function validateForm(
   }
   if (!form.phone.trim()) {
     errors.phone = t('checkout.payment.phoneRequired')
-  } else if (!/^(\+|00)?\d{8,15}$/.test(form.phone.replace(/[\s\-().]/g, ''))) {
+  } else if (!isValidContactPhone(form.phone)) {
     errors.phone = t('checkout.payment.phoneInvalid')
   }
   if (!form.addressLine.trim()) {

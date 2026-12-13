@@ -1,4 +1,5 @@
 // src/hooks/usePaymentPage.ts
+import { isValidContactPhone } from '../utils/contactPhone'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -70,11 +71,8 @@ const emptyNewAddressForm: NewAddressFormState = {
   saveAddress: true,
 }
 
-/** 8–15 digits with an optional leading + / 00 (matches the API validator). */
-const PHONE_PATTERN = /^(\+|00)?\d{8,15}$/
-function isValidPhone(value: string): boolean {
-  return PHONE_PATTERN.test(value.replace(/[\s\-().]/g, ''))
-}
+/** Same rule as the API validator (see utils/contactPhone). */
+const isValidPhone = isValidContactPhone
 
 function validateNewAddressForm(
   form: NewAddressFormState,
