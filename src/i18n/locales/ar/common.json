@@ -1580,6 +1580,11 @@
       "reportsProducts": "مبيعات المنتجات",
       "reportsCoupons": "الكوبونات",
       "reportsPoints": "النقاط",
+      "reportsPartners": "الشركاء المعتمدين",
+      "partnersHub": "الشركاء المعتمدين",
+      "partners": "الشركاء والإعدادات",
+      "partnerChallenges": "التحديات",
+      "partnerWithdrawals": "طلبات السحب",
       "settingsGeneral": "عام",
       "roles": "أدوار المشرفين",
       "breadcrumb": "مسار التنقل",
@@ -1687,6 +1692,10 @@
           "points": {
             "title": "النقاط",
             "description": "النقاط المكتسبة والمستبدلة والمتبقية، وأكثر المكافآت طلبًا."
+          },
+          "partners": {
+            "title": "الشركاء المعتمدين",
+            "description": "مبيعات كل شريك ونسبته من المتجر، والعمولات والتحديات، وتصدير إكسل."
           }
         }
       },
@@ -4688,7 +4697,10 @@
     "settings": "الإعدادات",
     "settingsHint": "الملف الشخصي والعناوين وكلمة المرور",
     "rewards": "النقاط والمكافآت",
-    "rewardsHint": "كودك ونقاطك ومكافآتك"
+    "rewardsHint": "كودك ونقاطك ومكافآتك",
+    "partner": "لوحة الشريك",
+    "partnerHint": "عمولتك وتحدياتك وطلبات السحب",
+    "partnerBadge": "شريك معتمد"
   },
   "settings": {
     "title": "الإعدادات",

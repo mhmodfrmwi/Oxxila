@@ -18,7 +18,7 @@ import {
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { ACCOUNT_NAV_SECTIONS, isAccountNavActive, type AccountNavLink } from '../../config/accountNav'
+import { accountNavSections, isAccountNavActive, type AccountNavLink } from '../../config/accountNav'
 import {
   ACCOUNT_REWARDS_PATH,
   CART_PATH,
@@ -112,8 +112,9 @@ export function Navbar() {
   const drawerSections = useMemo(() => {
     const isActivePath = (to: string) => pathname === to || pathname.startsWith(`${to}/`)
     const countLabel = (n: number) => (n > 99 ? '99+' : n > 0 ? String(n) : null)
-    const shoppingItems = ACCOUNT_NAV_SECTIONS.find((s) => s.id === 'shopping')?.items ?? []
-    const accountItems = ACCOUNT_NAV_SECTIONS.find((s) => s.id === 'account')?.items ?? []
+    const navSections = accountNavSections(Boolean(loyalty.summary?.isPartner))
+    const shoppingItems = navSections.find((s) => s.id === 'shopping')?.items ?? []
+    const accountItems = navSections.find((s) => s.id === 'account')?.items ?? []
     const toItem = (item: AccountNavLink): DrawerItem => ({
       id: item.id,
       to: item.to,
@@ -157,7 +158,7 @@ export function Navbar() {
       sections.push({ id: 'account', label: t('accountNav.sections.account'), items: accountItems.map(toItem) })
     }
     return sections
-  }, [isAuthenticated, itemCount, navLinks, pathname, t, wishlistCount])
+  }, [isAuthenticated, itemCount, loyalty.summary?.isPartner, navLinks, pathname, t, wishlistCount])
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''

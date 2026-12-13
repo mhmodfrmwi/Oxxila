@@ -5,6 +5,8 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import { STORAGE_KEYS } from '../config/storage'
 import enCommon from './locales/en/common.json'
 import arCommon from './locales/ar/common.json'
+import enPartner from './locales/en/partner.json'
+import arPartner from './locales/ar/partner.json'
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number]
@@ -36,11 +38,11 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon },
-      ar: { common: arCommon },
+      en: { common: enCommon, partner: enPartner },
+      ar: { common: arCommon, partner: arPartner },
     },
     defaultNS: 'common',
-    ns: ['common'],
+    ns: ['common', 'partner'],
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,

@@ -1529,6 +1529,11 @@
       "reportsProducts": "Product sales",
       "reportsCoupons": "Coupons",
       "reportsPoints": "Points",
+      "reportsPartners": "Certified partners",
+      "partnersHub": "Certified partners",
+      "partners": "Partners & settings",
+      "partnerChallenges": "Challenges",
+      "partnerWithdrawals": "Withdrawals",
       "settingsGeneral": "General",
       "roles": "Admin roles",
       "breadcrumb": "Breadcrumb",
@@ -1636,6 +1641,10 @@
           "points": {
             "title": "Points",
             "description": "Points issued, claimed and outstanding, plus the most popular rewards."
+          },
+          "partners": {
+            "title": "Certified partners",
+            "description": "Sales per partner and their share of the store, commissions, challenges and Excel export."
           }
         }
       },
@@ -4537,7 +4546,10 @@
     "settings": "Settings",
     "settingsHint": "Profile, addresses, password",
     "rewards": "Points & rewards",
-    "rewardsHint": "Your code, points and rewards"
+    "rewardsHint": "Your code, points and rewards",
+    "partner": "Partner dashboard",
+    "partnerHint": "Commission, challenges and payouts",
+    "partnerBadge": "Certified partner"
   },
   "settings": {
     "title": "Settings",

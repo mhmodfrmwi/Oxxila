@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   ACCOUNT_CHANGE_PASSWORD_PATH,
   ACCOUNT_GIFT_CARDS_PATH,
+  ACCOUNT_PARTNER_PATH,
   ACCOUNT_REWARDS_PATH,
   ACCOUNT_ORDERS_PATH,
   ADD_ADDRESS_PATH,
@@ -87,6 +88,9 @@ const AccountOrdersPage = lazy(() =>
 )
 const RewardsPage = lazy(() =>
   import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })),
+)
+const PartnerPage = lazy(() =>
+  import('./pages/PartnerPage').then((module) => ({ default: module.PartnerPage })),
 )
 const GiftCardsPage = lazy(() =>
   import('./pages/GiftCardsPage').then((module) => ({ default: module.GiftCardsPage })),
@@ -251,6 +255,18 @@ const AdminSettingsPage = lazy(() =>
     default: module.AdminSettingsPage,
   })),
 )
+const AdminPartnersPage = lazy(() =>
+  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersPage })),
+)
+const AdminPartnerChallengesPage = lazy(() =>
+  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnerChallengesPage })),
+)
+const AdminPartnerWithdrawalsPage = lazy(() =>
+  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnerWithdrawalsPage })),
+)
+const AdminPartnersReportPage = lazy(() =>
+  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersReportPage })),
+)
 const AdminLoyaltyRewardsPage = lazy(() =>
   import('./pages/admin/AdminLoyaltyPage').then((module) => ({
     default: module.AdminLoyaltyRewardsPage,
@@ -323,6 +339,7 @@ export default function App() {
         />
         <Route path={ACCOUNT_GIFT_CARDS_PATH} element={<GiftCardsPage />} />
         <Route path={ACCOUNT_REWARDS_PATH} element={<RewardsPage />} />
+        <Route path={ACCOUNT_PARTNER_PATH} element={<PartnerPage />} />
         <Route path={CHECKOUT_PATH} element={<CheckoutPage />} />
         <Route path={PAYMENT_PATH} element={<PaymentPage />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />
@@ -358,6 +375,7 @@ export default function App() {
           <Route path="reports/products" element={<AdminProductSalesReportPage />} />
           <Route path="reports/coupons" element={<AdminCouponsReportPage />} />
           <Route path="reports/points" element={<AdminPointsReportPage />} />
+          <Route path="reports/partners" element={<AdminPartnersReportPage />} />
           <Route
             path="reports/products/:productId"
             element={<AdminSingleProductSalesReportPage />}
@@ -375,6 +393,9 @@ export default function App() {
           <Route path="promotions" element={<AdminPromotionsPage />} />
           <Route path="loyalty" element={<AdminLoyaltyPage />} />
           <Route path="loyalty/rewards" element={<AdminLoyaltyRewardsPage />} />
+          <Route path="partners" element={<AdminPartnersPage />} />
+          <Route path="partners/challenges" element={<AdminPartnerChallengesPage />} />
+          <Route path="partners/withdrawals" element={<AdminPartnerWithdrawalsPage />} />
           <Route path="marketing" element={<Navigate to="coupons" replace />} />
           <Route path="marketing/coupons" element={<AdminCouponsPage />} />
           <Route path="marketing/offers" element={<AdminOffersPage />} />

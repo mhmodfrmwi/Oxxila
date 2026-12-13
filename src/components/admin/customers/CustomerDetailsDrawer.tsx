@@ -19,6 +19,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
 import { CustomerLoyaltySection } from './CustomerLoyaltySection'
+import { CustomerPartnerSection } from './CustomerPartnerSection'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
 
 interface CustomerDetailsDrawerProps {
@@ -342,6 +343,8 @@ export function CustomerDetailsDrawer({
               />
             </GlassCard>
           </section>
+
+          <CustomerPartnerSection customerId={customer.id} />
 
           <CustomerLoyaltySection customerId={customer.id} />
 

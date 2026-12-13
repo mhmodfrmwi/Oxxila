@@ -50,6 +50,7 @@ export interface ApiReward {
   pointsCost: number
   minOrderAmount: number
   validityDays: number
+  audience?: 'all' | 'partners'
   isActive: boolean
   sortOrder: number
   redeemedCount?: number
@@ -68,6 +69,8 @@ export interface RewardPayload {
   validityDays?: number
   isActive?: boolean
   sortOrder?: number
+  /** `partners`: only certified partners see it. */
+  audience?: 'all' | 'partners'
 }
 
 export interface PointsTransactionRow {
@@ -101,6 +104,8 @@ export interface LoyaltySummary {
   welcomeBonus?: number
   referralCode: string | null
   rewardsTourSeenAt: string | null
+  /** Certified partner: shows the partner tab and badge. */
+  isPartner?: boolean
 }
 
 export interface MyRewardCoupon {

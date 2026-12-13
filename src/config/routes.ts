@@ -55,6 +55,7 @@ export function accountSettingsPath(tab: AccountSettingsTab) {
 
 /** Points & rewards hub (balance, invite code, rewards to claim, history). */
 export const ACCOUNT_REWARDS_PATH = '/account/rewards'
+export const ACCOUNT_PARTNER_PATH = '/account/partner'
 
 export const ACCOUNT_GIFT_CARDS_PATH = '/account/gift-cards'
 
@@ -106,6 +107,7 @@ export const ADMIN_REPORTS_PATH = `${ADMIN_PATH}/reports`
 export const ADMIN_REPORTS_PRODUCTS_PATH = `${ADMIN_REPORTS_PATH}/products`
 export const ADMIN_REPORTS_COUPONS_PATH = `${ADMIN_REPORTS_PATH}/coupons`
 export const ADMIN_REPORTS_POINTS_PATH = `${ADMIN_REPORTS_PATH}/points`
+export const ADMIN_REPORTS_PARTNERS_PATH = `${ADMIN_REPORTS_PATH}/partners`
 
 export function adminReportProductPath(productId: string) {
   return `${ADMIN_REPORTS_PATH}/products/${productId}`
@@ -124,6 +126,9 @@ export const ADMIN_RETURNS_PATH = `${ADMIN_PATH}/returns`
 export const ADMIN_PROMOTIONS_PATH = `${ADMIN_PATH}/promotions`
 export const ADMIN_LOYALTY_PATH = `${ADMIN_PATH}/loyalty`
 export const ADMIN_LOYALTY_REWARDS_PATH = `${ADMIN_LOYALTY_PATH}/rewards`
+export const ADMIN_PARTNERS_PATH = `${ADMIN_PATH}/partners`
+export const ADMIN_PARTNER_CHALLENGES_PATH = `${ADMIN_PARTNERS_PATH}/challenges`
+export const ADMIN_PARTNER_WITHDRAWALS_PATH = `${ADMIN_PARTNERS_PATH}/withdrawals`
 export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`
 export const ADMIN_MARKETING_COUPONS_PATH = `${ADMIN_MARKETING_PATH}/coupons`
 export const ADMIN_MARKETING_OFFERS_PATH = `${ADMIN_MARKETING_PATH}/offers`

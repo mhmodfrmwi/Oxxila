@@ -3,7 +3,7 @@ import { ChevronRight, LogOut, Sparkles } from 'lucide-react'
 import { useEffect, useId, useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
-import { ACCOUNT_NAV_SECTIONS, isAccountNavActive } from '../../config/accountNav'
+import { accountNavSections, isAccountNavActive } from '../../config/accountNav'
 import { ACCOUNT_REWARDS_PATH, MY_ACCOUNT_PATH } from '../../config/routes'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { cn } from '../../lib/cn'
@@ -193,7 +193,7 @@ export function AccountDropdown({
       </Link>
 
       <div className="flex flex-col gap-1 p-2">
-        {ACCOUNT_NAV_SECTIONS.map((section) => (
+        {accountNavSections(Boolean(summary?.isPartner)).map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
             <p className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}

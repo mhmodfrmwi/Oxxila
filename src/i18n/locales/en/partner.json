@@ -1,0 +1,369 @@
+{
+  "loadFailed": "We couldn't load your partner dashboard. Try again.",
+  "retry": "Try again",
+  "genericError": "Something went wrong. Try again.",
+  "badge": "Certified partner",
+  "notPartner": {
+    "title": "The partner dashboard is for certified partners",
+    "body": "Want to earn commission on every order placed with your code? Contact us and our team will get back to you."
+  },
+  "hero": {
+    "hello": "Hi {{name}}",
+    "rate": "You earn {{rate}}% on every order placed with your code, on the products after discounts.",
+    "rateBoost": "Your commission is {{total}}% until {{date}} ({{base}}% + {{boost}}% from challenges).",
+    "yourCode": "Your code",
+    "toChallenges": "Your challenges"
+  },
+  "share": {
+    "text": "Use my code {{code}} on Oxxila for a discount on your order: {{link}}",
+    "copyFailed": "Couldn't copy the link",
+    "copied": "Copied",
+    "copyLink": "Copy invite link",
+    "whatsapp": "Share on WhatsApp"
+  },
+  "balance": {
+    "available": "Available to withdraw",
+    "pending": "Awaiting delivery",
+    "holding": "Returns window ({{days}} days)"
+  },
+  "withdraw": {
+    "cta": "Withdraw",
+    "openRequest": "Your {{amount}} request is being reviewed",
+    "minimum": "Minimum withdrawal {{amount}}",
+    "history": "Withdrawals",
+    "none": "No withdrawals yet.",
+    "reference": "Reference:",
+    "cancel": "Cancel request",
+    "cancelled": "Withdrawal cancelled",
+    "title": "Withdraw",
+    "body": "You have {{amount}} available. We'll send it to the method you choose.",
+    "amount": "Amount",
+    "range": "From {{min}} to {{max}}",
+    "method": "Send to",
+    "submit": "Request {{amount}}",
+    "after": "We review and transfer within 3 working days, then email you the reference.",
+    "sent": "Withdrawal requested"
+  },
+  "kpi": {
+    "monthOrders": "Orders with your code this month",
+    "monthCommission": "Commission this month",
+    "customers": "Customers who used your code",
+    "earned": "Earned so far"
+  },
+  "chart": {
+    "title": "Your earnings, last 6 months",
+    "aria": "Chart of the last 6 months of earnings"
+  },
+  "orders": {
+    "title": "Who used your code",
+    "privacy": "Names are partly hidden for privacy",
+    "empty": "No orders with your code yet. Share it with friends to start earning.",
+    "customer": "Customer",
+    "date": "Date",
+    "value": "Order value",
+    "rate": "Rate",
+    "commission": "Your commission",
+    "status": "Status",
+    "lifecycle": "Commission stays pending until the order is delivered and becomes withdrawable {{days}} days after delivery. Cancelled or returned orders lose their commission."
+  },
+  "points": {
+    "title": "Rewards with your points",
+    "body": "You earn points on every order like any customer, plus partner-only rewards. Redeem them for products on the points page."
+  },
+  "methods": {
+    "title": "Your payout methods",
+    "add": "Add",
+    "addNew": "New payout method",
+    "empty": "Add a wallet, InstaPay or bank account so you can withdraw.",
+    "waiting": "Usable from {{time}}",
+    "waitingShort": "New: usable 24 hours after it was added",
+    "delete": "Delete payout method",
+    "confirmDelete": "Delete this payout method?",
+    "deleted": "Deleted",
+    "security": "For your safety: every new method triggers an email, and you can withdraw to it only after 24 hours.",
+    "type": {
+      "wallet": "Mobile wallet",
+      "instapay": "InstaPay",
+      "bank": "Bank account"
+    },
+    "typeLabel": "Payout type",
+    "addTitle": "New payout method",
+    "addBody": "Only our finance team sees these details, when they transfer.",
+    "account": {
+      "wallet": "Wallet number",
+      "instapay": "InstaPay address or mobile",
+      "bank": "Account number or IBAN"
+    },
+    "provider": "Wallet",
+    "providerHint": "Vodafone Cash, Etisalat Cash…",
+    "bankName": "Bank name",
+    "holderName": "Account holder name",
+    "waitNote": "You can withdraw to it 24 hours after adding it.",
+    "save": "Save",
+    "added": "Payout method added"
+  },
+  "ledger": {
+    "title": "Money activity",
+    "empty": "No activity yet.",
+    "order": "Order commission ({{rate}}%)",
+    "challengeNamed": "Challenge prize: {{name}}",
+    "challenge": "Challenge prize",
+    "bonus": "Bonus from the team",
+    "deduction": "Deduction by the team"
+  },
+  "status": {
+    "pending": "Pending",
+    "holding": "Returns window",
+    "available": "Available",
+    "reversed": "Cancelled",
+    "approved": "Approved",
+    "paid": "Paid",
+    "rejected": "Rejected"
+  },
+  "challenges": {
+    "title": "Your challenges",
+    "subtitle": "Counted automatically from every order with your code",
+    "empty": "No live challenges right now. New ones will show up here.",
+    "rule": "Orders count as soon as they're placed. A prize stays pending until those orders are delivered, and is cancelled if cancellations or returns drop the count below the target.",
+    "stats": {
+      "earned": "Earned from challenges",
+      "won": "Won in the last 30 days",
+      "wonCount_one": "{{count}} challenge",
+      "wonCount_other": "{{count}} challenges"
+    },
+    "prize": {
+      "boost": "+{{value}}% commission",
+      "points": "+{{value}} points"
+    },
+    "unit": {
+      "egp": "EGP",
+      "commission": "commission",
+      "points": "points"
+    },
+    "metric": {
+      "orders": "orders",
+      "newCustomers": "new customers",
+      "sales": "EGP sales"
+    },
+    "startsOn": "Starts {{date}}",
+    "endsToday": "Ends today",
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "exclusive": "Just for you",
+    "award": {
+      "pending": "pending delivery",
+      "paid": "Paid"
+    },
+    "today": {
+      "tag": "Today's challenge",
+      "endsIn": "Ends in",
+      "progressAria": "{{count}} of {{goal}}",
+      "of": "of {{goal}}",
+      "ofTarget": "of target",
+      "done": "Today's challenge done. Well played!",
+      "left_one": "One more order to earn {{prize}}",
+      "left_other": "{{count}} more orders to earn {{prize}}",
+      "leftSales": "{{amount}} more in sales to earn {{prize}}",
+      "step": "Order {{n}}"
+    },
+    "ladder": {
+      "soFar": "{{unit}} so far",
+      "boostNow": "your commission is up +{{value}}% until the period ends",
+      "left": "{{count}} {{unit}} to",
+      "allDone": "You finished the whole ladder"
+    },
+    "card": {
+      "of": "of {{goal}} {{unit}}",
+      "done": "Reached",
+      "opensItself": "Opens automatically on its date",
+      "left": "{{value}} to go"
+    }
+  },
+  "admin": {
+    "title": "Certified partners",
+    "save": "Save",
+    "cancel": "Cancel",
+    "customer": {
+      "loadFailed": "Couldn't load partner data",
+      "saveFailed": "Couldn't save",
+      "adjusted": "Adjustment saved",
+      "title": "Certified partner",
+      "madePartner": "Now a certified partner. We emailed them.",
+      "removedPartner": "Removed from certified partners",
+      "toggle": "Certified partner",
+      "since": "Partner since {{date}}",
+      "toggleHelp": "Earns commission on every order with their code and gets the partner tab and badge.",
+      "saved": "Saved",
+      "rate": "Commission rate",
+      "useDefault": "Default ({{value}})",
+      "discount": "Code discount for customers",
+      "notes": "Internal notes",
+      "notesHint": "e.g. pharmacist, page with 20k followers",
+      "save": "Save",
+      "rateNow": "Commission now {{rate}}%",
+      "boost": "incl. +{{value}}% from a challenge",
+      "adjust": "Bonus or deduction",
+      "exportFailed": "Couldn't export the file",
+      "available": "Available",
+      "pending": "Pending",
+      "paid": "Paid out",
+      "orders": "Orders with code",
+      "customers": "Customers",
+      "challengeCash": "From challenges",
+      "methods": "Payout methods (added by the partner)",
+      "noMethods": "No payout method yet.",
+      "challenges": "Their challenges",
+      "exclusive": "Exclusive",
+      "show": "Show",
+      "hide": "Hide for them",
+      "recentOrders": "Recent orders with their code",
+      "adjustTitle": "Manual bonus or deduction",
+      "adjustHelp": "Positive for a bonus, negative for a deduction. Available immediately and shown to the partner with the reason.",
+      "adjustAmount": "Amount (EGP)",
+      "adjustReason": "Reason"
+    },
+    "settings": {
+      "loadFailed": "Couldn't load settings",
+      "saved": "Settings saved",
+      "saveFailed": "Couldn't save settings",
+      "title": "Program settings",
+      "subtitle": "These apply to every partner unless their customer page sets their own value.",
+      "rate": "Default commission",
+      "rateHelp": "Of the products after discounts, without shipping.",
+      "hold": "Returns window",
+      "holdHelp": "Commission becomes withdrawable this long after delivery.",
+      "days": "days",
+      "min": "Minimum withdrawal",
+      "minHelp": "Partners can't request less than this.",
+      "self": "Commission on a partner's own orders with their code",
+      "selfHelp": "Off: partners only get points when they use their own code.",
+      "notify": "Withdrawal requests email",
+      "notifyHelp": "Gets an email for every new withdrawal request. Empty: order@oxxilapharma.com",
+      "discountNote": "Partner codes give the invite discount by default ({{value}}), set in points rules. You can give any partner a different discount from their page."
+    },
+    "partners": {
+      "loadFailed": "Couldn't load partners",
+      "partner": "Partner",
+      "rate": "Rate",
+      "custom": "custom",
+      "orders": "Orders",
+      "sales": "Sales",
+      "earned": "Earned",
+      "available": "Available",
+      "requested": "requested {{amount}}",
+      "subtitle": "Customers who earn commission on every order with their code, plus challenges that push them to sell more.",
+      "listTitle": "Partners ({{count}})",
+      "howToAdd": "Add a partner from a customer's page → Certified partner",
+      "empty": "No partners yet",
+      "emptyHelp": "Open any customer from the customers page and turn on \"Certified partner\"."
+    },
+    "challenges": {
+      "sentence": "{{target}} {{unit}} {{period}} → {{prize}}",
+      "periodIn": {
+        "day": "in a day",
+        "week": "in a week",
+        "month": "in a month",
+        "range": "in the period"
+      },
+      "saved": "Challenge saved",
+      "edit": "Edit challenge",
+      "new": "New challenge",
+      "dialogHelp": "Orders are counted automatically. Add more than one level to make a ladder.",
+      "nameAr": "Arabic name",
+      "nameEn": "English name",
+      "period": {
+        "day": "Daily",
+        "week": "Weekly",
+        "month": "Monthly",
+        "range": "Dated"
+      },
+      "periodLabel": "Repeats",
+      "metric": {
+        "orders": "Orders",
+        "newCustomers": "New customers",
+        "sales": "Sales value"
+      },
+      "metricLabel": "Counts",
+      "from": "From",
+      "to": "To",
+      "levels": "Levels",
+      "target": "Target",
+      "rewardLabel": "Prize",
+      "reward": {
+        "cash": "Cash (EGP)",
+        "boost": "Commission boost %",
+        "points": "Points"
+      },
+      "value": "Value",
+      "removeLevel": "Remove level",
+      "addLevel": "Another level (ladder)",
+      "audience": "Who",
+      "audienceOpt": {
+        "all": "All partners",
+        "some": "Selected partners (exclusive)"
+      },
+      "audienceHelp": "You can hide any global challenge from one partner on their customer page.",
+      "loadFailed": "Couldn't load challenges",
+      "confirmDelete": "Delete this challenge? If anyone won it, it's only stopped so the history stays.",
+      "stopped": "Challenge stopped",
+      "deleted": "Challenge deleted",
+      "subtitle": "Challenges push partners to sell more: daily, weekly and a monthly ladder.",
+      "listTitle": "Challenges",
+      "empty": "No challenges yet",
+      "emptyHelp": "Start with a small daily one (3 orders → 75 EGP) and a monthly ladder.",
+      "exclusiveFor": "Exclusive for {{count}}",
+      "hiddenFor": "Hidden for {{count}}",
+      "inactive": "Stopped",
+      "stats": "Won {{awards}} times · paid {{paid}}",
+      "active": "Active",
+      "delete": "Delete"
+    },
+    "withdrawals": {
+      "loadFailed": "Couldn't load withdrawals",
+      "amount": "Amount",
+      "method": "Payout method",
+      "status": "Status",
+      "approved": "Approved",
+      "approve": "Approve",
+      "pay": "Mark paid",
+      "reject": "Reject",
+      "subtitle": "Partners request, you transfer and record the reference, they get an email.",
+      "tabs": "Request status",
+      "all": "All",
+      "empty": "Nothing here",
+      "payTitle": "Record the transfer",
+      "rejectTitle": "Reject request",
+      "payHelp": "Transfer {{amount}} to {{name}} via {{method}}, then enter the reference.",
+      "rejectHelp": "The amount ({{amount}}) goes back to {{name}}'s balance. They get the reason by email.",
+      "paid": "Transfer recorded",
+      "rejected": "Request rejected",
+      "confirmPay": "Confirm transfer",
+      "confirmReject": "Reject",
+      "reference": "Transfer reference",
+      "reason": "Reason"
+    },
+    "report": {
+      "customers": "Customers",
+      "share": "Store share",
+      "commission": "Commission",
+      "challenges": "Challenges",
+      "total": "Total",
+      "title": "Certified partners report",
+      "subtitle": "Orders with partner codes in the period (not cancelled) and their share of store sales.",
+      "exportAll": "Excel, all partners",
+      "loadFailed": "Couldn't load the report",
+      "kpi": {
+        "sales": "Partner sales",
+        "share": "{{value}}% of store sales",
+        "orders": "Orders with their codes",
+        "partners": "{{count}} partners",
+        "owed": "Owed to them",
+        "split": "commission {{commission}} + challenges {{challenges}}",
+        "paid": "Paid in the period"
+      },
+      "ranking": "Partner ranking"
+    },
+    "rewardPartnersOnly": "Certified partners only",
+    "rewardPartnersOnlyHelp": "Exclusive: only certified partners see and redeem it."
+  }
+}

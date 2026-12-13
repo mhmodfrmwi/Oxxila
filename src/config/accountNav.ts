@@ -1,8 +1,9 @@
 // src/config/accountNav.ts
 import type { LucideIcon } from 'lucide-react'
-import { Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
+import { BadgeCheck, Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
 import {
   ACCOUNT_ORDERS_PATH,
+  ACCOUNT_PARTNER_PATH,
   ACCOUNT_REWARDS_PATH,
   MY_ACCOUNT_PATH,
   RETURNS_HISTORY_PATH,
@@ -11,7 +12,7 @@ import {
   WISHLIST_PATH,
 } from './routes'
 
-export type AccountNavId = 'orders' | 'wishlist' | 'returns' | 'rewards' | 'settings'
+export type AccountNavId = 'orders' | 'wishlist' | 'returns' | 'rewards' | 'partner' | 'settings'
 
 export interface AccountNavLink {
   id: AccountNavId
@@ -27,6 +28,8 @@ export interface AccountNavLink {
   activePrefixes?: readonly string[]
   /** Match `to` exactly instead of as a prefix. */
   end?: boolean
+  /** Only certified partners see it. */
+  partnerOnly?: boolean
 }
 
 export interface AccountNavSection {
@@ -69,6 +72,14 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
         icon: Sparkles,
       },
       {
+        id: 'partner',
+        labelKey: 'accountNav.partner',
+        hintKey: 'accountNav.partnerHint',
+        to: ACCOUNT_PARTNER_PATH,
+        icon: BadgeCheck,
+        partnerOnly: true,
+      },
+      {
         id: 'wishlist',
         labelKey: 'accountNav.wishlist',
         hintKey: 'accountNav.wishlistHint',
@@ -94,6 +105,15 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
     ],
   },
 ]
+
+/** The sections a given customer sees (the partner tab only for certified partners). */
+export function accountNavSections(isPartner: boolean): readonly AccountNavSection[] {
+  if (isPartner) return ACCOUNT_NAV_SECTIONS
+  return ACCOUNT_NAV_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => !item.partnerOnly),
+  }))
+}
 
 /** Flat list of every account nav link, in display order. */
 export const ACCOUNT_NAV_LINKS: readonly AccountNavLink[] = ACCOUNT_NAV_SECTIONS.flatMap(

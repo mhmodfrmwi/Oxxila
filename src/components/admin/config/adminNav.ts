@@ -1,5 +1,6 @@
 // src/components/admin/config/adminNav.ts
 import {
+  BadgeCheck,
   BarChart3,
   Boxes,
   Cog,
@@ -20,6 +21,10 @@ import {
   ADMIN_FAQS_PATH,
   ADMIN_LOYALTY_PATH,
   ADMIN_LOYALTY_REWARDS_PATH,
+  ADMIN_PARTNERS_PATH,
+  ADMIN_PARTNER_CHALLENGES_PATH,
+  ADMIN_PARTNER_WITHDRAWALS_PATH,
+  ADMIN_REPORTS_PARTNERS_PATH,
   ADMIN_MARKETING_BANNERS_PATH,
   ADMIN_MARKETING_COUPONS_PATH,
   ADMIN_MARKETING_OFFERS_PATH,
@@ -168,6 +173,16 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('loyaltyRewards', 'admin.nav.loyaltyRewards', ADMIN_LOYALTY_REWARDS_PATH, 'loyalty'),
         ],
       },
+      {
+        id: 'partnersHub',
+        labelKey: 'admin.nav.partnersHub',
+        icon: BadgeCheck,
+        children: [
+          leaf('partners', 'admin.nav.partners', ADMIN_PARTNERS_PATH, 'loyalty', { end: true }),
+          leaf('partnerChallenges', 'admin.nav.partnerChallenges', ADMIN_PARTNER_CHALLENGES_PATH, 'loyalty'),
+          leaf('partnerWithdrawals', 'admin.nav.partnerWithdrawals', ADMIN_PARTNER_WITHDRAWALS_PATH, 'loyalty'),
+        ],
+      },
     ],
   },
   {
@@ -183,6 +198,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('reportsProducts', 'admin.nav.reportsProducts', ADMIN_REPORTS_PRODUCTS_PATH, 'reports'),
           leaf('reportsCoupons', 'admin.nav.reportsCoupons', ADMIN_REPORTS_COUPONS_PATH, 'reports'),
           leaf('reportsPoints', 'admin.nav.reportsPoints', ADMIN_REPORTS_POINTS_PATH, 'reports'),
+          leaf('reportsPartners', 'admin.nav.reportsPartners', ADMIN_REPORTS_PARTNERS_PATH, 'reports'),
         ],
       },
     ],

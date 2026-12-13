@@ -38,3 +38,10 @@ export function formatCartPrice(value: number, locale?: string | null) {
         : value.toFixed(2)
   return `${amount} ${currencyLabel(locale)}`
 }
+
+/** Earnings / balances — thousands separators, no trailing zeros: `1,296 ج.م`, `60.5 EGP`. */
+export function formatMoney(value: number, locale?: string | null) {
+  const rounded = Math.round((Number.isFinite(value) ? value : 0) * 100) / 100
+  const amount = (rounded === 0 ? 0 : rounded).toLocaleString('en-US', { maximumFractionDigits: 2 })
+  return `${amount} ${currencyLabel(locale)}`
+}

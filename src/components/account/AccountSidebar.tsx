@@ -1,10 +1,10 @@
 // src/components/account/AccountSidebar.tsx
-import { ChevronRight, LogOut, Mail, Sparkles } from 'lucide-react'
+import { BadgeCheck, ChevronRight, LogOut, Mail, Sparkles } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ACCOUNT_NAV_SECTIONS, isAccountNavActive } from '../../config/accountNav'
-import { ACCOUNT_REWARDS_PATH, HOME_PATH } from '../../config/routes'
+import { accountNavSections, isAccountNavActive } from '../../config/accountNav'
+import { ACCOUNT_PARTNER_PATH, ACCOUNT_REWARDS_PATH, HOME_PATH } from '../../config/routes'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -67,6 +67,18 @@ export function AccountSidebar({
         </span>
         <div className="min-w-0 flex-1 lg:w-full">
           <p className="truncate font-display text-lg font-semibold text-primary-text">{name}</p>
+          {summary?.isPartner && (
+            <Link
+              to={ACCOUNT_PARTNER_PATH}
+              className={cn(
+                'mt-1 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#2e2b55] to-[#7b65fb] px-2.5 py-0.5 text-xs font-semibold text-white',
+                focusRingClasses,
+              )}
+            >
+              <BadgeCheck size={13} aria-hidden />
+              {t('accountNav.partnerBadge')}
+            </Link>
+          )}
           {email && (
             <p
               className="mt-1.5 inline-flex max-w-full items-start gap-1.5 rounded-xl bg-card/80 px-2.5 py-1.5 text-[13px] text-primary-text/85 ring-1 ring-border-subtle"
@@ -121,7 +133,7 @@ export function AccountSidebar({
       </Link>
 
       <nav aria-label={t('profile.navAria')} className="mt-5 space-y-4">
-        {ACCOUNT_NAV_SECTIONS.map((section) => (
+        {accountNavSections(Boolean(summary?.isPartner)).map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
             <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}

@@ -46,6 +46,7 @@ interface RewardForm {
   minOrderAmount: string
   validityDays: string
   isActive: boolean
+  partnersOnly: boolean
 }
 
 const emptyRewardForm = (): RewardForm => ({
@@ -60,6 +61,7 @@ const emptyRewardForm = (): RewardForm => ({
   minOrderAmount: '0',
   validityDays: '30',
   isActive: true,
+  partnersOnly: false,
 })
 
 function rewardToForm(reward: ApiReward): RewardForm {
@@ -75,6 +77,7 @@ function rewardToForm(reward: ApiReward): RewardForm {
     minOrderAmount: String(reward.minOrderAmount ?? 0),
     validityDays: String(reward.validityDays ?? 30),
     isActive: reward.isActive,
+    partnersOnly: reward.audience === 'partners',
   }
 }
 
@@ -202,6 +205,7 @@ export function RewardsManagerCard() {
       minOrderAmount: Math.max(0, Number(form.minOrderAmount) || 0),
       validityDays: Math.max(1, Math.trunc(Number(form.validityDays) || 30)),
       isActive: form.isActive,
+      audience: form.partnersOnly ? 'partners' : 'all',
     }
     setSaving(true)
     setFormError(null)
@@ -266,9 +270,12 @@ export function RewardsManagerCard() {
         id: 'status',
         header: t('admin.loyalty.rewards.columns.status'),
         cell: (row) => (
-          <StatusBadge tone={row.isActive ? 'success' : 'neutral'}>
-            {row.isActive ? t('admin.loyalty.rewards.active') : t('admin.loyalty.rewards.inactive')}
-          </StatusBadge>
+          <span className="flex flex-wrap gap-1">
+            <StatusBadge tone={row.isActive ? 'success' : 'neutral'}>
+              {row.isActive ? t('admin.loyalty.rewards.active') : t('admin.loyalty.rewards.inactive')}
+            </StatusBadge>
+            {row.audience === 'partners' && <StatusBadge tone="accent">{t('partner:badge')}</StatusBadge>}
+          </span>
         ),
       },
       {
@@ -509,6 +516,12 @@ export function RewardsManagerCard() {
               onChange={(value) => set('isActive', value)}
               label={t('admin.loyalty.rewards.form.isActive')}
               description={form.isActive ? t('admin.loyalty.form.help.activeOn') : t('admin.loyalty.form.help.activeOff')}
+            />
+            <AdminSwitch
+              checked={form.partnersOnly}
+              onChange={(value) => set('partnersOnly', value)}
+              label={t('partner:admin.rewardPartnersOnly')}
+              description={t('partner:admin.rewardPartnersOnlyHelp')}
             />
           </FormSection>
 
