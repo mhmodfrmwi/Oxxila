@@ -6,14 +6,14 @@ import type { ReportPeriodPreset } from '../types/adminReports'
 import type { ReportRangeParams } from '../types/loyalty'
 
 /**
- * Date-range state (7/30/90 presets or custom from/to) + fetch for the coupons / points reports.
+ * Date-range state (today/7/30/90 presets or custom from/to) + fetch for the coupons / points reports.
  * Mirrors the product-sales report filters so all report pages behave the same.
  */
 export function useLoyaltyReport<T>(
   fetcher: (params: ReportRangeParams, options: { signal: AbortSignal }) => Promise<{ data?: T }>,
   extra: Omit<ReportRangeParams, 'period' | 'startDate' | 'endDate'> = {},
 ) {
-  const [period, setPeriodState] = useState<ReportPeriodPreset | null>(30)
+  const [period, setPeriodState] = useState<ReportPeriodPreset | null>(1)
   const [dateFrom, setDateFromState] = useState('')
   const [dateTo, setDateToState] = useState('')
   const [data, setData] = useState<T | null>(null)
@@ -28,7 +28,7 @@ export function useLoyaltyReport<T>(
       ...(JSON.parse(extraKey) as ReportRangeParams),
       ...(custom
         ? { ...(dateFrom ? { startDate: dateFrom } : {}), ...(dateTo ? { endDate: dateTo } : {}) }
-        : { period: period ?? 30 }),
+        : { period: period ?? 1 }),
     }
   }, [dateFrom, dateTo, extraKey, period])
 

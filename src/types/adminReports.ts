@@ -10,7 +10,8 @@ export type ProductSalesSort =
 
 export type ReportInterval = 'daily' | 'weekly'
 
-export type ReportPeriodPreset = 7 | 30 | 90
+/** Days back from today; 1 = today only. */
+export type ReportPeriodPreset = 1 | 7 | 30 | 90
 
 export interface ReportEntityRef {
   id: string

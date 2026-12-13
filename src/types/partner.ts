@@ -146,10 +146,10 @@ export interface MyPartner extends Partial<PartnerOverview> {
 
 export interface PartnerSettings {
   partnerCommissionRate: number
-  partnerHoldDays: number
   partnerMinWithdrawal: number
   partnerSelfCommission: boolean
-  partnerNotifyEmail: string
+  /** Read-only: the store's return window (RETURN_WINDOW_DAYS on the server). */
+  holdDays: number
   referralDiscountType: 'percentage' | 'fixed'
   referralDiscountValue: number
 }

@@ -5,7 +5,7 @@ import { cn } from '../../../lib/cn'
 import type { ReportPeriodPreset } from '../../../types/adminReports'
 import { focusRingClasses } from '../../ui/interactionStyles'
 
-const PERIOD_PRESETS: readonly ReportPeriodPreset[] = [7, 30, 90]
+const PERIOD_PRESETS: readonly ReportPeriodPreset[] = [1, 7, 30, 90]
 
 interface ReportsToolbarProps {
   keyword?: string
@@ -62,7 +62,7 @@ export function ReportsToolbar({
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
-              {t(`admin.reports.periodDays`, { count: preset })}
+              {preset === 1 ? t('admin.reports.periodToday') : t(`admin.reports.periodDays`, { count: preset })}
             </button>
           )
         })}

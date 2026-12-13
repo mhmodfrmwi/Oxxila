@@ -32,7 +32,7 @@ import type { RevenueInterval } from '../../types/adminDashboard'
 import type { ReportPeriodPreset } from '../../types/adminReports'
 import { getDashboardLowStockAlerts } from '../../utils/adminDashboardFormat'
 
-const PERIOD_OPTIONS: readonly ReportPeriodPreset[] = [7, 30, 90]
+const PERIOD_OPTIONS: readonly ReportPeriodPreset[] = [1, 7, 30, 90]
 const THRESHOLD_DEBOUNCE_MS = 300
 
 function readSessionThreshold(): number {
@@ -57,7 +57,7 @@ function readSessionThreshold(): number {
 export function AdminDashboardPage() {
   const { t, i18n } = useTranslation()
   const { can } = useAdminPermissions()
-  const [periodDays, setPeriodDays] = useState<ReportPeriodPreset>(30)
+  const [periodDays, setPeriodDays] = useState<ReportPeriodPreset>(1)
   const [interval, setInterval] = useState<RevenueInterval>('daily')
   const [searchQuery, setSearchQuery] = useState('')
   const [thresholdInput, setThresholdInput] = useState(readSessionThreshold)
@@ -152,10 +152,12 @@ export function AdminDashboardPage() {
                     : 'text-secondary-text hover:text-primary-text',
                 )}
               >
-                {t('admin.dashboard.period.days', {
-                  count: option,
-                  formatted: new Intl.NumberFormat(i18n.language).format(option),
-                })}
+                {option === 1
+                  ? t('admin.dashboard.period.today')
+                  : t('admin.dashboard.period.days', {
+                      count: option,
+                      formatted: new Intl.NumberFormat(i18n.language).format(option),
+                    })}
               </button>
             ))}
           </div>

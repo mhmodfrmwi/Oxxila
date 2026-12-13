@@ -11,7 +11,7 @@ import type {
 } from '../types/adminReports'
 import { endOfDayIso, startOfDayIso } from '../utils/adminOrdersFormat'
 
-const DEFAULT_PERIOD: ReportPeriodPreset = 30
+const DEFAULT_PERIOD: ReportPeriodPreset = 1
 
 export interface AdminSingleProductSalesFilters {
   period: ReportPeriodPreset | null

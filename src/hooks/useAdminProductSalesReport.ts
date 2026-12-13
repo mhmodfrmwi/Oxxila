@@ -15,7 +15,7 @@ import { endOfDayIso, startOfDayIso } from '../utils/adminOrdersFormat'
 const DEFAULT_PAGE = 1
 const DEFAULT_LIMIT = 20
 const DEFAULT_SORT: ProductSalesSort = '-grossRevenue'
-const DEFAULT_PERIOD: ReportPeriodPreset = 30
+const DEFAULT_PERIOD: ReportPeriodPreset = 1
 const SEARCH_DEBOUNCE_MS = 300
 
 export interface AdminProductSalesFilters {

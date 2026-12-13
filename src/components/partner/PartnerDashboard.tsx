@@ -95,7 +95,8 @@ function maskAccount(account: string) {
   return account.length <= 4 ? account : `•••• ${account.slice(-4)}`
 }
 
-export function PartnerDashboard({ name }: { name: string }) {
+/** `preview`: sample data from the admin's preview window (no fetching). */
+export function PartnerDashboard({ name, preview }: { name: string; preview?: MyPartner }) {
   const { t, i18n } = useTranslation('partner')
   const locale = i18n.language
   const isAr = locale.startsWith('ar')
@@ -104,8 +105,10 @@ export function PartnerDashboard({ name }: { name: string }) {
   const date = (v: string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) =>
     v ? new Date(v).toLocaleDateString(locale, opts) : '—'
 
-  const [data, setData] = useState<MyPartner | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [fetched, setData] = useState<MyPartner | null>(null)
+  const [fetching, setLoading] = useState(!preview)
+  const data = preview ?? fetched
+  const loading = !preview && fetching
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [methodOpen, setMethodOpen] = useState(false)
@@ -129,10 +132,11 @@ export function PartnerDashboard({ name }: { name: string }) {
   )
 
   useEffect(() => {
+    if (preview) return
     const controller = new AbortController()
     void load(controller.signal)
     return () => controller.abort()
-  }, [load])
+  }, [load, preview])
 
   const maxSeries = useMemo(() => Math.max(1, ...(data?.series ?? []).map((s) => s.amount)), [data?.series])
 

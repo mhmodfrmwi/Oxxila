@@ -1742,7 +1742,8 @@
           "pending": "Waiting for delivery",
           "pendingHint": "Usable once the order is delivered"
         }
-      }
+      },
+      "periodToday": "Today"
     },
     "audit": {
       "title": "History",
@@ -2013,7 +2014,8 @@
       "period": {
         "label": "Reporting period",
         "days_one": "{{formatted}} day",
-        "days_other": "{{formatted}} days"
+        "days_other": "{{formatted}} days",
+        "today": "Today"
       },
       "attention": {
         "title": "Needs attention",

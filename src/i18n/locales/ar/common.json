@@ -1809,7 +1809,8 @@
           "pending": "في انتظار التوصيل",
           "pendingHint": "تُستخدم بعد توصيل الطلب"
         }
-      }
+      },
+      "periodToday": "النهاردة"
     },
     "audit": {
       "title": "السجل",
@@ -2108,7 +2109,8 @@
         "days_two": "يومان",
         "days_few": "{{formatted}} أيام",
         "days_many": "{{formatted}} يومًا",
-        "days_other": "{{formatted}} يوم"
+        "days_other": "{{formatted}} يوم",
+        "today": "النهاردة"
       },
       "attention": {
         "title": "يحتاج انتباهك",

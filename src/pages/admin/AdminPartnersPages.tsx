@@ -49,7 +49,7 @@ import { AdminTabs } from '../../components/admin/ui/AdminTabs'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { CustomerDetailsDrawer } from '../../components/admin/customers/CustomerDetailsDrawer'
-import { ChallengeLivePreview, PartnerChallengesPreview } from '../../components/admin/partners/PartnerChallengesPreview'
+import { ChallengeLivePreview, PartnerChallengesPreview, PartnerDashboardPreview } from '../../components/admin/partners/PartnerChallengesPreview'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
@@ -115,6 +115,7 @@ function SettingsCard() {
   const canEdit = can('loyalty', 'update')
   const [form, setForm] = useState<PartnerSettings | null>(null)
   const [saving, setSaving] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   useEffect(() => {
     getPartnerSettings()
@@ -129,10 +130,8 @@ function SettingsCard() {
     try {
       const r = await updatePartnerSettings({
         partnerCommissionRate: Number(form.partnerCommissionRate),
-        partnerHoldDays: Number(form.partnerHoldDays),
         partnerMinWithdrawal: Number(form.partnerMinWithdrawal),
         partnerSelfCommission: form.partnerSelfCommission,
-        partnerNotifyEmail: form.partnerNotifyEmail,
       })
       setForm(r.data ?? form)
       toast.success(t('admin.settings.saved'))
@@ -164,46 +163,41 @@ function SettingsCard() {
   )
 
   return (
-    <GlassCard strong className={cardClass}>
-      <div>
-        <h2 className="text-base font-bold text-primary-text">{t('admin.settings.title')}</h2>
-        <p className="text-xs text-primary-text/50">{t('admin.settings.subtitle')}</p>
-      </div>
-      <form onSubmit={(e) => void submit(e)} className="grid gap-4">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {num('partnerCommissionRate', t('admin.settings.rate'), t('admin.settings.rateHelp'), '%')}
-          {num('partnerHoldDays', t('admin.settings.hold'), t('admin.settings.holdHelp'), t('admin.settings.days'))}
-          {num('partnerMinWithdrawal', t('admin.settings.min'), t('admin.settings.minHelp'), t('challenges.unit.egp'))}
-        </div>
-        <AdminSwitch
-          checked={form.partnerSelfCommission}
-          disabled={!canEdit}
-          onChange={(v) => setForm({ ...form, partnerSelfCommission: v })}
-          label={t('admin.settings.self')}
-          description={t('admin.settings.selfHelp')}
-        />
-        <label className="grid gap-1.5 text-sm font-medium text-primary-text">
-          {t('admin.settings.notify')}
-          <input
-            type="email"
-            dir="ltr"
-            disabled={!canEdit}
-            value={form.partnerNotifyEmail}
-            onChange={(e) => setForm({ ...form, partnerNotifyEmail: e.target.value })}
-            className={adminInputClass}
-            placeholder="order@oxxilapharma.com"
-          />
-          <span className="text-xs font-normal text-primary-text/50">{t('admin.settings.notifyHelp')}</span>
-        </label>
-        <p className="rounded-xl bg-accent/5 px-3 py-2 text-xs text-primary-text/60">{t('admin.settings.discountNote', { value: form.referralDiscountType === 'percentage' ? `${form.referralDiscountValue}%` : form.referralDiscountValue })}</p>
-        {canEdit && (
-          <AdminButton type="submit" disabled={saving} className="justify-self-start">
-            {saving && <Loader2 size={14} className="animate-spin" aria-hidden />}
-            {t('admin.save')}
+    <>
+      <GlassCard strong className={cardClass}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-primary-text">{t('admin.settings.title')}</h2>
+            <p className="text-xs text-primary-text/50">{t('admin.settings.subtitle')}</p>
+          </div>
+          <AdminButton type="button" variant="secondary" size="sm" onClick={() => setPreviewOpen(true)}>
+            <Eye size={14} aria-hidden />
+            {t('admin.preview.open')}
           </AdminButton>
-        )}
-      </form>
-    </GlassCard>
+        </div>
+        <form onSubmit={(e) => void submit(e)} className="grid gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {num('partnerCommissionRate', t('admin.settings.rate'), t('admin.settings.rateHelp'), '%')}
+            {num('partnerMinWithdrawal', t('admin.settings.min'), t('admin.settings.minHelp'), t('challenges.unit.egp'))}
+          </div>
+          <AdminSwitch
+            checked={form.partnerSelfCommission}
+            disabled={!canEdit}
+            onChange={(v) => setForm({ ...form, partnerSelfCommission: v })}
+            label={t('admin.settings.self')}
+            description={t('admin.settings.selfHelp')}
+          />
+          <p className="rounded-xl bg-accent/5 px-3 py-2 text-xs text-primary-text/60">{t('admin.settings.discountNote', { value: form.referralDiscountType === 'percentage' ? `${form.referralDiscountValue}%` : form.referralDiscountValue })}</p>
+          {canEdit && (
+            <AdminButton type="submit" disabled={saving} className="justify-self-start">
+              {saving && <Loader2 size={14} className="animate-spin" aria-hidden />}
+              {t('admin.save')}
+            </AdminButton>
+          )}
+        </form>
+      </GlassCard>
+      <PartnerDashboardPreview open={previewOpen} onClose={() => setPreviewOpen(false)} settings={form} />
+    </>
   )
 }
 

@@ -231,15 +231,10 @@
       "subtitle": "These apply to every partner unless their customer page sets their own value.",
       "rate": "Default commission",
       "rateHelp": "Of the products after discounts, without shipping.",
-      "hold": "Returns window",
-      "holdHelp": "Commission becomes withdrawable this long after delivery.",
-      "days": "days",
       "min": "Minimum withdrawal",
       "minHelp": "Partners can't request less than this.",
       "self": "Commission on a partner's own orders with their code",
       "selfHelp": "Off: partners only get points when they use their own code.",
-      "notify": "Withdrawal requests email",
-      "notifyHelp": "Gets an email for every new withdrawal request. Empty: order@oxxilapharma.com",
       "discountNote": "Partner codes give the invite discount by default ({{value}}), set in points rules. You can give any partner a different discount from their page."
     },
     "partners": {
@@ -426,7 +421,12 @@
       "dark": "Dark",
       "note": "Numbers here are sample values for the preview. Exclusive challenges only show for the partners you picked.",
       "live": "Card preview at the partner",
-      "sampleName": "Challenge name"
+      "sampleName": "Challenge name",
+      "dashboardTitle": "Partner dashboard preview",
+      "dashboardSubtitle": "The partner's page with the commission and minimum withdrawal in the form right now, even before saving.",
+      "sales": "Code orders this month",
+      "dashboardNote": "Numbers and names here are sample data for the preview only.",
+      "partnerName": "Sara Mahmoud"
     }
   }
 }
