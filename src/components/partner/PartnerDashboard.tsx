@@ -276,8 +276,8 @@ export function PartnerDashboard({ name, preview }: { name: string; preview?: My
                 <dd className="font-bold tabular-nums">{money(balance.pending)}</dd>
               </div>
               <div className="rounded-xl bg-input/70 px-2.5 py-2">
-                <dt className="text-secondary-text">{t('balance.holding', { days: data.holdDays })}</dt>
-                <dd className="font-bold tabular-nums">{money(balance.holding)}</dd>
+                <dt className="text-secondary-text">{t('balance.withdrawn')}</dt>
+                <dd className="font-bold tabular-nums">{money(balance.withdrawn)}</dd>
               </div>
             </dl>
             <Button className="mt-3 w-full" pill onClick={() => setWithdrawOpen(true)} disabled={!canWithdraw}>
@@ -374,7 +374,7 @@ export function PartnerDashboard({ name, preview }: { name: string; preview?: My
             </table>
           </div>
         )}
-        <p className="mt-3 text-xs text-secondary-text">{t('orders.lifecycle', { days: data.holdDays })}</p>
+        <p className="mt-3 text-xs text-secondary-text">{t('orders.lifecycle')}</p>
       </Card>
 
       {/* Points rewards live on the rewards page */}

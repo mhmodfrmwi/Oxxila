@@ -134,7 +134,7 @@ function samplePartner(settings: PartnerSettings, orders: number, challenges: Pa
   const rate = Number(settings.partnerCommissionRate) || 0
   const per = Math.round(SAMPLE_ORDER * rate) / 100
   const earned = per * orders
-  const statuses: CommissionStatus[] = ['pending', 'holding', 'available', 'available', 'holding', 'available']
+  const statuses: CommissionStatus[] = ['pending', 'available', 'available', 'pending', 'available', 'available']
   const list: CodeOrder[] = Array.from({ length: Math.min(orders, 6) }, (_, i) => {
     const status = statuses[i]
     return {
@@ -147,12 +147,11 @@ function samplePartner(settings: PartnerSettings, orders: number, challenges: Pa
       boost: 0,
       amount: per,
       status,
-      availableAt: status === 'holding' ? new Date(+now + settings.holdDays * DAY).toISOString() : null,
+      availableAt: status === 'available' ? new Date(+now - i * DAY).toISOString() : null,
       createdAt: new Date(+now - i * 2 * DAY).toISOString(),
     }
   })
   const pending = Math.round(earned * 0.15)
-  const holding = Math.round(earned * 0.3)
   const month = (back: number) => {
     const d = new Date(now.getFullYear(), now.getMonth() - back, 1)
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -168,10 +167,9 @@ function samplePartner(settings: PartnerSettings, orders: number, challenges: Pa
     link: `${window.location.origin}/home?ref=SARA15`,
     discountType: 'percentage',
     discountValue: 10,
-    balance: { pending, holding, available: Math.max(0, earned - pending - holding), inWithdrawal: 0, withdrawn: 0, earned },
+    balance: { pending, holding: 0, available: Math.max(0, earned - pending), inWithdrawal: 0, withdrawn: 0, earned },
     rate: { base: rate, boost: 0, total: rate, boostUntil: null, custom: false },
     minWithdrawal: Number(settings.partnerMinWithdrawal) || 0,
-    holdDays: settings.holdDays,
     orderCount: orders,
     sales: orders * SAMPLE_ORDER,
     monthOrders: orders,

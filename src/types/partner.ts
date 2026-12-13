@@ -119,7 +119,6 @@ export interface PartnerOverview {
   balance: PartnerBalance
   rate: PartnerRate
   minWithdrawal: number
-  holdDays: number
   orderCount: number
   sales: number
   monthOrders: number
@@ -148,8 +147,6 @@ export interface PartnerSettings {
   partnerCommissionRate: number
   partnerMinWithdrawal: number
   partnerSelfCommission: boolean
-  /** Read-only: the store's return window (RETURN_WINDOW_DAYS on the server). */
-  holdDays: number
   referralDiscountType: 'percentage' | 'fixed'
   referralDiscountValue: number
 }

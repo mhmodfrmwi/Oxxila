@@ -24,7 +24,7 @@
   "balance": {
     "available": "Available to withdraw",
     "pending": "Awaiting delivery",
-    "holding": "Returns window ({{days}} days)"
+    "withdrawn": "Paid out to you"
   },
   "withdraw": {
     "cta": "Withdraw",
@@ -65,7 +65,7 @@
     "rate": "Rate",
     "commission": "Your commission",
     "status": "Status",
-    "lifecycle": "Commission stays pending until the order is delivered and becomes withdrawable {{days}} days after delivery. Cancelled or returned orders lose their commission."
+    "lifecycle": "Commission stays pending until the order is delivered, then it is ready to withdraw right away. Cancelled or returned orders lose their commission."
   },
   "points": {
     "title": "Rewards with your points",
