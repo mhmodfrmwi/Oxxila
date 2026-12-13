@@ -2,16 +2,24 @@
 //
 // Dashboard → Certified partners: partners + program settings, challenges, withdrawals, report.
 import {
+  ArrowDownToLine,
   ArrowLeft,
+  ArrowUpDown,
   BadgeCheck,
   Check,
+  Copy,
   Crown,
   Download,
+  Eye,
   Loader2,
   Pencil,
   Plus,
+  Receipt,
+  Search,
+  ShoppingBag,
   Trash2,
   Trophy,
+  Users,
   Wallet,
   X,
 } from 'lucide-react'
@@ -41,13 +49,19 @@ import { AdminTabs } from '../../components/admin/ui/AdminTabs'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { CustomerDetailsDrawer } from '../../components/admin/customers/CustomerDetailsDrawer'
+import { ChallengeLivePreview, PartnerChallengesPreview } from '../../components/admin/partners/PartnerChallengesPreview'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
 import { StatCard } from '../../components/admin/ui/StatCard'
+import { Skeleton } from '../../components/admin/ui/Skeleton'
+import { RankedBarList } from '../../components/admin/reports/RankedBarList'
+import { RevenueBarChart } from '../../components/admin/dashboard/charts/RevenueBarChart'
+import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
+import { customerInitials } from '../../utils/adminOrdersFormat'
 import { StatusBadge, type StatusBadgeTone } from '../../components/admin/ui/StatusBadge'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
-import { ADMIN_CUSTOMERS_PATH, ADMIN_REPORTS_PATH } from '../../config/routes'
+import { ADMIN_CUSTOMERS_PATH, ADMIN_PARTNER_WITHDRAWALS_PATH, ADMIN_REPORTS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { useLoyaltyReport } from '../../hooks/useLoyaltyReport'
@@ -193,14 +207,42 @@ function SettingsCard() {
   )
 }
 
-export function AdminPartnersPage() {
+type PartnerSort = 'sales' | 'earned' | 'available' | 'since'
+
+/** Copyable referral code chip. */
+function CodeChip({ code }: { code?: string }) {
   const { t } = useTranslation('partner')
+  const toast = useToast()
+  if (!code) return <span className="text-primary-text/40">—</span>
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        void navigator.clipboard?.writeText(code).then(() => toast.success(t('admin.partners.codeCopied', { code })))
+      }}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-lg border border-dashed border-accent/40 bg-accent/10 px-2 py-1 font-mono text-xs font-bold tracking-wider text-accent hover:bg-accent/15',
+        focusRingClasses,
+      )}
+      title={t('admin.partners.copyCode')}
+    >
+      {code}
+      <Copy size={12} aria-hidden />
+    </button>
+  )
+}
+
+export function AdminPartnersPage() {
+  const { t, i18n } = useTranslation('partner')
   const money = useMoney()
   const [rows, setRows] = useState<PartnerListRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<PartnerSort>('sales')
 
   useEffect(() => {
     const controller = new AbortController()
@@ -211,70 +253,211 @@ export function AdminPartnersPage() {
     return () => controller.abort()
   }, [t, reloadKey])
 
-  const columns = useMemo<DataTableColumn<PartnerListRow>[]>(
-    () => [
-      {
-        id: 'name',
-        header: t('admin.partners.partner'),
-        cell: (r) => (
-          <span className="flex flex-col">
-            <span className="text-sm font-medium text-primary-text">{r.name}</span>
-            <span className="text-xs text-primary-text/45" dir="ltr">
-              {r.code} · {r.phone || r.email}
+  const totals = useMemo(
+    () =>
+      rows.reduce(
+        (acc, r) => ({
+          monthSales: acc.monthSales + (r.monthSales ?? 0),
+          monthOrders: acc.monthOrders + (r.monthOrders ?? 0),
+          owed: acc.owed + r.available + (r.holding ?? 0),
+          available: acc.available + r.available,
+          openWithdrawal: acc.openWithdrawal + r.openWithdrawal,
+          requests: acc.requests + (r.openWithdrawal > 0 ? 1 : 0),
+          sales: acc.sales + r.sales,
+        }),
+        { monthSales: 0, monthOrders: 0, owed: 0, available: 0, openWithdrawal: 0, requests: 0, sales: 0 },
+      ),
+    [rows],
+  )
+
+  const visible = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const filtered = q
+      ? rows.filter((r) => [r.name, r.code, r.phone, r.email].some((v) => v?.toLowerCase().includes(q)))
+      : rows
+    const key = (r: PartnerListRow) => (sort === 'since' ? new Date(r.since).getTime() : r[sort])
+    return [...filtered].sort((a, b) => key(b) - key(a))
+  }, [rows, query, sort])
+
+  const topSales = Math.max(1, ...rows.map((r) => r.sales))
+
+  const columns: DataTableColumn<PartnerListRow>[] = [
+    {
+      id: 'name',
+      header: t('admin.partners.partner'),
+      cell: (r) => (
+        <div className="flex min-w-[12rem] items-center gap-3">
+          <span className="relative">
+            <AdminInitialsAvatar initials={customerInitials(r.name)} />
+            <BadgeCheck size={15} className="absolute -bottom-1 -end-1 rounded-full bg-card text-accent" aria-hidden />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold text-primary-text">{r.name}</span>
+            <span className="truncate text-xs text-primary-text/50" dir="ltr">
+              {r.phone || r.email}
             </span>
+            {r.since && (
+              <span className="text-[11px] text-primary-text/40">
+                {t('admin.partners.since', { date: new Date(r.since).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) })}
+              </span>
+            )}
           </span>
-        ),
-      },
-      {
-        id: 'rate',
-        header: t('admin.partners.rate'),
-        cell: (r) => (
-          <span className="text-sm tabular-nums">
-            {r.rate}% {r.customRate && <StatusBadge tone="accent">{t('admin.partners.custom')}</StatusBadge>}
+        </div>
+      ),
+    },
+    { id: 'code', header: t('admin.partners.code'), cell: (r) => <CodeChip code={r.code} /> },
+    {
+      id: 'rate',
+      header: t('admin.partners.rate'),
+      cell: (r) => (
+        <span className="flex flex-wrap items-center gap-1.5">
+          <b className="text-sm tabular-nums text-primary-text">{r.rate + (r.boost ?? 0)}%</b>
+          {(r.boost ?? 0) > 0 && <StatusBadge tone="success">{t('admin.partners.boost', { value: r.boost })}</StatusBadge>}
+          {r.customRate && <StatusBadge tone="accent">{t('admin.partners.custom')}</StatusBadge>}
+        </span>
+      ),
+    },
+    {
+      id: 'sales',
+      header: t('admin.partners.sales'),
+      cell: (r) => (
+        <span className="flex min-w-[8.5rem] flex-col gap-1">
+          <span className="flex items-baseline justify-between gap-2">
+            <b className="text-sm tabular-nums text-primary-text">{money(r.sales)}</b>
+            <span className="text-xs tabular-nums text-primary-text/50">{t('admin.partners.ordersCount', { count: r.orders })}</span>
           </span>
-        ),
-      },
-      { id: 'orders', header: t('admin.partners.orders'), className: 'tabular-nums', cell: (r) => r.orders },
-      { id: 'sales', header: t('admin.partners.sales'), className: 'tabular-nums', cell: (r) => money(r.sales) },
-      { id: 'earned', header: t('admin.partners.earned'), className: 'tabular-nums', cell: (r) => money(r.earned) },
-      {
-        id: 'available',
-        header: t('admin.partners.available'),
-        className: 'tabular-nums',
-        cell: (r) => (
-          <span className="flex flex-col">
-            <b className="text-primary-text">{money(r.available)}</b>
-            {r.openWithdrawal > 0 && <span className="text-xs text-support-warning">{t('admin.partners.requested', { amount: money(r.openWithdrawal) })}</span>}
+          <span className="h-1.5 overflow-hidden rounded-full bg-primary-text/[0.08]">
+            <span className="block h-full rounded-full bg-accent" style={{ width: `${(r.sales / topSales) * 100}%` }} />
           </span>
-        ),
-      },
-    ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t],
+          {(r.monthOrders ?? 0) > 0 && (
+            <span className="text-[11px] text-primary-text/45">{t('admin.partners.thisMonth', { count: r.monthOrders, amount: money(r.monthSales ?? 0) })}</span>
+          )}
+        </span>
+      ),
+    },
+    { id: 'earned', header: t('admin.partners.earned'), className: 'tabular-nums', cell: (r) => money(r.earned) },
+    {
+      id: 'available',
+      header: t('admin.partners.available'),
+      cell: (r) => (
+        <span className="flex flex-col items-start gap-1">
+          <b className="tabular-nums text-primary-text">{money(r.available)}</b>
+          {(r.holding ?? 0) > 0 && <span className="text-[11px] text-primary-text/45">{t('admin.partners.holding', { amount: money(r.holding ?? 0) })}</span>}
+          {r.openWithdrawal > 0 && <StatusBadge tone="warning">{t('admin.partners.requested', { amount: money(r.openWithdrawal) })}</StatusBadge>}
+        </span>
+      ),
+    },
+    {
+      id: 'actions',
+      header: <span className="sr-only">{t('admin.partners.view')}</span>,
+      cell: (r) => (
+        <AdminButton
+          size="sm"
+          variant="secondary"
+          onClick={(e) => {
+            e.stopPropagation()
+            setOpenId(r._id)
+          }}
+        >
+          <Eye size={14} aria-hidden />
+          {t('admin.partners.view')}
+        </AdminButton>
+      ),
+    },
+  ]
+
+  const kpiClass = 'min-h-[6.25rem] min-w-0 flex-1 sm:basis-[calc(50%-0.6rem)] xl:basis-0'
+  const kpiIcon = (Icon: typeof Users) => (
+    <span className="grid size-8 place-items-center rounded-xl bg-accent/15 text-accent">
+      <Icon size={16} aria-hidden />
+    </span>
   )
 
   return (
     <>
       <Header subtitleKey="admin.partners.subtitle" />
       <div className="flex flex-col gap-[var(--admin-content-gap-tight)]">
+        <div className="flex flex-wrap gap-[var(--admin-content-gap-tight)]">
+          <StatCard strong className={kpiClass} icon={kpiIcon(Users)} label={t('admin.partners.kpi.partners')} value={loading ? '…' : String(rows.length)} />
+          <StatCard
+            strong
+            className={kpiClass}
+            icon={kpiIcon(ShoppingBag)}
+            label={t('admin.partners.kpi.monthSales')}
+            value={loading ? '…' : money(totals.monthSales)}
+            hint={t('admin.partners.kpi.monthOrders', { count: totals.monthOrders })}
+          />
+          <StatCard
+            strong
+            className={kpiClass}
+            icon={kpiIcon(Wallet)}
+            label={t('admin.partners.kpi.owed')}
+            value={loading ? '…' : money(totals.owed)}
+            hint={t('admin.partners.kpi.available', { amount: money(totals.available) })}
+          />
+          <StatCard
+            strong
+            className={kpiClass}
+            icon={kpiIcon(ArrowDownToLine)}
+            label={t('admin.partners.kpi.requests')}
+            value={loading ? '…' : String(totals.requests)}
+            hint={totals.requests ? (
+              <Link to={ADMIN_PARTNER_WITHDRAWALS_PATH} className="text-accent hover:underline">
+                {t('admin.partners.kpi.requestsAmount', { amount: money(totals.openWithdrawal) })}
+              </Link>
+            ) : undefined}
+          />
+        </div>
+
         <GlassCard strong className={cardClass}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-primary-text">{t('admin.partners.listTitle', { count: rows.length })}</h2>
-            <Link to={ADMIN_CUSTOMERS_PATH} className={cn('text-xs text-accent hover:underline', focusRingClasses)}>
-              {t('admin.partners.howToAdd')}
-            </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-primary-text">{t('admin.partners.listTitle', { count: rows.length })}</h2>
+              <Link to={ADMIN_CUSTOMERS_PATH} className={cn('text-xs text-accent hover:underline', focusRingClasses)}>
+                {t('admin.partners.howToAdd')}
+              </Link>
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+              <label className="relative block min-w-0 flex-1 sm:w-64 sm:flex-none">
+                <span className="sr-only">{t('admin.partners.search')}</span>
+                <Search size={16} className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 text-secondary-text" aria-hidden />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t('admin.partners.search')}
+                  autoComplete="off"
+                  className={cn('admin-glass h-10 w-full rounded-2xl pe-3 ps-10 text-sm text-primary-text placeholder:text-placeholder-text', focusRingClasses)}
+                />
+              </label>
+              <label className="flex items-center gap-2 text-xs text-secondary-text">
+                <ArrowUpDown size={14} aria-hidden />
+                <span className="sr-only">{t('admin.partners.sortBy')}</span>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as PartnerSort)}
+                  className={cn('admin-glass h-10 rounded-2xl px-3 text-sm text-primary-text', focusRingClasses)}
+                >
+                  {(['sales', 'earned', 'available', 'since'] as const).map((k) => (
+                    <option key={k} value={k}>
+                      {t(`admin.partners.sort.${k}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
           {error ? (
             <EmptyState compact title={error} />
           ) : (
             <DataTable
               columns={columns}
-              rows={rows}
+              rows={visible}
               getRowId={(r) => r._id}
               loading={loading}
-              emptyTitle={t('admin.partners.empty')}
-              emptyDescription={t('admin.partners.emptyHelp')}
-              minWidth="760px"
+              emptyTitle={query ? t('admin.partners.noMatch') : t('admin.partners.empty')}
+              emptyDescription={query ? undefined : t('admin.partners.emptyHelp')}
+              minWidth="980px"
               onRowClick={(row) => setOpenId(row._id)}
             />
           )}
@@ -533,6 +716,20 @@ function ChallengeDialog({
         <p className="rounded-xl bg-accent/5 px-3 py-2 text-sm text-primary-text" dir={i18n.dir()}>
           {sentence}
         </p>
+        <ChallengeLivePreview
+          challenge={{
+            nameAr: nameAr.trim() || t('admin.preview.sampleName'),
+            nameEn: nameEn.trim(),
+            period,
+            metric,
+            audience,
+            startsAt: startsAt || null,
+            endsAt: endsAt || null,
+            levels: levels
+              .map((l) => ({ target: Number(l.target) || 0, rewardType: l.rewardType, value: Number(l.value) || 0 }))
+              .filter((l) => l.target > 0),
+          }}
+        />
         {error && <p className="text-sm text-support-error">{error}</p>}
       </form>
     </Dialog>
@@ -551,6 +748,7 @@ export function AdminPartnerChallengesPage() {
   const [reload, setReload] = useState(0)
   const [editing, setEditing] = useState<PartnerChallenge | null>(null)
   const [open, setOpen] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -597,17 +795,23 @@ export function AdminPartnerChallengesPage() {
               <h2 className="text-base font-bold text-primary-text">{t('admin.challenges.listTitle')}</h2>
               <p className="text-xs text-primary-text/50">{t('challenges.rule')}</p>
             </div>
-            {can('loyalty', 'create') && (
-              <AdminButton
-                onClick={() => {
-                  setEditing(null)
-                  setOpen(true)
-                }}
-              >
-                <Plus size={15} aria-hidden />
-                {t('admin.challenges.new')}
+            <div className="flex flex-wrap items-center gap-2">
+              <AdminButton variant="secondary" onClick={() => setPreviewOpen(true)} disabled={rows.length === 0}>
+                <Eye size={15} aria-hidden />
+                {t('admin.preview.open')}
               </AdminButton>
-            )}
+              {can('loyalty', 'create') && (
+                <AdminButton
+                  onClick={() => {
+                    setEditing(null)
+                    setOpen(true)
+                  }}
+                >
+                  <Plus size={15} aria-hidden />
+                  {t('admin.challenges.new')}
+                </AdminButton>
+              )}
+            </div>
           </div>
           {loading ? (
             <div className="h-40 animate-pulse rounded-2xl bg-primary-text/[0.04]" />
@@ -675,6 +879,7 @@ export function AdminPartnerChallengesPage() {
           setReload((n) => n + 1)
         }}
       />
+      <PartnerChallengesPreview open={previewOpen} onClose={() => setPreviewOpen(false)} challenges={rows} />
     </>
   )
 }
@@ -862,6 +1067,12 @@ export function AdminPartnersReportPage() {
   const report = useLoyaltyReport<PartnersReport>(getPartnersReport)
   const data = report.data
   const [exporting, setExporting] = useState<string | null>(null)
+  const [metric, setMetric] = useState<'revenue' | 'orders'>('revenue')
+  const kpiIcon = (Icon: typeof Users) => (
+    <span className="grid size-8 place-items-center rounded-xl bg-accent/15 text-accent">
+      <Icon size={16} aria-hidden />
+    </span>
+  )
 
   async function exportExcel(partner?: string) {
     setExporting(partner ?? 'all')
@@ -874,17 +1085,35 @@ export function AdminPartnersReportPage() {
     }
   }
 
+  const ranking = data?.ranking ?? []
+  const rankOf = (r: PartnersReportRow) => ranking.indexOf(r) + 1
   const columns: DataTableColumn<PartnersReportRow>[] = [
+    {
+      id: 'rank',
+      header: '#',
+      cell: (r) => {
+        const n = rankOf(r)
+        const medal = ['bg-[#f3b33d]/20 text-[#d08300]', 'bg-primary-text/10 text-primary-text/70', 'bg-[#c27c4a]/20 text-[#c27c4a]'][n - 1]
+        return (
+          <span className={cn('grid size-7 place-items-center rounded-full text-xs font-bold tabular-nums', medal && r.sales > 0 ? medal : 'text-primary-text/45')}>
+            {n <= 3 && r.sales > 0 ? <Trophy size={13} aria-hidden /> : n}
+          </span>
+        )
+      },
+    },
     {
       id: 'name',
       header: t('admin.partners.partner'),
       cell: (r) => (
-        <span className="flex flex-col">
-          <span className="text-sm font-medium text-primary-text">{r.name}</span>
-          <span className="text-xs text-primary-text/45" dir="ltr">
-            {r.code} · {r.rate}%
+        <div className="flex min-w-[11rem] items-center gap-3">
+          <AdminInitialsAvatar initials={customerInitials(r.name)} />
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold text-primary-text">{r.name}</span>
+            <span className="text-xs text-primary-text/45" dir="ltr">
+              {r.code} · {r.rate}%
+            </span>
           </span>
-        </span>
+        </div>
       ),
     },
     { id: 'orders', header: t('admin.partners.orders'), className: 'tabular-nums', cell: (r) => `${r.orders}${r.reversed ? ` (−${r.reversed})` : ''}` },
@@ -955,14 +1184,131 @@ export function AdminPartnersReportPage() {
         ) : (
           <>
             <div className="grid gap-[var(--admin-content-gap-tight)] sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard strong label={t('admin.report.kpi.sales')} value={report.loading ? '…' : money(data?.totals.sales ?? 0)} hint={data ? t('admin.report.kpi.share', { value: data.totals.share }) : undefined} />
-              <StatCard strong label={t('admin.report.kpi.orders')} value={report.loading ? '…' : String(data?.totals.orders ?? 0)} hint={data ? t('admin.report.kpi.partners', { count: data.totals.partners }) : undefined} />
-              <StatCard strong label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} hint={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges) }) : undefined} />
-              <StatCard strong label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
+              <StatCard strong icon={kpiIcon(ShoppingBag)} label={t('admin.report.kpi.sales')} value={report.loading ? '…' : money(data?.totals.sales ?? 0)} hint={data ? t('admin.report.kpi.share', { value: data.totals.share }) : undefined} />
+              <StatCard strong icon={kpiIcon(Receipt)} label={t('admin.report.kpi.orders')} value={report.loading ? '…' : String(data?.totals.orders ?? 0)} hint={data ? t('admin.report.kpi.partners', { count: data.totals.partners }) : undefined} />
+              <StatCard strong icon={kpiIcon(Wallet)} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} hint={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges) }) : undefined} />
+              <StatCard strong icon={kpiIcon(ArrowDownToLine)} label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
             </div>
+
+            {data && data.totals.orders === 0 && !report.loading ? (
+              <GlassCard strong className={cardClass}>
+                <EmptyState title={t('admin.report.emptyTitle')} description={t('admin.report.emptyHelp')} />
+              </GlassCard>
+            ) : (
+              <div className="grid gap-[var(--admin-content-gap-tight)] xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <GlassCard strong className={cardClass}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-base font-bold text-primary-text">{t('admin.report.chartTitle')}</h2>
+                      <p className="text-xs text-secondary-text">
+                        {t(data?.interval === 'weekly' ? 'admin.report.chartWeekly' : 'admin.report.chartDaily')}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {(['revenue', 'orders'] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setMetric(m)}
+                          className={cn(
+                            'rounded-full px-3 py-1.5 text-xs font-medium transition-colors',
+                            metric === m ? 'bg-accent text-on-emphasis' : 'border border-primary-text/10 bg-card text-secondary-text hover:bg-primary-text/[0.07]',
+                            focusRingClasses,
+                          )}
+                        >
+                          {t(`admin.report.metric.${m}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {report.loading || !data ? (
+                    <Skeleton className="h-64 rounded-2xl" />
+                  ) : (
+                    <RevenueBarChart
+                      points={data.series.map((p) => ({ date: p.date, revenue: p.sales, orders: p.orders }))}
+                      metric={metric}
+                      maxBars={31}
+                    />
+                  )}
+                </GlassCard>
+                <GlassCard strong className={cardClass}>
+                  <div>
+                    <h2 className="text-base font-bold text-primary-text">{t('admin.report.topTitle')}</h2>
+                    <p className="text-xs text-secondary-text">{t('admin.report.topHelp')}</p>
+                  </div>
+                  {report.loading ? (
+                    <Skeleton className="h-48 rounded-2xl" />
+                  ) : (
+                    <RankedBarList
+                      items={ranking
+                        .filter((r) => r.sales > 0)
+                        .slice(0, 6)
+                        .map((r) => ({
+                          id: r._id,
+                          title: r.name,
+                          subtitle: t('admin.report.topSub', { orders: r.orders, share: r.share }),
+                          value: r.sales,
+                          valueLabel: money(r.sales),
+                        }))}
+                    />
+                  )}
+                </GlassCard>
+              </div>
+            )}
+
+            {data && (
+              <div className="grid gap-[var(--admin-content-gap-tight)] md:grid-cols-2">
+                <GlassCard strong className={cardClass}>
+                  <div className="flex items-center gap-2.5">
+                    {kpiIcon(Trophy)}
+                    <h2 className="text-base font-bold text-primary-text">{t('admin.report.challengesTitle')}</h2>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      [t('admin.report.ch.count'), String(data.challengeSummary.count), t('admin.report.ch.confirmed', { count: data.challengeSummary.confirmed })],
+                      [t('admin.report.ch.cash'), money(data.challengeSummary.cash), ''],
+                      [t('admin.report.ch.points'), data.challengeSummary.points.toLocaleString('en-US'), ''],
+                      [t('admin.report.ch.boosts'), String(data.challengeSummary.boosts), ''],
+                    ].map(([label, value, hint]) => (
+                      <div key={label} className="rounded-2xl bg-primary-text/[0.04] px-3 py-2.5">
+                        <dt className="text-xs text-secondary-text">{label}</dt>
+                        <dd className="mt-0.5 text-lg font-bold tabular-nums text-primary-text">{value}</dd>
+                        {hint && <dd className="text-[11px] text-primary-text/45">{hint}</dd>}
+                      </div>
+                    ))}
+                  </dl>
+                </GlassCard>
+                <GlassCard strong className={cardClass}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      {kpiIcon(ArrowDownToLine)}
+                      <h2 className="text-base font-bold text-primary-text">{t('admin.report.withdrawalsTitle')}</h2>
+                    </div>
+                    <Link to={ADMIN_PARTNER_WITHDRAWALS_PATH} className={cn('text-xs text-accent hover:underline', focusRingClasses)}>
+                      {t('admin.report.openWithdrawals')}
+                    </Link>
+                  </div>
+                  <ul className="grid gap-2">
+                    {(['pending', 'approved', 'paid', 'rejected'] as const).map((st) => {
+                      const w = data.withdrawalSummary[st]
+                      return (
+                        <li key={st} className="flex items-center justify-between gap-3 rounded-2xl bg-primary-text/[0.04] px-3 py-2">
+                          <span className="flex items-center gap-2">
+                            <StatusBadge tone={W_TONE[st]}>{t(`status.${st}`)}</StatusBadge>
+                            <span className="text-xs text-secondary-text">{t('admin.report.wCount', { count: w.count })}</span>
+                          </span>
+                          <b className="text-sm tabular-nums text-primary-text">{money(w.amount)}</b>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </GlassCard>
+              </div>
+            )}
+
             <GlassCard strong className={cardClass}>
               <h2 className="text-base font-bold text-primary-text">{t('admin.report.ranking')}</h2>
-              <DataTable columns={columns} rows={data?.ranking ?? []} getRowId={(r) => r._id} loading={report.loading} emptyTitle={t('admin.partners.empty')} minWidth="920px" />
+              <DataTable columns={columns} rows={ranking} getRowId={(r) => r._id} loading={report.loading} emptyTitle={t('admin.partners.empty')} minWidth="980px" />
             </GlassCard>
           </>
         )}

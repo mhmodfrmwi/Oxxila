@@ -22,12 +22,14 @@ import { cn } from '../../lib/cn'
 import type { ChallengeLevel, ChallengeProgress } from '../../types/partner'
 import { formatMoney } from '../../utils/formatProductPrice'
 
-const HUE: Record<string, [string, string]> = {
-  day: ['#7b65fb', '#efeaff'],
-  week: ['#3b6ef5', '#e9efff'],
-  newCustomers: ['#0f9b8e', '#dff5f1'],
-  month: ['#7b65fb', '#efeaff'],
-  exclusive: ['#d08300', '#fff1d6'],
+// One strong colour per challenge type. Its tint is mixed with the card colour, so the same
+// card reads in the light and dark themes.
+const HUE: Record<string, string> = {
+  day: '#7b65fb',
+  week: '#3b6ef5',
+  newCustomers: '#0f9b8e',
+  month: '#7b65fb',
+  exclusive: '#d08300',
 }
 
 function hueFor(c: ChallengeProgress) {
@@ -35,6 +37,16 @@ function hueFor(c: ChallengeProgress) {
   if (c.metric === 'newCustomers') return HUE.newCustomers
   return HUE[c.period] ?? HUE.month
 }
+
+/** CSS vars for a card: --h (strong colour) and --t (its tint on the current card colour). */
+function hueStyle(h: string): CSSProperties {
+  return { '--h': h, '--t': `color-mix(in srgb, ${h} 16%, var(--card-background))` } as CSSProperties
+}
+
+/** Gold prize pill / text that keep contrast in both themes. */
+// Text mixed with the theme's text colour: dark gold on light cards, light gold on dark ones.
+const GOLD_TEXT = 'text-[color-mix(in_srgb,#d08300_62%,var(--primary-text))]'
+const GOLD_PILL = `bg-[color-mix(in_srgb,#f3b33d_20%,var(--card-background))] ${GOLD_TEXT}`
 
 const ICONS: Record<string, LucideIcon> = {
   exclusive: Crown,
@@ -118,8 +130,8 @@ function AwardPill({ level, className }: { level: ChallengeLevel; className?: st
         status === 'confirmed'
           ? 'bg-support-success/12 text-support-success'
           : status === 'pending'
-            ? 'bg-[#fff4dc] text-[#8a5a00] ring-1 ring-[#f3d48a]'
-            : 'bg-[#fff4dc] text-[#8a5a00]',
+            ? cn(GOLD_PILL, 'ring-1 ring-[#f3b33d]/50')
+            : GOLD_PILL,
         className,
       )}
     >
@@ -130,7 +142,7 @@ function AwardPill({ level, className }: { level: ChallengeLevel; className?: st
   )
 }
 
-function TodayCard({ c }: { c: ChallengeProgress }) {
+export function TodayCard({ c }: { c: ChallengeProgress }) {
   const { t, i18n } = useTranslation('partner')
   const isAr = i18n.language.startsWith('ar')
   const gradId = useId().replace(/:/g, '')
@@ -144,7 +156,7 @@ function TodayCard({ c }: { c: ChallengeProgress }) {
   const medal = prize.medal(level)
   const steps = c.metric !== 'sales' && goal <= 8
   return (
-    <div className="relative mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-[22px] border border-[#e4dcff] bg-gradient-to-br from-[#f1ecff] via-[#f8f6ff] to-white p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-6 sm:p-5">
+    <div className="relative mt-5 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 overflow-hidden rounded-[22px] border border-[color-mix(in_srgb,var(--accent)_25%,var(--border-subtle))] bg-[linear-gradient(135deg,color-mix(in_srgb,var(--accent)_18%,var(--card-background)),color-mix(in_srgb,var(--accent)_6%,var(--card-background))_55%,var(--card-background))] p-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-6 sm:p-5">
       <span aria-hidden className="pointer-events-none absolute -end-16 -top-16 size-44 rounded-full bg-[radial-gradient(circle,rgb(123_101_251/0.13),transparent_70%)]" />
       <div className="relative size-[84px] shrink-0 sm:size-[104px]" role="img" aria-label={t('challenges.today.progressAria', { count, goal })}>
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
@@ -154,7 +166,7 @@ function TodayCard({ c }: { c: ChallengeProgress }) {
               <stop offset="1" stopColor="#7b65fb" />
             </linearGradient>
           </defs>
-          <circle cx="50" cy="50" r="42" fill="none" stroke="#e6defe" strokeWidth="9" />
+          <circle cx="50" cy="50" r="42" fill="none" style={{ stroke: 'color-mix(in srgb, var(--accent) 20%, var(--card-background))' }} strokeWidth="9" />
           <circle
             cx="50"
             cy="50"
@@ -180,11 +192,11 @@ function TodayCard({ c }: { c: ChallengeProgress }) {
 
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#e4dcff] bg-white px-2.5 py-0.5 text-xs font-semibold text-accent">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-card px-2.5 py-0.5 text-xs font-semibold text-accent">
             <Sun size={14} aria-hidden />
             {t('challenges.today.tag')}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#e4dcff] bg-white px-2.5 py-0.5 text-xs text-secondary-text">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border-subtle bg-card px-2.5 py-0.5 text-xs text-secondary-text">
             <Clock size={14} aria-hidden />
             {t('challenges.today.endsIn')}
             <b className="font-semibold tabular-nums text-primary-text" dir="ltr">
@@ -209,7 +221,7 @@ function TodayCard({ c }: { c: ChallengeProgress }) {
                   'inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[13px]',
                   i < c.progress
                     ? 'bg-accent text-white'
-                    : 'border-[1.5px] border-dashed border-[#cfc5ff] bg-white/70 text-secondary-text',
+                    : 'border-[1.5px] border-dashed border-[color-mix(in_srgb,var(--accent)_40%,var(--card-background))] bg-card/70 text-secondary-text',
                 )}
               >
                 {i < c.progress ? <Check size={14} aria-hidden /> : <ShoppingBag size={14} aria-hidden />}
@@ -248,7 +260,7 @@ function TodayCard({ c }: { c: ChallengeProgress }) {
   )
 }
 
-function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }) {
+export function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }) {
   const { t, i18n } = useTranslation('partner')
   const isAr = i18n.language.startsWith('ar')
   const prize = usePrize()
@@ -271,7 +283,7 @@ function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }
     <div style={style} className="col-span-full grid gap-4 rounded-[20px] border border-border-subtle bg-card p-4 transition-shadow hover:shadow-[0_8px_22px_-16px_var(--h)]">
       <CardTop c={c} sub={timeLeft(c)} />
       <ol className="relative grid pt-1" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
-        <span aria-hidden className="absolute inset-x-0 top-[22px] h-1.5 rounded-full bg-[#ece7ff] sm:top-[23px]">
+        <span aria-hidden className="absolute inset-x-0 top-[22px] h-1.5 rounded-full bg-[var(--t)] sm:top-[23px]">
           <span
             className="block h-full rounded-full bg-gradient-to-r from-[#a48cff] to-[#7b65fb] transition-[width] duration-700 rtl:bg-gradient-to-l motion-reduce:transition-none"
             style={{ width: `${fill}%` }}
@@ -288,8 +300,8 @@ function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }
                   reached
                     ? 'border-accent bg-accent text-white'
                     : isNext
-                      ? 'border-accent bg-white text-accent shadow-[0_0_0_5px_#efeaff]'
-                      : 'border-[#ddd6ff] bg-white text-secondary-text',
+                      ? 'border-accent bg-card text-accent shadow-[0_0_0_5px_var(--t)]'
+                      : 'border-[color-mix(in_srgb,var(--h)_30%,var(--card-background))] bg-card text-secondary-text',
                 )}
               >
                 {reached ? <Check size={18} aria-hidden /> : <span dir="ltr">{lv.target}</span>}
@@ -298,7 +310,7 @@ function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }
               <span>
                 {lv.target} {unit}
               </span>
-              {lv.award?.status === 'pending' && <span className="text-[#8a5a00]">{t('challenges.award.pending')}</span>}
+              {lv.award?.status === 'pending' && <span className={GOLD_TEXT}>{t('challenges.award.pending')}</span>}
             </li>
           )
         })}
@@ -314,7 +326,7 @@ function LadderCard({ c, style }: { c: ChallengeProgress; style: CSSProperties }
           {next ? (
             <>
               {t('challenges.ladder.left', { count: next.target - c.progress, unit })}{' '}
-              <span className="inline-flex rounded-full bg-[#fff4dc] px-2.5 py-0.5 font-bold text-[#8a5a00]">{prize.label(next)}</span>
+              <span className={cn('inline-flex rounded-full px-2.5 py-0.5 font-bold', GOLD_PILL)}>{prize.label(next)}</span>
             </>
           ) : (
             t('challenges.ladder.allDone')
@@ -340,7 +352,7 @@ function CardTop({ c, sub }: { c: ChallengeProgress; sub: string }) {
         <span className="text-xs text-secondary-text">{sub}</span>
       </div>
       {c.exclusive && (
-        <span className="ms-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-[#fff1d6] px-2.5 py-0.5 text-xs font-semibold text-[#8a5a00]">
+        <span className={cn('ms-auto inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', GOLD_PILL)}>
           <Crown size={13} aria-hidden />
           {t('challenges.exclusive')}
         </span>
@@ -349,12 +361,11 @@ function CardTop({ c, sub }: { c: ChallengeProgress; sub: string }) {
   )
 }
 
-function ChallengeCard({ c }: { c: ChallengeProgress }) {
+export function ChallengeCard({ c }: { c: ChallengeProgress }) {
   const { t, i18n } = useTranslation('partner')
   const locale = i18n.language
   const timeLeft = useTimeLeft()
-  const [h, tint] = hueFor(c)
-  const style = { '--h': h, '--t': tint } as CSSProperties
+  const style = hueStyle(hueFor(c))
   if (c.levels.length > 1) return <LadderCard c={c} style={style} />
   const level = c.levels[0]
   const done = c.progress >= level.target
@@ -365,7 +376,7 @@ function ChallengeCard({ c }: { c: ChallengeProgress }) {
       style={style}
       className={cn(
         'grid gap-3 rounded-[20px] border border-border-subtle bg-card p-4 transition-shadow hover:shadow-[0_8px_22px_-16px_var(--h)]',
-        c.upcoming && 'col-span-full border-dashed bg-gradient-to-b from-[#fffaf0] to-card',
+        c.upcoming && 'col-span-full border-dashed bg-[linear-gradient(to_bottom,color-mix(in_srgb,#f3b33d_12%,var(--card-background)),var(--card-background))]',
       )}
     >
       <CardTop c={c} sub={timeLeft(c)} />
@@ -378,7 +389,7 @@ function ChallengeCard({ c }: { c: ChallengeProgress }) {
         </span>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--t)_70%,#eceaf3)]"
+        className="h-2.5 overflow-hidden rounded-full bg-[var(--t)]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={level.target}
@@ -464,4 +475,10 @@ export function PartnerChallenges({
       <p className="mt-4 text-xs text-secondary-text">{t('challenges.rule')}</p>
     </section>
   )
+}
+
+/** One challenge drawn the way the partner sees it (used by the admin live preview). */
+export function ChallengePreviewCard({ c }: { c: ChallengeProgress }) {
+  if (c.period === 'day' && c.levels.length === 1 && !c.upcoming) return <TodayCard c={c} />
+  return <ChallengeCard c={c} />
 }

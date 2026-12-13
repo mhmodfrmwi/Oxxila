@@ -179,9 +179,14 @@ export interface PartnerListRow {
   since: string
   rate: number
   customRate: boolean
+  boost?: number
   orders: number
   sales: number
+  monthOrders?: number
+  monthSales?: number
   earned: number
+  pending?: number
+  holding?: number
   available: number
   openWithdrawal: number
 }
@@ -238,6 +243,10 @@ export interface PartnersReportRow {
 
 export interface PartnersReport {
   period: { start: string; end: string; days: number }
+  interval: 'daily' | 'weekly'
+  series: { date: string; sales: number; commission: number; orders: number }[]
+  challengeSummary: { count: number; confirmed: number; cash: number; points: number; boosts: number }
+  withdrawalSummary: Record<WithdrawalStatus, { count: number; amount: number }>
   store: { orders: number; sales: number }
   totals: { partners: number; orders: number; sales: number; commission: number; challenges: number; total: number; paid: number; share: number }
   ranking: PartnersReportRow[]

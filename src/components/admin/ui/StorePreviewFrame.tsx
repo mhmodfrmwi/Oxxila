@@ -22,6 +22,8 @@ interface StorePreviewFrameProps {
   hiddenLabel?: ReactNode
   className?: string
   bodyClassName?: string
+  /** Store theme to draw the content in (default: the store's light theme). */
+  theme?: 'light' | 'dark'
 }
 
 /** Fake browser window that renders real storefront components in the store's light theme. */
@@ -34,6 +36,7 @@ export function StorePreviewFrame({
   hiddenLabel,
   className,
   bodyClassName,
+  theme = 'light',
 }: StorePreviewFrameProps) {
   const { i18n } = useTranslation()
   const language: AppLanguage = locale ?? (i18n.language.startsWith('ar') ? 'ar' : 'en')
@@ -55,7 +58,12 @@ export function StorePreviewFrame({
 
   const content = (
     <I18nextProvider i18n={previewI18n}>
-      <div dir={LANGUAGE_META[language].dir} lang={language}>
+      <div
+        dir={LANGUAGE_META[language].dir}
+        lang={language}
+        // Dark: re-scope the store tokens to the dark theme inside the (light) preview body.
+        {...(theme === 'dark' ? { 'data-theme': 'dark', className: 'min-h-full bg-background text-primary-text' } : {})}
+      >
         {children}
       </div>
     </I18nextProvider>

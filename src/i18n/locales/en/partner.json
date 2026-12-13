@@ -52,7 +52,8 @@
   },
   "chart": {
     "title": "Your earnings, last 6 months",
-    "aria": "Chart of the last 6 months of earnings"
+    "aria": "Chart of the last 6 months of earnings",
+    "empty": "No earnings yet. They show here once someone orders with your code."
   },
   "orders": {
     "title": "Who used your code",
@@ -255,7 +256,34 @@
       "listTitle": "Partners ({{count}})",
       "howToAdd": "Add a partner from a customer's page → Certified partner",
       "empty": "No partners yet",
-      "emptyHelp": "Open any customer from the customers page and turn on \"Certified partner\"."
+      "emptyHelp": "Open any customer from the customers page and turn on \"Certified partner\".",
+      "code": "Code",
+      "copyCode": "Copy code",
+      "codeCopied": "Copied {{code}}",
+      "since": "Partner since {{date}}",
+      "boost": "+{{value}}% boost",
+      "ordersCount": "{{count}} orders",
+      "thisMonth": "This month: {{count}} orders · {{amount}}",
+      "holding": "+{{amount}} in returns window",
+      "view": "View",
+      "search": "Search by name, code or phone",
+      "sortBy": "Sort by",
+      "noMatch": "No partner matches this search",
+      "sort": {
+        "sales": "Top sales",
+        "earned": "Top earned",
+        "available": "Top available",
+        "since": "Newest"
+      },
+      "kpi": {
+        "partners": "Partners",
+        "monthSales": "Code sales this month",
+        "monthOrders": "{{count}} orders",
+        "owed": "Owed to partners",
+        "available": "{{amount}} available to withdraw",
+        "requests": "Open withdrawal requests",
+        "requestsAmount": "Total {{amount}} →"
+      }
     },
     "challenges": {
       "sentence": "{{target}} {{unit}} {{period}} → {{prize}}",
@@ -361,9 +389,44 @@
         "split": "commission {{commission}} + challenges {{challenges}}",
         "paid": "Paid in the period"
       },
-      "ranking": "Partner ranking"
+      "ranking": "Partner ranking",
+      "emptyTitle": "No partner-code orders in this period",
+      "emptyHelp": "Try a longer period, or share partner codes. The ranking below lists every partner, with an Excel per partner.",
+      "chartTitle": "Partner sales",
+      "chartDaily": "Each day in the period",
+      "chartWeekly": "Each week in the period",
+      "metric": {
+        "revenue": "Sales",
+        "orders": "Orders"
+      },
+      "topTitle": "Top partners",
+      "topHelp": "By sales in the period",
+      "topSub": "{{orders}} orders · {{share}}% of store",
+      "challengesTitle": "Challenges won",
+      "ch": {
+        "count": "Won",
+        "confirmed": "{{count}} confirmed",
+        "cash": "Cash",
+        "points": "Points",
+        "boosts": "Commission boosts"
+      },
+      "withdrawalsTitle": "Withdrawals in the period",
+      "openWithdrawals": "Withdrawals →",
+      "wCount": "{{count}} requests"
     },
     "rewardPartnersOnly": "Certified partners only",
-    "rewardPartnersOnlyHelp": "Exclusive: only certified partners see and redeem it."
+    "rewardPartnersOnlyHelp": "Exclusive: only certified partners see and redeem it.",
+    "preview": {
+      "open": "Preview at partner",
+      "title": "Challenges as the partner sees them",
+      "subtitle": "The same section partners see on their page, with the challenges running now.",
+      "orders": "Orders so far",
+      "theme": "Store theme",
+      "light": "Light",
+      "dark": "Dark",
+      "note": "Numbers here are sample values for the preview. Exclusive challenges only show for the partners you picked.",
+      "live": "Card preview at the partner",
+      "sampleName": "Challenge name"
+    }
   }
 }

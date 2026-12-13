@@ -263,16 +263,16 @@ export function PartnerDashboard({ name }: { name: string }) {
             </div>
           </div>
 
-          <div className="min-w-0 rounded-[22px] bg-white p-4 text-[#2e2b55] shadow-xl sm:min-w-[300px]">
-            <p className="text-xs text-[#5d5a88]">{t('balance.available')}</p>
+          <div className="min-w-0 rounded-[22px] bg-card p-4 text-primary-text shadow-xl ring-1 ring-white/10 sm:min-w-[300px]">
+            <p className="text-xs text-secondary-text">{t('balance.available')}</p>
             <p className="mt-0.5 text-3xl font-extrabold tabular-nums">{money(balance.available)}</p>
             <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <div className="rounded-xl bg-[#f5f6ff] px-2.5 py-2">
-                <dt className="text-[#5d5a88]">{t('balance.pending')}</dt>
+              <div className="rounded-xl bg-input/70 px-2.5 py-2">
+                <dt className="text-secondary-text">{t('balance.pending')}</dt>
                 <dd className="font-bold tabular-nums">{money(balance.pending)}</dd>
               </div>
-              <div className="rounded-xl bg-[#f5f6ff] px-2.5 py-2">
-                <dt className="text-[#5d5a88]">{t('balance.holding', { days: data.holdDays })}</dt>
+              <div className="rounded-xl bg-input/70 px-2.5 py-2">
+                <dt className="text-secondary-text">{t('balance.holding', { days: data.holdDays })}</dt>
                 <dd className="font-bold tabular-nums">{money(balance.holding)}</dd>
               </div>
             </dl>
@@ -280,7 +280,7 @@ export function PartnerDashboard({ name }: { name: string }) {
               <ArrowDownToLine size={16} aria-hidden />
               {t('withdraw.cta')}
             </Button>
-            <p className="mt-2 text-center text-[11px] text-[#5d5a88]">
+            <p className="mt-2 text-center text-[11px] text-secondary-text">
               {openRequest
                 ? t('withdraw.openRequest', { amount: money(openRequest.amount) })
                 : t('withdraw.minimum', { amount: money(data.minWithdrawal ?? 0) })}
@@ -311,14 +311,19 @@ export function PartnerDashboard({ name }: { name: string }) {
           ))}
         </div>
         <Card title={t('chart.title')}>
+          {(data.series ?? []).every((s) => !s.amount) && (
+            <p className="mb-2 text-xs text-secondary-text">{t('chart.empty')}</p>
+          )}
           <div className="flex h-36 items-end gap-2" role="img" aria-label={t('chart.aria')}>
             {(data.series ?? []).map((s) => (
               <div key={s.month} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
                 <span className="text-[10px] tabular-nums text-secondary-text">{s.amount ? Math.round(s.amount).toLocaleString('en-US') : ''}</span>
-                <span
-                  className="w-full max-w-10 rounded-t-lg bg-gradient-to-t from-[#7b65fb] to-[#a48cff]"
-                  style={{ height: `${Math.max(3, (s.amount / maxSeries) * 100)}%`, opacity: s.amount ? 1 : 0.25 }}
-                />
+                <span className="relative flex w-full max-w-10 flex-1 items-end overflow-hidden rounded-t-lg bg-[color-mix(in_srgb,var(--accent)_10%,var(--card-background))]">
+                  <span
+                    className="block w-full rounded-t-lg bg-gradient-to-t from-[#7b65fb] to-[#a48cff] transition-[height] duration-700 motion-reduce:transition-none"
+                    style={{ height: `${s.amount ? Math.max(4, (s.amount / maxSeries) * 100) : 0}%` }}
+                  />
+                </span>
                 <span className="text-[11px] text-secondary-text">
                   {new Date(`${s.month}-01T12:00:00Z`).toLocaleDateString(locale, { month: 'short' })}
                 </span>
