@@ -275,37 +275,45 @@ export function AdminPartnersPage() {
 
   const topSales = Math.max(1, ...rows.map((r) => r.sales))
 
+  const muted = 'text-primary-text/35'
   const columns: DataTableColumn<PartnerListRow>[] = [
     {
       id: 'name',
       header: t('admin.partners.partner'),
+      headerClassName: 'w-[30%] 2xl:w-auto',
       cell: (r) => (
         <div className="flex min-w-[12rem] items-center gap-3">
-          <span className="relative">
-            <AdminInitialsAvatar initials={customerInitials(r.name)} />
-            <BadgeCheck size={15} className="absolute -bottom-1 -end-1 rounded-full bg-card text-accent" aria-hidden />
-          </span>
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-primary-text">{r.name}</span>
-            <span className="truncate text-xs text-primary-text/50" dir="ltr">
-              {r.phone || r.email}
+          <span className="relative shrink-0">
+            <AdminInitialsAvatar size="md" initials={customerInitials(r.name)} />
+            <span className="absolute -bottom-0.5 -end-0.5 grid size-4 place-items-center rounded-full bg-accent text-white ring-2 ring-card">
+              <BadgeCheck size={10} aria-hidden />
             </span>
-            {r.since && (
-              <span className="text-[11px] text-primary-text/40">
-                {t('admin.partners.since', { date: new Date(r.since).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) })}
-              </span>
-            )}
+          </span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="truncate text-sm font-semibold text-primary-text" title={r.name}>{r.name}</span>
+            <span className="flex flex-wrap items-center gap-x-2 text-xs text-primary-text/50">
+              <span dir="ltr" className="tabular-nums">{r.phone || r.email}</span>
+              {r.since && (
+                <>
+                  <span className="size-1 rounded-full bg-primary-text/25" aria-hidden />
+                  <span>{t('admin.partners.since', { date: new Date(r.since).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' }) })}</span>
+                </>
+              )}
+            </span>
           </span>
         </div>
       ),
     },
-    { id: 'code', header: t('admin.partners.code'), cell: (r) => <CodeChip code={r.code} /> },
+    { id: 'code', header: t('admin.partners.code'), headerClassName: 'w-[1%] whitespace-nowrap 2xl:w-[9rem]', cell: (r) => <CodeChip code={r.code} /> },
     {
       id: 'rate',
       header: t('admin.partners.rate'),
+      headerClassName: 'w-[1%] whitespace-nowrap 2xl:w-[8rem]',
       cell: (r) => (
-        <span className="flex flex-wrap items-center gap-1.5">
-          <b className="text-sm tabular-nums text-primary-text">{r.rate + (r.boost ?? 0)}%</b>
+        <span className="flex flex-col items-start gap-1">
+          <span className="rounded-lg bg-primary-text/[0.06] px-2 py-0.5 text-sm font-bold tabular-nums text-primary-text">
+            {r.rate + (r.boost ?? 0)}%
+          </span>
           {(r.boost ?? 0) > 0 && <StatusBadge tone="success">{t('admin.partners.boost', { value: r.boost })}</StatusBadge>}
           {r.customRate && <StatusBadge tone="accent">{t('admin.partners.custom')}</StatusBadge>}
         </span>
@@ -314,13 +322,14 @@ export function AdminPartnersPage() {
     {
       id: 'sales',
       header: t('admin.partners.sales'),
+      headerClassName: 'w-[24%] 2xl:w-[18rem]',
       cell: (r) => (
-        <span className="flex min-w-[8.5rem] flex-col gap-1">
+        <span className="flex min-w-[9rem] max-w-[14rem] flex-col gap-1.5">
           <span className="flex items-baseline justify-between gap-2">
-            <b className="text-sm tabular-nums text-primary-text">{money(r.sales)}</b>
+            <b className={cn('text-sm tabular-nums', r.sales > 0 ? 'text-primary-text' : muted)}>{money(r.sales)}</b>
             <span className="text-xs tabular-nums text-primary-text/50">{t('admin.partners.ordersCount', { count: r.orders })}</span>
           </span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-primary-text/[0.08]">
+          <span className="h-1 overflow-hidden rounded-full bg-primary-text/[0.08]">
             <span className="block h-full rounded-full bg-accent" style={{ width: `${(r.sales / topSales) * 100}%` }} />
           </span>
           {(r.monthOrders ?? 0) > 0 && (
@@ -329,13 +338,19 @@ export function AdminPartnersPage() {
         </span>
       ),
     },
-    { id: 'earned', header: t('admin.partners.earned'), className: 'tabular-nums', cell: (r) => money(r.earned) },
+    {
+      id: 'earned',
+      header: t('admin.partners.earned'),
+      headerClassName: 'w-[1%] whitespace-nowrap 2xl:w-[9rem]',
+      cell: (r) => <span className={cn('whitespace-nowrap text-sm tabular-nums', r.earned > 0 ? 'text-primary-text/80' : muted)}>{money(r.earned)}</span>,
+    },
     {
       id: 'available',
       header: t('admin.partners.available'),
+      headerClassName: 'w-[1%] whitespace-nowrap 2xl:w-[10rem]',
       cell: (r) => (
         <span className="flex flex-col items-start gap-1">
-          <b className="tabular-nums text-primary-text">{money(r.available)}</b>
+          <b className={cn('whitespace-nowrap text-sm tabular-nums', r.available > 0 ? 'text-support-success' : muted)}>{money(r.available)}</b>
           {(r.holding ?? 0) > 0 && <span className="text-[11px] text-primary-text/45">{t('admin.partners.holding', { amount: money(r.holding ?? 0) })}</span>}
           {r.openWithdrawal > 0 && <StatusBadge tone="warning">{t('admin.partners.requested', { amount: money(r.openWithdrawal) })}</StatusBadge>}
         </span>
@@ -344,18 +359,24 @@ export function AdminPartnersPage() {
     {
       id: 'actions',
       header: <span className="sr-only">{t('admin.partners.view')}</span>,
+      headerClassName: 'w-[1%]',
+      className: 'text-end',
       cell: (r) => (
-        <AdminButton
-          size="sm"
-          variant="secondary"
+        <button
+          type="button"
           onClick={(e) => {
             e.stopPropagation()
             setOpenId(r._id)
           }}
+          className={cn(
+            'inline-grid size-8 place-items-center rounded-full border border-primary-text/10 bg-card text-primary-text/70 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
+            focusRingClasses,
+          )}
+          aria-label={`${t('admin.partners.view')} ${r.name}`}
+          title={t('admin.partners.view')}
         >
           <Eye size={14} aria-hidden />
-          {t('admin.partners.view')}
-        </AdminButton>
+        </button>
       ),
     },
   ]
@@ -451,7 +472,7 @@ export function AdminPartnersPage() {
               loading={loading}
               emptyTitle={query ? t('admin.partners.noMatch') : t('admin.partners.empty')}
               emptyDescription={query ? undefined : t('admin.partners.emptyHelp')}
-              minWidth="980px"
+              minWidth="760px"
               onRowClick={(row) => setOpenId(row._id)}
             />
           )}
