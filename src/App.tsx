@@ -240,6 +240,11 @@ const AdminLoyaltyPage = lazy(() =>
     default: module.AdminLoyaltyPage,
   })),
 )
+const AdminTopBarPage = lazy(() =>
+  import('./pages/admin/AdminTopBarPage').then((module) => ({
+    default: module.AdminTopBarPage,
+  })),
+)
 const AdminPromotionsPage = lazy(() =>
   import('./pages/admin/AdminPromotionsPage').then((module) => ({
     default: module.AdminPromotionsPage,
@@ -400,6 +405,7 @@ export default function App() {
           <Route path="marketing/coupons" element={<AdminCouponsPage />} />
           <Route path="marketing/offers" element={<AdminOffersPage />} />
           <Route path="marketing/banners" element={<AdminBannersPage />} />
+          <Route path="marketing/top-bar" element={<AdminTopBarPage />} />
           <Route path="website-content" element={<AdminWebsiteContentPage />} />
           <Route path="website-content/:tab" element={<AdminWebsiteContentPage />} />
           <Route path="activity-log" element={<AdminActivityLogPage />} />

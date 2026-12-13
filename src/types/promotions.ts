@@ -1,6 +1,8 @@
 // src/types/promotions.ts
 
-export type PromotionType = 'buyXGetY' | 'freeShipping'
+export type PromotionType = 'buyXGetY' | 'bundleDiscount' | 'percentOff' | 'freeShipping'
+export type PromotionScope = 'all' | 'products' | 'categories'
+export const PROMOTION_TYPES: PromotionType[] = ['percentOff', 'bundleDiscount', 'buyXGetY', 'freeShipping']
 
 /** Store-wide automatic promotion (GET /promotions/active and admin CRUD). */
 export interface ApiPromotion {
@@ -11,6 +13,10 @@ export interface ApiPromotion {
   buyQuantity: number | null
   freeQuantity: number | null
   minSubtotal: number | null
+  discountPercent?: number | null
+  scope?: PromotionScope
+  products?: string[]
+  categories?: string[]
   startDate: string
   endDate: string
   isActive?: boolean
@@ -26,14 +32,36 @@ export interface PromotionPayload {
   buyQuantity?: number | null
   freeQuantity?: number | null
   minSubtotal?: number | null
+  discountPercent?: number | null
+  scope?: PromotionScope
+  products?: string[]
+  categories?: string[]
   startDate: string
   endDate: string
   isActive: boolean
-  showBanner: boolean
+}
+
+/** One promotion applied to the current cart (percentOff / buyXGetY / bundleDiscount). */
+export interface AppliedPromotion {
+  _id: string
+  type: PromotionType
+  nameEn: string
+  nameAr: string
+  endDate: string
+  discount: number
+  discountPercent?: number
+  scope?: PromotionScope
+  buyQuantity?: number
+  freeQuantity?: number
+  discountedUnits?: number
+  unitsToNext?: number | null
+  /** percentOff below its minimum order amount: what's still missing. */
+  remaining?: number
 }
 
 /** Promotion state for the current cart (cart + guest preview responses). */
 export interface CartPromotionSummary {
+  applied?: AppliedPromotion[]
   buyXGetY: {
     _id: string
     nameEn: string

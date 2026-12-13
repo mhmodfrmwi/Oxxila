@@ -28,6 +28,7 @@ import {
   ADMIN_MARKETING_BANNERS_PATH,
   ADMIN_MARKETING_COUPONS_PATH,
   ADMIN_MARKETING_OFFERS_PATH,
+  ADMIN_MARKETING_TOP_BAR_PATH,
   ADMIN_ORDERS_PATH,
   ADMIN_PRODUCTS_PATH,
   ADMIN_PROMOTIONS_PATH,
@@ -159,6 +160,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         icon: Percent,
         children: [
           leaf('promotions', 'admin.nav.autoPromotions', ADMIN_PROMOTIONS_PATH, 'promotions'),
+          leaf('topBar', 'admin.nav.topBar', ADMIN_MARKETING_TOP_BAR_PATH, 'promotions'),
           leaf('coupons', 'admin.nav.coupons', ADMIN_MARKETING_COUPONS_PATH, 'settings'),
           leaf('offers', 'admin.nav.offers', ADMIN_MARKETING_OFFERS_PATH, 'settings'),
           leaf('banners', 'admin.nav.banners', ADMIN_MARKETING_BANNERS_PATH, 'settings'),

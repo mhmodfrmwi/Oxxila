@@ -778,7 +778,11 @@
       "bxgyHint_other": "Add {{count}} more items to get {{free}} free",
       "freeShippingUnlocked": "You unlocked free shipping!",
       "freeShippingAway": "{{amount}} away from free shipping",
-      "freeShippingProgress": "Progress to free shipping"
+      "freeShippingProgress": "Progress to free shipping",
+      "promoSaved": "{{percent}}% off applied: you saved {{amount}}",
+      "promoAddMore": "Add {{amount}} more to get {{percent}}% off",
+      "bundleHint_one": "Add 1 more item to get {{percent}}% off the next",
+      "bundleHint_other": "Add {{count}} more items to get {{percent}}% off the next"
     },
     "sources": {
       "coupon": "Coupon",
@@ -1549,7 +1553,8 @@
         "insights": "Insights",
         "content": "Content",
         "admin": "Administration"
-      }
+      },
+      "topBar": "Top bar"
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -4207,14 +4212,22 @@
         "paused": "Paused"
       },
       "rule": {
-        "buyXGetY": "Buy {{buy}} get {{free}} free",
-        "freeShipping": "Free shipping over {{amount}}"
+        "buyXGetY": "Buy {{buy}}, get {{free}} free",
+        "freeShipping": "Free shipping over {{amount}}",
+        "bundleDiscount_one": "Buy {{buy}}, the next one {{percent}}% off",
+        "bundleDiscount_other": "Buy {{buy}}, the next {{get}} at {{percent}}% off",
+        "percentOff": "{{percent}}% off",
+        "percentOffMin": "{{percent}}% off orders over {{amount}}"
       },
       "types": {
         "buyXGetY": "Buy X get Y",
-        "buyXGetYHint": "Cheapest items become free",
+        "buyXGetYHint": "The cheapest is free",
         "freeShipping": "Free shipping",
-        "freeShippingHint": "Above an order amount"
+        "freeShippingHint": "Above an amount",
+        "percentOff": "% off",
+        "percentOffHint": "Store-wide, a category or products",
+        "bundleDiscount": "Buy X, next at a discount",
+        "bundleDiscountHint": "e.g. buy 2, the 3rd at 50% off"
       },
       "form": {
         "type": "Promotion type",
@@ -4222,15 +4235,31 @@
         "nameAr": "Name (Arabic)",
         "buyQuantity": "Buy quantity",
         "freeQuantity": "Free quantity",
-        "buyXGetYHelp": "Applies to any products in the store. In every group of (buy + free) items, the cheapest ones are free.",
+        "buyXGetYHelp": "In every group (bought + free) the cheapest items are free. Only items in scope count.",
         "minSubtotal": "Minimum order amount (EGP)",
         "startDate": "Starts",
         "endDate": "Ends",
         "isActive": "Active",
         "namesRequired": "Enter both the Arabic and English names.",
         "endAfterStart": "The end date must be after the start date.",
-        "showBanner": "Show in the offers bar at the top of the store",
-        "showBannerHint": "When hidden, the offer still applies in the cart and at checkout, just without the bar and countdown."
+        "discountPercent": "Discount %",
+        "discountedQuantity": "Discounted items",
+        "bundleHelp": "In every group (bought + discounted), the cheapest items get the discount.",
+        "minSubtotalOptional": "Minimum order (optional)",
+        "noMinimum": "No minimum",
+        "percentOffHelp": "Applied automatically in the cart to every item in scope.",
+        "scope": "Applies to",
+        "scopes": {
+          "all": "All products",
+          "products": "Chosen products",
+          "categories": "Chosen categories"
+        },
+        "searchProducts": "Search products",
+        "searchCategories": "Search categories",
+        "skipOffers": "Items already on a timed offer don't get this discount, so they never get two discounts.",
+        "percentRequired": "Enter a discount from 1 to 100.",
+        "pickProducts": "Choose at least one product.",
+        "pickCategories": "Choose at least one category."
       },
       "bannerHidden": "Hidden from bar",
       "showBanner": "Show in top bar",
@@ -4239,6 +4268,13 @@
       "bannerWaits": {
         "paused": "Paused — it won't show in the bar until you resume it.",
         "scheduled": "Shows in the bar once the offer starts."
+      },
+      "scopeLabel": {
+        "all": "All products",
+        "products_one": "1 product",
+        "products_other": "{{count}} products",
+        "categories_one": "1 category",
+        "categories_other": "{{count}} categories"
       }
     },
     "loyalty": {
@@ -4527,6 +4563,151 @@
         "referral": "A customer's personal invite code. Friends get a discount; the owner earns points.",
         "reward": "Issued when a customer spends points on a reward. Only that customer can use it."
       }
+    },
+    "topBar": {
+      "title": "Top bar",
+      "subtitle": "The coloured strip above the store: your messages, offers and coupon codes.",
+      "loadFailed": "Could not load the top bar",
+      "saveFailed": "Could not save, try again",
+      "saved": "Saved",
+      "deleted": "Deleted",
+      "cancel": "Cancel",
+      "save": "Save",
+      "edit": "Edit",
+      "delete": "Delete",
+      "hide": "Hide",
+      "show": "Show",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "paused": "Paused",
+      "freeShipping": "Free shipping",
+      "endsOn": "Ends {{date}}",
+      "slides": "Slides",
+      "slidesHint": "Shown in this order and rotate automatically. A slide whose source is paused or ended hides itself.",
+      "empty": "No slides yet. Start with a message or link an offer.",
+      "deleteTitle": "Delete this slide?",
+      "deleteWarning": "It disappears from the bar. The offer or coupon itself is not touched.",
+      "status": {
+        "live": "Live",
+        "scheduled": "Scheduled",
+        "ended": "Ended",
+        "hidden": "Hidden",
+        "sourceOff": "Source paused",
+        "missing": "Source deleted"
+      },
+      "sources": {
+        "manual": "Message",
+        "manualHint": "Free text and a link, e.g. \"Sale on everything\"",
+        "promotion": "Auto promotion",
+        "promotionHint": "% off, buy X, or free shipping",
+        "offer": "Product offer",
+        "offerHint": "A timed product discount",
+        "coupon": "Coupon",
+        "couponHint": "Code shown with a copy button",
+        "signup": "Signup gift",
+        "signupHint": "Welcome points for new visitors"
+      },
+      "audiences": {
+        "all": "Everyone",
+        "guests": "Guests only",
+        "customers": "Signed-in customers"
+      },
+      "themes": {
+        "violet": "Violet",
+        "sunset": "Sunset",
+        "midnight": "Midnight",
+        "mint": "Mint",
+        "rose": "Rose"
+      },
+      "linkTypes": {
+        "none": "None",
+        "shop": "Shop",
+        "product": "Product",
+        "category": "Category",
+        "url": "Link"
+      },
+      "settings": {
+        "title": "Bar settings",
+        "enabled": "Show the bar",
+        "enabledHint": "Off hides the whole bar from the store.",
+        "dismissible": "Close button",
+        "dismissibleHint": "Shoppers can close it until the slides change.",
+        "rotate": "Time per slide",
+        "note": "The small rotating messages above it (like free shipping) are edited in website content.",
+        "seconds": "{{count}}s"
+      },
+      "preview": {
+        "title": "Preview",
+        "subtitle_one": "1 slide live now",
+        "subtitle_other": "{{count}} slides live now",
+        "editing": "Showing your unsaved edits",
+        "device": "Device",
+        "desktop": "Desktop",
+        "mobile": "Mobile",
+        "theme": "Theme",
+        "light": "Light",
+        "dark": "Dark",
+        "who": "Viewer",
+        "guest": "Guest",
+        "customer": "Customer",
+        "language": "Language",
+        "off": "The bar is off",
+        "empty": "No slides shown for this selection"
+      },
+      "form": {
+        "newTitle": "New slide",
+        "editTitle": "Edit slide",
+        "livePreview": "How it will look",
+        "pick": {
+          "promotion": "Pick the auto promotion",
+          "offer": "Pick the product offer",
+          "coupon": "Pick the coupon"
+        },
+        "text": "Text",
+        "autoHint": "Leave empty and we write it from the offer.",
+        "titleAr": "Title (Arabic)",
+        "titleEn": "Title (English)",
+        "subtitleAr": "Extra line (Arabic)",
+        "subtitleEn": "Extra line (English)",
+        "optional": "Optional",
+        "link": "Link",
+        "linkHint": "Where the button takes the shopper.",
+        "ctaAr": "Button text (Arabic)",
+        "ctaEn": "Button text (English)",
+        "ctaPlaceholder": "Shop now",
+        "look": "Look & audience",
+        "theme": "Colour",
+        "audience": "Shown to",
+        "timing": "Timing",
+        "timingLinkedHint": "Hides itself when the offer ends.",
+        "countdown": "Countdown",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "countdownNeedsEnd": "The countdown needs an end date.",
+        "isActive": "Visible",
+        "pickSource": "Pick the offer first",
+        "writeMessage": "Write the message title",
+        "badUrl": "The link must start with / or https://",
+        "pickLink": "Pick the product or category"
+      },
+      "switch": {
+        "label": "Show in the top bar",
+        "hint": "Appears in the coloured strip above the store and hides itself when it ends.",
+        "manage": "Manage the top bar →",
+        "failed": "Could not update the top bar"
+      },
+      "chip": {
+        "on": "In top bar",
+        "off": "Not in top bar",
+        "hide": "Remove from the top bar",
+        "show": "Show in the top bar"
+      },
+      "picker": {
+        "search": "Search…",
+        "loading": "Loading…",
+        "empty": "No results",
+        "remove": "Remove {{label}}"
+      }
     }
   },
   "common": {
@@ -4622,7 +4803,11 @@
     },
     "rule": {
       "buyXGetY": "Buy {{buy}}, get {{free}} free",
-      "freeShipping": "Free shipping over {{amount}}"
+      "freeShipping": "Free shipping over {{amount}}",
+      "bundleDiscount_one": "Buy {{buy}}, the next one {{percent}}% off",
+      "bundleDiscount_other": "Buy {{buy}}, the next {{get}} at {{percent}}% off",
+      "percentOff": "{{percent}}% off",
+      "percentOffMin": "{{percent}}% off orders over {{amount}}"
     },
     "showOffer": "Offer {{current}} of {{total}}",
     "signupTitle_one": "Sign up now and get {{count}} point free",
@@ -4779,5 +4964,20 @@
         }
       }
     }
+  },
+  "topBar": {
+    "ctaShop": "Shop now",
+    "ctaOffer": "See the product",
+    "offerTitle": "{{value}} off {{product}}",
+    "couponTitle": "Use the code and get {{value}} off",
+    "couponFreeShipping": "Use the code for free shipping",
+    "couponMin": "On orders over {{amount}}",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyCode": "Copy code {{code}}",
+    "prev": "Previous offer",
+    "next": "Next offer",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   }
 }

@@ -140,10 +140,44 @@
   }
 }
 
+/* Top bar: soft light sweep + the progress line under the active slide */
+@keyframes top-bar-shine {
+  0%, 55% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(420%) skewX(-20deg);
+  }
+}
+
+@keyframes top-bar-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.top-bar-shine {
+  animation: top-bar-shine 7s ease-in-out infinite;
+}
+
+.top-bar-progress {
+  transform-origin: left;
+  animation: top-bar-progress linear forwards;
+}
+
+[dir='rtl'] .top-bar-progress {
+  transform-origin: right;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-loader-ring,
   .brand-loader-mark,
-  .brand-loader-dots i {
+  .brand-loader-dots i,
+  .top-bar-shine,
+  .top-bar-progress {
     animation: none;
   }
 }

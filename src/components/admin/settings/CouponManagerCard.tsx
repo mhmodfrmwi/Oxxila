@@ -3,6 +3,8 @@ import { Lock, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdminCoupons } from '../../../hooks/useAdminCoupons'
+import { useTopBarLinks } from '../../../hooks/useTopBarLinks'
+import { TopBarChip } from '../top-bar/TopBarSwitch'
 import type { CouponDrawerMode } from '../../../hooks/useCouponDrawer'
 import { cn } from '../../../lib/cn'
 import type { AdminCouponRow } from '../../../types/adminCoupons'
@@ -43,18 +45,26 @@ export function CouponManagerCard() {
   const [drawerMode, setDrawerMode] = useState<CouponDrawerMode>('create')
   const [editCouponId, setEditCouponId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<AdminCouponRow | null>(null)
+  // Only store-wide (admin) coupons can be advertised; referral / reward codes are personal.
+  const topBar = useTopBarLinks('coupon')
+  const [showInTopBar, setShowInTopBar] = useState(false)
 
   const openCreate = useCallback(() => {
     setDrawerMode('create')
     setEditCouponId(null)
+    setShowInTopBar(false)
     setDrawerOpen(true)
   }, [])
 
-  const openEdit = useCallback((couponId: string) => {
-    setDrawerMode('edit')
-    setEditCouponId(couponId)
-    setDrawerOpen(true)
-  }, [])
+  const openEdit = useCallback(
+    (couponId: string) => {
+      setDrawerMode('edit')
+      setEditCouponId(couponId)
+      setShowInTopBar(topBar.linked.has(couponId))
+      setDrawerOpen(true)
+    },
+    [topBar.linked],
+  )
 
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false)
@@ -67,8 +77,11 @@ export function CouponManagerCard() {
       if (drawerMode === 'create') {
         reload()
       }
+      if (topBar.canLink && (coupon.source ?? 'admin') === 'admin' && showInTopBar !== topBar.linked.has(coupon.id)) {
+        void topBar.setShown(coupon.id, showInTopBar)
+      }
     },
-    [drawerMode, reload, upsertCoupon],
+    [drawerMode, reload, showInTopBar, topBar, upsertCoupon],
   )
 
   const openDelete = useCallback((coupon: AdminCouponRow) => {
@@ -85,8 +98,13 @@ export function CouponManagerCard() {
         id: 'code',
         header: t('admin.settings.coupons.columns.code'),
         cell: (row) => (
-          <span dir="ltr" className="font-mono text-sm font-semibold tracking-[0.05em] text-primary-text/90">
-            {row.code}
+          <span className="flex flex-col items-start gap-1">
+            <span dir="ltr" className="font-mono text-sm font-semibold tracking-[0.05em] text-primary-text/90">
+              {row.code}
+            </span>
+            {topBar.canLink && (row.source ?? 'admin') === 'admin' ? (
+              <TopBarChip shown={topBar.linked.has(row.id)} onToggle={() => void topBar.setShown(row.id, !topBar.linked.has(row.id))} />
+            ) : null}
           </span>
         ),
       },
@@ -182,7 +200,7 @@ export function CouponManagerCard() {
           ),
       },
     ],
-    [deletingCouponId, openDelete, openEdit, t],
+    [deletingCouponId, openDelete, openEdit, t, topBar],
   )
 
   const failed = Boolean(error) && !loading && coupons.length === 0
@@ -280,6 +298,11 @@ export function CouponManagerCard() {
         couponId={editCouponId}
         onClose={closeDrawer}
         onSaved={handleSaved}
+        topBar={
+          topBar.canLink && (editCouponId == null || (coupons.find((c) => c.id === editCouponId)?.source ?? 'admin') === 'admin')
+            ? { checked: showInTopBar, onChange: setShowInTopBar }
+            : undefined
+        }
       />
 
       <DeleteCouponDialog

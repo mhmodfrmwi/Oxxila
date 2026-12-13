@@ -793,7 +793,15 @@
       "bxgyHint_other": "أضف {{count}} منتج لتحصل على {{free}} مجانًا",
       "freeShippingUnlocked": "حصلت على شحن مجاني!",
       "freeShippingAway": "باقي {{amount}} على الشحن المجاني",
-      "freeShippingProgress": "التقدم نحو الشحن المجاني"
+      "freeShippingProgress": "التقدم نحو الشحن المجاني",
+      "promoSaved": "خصم {{percent}}% اتطبق: وفّرت {{amount}}",
+      "promoAddMore": "زوّد {{amount}} وخد خصم {{percent}}%",
+      "bundleHint_one": "زوّد قطعة كمان وخد خصم {{percent}}% على اللي بعدها",
+      "bundleHint_other": "زوّد {{count}} قطع وخد خصم {{percent}}% على اللي بعدهم",
+      "bundleHint_zero": "زوّد {{count}} قطع وخد خصم {{percent}}% على اللي بعدهم",
+      "bundleHint_two": "زوّد قطعتين وخد خصم {{percent}}% على اللي بعدهم",
+      "bundleHint_few": "زوّد {{count}} قطع وخد خصم {{percent}}% على اللي بعدهم",
+      "bundleHint_many": "زوّد {{count}} قطع وخد خصم {{percent}}% على اللي بعدهم"
     },
     "sources": {
       "coupon": "كوبون خصم",
@@ -1600,7 +1608,8 @@
         "insights": "التحليلات",
         "content": "المحتوى",
         "admin": "الإدارة"
-      }
+      },
+      "topBar": "البانر العلوي"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",
@@ -4347,13 +4356,25 @@
       },
       "rule": {
         "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
-        "freeShipping": "شحن مجاني فوق {{amount}}"
+        "freeShipping": "شحن مجاني فوق {{amount}}",
+        "bundleDiscount_one": "اشترِ {{buy}} والتالي بخصم {{percent}}%",
+        "bundleDiscount_other": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+        "percentOff": "خصم {{percent}}%",
+        "percentOffMin": "خصم {{percent}}% للطلبات فوق {{amount}}",
+        "bundleDiscount_zero": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+        "bundleDiscount_two": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+        "bundleDiscount_few": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+        "bundleDiscount_many": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%"
       },
       "types": {
         "buyXGetY": "اشترِ X واحصل على Y",
         "buyXGetYHint": "الأرخص يصبح مجانيًا",
         "freeShipping": "شحن مجاني",
-        "freeShippingHint": "فوق مبلغ معيّن"
+        "freeShippingHint": "فوق مبلغ معيّن",
+        "percentOff": "خصم %",
+        "percentOffHint": "على المتجر أو فئة أو منتجات",
+        "bundleDiscount": "اشترِ X والتالي بخصم",
+        "bundleDiscountHint": "مثلًا اشترِ 2 والتالت بخصم 50%"
       },
       "form": {
         "type": "نوع العرض",
@@ -4361,15 +4382,31 @@
         "nameAr": "الاسم (عربي)",
         "buyQuantity": "كمية الشراء",
         "freeQuantity": "الكمية المجانية",
-        "buyXGetYHelp": "ينطبق على أي منتجات في المتجر. في كل مجموعة من (الشراء + المجاني) تكون المنتجات الأرخص مجانية.",
+        "buyXGetYHelp": "في كل مجموعة من (الشراء + المجاني) تكون المنتجات الأرخص مجانية. بيتحسب على المنتجات الداخلة في العرض بس.",
         "minSubtotal": "الحد الأدنى للطلب (ج.م)",
         "startDate": "يبدأ",
         "endDate": "ينتهي",
         "isActive": "مفعّل",
         "namesRequired": "أدخل الاسم بالعربي والإنجليزي.",
         "endAfterStart": "يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.",
-        "showBanner": "إظهار في شريط العروض أعلى الموقع",
-        "showBannerHint": "لو مخفي، العرض بيفضل شغّال في السلة والدفع بس من غير الشريط والعدّاد."
+        "discountPercent": "نسبة الخصم %",
+        "discountedQuantity": "كام قطعة عليها الخصم",
+        "bundleHelp": "في كل مجموعة (الشراء + المخصوم)، القطع الأرخص هي اللي عليها الخصم.",
+        "minSubtotalOptional": "حد أدنى للطلب (اختياري)",
+        "noMinimum": "من غير حد أدنى",
+        "percentOffHelp": "الخصم بيتطبق تلقائي في السلة على كل قطعة داخلة في العرض.",
+        "scope": "العرض على إيه؟",
+        "scopes": {
+          "all": "كل المنتجات",
+          "products": "منتجات معيّنة",
+          "categories": "فئات معيّنة"
+        },
+        "searchProducts": "دوّر على منتج",
+        "searchCategories": "دوّر على فئة",
+        "skipOffers": "المنتجات اللي عليها عرض مؤقت مش بياخدوا الخصم ده، عشان مايبقاش عليهم خصمين.",
+        "percentRequired": "اكتب نسبة خصم من 1 لـ 100.",
+        "pickProducts": "اختار منتج واحد على الأقل.",
+        "pickCategories": "اختار فئة واحدة على الأقل."
       },
       "bannerHidden": "مخفي من الشريط",
       "showBanner": "إظهار في الشريط",
@@ -4378,6 +4415,13 @@
       "bannerWaits": {
         "paused": "العرض متوقف — مش هيظهر في الشريط لحد ما تعمل «استئناف».",
         "scheduled": "هيظهر في الشريط أول ما العرض يبدأ."
+      },
+      "scopeLabel": {
+        "all": "كل المنتجات",
+        "products_one": "منتج واحد",
+        "products_other": "{{count}} منتجات",
+        "categories_one": "فئة واحدة",
+        "categories_other": "{{count}} فئات"
       }
     },
     "loyalty": {
@@ -4678,6 +4722,155 @@
         "referral": "كود دعوة خاص بعميل. يحصل أصدقاؤه على خصم ويكسب هو نقاطًا.",
         "reward": "يصدر عندما يستبدل العميل نقاطه بمكافأة. يستخدمه هذا العميل فقط."
       }
+    },
+    "topBar": {
+      "title": "البانر العلوي",
+      "subtitle": "الشريط الملوّن اللي فوق المتجر: رسايلك، عروضك، وأكواد الخصم.",
+      "loadFailed": "معرفناش نحمّل البانر",
+      "saveFailed": "محصلش حفظ، جرّب تاني",
+      "saved": "اتحفظ",
+      "deleted": "اتمسح",
+      "cancel": "إلغاء",
+      "save": "حفظ",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "hide": "إخفاء",
+      "show": "إظهار",
+      "moveUp": "لفوق",
+      "moveDown": "لتحت",
+      "paused": "متوقف",
+      "freeShipping": "شحن مجاني",
+      "endsOn": "ينتهي {{date}}",
+      "slides": "الشرايح",
+      "slidesHint": "بتتعرض بالترتيب ده وبتلف تلقائي. الشريحة اللي مصدرها اتوقف أو خلص بتختفي لوحدها.",
+      "empty": "مفيش شرايح لسه. ابدأ برسالة أو اربط عرض.",
+      "deleteTitle": "حذف الشريحة؟",
+      "deleteWarning": "الشريحة هتختفي من البانر. العرض أو الكوبون نفسه مش هيتأثر.",
+      "status": {
+        "live": "ظاهرة",
+        "scheduled": "مجدولة",
+        "ended": "انتهت",
+        "hidden": "مخفية",
+        "sourceOff": "المصدر متوقف",
+        "missing": "المصدر اتمسح"
+      },
+      "sources": {
+        "manual": "رسالة",
+        "manualHint": "نص حر ولينك، زي \"خصم على كل المنتجات\"",
+        "promotion": "عرض تلقائي",
+        "promotionHint": "خصم % أو اشترِ X أو شحن مجاني",
+        "offer": "عرض منتج",
+        "offerHint": "خصم مؤقت على منتج",
+        "coupon": "كوبون",
+        "couponHint": "الكود يظهر وزرار نسخ",
+        "signup": "هدية التسجيل",
+        "signupHint": "نقاط الترحيب للزوار الجدد"
+      },
+      "audiences": {
+        "all": "الكل",
+        "guests": "الزوار بس",
+        "customers": "العملاء المسجلين"
+      },
+      "themes": {
+        "violet": "بنفسجي",
+        "sunset": "غروب",
+        "midnight": "ليلي",
+        "mint": "نعناعي",
+        "rose": "وردي"
+      },
+      "linkTypes": {
+        "none": "بدون",
+        "shop": "المتجر",
+        "product": "منتج",
+        "category": "قسم",
+        "url": "لينك"
+      },
+      "settings": {
+        "title": "إعدادات البانر",
+        "enabled": "إظهار البانر",
+        "enabledHint": "لو اتقفل، البانر كله يختفي من المتجر.",
+        "dismissible": "زرار قفل",
+        "dismissibleHint": "العميل يقدر يقفله لحد ما الشرايح تتغير.",
+        "rotate": "مدة كل شريحة",
+        "note": "رسايل الشريط الصغير اللي فوق (زي الشحن المجاني) بتتعدل من محتوى الموقع.",
+        "seconds": "{{count}} ث"
+      },
+      "preview": {
+        "title": "المعاينة",
+        "subtitle_one": "شريحة واحدة ظاهرة دلوقتي",
+        "subtitle_other": "{{count}} شريحة ظاهرين دلوقتي",
+        "editing": "بتشوف تعديلاتك قبل الحفظ",
+        "device": "الجهاز",
+        "desktop": "كمبيوتر",
+        "mobile": "موبايل",
+        "theme": "المظهر",
+        "light": "فاتح",
+        "dark": "داكن",
+        "who": "مين بيشوف",
+        "guest": "زائر",
+        "customer": "عميل",
+        "language": "اللغة",
+        "off": "البانر مقفول",
+        "empty": "مفيش شرايح ظاهرة للي اخترته",
+        "subtitle_zero": "مفيش شرايح ظاهرة دلوقتي",
+        "subtitle_two": "شريحتين ظاهرين دلوقتي",
+        "subtitle_few": "{{count}} شرايح ظاهرين دلوقتي",
+        "subtitle_many": "{{count}} شريحة ظاهرين دلوقتي"
+      },
+      "form": {
+        "newTitle": "شريحة جديدة",
+        "editTitle": "تعديل الشريحة",
+        "livePreview": "هتظهر كده",
+        "pick": {
+          "promotion": "اختار العرض التلقائي",
+          "offer": "اختار عرض المنتج",
+          "coupon": "اختار الكوبون"
+        },
+        "text": "النص",
+        "autoHint": "سيبه فاضي ونكتبه لوحدنا من بيانات العرض.",
+        "titleAr": "العنوان (عربي)",
+        "titleEn": "العنوان (إنجليزي)",
+        "subtitleAr": "سطر إضافي (عربي)",
+        "subtitleEn": "سطر إضافي (إنجليزي)",
+        "optional": "اختياري",
+        "link": "اللينك",
+        "linkHint": "لما العميل يدوس على الزرار يروح فين.",
+        "ctaAr": "نص الزرار (عربي)",
+        "ctaEn": "نص الزرار (إنجليزي)",
+        "ctaPlaceholder": "تسوّق دلوقتي",
+        "look": "الشكل والجمهور",
+        "theme": "اللون",
+        "audience": "تظهر لمين",
+        "timing": "التوقيت",
+        "timingLinkedHint": "بتختفي لوحدها لما العرض يخلص.",
+        "countdown": "عدّاد تنازلي",
+        "startsAt": "تبدأ من",
+        "endsAt": "تنتهي في",
+        "countdownNeedsEnd": "العدّاد محتاج تاريخ نهاية.",
+        "isActive": "ظاهرة",
+        "pickSource": "اختار العرض الأول",
+        "writeMessage": "اكتب عنوان الرسالة",
+        "badUrl": "اللينك لازم يبدأ بـ / أو https://",
+        "pickLink": "اختار المنتج أو القسم"
+      },
+      "switch": {
+        "label": "اعرضه في البانر العلوي",
+        "hint": "يظهر في الشريط الملوّن فوق المتجر، ويختفي لوحده لما يخلص.",
+        "manage": "إدارة البانر ←",
+        "failed": "معرفناش نحدّث البانر العلوي"
+      },
+      "chip": {
+        "on": "في البانر",
+        "off": "مش في البانر",
+        "hide": "شيله من البانر",
+        "show": "اعرضه في البانر"
+      },
+      "picker": {
+        "search": "ابحث…",
+        "loading": "بيحمّل…",
+        "empty": "مفيش نتايج",
+        "remove": "شيل {{label}}"
+      }
     }
   },
   "common": {
@@ -4785,7 +4978,15 @@
     },
     "rule": {
       "buyXGetY": "اشترِ {{buy}} واحصل على {{free}} مجانًا",
-      "freeShipping": "شحن مجاني للطلبات فوق {{amount}}"
+      "freeShipping": "شحن مجاني للطلبات فوق {{amount}}",
+      "bundleDiscount_one": "اشترِ {{buy}} والتالي بخصم {{percent}}%",
+      "bundleDiscount_other": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+      "percentOff": "خصم {{percent}}%",
+      "percentOffMin": "خصم {{percent}}% للطلبات فوق {{amount}}",
+      "bundleDiscount_zero": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+      "bundleDiscount_two": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+      "bundleDiscount_few": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%",
+      "bundleDiscount_many": "اشترِ {{buy}} والـ {{get}} اللي بعدهم بخصم {{percent}}%"
     },
     "showOffer": "عرض {{current}} من {{total}}",
     "signupTitle_zero": "سجّل دلوقتي وخد {{count}} نقطة هدية",
@@ -4966,5 +5167,24 @@
         }
       }
     }
+  },
+  "topBar": {
+    "ctaShop": "تسوّق دلوقتي",
+    "ctaOffer": "شوف المنتج",
+    "offerTitle": "خصم {{value}} على {{product}}",
+    "couponTitle": "استخدم الكود وخد خصم {{value}}",
+    "couponFreeShipping": "استخدم الكود وخد شحن مجاني",
+    "couponMin": "للطلبات فوق {{amount}}",
+    "copy": "انسخ",
+    "copied": "اتنسخ",
+    "copyCode": "انسخ الكود {{code}}",
+    "prev": "العرض اللي قبله",
+    "next": "العرض اللي بعده",
+    "days_zero": "{{count}} يوم",
+    "days_one": "يوم",
+    "days_two": "يومين",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يوم",
+    "days_other": "{{count}} يوم"
   }
 }

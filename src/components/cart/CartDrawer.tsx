@@ -1,6 +1,6 @@
 // src/components/cart/CartDrawer.tsx
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Gift, Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react'
+import { Gift, Layers, Minus, Percent, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -258,6 +258,16 @@ export function CartDrawer() {
   const shipping = cart?.promotion?.freeShipping ?? null
   const bxgyPromo = bxgy ?? liveBxgy
   const shippingPromo = shipping ?? liveShipping
+  // New promotion types (% off, buy X next at a discount) — only the ones touching this cart.
+  const extraPromos = (cart?.promotion?.applied ?? []).filter(
+    (p) =>
+      p.type !== 'buyXGetY' &&
+      (p.discount > 0 || (p.remaining ?? 0) > 0 || (p.type === 'bundleDiscount' && p.scope === 'all')),
+  )
+  const promoNames = (cart?.promotion?.applied ?? [])
+    .filter((p) => p.discount > 0)
+    .map((p) => (isAr ? p.nameAr : p.nameEn) || p.nameEn)
+    .join(' · ')
   const shippingProgress =
     shipping && shipping.minSubtotal > 0
       ? Math.min(100, ((shipping.minSubtotal - shipping.remaining) / shipping.minSubtotal) * 100)
@@ -325,7 +335,7 @@ export function CartDrawer() {
             )}
 
             {/* Promotion progress */}
-            {items.length > 0 && (bxgyPromo || shippingPromo) ? (
+            {items.length > 0 && (bxgyPromo || shippingPromo || extraPromos.length > 0) ? (
               <div className="mx-5 mb-3 space-y-3 rounded-2xl border border-accent/25 bg-accent/5 p-3">
                 {bxgyPromo ? (
                   <div className="flex items-start gap-2 text-sm">
@@ -349,6 +359,26 @@ export function CartDrawer() {
                     </div>
                   </div>
                 ) : null}
+                {extraPromos.map((p) => {
+                  const Icon = p.type === 'percentOff' ? Percent : Layers
+                  const line =
+                    p.discount > 0
+                      ? t('cart.drawer.promoSaved', { percent: p.discountPercent, amount: formatCartPrice(p.discount, locale) })
+                      : p.type === 'percentOff'
+                        ? t('cart.drawer.promoAddMore', { amount: formatCartPrice(p.remaining ?? 0, locale), percent: p.discountPercent })
+                        : t('cart.drawer.bundleHint', { count: p.unitsToNext ?? p.buyQuantity ?? 1, percent: p.discountPercent })
+                  return (
+                    <div key={p._id} className="flex items-start gap-2 text-sm">
+                      <Icon size={17} className="mt-0.5 shrink-0 text-accent" aria-hidden />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-primary-text">{line}</p>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-secondary-text">
+                          {isAr ? p.nameAr : p.nameEn} · <PromoCountdown endDate={p.endDate} variant="inline" />
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
                 {shipping ? (
                   <div className="text-sm">
                     <p className="flex items-center gap-2 text-primary-text">
@@ -473,7 +503,7 @@ export function CartDrawer() {
                       compact
                       source="promotion"
                       label={t('cart.sources.promotion')}
-                      detail={bxgy ? (isArabic ? bxgy.nameAr : bxgy.nameEn) || bxgy.nameEn : undefined}
+                      detail={promoNames || undefined}
                       value={`−${formatCartPrice(promotionDiscount, locale)}`}
                     />
                   )}

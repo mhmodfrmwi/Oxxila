@@ -11,6 +11,7 @@ import { cn } from '../../../lib/cn'
 import type { AdminCouponRow } from '../../../types/adminCoupons'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
+import { TopBarSwitchRow } from '../top-bar/TopBarSwitch'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
@@ -21,6 +22,8 @@ interface CouponDrawerProps {
   couponId: string | null
   onClose: () => void
   onSaved: (coupon: AdminCouponRow) => void
+  /** "Show in the top bar" switch (only when the admin may manage the bar). */
+  topBar?: { checked: boolean; onChange: (show: boolean) => void }
 }
 
 const fieldClass = cn(
@@ -43,6 +46,7 @@ export function CouponDrawer({
   couponId,
   onClose,
   onSaved,
+  topBar,
 }: CouponDrawerProps) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -307,6 +311,7 @@ export function CouponDrawer({
               </button>
             </div>
           ) : null}
+          {topBar ? <TopBarSwitchRow checked={topBar.checked} onChange={topBar.onChange} /> : null}
         </form>
       ) : null}
     </Drawer>

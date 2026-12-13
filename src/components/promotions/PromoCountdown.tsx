@@ -17,12 +17,14 @@ export function PromoCountdown({ endDate, variant = 'chips', className }: PromoC
   const pad = (value: number) => String(value).padStart(2, '0')
 
   if (variant === 'inline') {
-    const text = isExpired
-      ? '00:00:00'
-      : `${days > 0 ? `${days}${t('promotions.unit.d')} ` : ''}${pad(hours)}:${pad(minutes)}:${pad(seconds)}`
+    // Days and clock as separate flex items: in Arabic, "3 يوم" next to the digits would
+    // otherwise be reordered by the bidi algorithm ("304:58:35 يوم").
     return (
-      <time dir="ltr" role="timer" dateTime={endDate} className={cn('font-mono tabular-nums', className)}>
-        {text}
+      <time role="timer" dateTime={endDate} className={cn('inline-flex items-center gap-1', className)}>
+        {!isExpired && days > 0 ? <span>{t('topBar.days', { count: days })}</span> : null}
+        <span dir="ltr" className="font-mono tabular-nums">
+          {isExpired ? '00:00:00' : `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`}
+        </span>
       </time>
     )
   }

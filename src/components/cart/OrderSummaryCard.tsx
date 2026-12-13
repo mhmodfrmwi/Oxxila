@@ -148,7 +148,11 @@ export function OrderSummaryCard({
   const reward = cart.reward ?? null
   const rewardName = reward ? (isAr ? reward.nameAr : reward.nameEn) || reward.nameEn : ''
   const bxgy = cart.promotion?.buyXGetY ?? null
-  const promotionName = bxgy ? (isAr ? bxgy.nameAr : bxgy.nameEn) || bxgy.nameEn : ''
+  const promotionName =
+    (cart.promotion?.applied ?? [])
+      .filter((p) => p.discount > 0)
+      .map((p) => (isAr ? p.nameAr : p.nameEn) || p.nameEn)
+      .join(' · ') || (bxgy ? (isAr ? bxgy.nameAr : bxgy.nameEn) || bxgy.nameEn : '')
   const freeShippingPromo = cart.promotion?.freeShipping ?? null
   // Who paid for free shipping, so the row can wear that source's colour.
   const freeShippingSource: DiscountSource | null =

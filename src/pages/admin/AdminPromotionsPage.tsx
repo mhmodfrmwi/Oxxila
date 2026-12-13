@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPromotionsPage.tsx
-import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Gift, Layers, Loader2, Pencil, Percent, Plus, Trash2, Truck, type LucideIcon } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminCan } from '../../components/admin/AdminCan'
@@ -10,6 +10,10 @@ import { Drawer } from '../../components/admin/ui/Drawer'
 import { StatusBadge, type StatusBadgeTone } from '../../components/admin/ui/StatusBadge'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { MultiPicker } from '../../components/admin/promotions/MultiPicker'
+import { useCatalogOptions } from '../../hooks/useCatalogOptions'
+import { TopBarChip, TopBarSwitchRow } from '../../components/admin/top-bar/TopBarSwitch'
+import { getTopBarLinks, setTopBarLink } from '../../api/topBar'
 import { useToast } from '../../context/ToastContext'
 import {
   createAdminPromotion,
@@ -20,7 +24,7 @@ import {
 import { ApiError } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import { isAbortError } from '../../lib/isAbortError'
-import type { ApiPromotion, PromotionPayload, PromotionType } from '../../types/promotions'
+import { PROMOTION_TYPES, type ApiPromotion, type PromotionPayload, type PromotionScope, type PromotionType } from '../../types/promotions'
 import { formatCartPrice } from '../../utils/formatProductPrice'
 
 type PromotionPhase = 'live' | 'scheduled' | 'ended' | 'paused'
@@ -40,50 +44,14 @@ const fieldClass = cn(
 )
 const labelClass = 'block text-xs font-medium leading-4 text-primary-text/60'
 
-/** "In the top bar" on/off switch: shows the current state, flips it when clicked. */
-function BannerChip({ shown, onToggle }: { shown: boolean; onToggle?: () => void }) {
-  const { t } = useTranslation()
-  const Icon = shown ? Eye : EyeOff
-  const content = (
-    <>
-      <Icon size={12} aria-hidden />
-      {shown ? t('admin.promotions.bannerShown') : t('admin.promotions.bannerHidden')}
-      {onToggle ? (
-        <span
-          aria-hidden
-          className={cn(
-            'relative ms-1 inline-block h-3.5 w-6 rounded-full transition-colors',
-            shown ? 'bg-accent' : 'bg-primary-text/25',
-          )}
-        >
-          <span
-            className={cn(
-              'absolute top-0.5 size-2.5 rounded-full bg-white transition-all',
-              shown ? 'end-0.5' : 'start-0.5',
-            )}
-          />
-        </span>
-      ) : null}
-    </>
-  )
-  const chipClass = cn(
-    'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px]',
-    shown ? 'bg-accent/12 text-accent' : 'bg-primary-text/[0.06] text-primary-text/60',
-  )
-  if (!onToggle) return <span className={chipClass}>{content}</span>
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={shown}
-      onClick={onToggle}
-      title={shown ? t('admin.promotions.hideBanner') : t('admin.promotions.showBanner')}
-      className={cn(chipClass, 'hover:brightness-110', focusRingClasses)}
-    >
-      {content}
-    </button>
-  )
+const TYPE_ICON: Record<PromotionType, LucideIcon> = {
+  percentOff: Percent,
+  bundleDiscount: Layers,
+  buyXGetY: Gift,
+  freeShipping: Truck,
 }
+const hasQuantities = (type: PromotionType) => type === 'buyXGetY' || type === 'bundleDiscount'
+const hasPercent = (type: PromotionType) => type === 'percentOff' || type === 'bundleDiscount'
 
 function promotionPhase(promo: ApiPromotion, now = Date.now()): PromotionPhase {
   if (promo.isActive === false) return 'paused'
@@ -106,9 +74,14 @@ interface FormState {
   buyQuantity: string
   freeQuantity: string
   minSubtotal: string
+  discountPercent: string
+  scope: PromotionScope
+  products: string[]
+  categories: string[]
   startDate: string
   endDate: string
   isActive: boolean
+  /** Has a top-bar slide (TopBarSlide linked to this promotion). */
   showBanner: boolean
 }
 
@@ -122,6 +95,10 @@ function emptyForm(): FormState {
     buyQuantity: '2',
     freeQuantity: '1',
     minSubtotal: '500',
+    discountPercent: '50',
+    scope: 'all',
+    products: [],
+    categories: [],
     startDate: toLocalInput(start),
     endDate: toLocalInput(end),
     isActive: true,
@@ -129,18 +106,22 @@ function emptyForm(): FormState {
   }
 }
 
-function formFromPromotion(promo: ApiPromotion): FormState {
+function formFromPromotion(promo: ApiPromotion, inTopBar: boolean): FormState {
   return {
     type: promo.type,
     nameEn: promo.nameEn,
     nameAr: promo.nameAr,
     buyQuantity: String(promo.buyQuantity ?? 2),
     freeQuantity: String(promo.freeQuantity ?? 1),
-    minSubtotal: String(promo.minSubtotal ?? 500),
+    minSubtotal: promo.minSubtotal == null ? (promo.type === 'freeShipping' ? '500' : '') : String(promo.minSubtotal),
+    discountPercent: String(promo.discountPercent ?? 50),
+    scope: promo.scope ?? 'all',
+    products: promo.products ?? [],
+    categories: promo.categories ?? [],
     startDate: toLocalInput(promo.startDate),
     endDate: toLocalInput(promo.endDate),
     isActive: promo.isActive !== false,
-    showBanner: promo.showBanner !== false,
+    showBanner: inTopBar,
   }
 }
 
@@ -149,13 +130,19 @@ function toPayload(form: FormState): PromotionPayload {
     type: form.type,
     nameEn: form.nameEn.trim(),
     nameAr: form.nameAr.trim(),
-    buyQuantity: form.type === 'buyXGetY' ? Number(form.buyQuantity) : null,
-    freeQuantity: form.type === 'buyXGetY' ? Number(form.freeQuantity) : null,
-    minSubtotal: form.type === 'freeShipping' ? Number(form.minSubtotal) : null,
+    buyQuantity: hasQuantities(form.type) ? Number(form.buyQuantity) : null,
+    freeQuantity: hasQuantities(form.type) ? Number(form.freeQuantity) : null,
+    minSubtotal:
+      form.type === 'freeShipping' || (form.type === 'percentOff' && form.minSubtotal.trim() !== '')
+        ? Number(form.minSubtotal)
+        : null,
+    discountPercent: hasPercent(form.type) ? Number(form.discountPercent) : null,
+    scope: form.type === 'freeShipping' ? 'all' : form.scope,
+    products: form.type !== 'freeShipping' && form.scope === 'products' ? form.products : [],
+    categories: form.type !== 'freeShipping' && form.scope === 'categories' ? form.categories : [],
     startDate: new Date(form.startDate).toISOString(),
     endDate: new Date(form.endDate).toISOString(),
     isActive: form.isActive,
-    showBanner: form.showBanner,
   }
 }
 
@@ -174,13 +161,19 @@ export function AdminPromotionsPage() {
   const [saving, setSaving] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<ApiPromotion | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [inTopBar, setInTopBar] = useState<Set<string>>(new Set())
+  const catalog = useCatalogOptions(editing !== null, isAr)
 
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
-    getAdminPromotions({ signal: controller.signal })
-      .then((response) => {
+    Promise.all([
+      getAdminPromotions({ signal: controller.signal }),
+      getTopBarLinks('promotion', { signal: controller.signal }).catch(() => ({ data: [] })),
+    ])
+      .then(([response, links]) => {
         setPromotions(response.data ?? [])
+        setInTopBar(new Set((links.data ?? []).filter((l) => l.isActive).map((l) => l.ref)))
         setError(null)
       })
       .catch((err) => {
@@ -201,19 +194,37 @@ export function AdminPromotionsPage() {
     setEditing('new')
   }, [])
 
-  const openEdit = useCallback((promo: ApiPromotion) => {
-    setForm(formFromPromotion(promo))
-    setFormError(null)
-    setEditing(promo)
-  }, [])
+  const openEdit = useCallback(
+    (promo: ApiPromotion) => {
+      setForm(formFromPromotion(promo, inTopBar.has(promo._id)))
+      setFormError(null)
+      setEditing(promo)
+    },
+    [inTopBar],
+  )
 
   const ruleLabel = useCallback(
-    (promo: Pick<ApiPromotion, 'type' | 'buyQuantity' | 'freeQuantity' | 'minSubtotal'>) =>
-      promo.type === 'buyXGetY'
-        ? t('admin.promotions.rule.buyXGetY', { buy: promo.buyQuantity, free: promo.freeQuantity })
-        : t('admin.promotions.rule.freeShipping', {
-            amount: formatCartPrice(promo.minSubtotal ?? 0, locale),
-          }),
+    (promo: Pick<ApiPromotion, 'type' | 'buyQuantity' | 'freeQuantity' | 'minSubtotal' | 'discountPercent' | 'scope' | 'products' | 'categories'>) => {
+      const where =
+        promo.type === 'freeShipping'
+          ? ''
+          : promo.scope === 'products'
+            ? t('admin.promotions.scopeLabel.products', { count: promo.products?.length ?? 0 })
+            : promo.scope === 'categories'
+              ? t('admin.promotions.scopeLabel.categories', { count: promo.categories?.length ?? 0 })
+              : t('admin.promotions.scopeLabel.all')
+      const rule =
+        promo.type === 'buyXGetY'
+          ? t('admin.promotions.rule.buyXGetY', { buy: promo.buyQuantity, free: promo.freeQuantity })
+          : promo.type === 'bundleDiscount'
+            ? t('admin.promotions.rule.bundleDiscount', { count: promo.freeQuantity ?? 1, buy: promo.buyQuantity, get: promo.freeQuantity, percent: promo.discountPercent })
+            : promo.type === 'percentOff'
+              ? promo.minSubtotal
+                ? t('admin.promotions.rule.percentOffMin', { percent: promo.discountPercent, amount: formatCartPrice(promo.minSubtotal, locale) })
+                : t('admin.promotions.rule.percentOff', { percent: promo.discountPercent })
+              : t('admin.promotions.rule.freeShipping', { amount: formatCartPrice(promo.minSubtotal ?? 0, locale) })
+      return where ? `${rule} · ${where}` : rule
+    },
     [locale, t],
   )
 
@@ -228,12 +239,28 @@ export function AdminPromotionsPage() {
       setFormError(t('admin.promotions.form.endAfterStart'))
       return
     }
+    if (hasPercent(form.type) && !(Number(form.discountPercent) >= 1 && Number(form.discountPercent) <= 100)) {
+      setFormError(t('admin.promotions.form.percentRequired'))
+      return
+    }
+    if (form.type !== 'freeShipping' && form.scope === 'products' && form.products.length === 0) {
+      setFormError(t('admin.promotions.form.pickProducts'))
+      return
+    }
+    if (form.type !== 'freeShipping' && form.scope === 'categories' && form.categories.length === 0) {
+      setFormError(t('admin.promotions.form.pickCategories'))
+      return
+    }
     setSaving(true)
     setFormError(null)
     try {
       const payload = toPayload(form)
-      if (editing === 'new') await createAdminPromotion(payload)
-      else if (editing) await updateAdminPromotion(editing._id, payload)
+      let id: string | null = null
+      if (editing === 'new') id = (await createAdminPromotion(payload)).data?._id ?? null
+      else if (editing) id = (await updateAdminPromotion(editing._id, payload)).data?._id ?? editing._id
+      if (id && form.showBanner !== inTopBar.has(id)) {
+        await setTopBarLink('promotion', id, form.showBanner).catch(() => toast.error(t('admin.topBar.switch.failed')))
+      }
       toast.success(t('admin.promotions.saved'))
       setEditing(null)
       reload()
@@ -255,7 +282,7 @@ export function AdminPromotionsPage() {
 
   async function toggleBanner(promo: ApiPromotion) {
     try {
-      await updateAdminPromotion(promo._id, { showBanner: promo.showBanner === false })
+      await setTopBarLink('promotion', promo._id, !inTopBar.has(promo._id))
       reload()
     } catch (err) {
       toast.error(t('admin.promotions.saveFailed'), err instanceof ApiError ? err.message : undefined)
@@ -310,14 +337,10 @@ export function AdminPromotionsPage() {
               <StatusBadge tone={PHASE_TONE[phase]} className="px-2 py-0.5">
                 {t(`admin.promotions.phase.${phase}`)}
               </StatusBadge>
-              <AdminCan
-                tab="promotions"
-                action="update"
-                fallback={<BannerChip shown={row.showBanner !== false} />}
-              >
-                <BannerChip shown={row.showBanner !== false} onToggle={() => void toggleBanner(row)} />
+              <AdminCan tab="promotions" action="update" fallback={<TopBarChip shown={inTopBar.has(row._id)} />}>
+                <TopBarChip shown={inTopBar.has(row._id)} onToggle={() => void toggleBanner(row)} />
               </AdminCan>
-              {row.showBanner !== false && phase !== 'live' && phase !== 'ended' ? (
+              {inTopBar.has(row._id) && phase !== 'live' && phase !== 'ended' ? (
                 <p className="basis-full text-[11px] text-primary-text/55">
                   {t(`admin.promotions.bannerWaits.${phase}`)}
                 </p>
@@ -366,7 +389,7 @@ export function AdminPromotionsPage() {
     ],
     // toggleActive / toggleBanner are plain functions over stable setters + reload.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [isAr, locale, openEdit, ruleLabel, t],
+    [inTopBar, isAr, locale, openEdit, ruleLabel, t],
   )
 
   return (
@@ -409,6 +432,10 @@ export function AdminPromotionsPage() {
           buyQuantity: Number(form.buyQuantity) || 0,
           freeQuantity: Number(form.freeQuantity) || 0,
           minSubtotal: Number(form.minSubtotal) || 0,
+          discountPercent: Number(form.discountPercent) || 0,
+          scope: form.scope,
+          products: form.products,
+          categories: form.categories,
         })}
         onClose={() => !saving && setEditing(null)}
         width="settings"
@@ -428,25 +455,34 @@ export function AdminPromotionsPage() {
           <div>
             <span className={labelClass}>{t('admin.promotions.form.type')}</span>
             <div className="mt-2 grid grid-cols-2 gap-2" role="radiogroup">
-              {(['buyXGetY', 'freeShipping'] as const).map((type) => (
-                <button
-                  key={type}
-                  type="button"
-                  role="radio"
-                  aria-checked={form.type === type}
-                  onClick={() => setForm((prev) => ({ ...prev, type }))}
-                  className={cn(
-                    'rounded-xl border px-3 py-3 text-start text-sm transition-colors',
-                    focusRingClasses,
-                    form.type === type
-                      ? 'border-[rgb(163_148_255_/_0.5)] bg-[rgb(163_148_255_/_0.12)] text-primary-text'
-                      : 'border-primary-text/10 bg-card text-primary-text/60 hover:text-primary-text',
-                  )}
-                >
-                  <span className="block font-semibold">{t(`admin.promotions.types.${type}`)}</span>
-                  <span className="mt-0.5 block text-xs text-primary-text/50">{t(`admin.promotions.types.${type}Hint`)}</span>
-                </button>
-              ))}
+              {PROMOTION_TYPES.map((type) => {
+                const Icon = TYPE_ICON[type]
+                const on = form.type === type
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setForm((prev) => ({ ...prev, type, ...(type === 'buyXGetY' ? { freeQuantity: '1' } : {}) }))}
+                    className={cn(
+                      'flex items-start gap-2.5 rounded-xl border px-3 py-3 text-start text-sm transition-colors',
+                      focusRingClasses,
+                      on
+                        ? 'border-[rgb(163_148_255_/_0.5)] bg-[rgb(163_148_255_/_0.12)] text-primary-text'
+                        : 'border-primary-text/10 bg-card text-primary-text/60 hover:text-primary-text',
+                    )}
+                  >
+                    <span className={cn('grid size-8 shrink-0 place-items-center rounded-lg', on ? 'bg-accent text-white' : 'bg-primary-text/[0.07]')}>
+                      <Icon size={16} aria-hidden />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block font-semibold">{t(`admin.promotions.types.${type}`)}</span>
+                      <span className="mt-0.5 block text-xs text-primary-text/50">{t(`admin.promotions.types.${type}Hint`)}</span>
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
@@ -473,8 +509,8 @@ export function AdminPromotionsPage() {
             </label>
           </div>
 
-          {form.type === 'buyXGetY' ? (
-            <div className="grid grid-cols-2 gap-3">
+          {hasQuantities(form.type) ? (
+            <div className={cn('grid gap-3', form.type === 'bundleDiscount' ? 'grid-cols-3' : 'grid-cols-2')}>
               <label className="block">
                 <span className={labelClass}>{t('admin.promotions.form.buyQuantity')}</span>
                 <input
@@ -484,10 +520,11 @@ export function AdminPromotionsPage() {
                   className={cn(fieldClass, 'mt-2')}
                   value={form.buyQuantity}
                   onChange={(event) => setForm((prev) => ({ ...prev, buyQuantity: event.target.value }))}
+                  
                 />
               </label>
               <label className="block">
-                <span className={labelClass}>{t('admin.promotions.form.freeQuantity')}</span>
+                <span className={labelClass}>{t(form.type === 'bundleDiscount' ? 'admin.promotions.form.discountedQuantity' : 'admin.promotions.form.freeQuantity')}</span>
                 <input
                   type="number"
                   min={1}
@@ -495,23 +532,117 @@ export function AdminPromotionsPage() {
                   className={cn(fieldClass, 'mt-2')}
                   value={form.freeQuantity}
                   onChange={(event) => setForm((prev) => ({ ...prev, freeQuantity: event.target.value }))}
+                  
                 />
               </label>
-              <p className="col-span-2 text-xs text-primary-text/45">{t('admin.promotions.form.buyXGetYHelp')}</p>
+              {form.type === 'bundleDiscount' ? (
+                <label className="block">
+                <span className={labelClass}>{t('admin.promotions.form.discountPercent')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  className={cn(fieldClass, 'mt-2')}
+                  value={form.discountPercent}
+                  onChange={(event) => setForm((prev) => ({ ...prev, discountPercent: event.target.value }))}
+                  
+                />
+              </label>
+              ) : null}
+              <p className={cn('text-xs text-primary-text/45', form.type === 'bundleDiscount' ? 'col-span-3' : 'col-span-2')}>
+                {t(form.type === 'bundleDiscount' ? 'admin.promotions.form.bundleHelp' : 'admin.promotions.form.buyXGetYHelp')}
+              </p>
+            </div>
+          ) : form.type === 'percentOff' ? (
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className={labelClass}>{t('admin.promotions.form.discountPercent')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  className={cn(fieldClass, 'mt-2')}
+                  value={form.discountPercent}
+                  onChange={(event) => setForm((prev) => ({ ...prev, discountPercent: event.target.value }))}
+                  
+                />
+              </label>
+              <label className="block">
+                <span className={labelClass}>{t('admin.promotions.form.minSubtotalOptional')}</span>
+                <input
+                  type="number"
+                  min={0}
+                  
+                  className={cn(fieldClass, 'mt-2')}
+                  value={form.minSubtotal}
+                  onChange={(event) => setForm((prev) => ({ ...prev, minSubtotal: event.target.value }))}
+                  placeholder={t('admin.promotions.form.noMinimum')}
+                />
+              </label>
+              <p className="col-span-2 text-xs text-primary-text/45">{t('admin.promotions.form.percentOffHelp')}</p>
             </div>
           ) : (
             <label className="block">
-              <span className={labelClass}>{t('admin.promotions.form.minSubtotal')}</span>
-              <input
-                type="number"
-                min={0}
-                step="1"
-                className={cn(fieldClass, 'mt-2')}
-                value={form.minSubtotal}
-                onChange={(event) => setForm((prev) => ({ ...prev, minSubtotal: event.target.value }))}
-              />
-            </label>
+                <span className={labelClass}>{t('admin.promotions.form.minSubtotal')}</span>
+                <input
+                  type="number"
+                  min={0}
+                  
+                  className={cn(fieldClass, 'mt-2')}
+                  value={form.minSubtotal}
+                  onChange={(event) => setForm((prev) => ({ ...prev, minSubtotal: event.target.value }))}
+                  step="1"
+                />
+              </label>
           )}
+
+          {form.type !== 'freeShipping' ? (
+            <div>
+              <span className={labelClass}>{t('admin.promotions.form.scope')}</span>
+              <div className="mt-2 inline-flex flex-wrap gap-1 rounded-xl border border-primary-text/10 bg-card p-1" role="radiogroup">
+                {(['all', 'products', 'categories'] as const).map((scope) => (
+                  <button
+                    key={scope}
+                    type="button"
+                    role="radio"
+                    aria-checked={form.scope === scope}
+                    onClick={() => setForm((prev) => ({ ...prev, scope }))}
+                    className={cn(
+                      'rounded-lg px-3 py-1.5 text-xs font-medium transition-colors',
+                      form.scope === scope ? 'bg-accent text-white' : 'text-primary-text/60 hover:text-primary-text',
+                      focusRingClasses,
+                    )}
+                  >
+                    {t(`admin.promotions.form.scopes.${scope}`)}
+                  </button>
+                ))}
+              </div>
+              {form.scope === 'products' ? (
+                <div className="mt-3">
+                  <MultiPicker
+                    options={catalog.products}
+                    loading={catalog.loading}
+                    value={form.products}
+                    onChange={(products) => setForm((prev) => ({ ...prev, products }))}
+                    placeholder={t('admin.promotions.form.searchProducts')}
+                  />
+                </div>
+              ) : form.scope === 'categories' ? (
+                <div className="mt-3">
+                  <MultiPicker
+                    options={catalog.categories}
+                    loading={catalog.loading}
+                    value={form.categories}
+                    onChange={(categories) => setForm((prev) => ({ ...prev, categories }))}
+                    placeholder={t('admin.promotions.form.searchCategories')}
+                  />
+                </div>
+              ) : null}
+              {form.type === 'percentOff' ? (
+                <p className="mt-2 text-xs text-primary-text/45">{t('admin.promotions.form.skipOffers')}</p>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
@@ -544,18 +675,9 @@ export function AdminPromotionsPage() {
             {t('admin.promotions.form.isActive')}
           </label>
 
-          <label className="flex items-start gap-3 text-sm text-primary-text/80">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-accent"
-              checked={form.showBanner}
-              onChange={(event) => setForm((prev) => ({ ...prev, showBanner: event.target.checked }))}
-            />
-            <span>
-              {t('admin.promotions.form.showBanner')}
-              <span className="block text-xs text-primary-text/50">{t('admin.promotions.form.showBannerHint')}</span>
-            </span>
-          </label>
+          <AdminCan tab="promotions" action="update">
+            <TopBarSwitchRow checked={form.showBanner} onChange={(v) => setForm((prev) => ({ ...prev, showBanner: v }))} />
+          </AdminCan>
 
           {formError ? (
             <p className="rounded-xl border border-support-error/30 bg-support-error/10 px-4 py-3 text-sm text-support-error" role="alert">

@@ -3,6 +3,8 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAdminOffers } from '../../../hooks/useAdminOffers'
+import { useTopBarLinks } from '../../../hooks/useTopBarLinks'
+import { TopBarChip } from '../top-bar/TopBarSwitch'
 import type { OfferDrawerMode } from '../../../hooks/useOfferDrawer'
 import { cn } from '../../../lib/cn'
 import type { AdminOfferRow } from '../../../types/adminOffers'
@@ -39,18 +41,25 @@ export function OffersManagerCard() {
   const [editOfferId, setEditOfferId] = useState<string | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<AdminOfferRow | null>(null)
   const [deleteAllOpen, setDeleteAllOpen] = useState(false)
+  const topBar = useTopBarLinks('offer')
+  const [showInTopBar, setShowInTopBar] = useState(false)
 
   const openCreate = useCallback(() => {
     setDrawerMode('create')
     setEditOfferId(null)
+    setShowInTopBar(false)
     setDrawerOpen(true)
   }, [])
 
-  const openEdit = useCallback((offerId: string) => {
-    setDrawerMode('edit')
-    setEditOfferId(offerId)
-    setDrawerOpen(true)
-  }, [])
+  const openEdit = useCallback(
+    (offerId: string) => {
+      setDrawerMode('edit')
+      setEditOfferId(offerId)
+      setShowInTopBar(topBar.linked.has(offerId))
+      setDrawerOpen(true)
+    },
+    [topBar.linked],
+  )
 
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false)
@@ -77,8 +86,9 @@ export function OffersManagerCard() {
     (offer: AdminOfferRow) => {
       upsertOffer(offer)
       reload()
+      if (topBar.canLink && showInTopBar !== topBar.linked.has(offer.id)) void topBar.setShown(offer.id, showInTopBar)
     },
-    [reload, upsertOffer],
+    [reload, showInTopBar, topBar, upsertOffer],
   )
 
   const columns = useMemo<DataTableColumn<AdminOfferRow>[]>(
@@ -87,8 +97,11 @@ export function OffersManagerCard() {
         id: 'product',
         header: t('admin.settings.offers.columns.product'),
         cell: (row) => (
-          <span className="text-sm font-bold tracking-[0.05em] text-primary-text/90">
-            {row.productName}
+          <span className="flex flex-col items-start gap-1">
+            <span className="text-sm font-bold tracking-[0.05em] text-primary-text/90">{row.productName}</span>
+            {topBar.canLink ? (
+              <TopBarChip shown={topBar.linked.has(row.id)} onToggle={() => void topBar.setShown(row.id, !topBar.linked.has(row.id))} />
+            ) : null}
           </span>
         ),
       },
@@ -177,7 +190,7 @@ export function OffersManagerCard() {
         ),
       },
     ],
-    [deletingOfferId, openDelete, openEdit, t],
+    [deletingOfferId, openDelete, openEdit, t, topBar],
   )
 
   const failed = Boolean(error) && !loading && offers.length === 0
@@ -262,6 +275,7 @@ export function OffersManagerCard() {
         offerId={editOfferId}
         onClose={closeDrawer}
         onSaved={handleSaved}
+        topBar={topBar.canLink ? { checked: showInTopBar, onChange: setShowInTopBar } : undefined}
       />
 
       <DeleteOfferDialog

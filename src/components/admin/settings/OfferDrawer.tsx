@@ -11,6 +11,7 @@ import { cn } from '../../../lib/cn'
 import type { AdminOfferRow } from '../../../types/adminOffers'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
+import { TopBarSwitchRow } from '../top-bar/TopBarSwitch'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
@@ -23,6 +24,8 @@ interface OfferDrawerProps {
   offerId: string | null
   onClose: () => void
   onSaved: (offer: AdminOfferRow) => void
+  /** "Show in the top bar" switch (only when the admin may manage the bar). */
+  topBar?: { checked: boolean; onChange: (show: boolean) => void }
 }
 
 const fieldClass = cn(
@@ -45,6 +48,7 @@ export function OfferDrawer({
   offerId,
   onClose,
   onSaved,
+  topBar,
 }: OfferDrawerProps) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -315,6 +319,7 @@ export function OfferDrawer({
               </button>
             </div>
           ) : null}
+          {topBar ? <TopBarSwitchRow checked={topBar.checked} onChange={topBar.onChange} /> : null}
         </form>
       ) : null}
     </Drawer>
