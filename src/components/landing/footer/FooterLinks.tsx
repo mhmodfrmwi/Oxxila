@@ -8,7 +8,16 @@ import { MaskIcon } from '../../ui/MaskIcon'
 interface FooterLinkItem {
   label: string
   to: string
+  /** A static page outside the app (e.g. /legal.html): a plain link, not client-side routing. */
+  external?: boolean
 }
+
+const LINK_CLASS = cn(
+  'landing-text-small lg:landing-text-xs inline-block text-secondary-text',
+  'transition-[color,translate] duration-300 ease-out hover:text-primary-text',
+  'motion-safe:hover:translate-x-1 motion-safe:rtl:hover:-translate-x-1',
+  'focus-visible:text-primary-text focus-visible:underline focus-visible:outline-none',
+)
 
 interface FooterLinksProps {
   title: string
@@ -55,17 +64,15 @@ export function FooterLinks({ title, links, className }: FooterLinksProps) {
           >
             {links.map((link) => (
               <li key={link.label}>
-                <Link
-                  to={link.to}
-                  className={cn(
-                    'landing-text-small lg:landing-text-xs inline-block text-secondary-text',
-                    'transition-[color,translate] duration-300 ease-out hover:text-primary-text',
-                    'motion-safe:hover:translate-x-1 motion-safe:rtl:hover:-translate-x-1',
-                    'focus-visible:text-primary-text focus-visible:underline focus-visible:outline-none',
-                  )}
-                >
-                  {link.label}
-                </Link>
+                {link.external ? (
+                  <a href={link.to} className={LINK_CLASS}>
+                    {link.label}
+                  </a>
+                ) : (
+                  <Link to={link.to} className={LINK_CLASS}>
+                    {link.label}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

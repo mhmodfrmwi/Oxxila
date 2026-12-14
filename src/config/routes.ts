@@ -10,6 +10,13 @@ export const TERMS_PATH = '/terms'
 
 export const PRIVACY_PATH = '/privacy'
 
+/** Static legal page (public/legal.html): privacy, terms and data deletion in one place. It is plain
+ * HTML so Meta's crawler can read it without JavaScript; these are the links given to Meta. */
+export const LEGAL_PAGE_URL = '/legal.html'
+export const LEGAL_PRIVACY_URL = `${LEGAL_PAGE_URL}#privacy`
+export const LEGAL_TERMS_URL = `${LEGAL_PAGE_URL}#terms`
+export const LEGAL_DATA_DELETION_URL = `${LEGAL_PAGE_URL}#data-deletion`
+
 export const REFUND_POLICY_PATH = '/refund-policy'
 
 export const SHIPPING_POLICY_PATH = '/shipping-policy'

@@ -1,5 +1,5 @@
 // src/App.tsx
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   ACCOUNT_CHANGE_PASSWORD_PATH,
@@ -18,6 +18,8 @@ import {
   ABOUT_PATH,
   TERMS_PATH,
   PRIVACY_PATH,
+  LEGAL_PRIVACY_URL,
+  LEGAL_TERMS_URL,
   REFUND_POLICY_PATH,
   SHIPPING_POLICY_PATH,
   FORGOT_PASSWORD_PATH,
@@ -308,6 +310,14 @@ const AdminActivityLogPage = lazy(() =>
   })),
 )
 
+/** Full page load to a static file in /public (the router can't render it). */
+function StaticPageRedirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return <AppRouteFallback />
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
@@ -316,11 +326,8 @@ export default function App() {
         <Route path={HOME_PATH} element={<LandingPage />} />
         <Route path={DOCS_PATH} element={<DocsPage />} />
         <Route path={ABOUT_PATH} element={<Navigate to={DOCS_PATH} replace />} />
-        <Route path={TERMS_PATH} element={<Navigate to={`${DOCS_PATH}#terms`} replace />} />
-        <Route
-          path={PRIVACY_PATH}
-          element={<Navigate to={`${DOCS_PATH}#privacy`} replace />}
-        />
+        <Route path={TERMS_PATH} element={<StaticPageRedirect to={LEGAL_TERMS_URL} />} />
+        <Route path={PRIVACY_PATH} element={<StaticPageRedirect to={LEGAL_PRIVACY_URL} />} />
         <Route
           path={REFUND_POLICY_PATH}
           element={<Navigate to={`${DOCS_PATH}#refund-policy`} replace />}

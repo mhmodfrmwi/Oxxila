@@ -6,9 +6,11 @@ import { getCollectionHref } from '../../../config/collections'
 import {
   DOCS_PATH,
   HOME_PATH,
+  LEGAL_DATA_DELETION_URL,
+  LEGAL_PRIVACY_URL,
+  LEGAL_TERMS_URL,
   RETURNS_HISTORY_PATH,
   SHOP_PATH,
-  TERMS_PATH,
   TRACK_ORDER_PATH,
 } from '../../../config/routes'
 import { FooterSettingsProvider, type FooterSettingsContextValue } from '../../../context/FooterSettingsContext'
@@ -38,11 +40,9 @@ export function Footer({ settings }: FooterProps = {}) {
         label: t('footer.policyLinks.standards'),
         to: `${DOCS_PATH}#medical`,
       },
-      { label: t('footer.policyLinks.terms'), to: TERMS_PATH },
-      {
-        label: t('footer.policyLinks.privacy'),
-        to: `${DOCS_PATH}#privacy`,
-      },
+      { label: t('footer.policyLinks.terms'), to: LEGAL_TERMS_URL, external: true },
+      { label: t('footer.policyLinks.privacy'), to: LEGAL_PRIVACY_URL, external: true },
+      { label: t('footer.policyLinks.dataDeletion'), to: LEGAL_DATA_DELETION_URL, external: true },
       {
         label: t('footer.policyLinks.refund'),
         to: `${DOCS_PATH}#refund-policy`,

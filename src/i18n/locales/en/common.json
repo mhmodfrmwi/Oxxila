@@ -86,6 +86,7 @@
       "standards": "Dermatology Standards",
       "terms": "Terms & Conditions",
       "privacy": "Privacy Policy",
+      "dataDeletion": "Data deletion",
       "refund": "Refund Policy",
       "shipping": "Shipping Policy",
       "contact": "Contact Us"
@@ -140,7 +141,7 @@
     "loadingPolicies": "Loading policies…",
     "policiesEyebrow": "Guides & policies",
     "policiesHeading": "Shop with confidence",
-    "policiesLede": "How ordering, payment, shipping, returns, and your data work at Oxxila — in plain language.",
+    "policiesLede": "How ordering, payment, shipping, and returns work at Oxxila — in plain language.",
     "nav": {
       "about": "About",
       "privacy": "Privacy Policy",
