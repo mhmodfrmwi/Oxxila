@@ -220,6 +220,8 @@ export interface AdminB2BOrderItem {
 /** POST /api/v1/orders/b2b request body. */
 export interface AdminB2BOrderPayload {
   customerName: string
+  /** A customer registered on the website: the order is linked to their account. */
+  userId?: string
   items: AdminB2BOrderItem[]
   governorateId: string
   districtId?: string

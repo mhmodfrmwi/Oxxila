@@ -10,7 +10,30 @@ import {
   type ShippingGovernorate,
 } from '../api/shipping'
 import { ApiError } from '../lib/api'
+import type { ApiAdminCustomer, ApiAdminCustomerAddress } from '../types/adminCustomers'
 import type { ApiAdminOrder } from '../types/adminOrders'
+import { uniqueContactPhones } from '../utils/contactPhone'
+
+/** Who the order is for: a customer registered on the website, or a free-text name. */
+export type B2BCustomerMode = 'existing' | 'new'
+
+export interface B2BSelectedCustomer {
+  id: string
+  name: string
+  email: string | null
+  phone: string | null
+  addresses: ApiAdminCustomerAddress[]
+}
+
+export function toB2BSelectedCustomer(user: ApiAdminCustomer): B2BSelectedCustomer {
+  return {
+    id: String(user._id),
+    name: user.name?.trim() || user.email?.trim() || '—',
+    email: user.email?.trim() || null,
+    phone: uniqueContactPhones([user.phone, ...(user.phones ?? [])])[0] ?? null,
+    addresses: (user.addresses ?? []).filter((address) => address.governorate?.id && address.addressLine),
+  }
+}
 
 export interface B2BOrderLineItem {
   id: string
@@ -44,6 +67,8 @@ function emptyItem(): B2BOrderLineItem {
 }
 
 export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions) {
+  const [customerMode, setCustomerModeState] = useState<B2BCustomerMode>('existing')
+  const [selectedCustomer, setSelectedCustomer] = useState<B2BSelectedCustomer | null>(null)
   const [customerName, setCustomerName] = useState('')
 
   const [items, setItems] = useState<B2BOrderLineItem[]>(() => [emptyItem()])
@@ -65,6 +90,8 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const reset = useCallback(() => {
+    setCustomerModeState('existing')
+    setSelectedCustomer(null)
     setCustomerName('')
     setItems([emptyItem()])
     setGovernorateIdState('')
@@ -110,6 +137,33 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
     setDistricts([])
     setHasDistricts(true)
     setErrors((previous) => ({ ...previous, address: undefined }))
+  }, [])
+
+  /** Fill the address fields from one of the customer's saved addresses (still editable). */
+  const applySavedAddress = useCallback(
+    (address: ApiAdminCustomerAddress) => {
+      if (!address.governorate?.id) return
+      setGovernorateId(address.governorate.id)
+      setDistrictId(!address.isOther && address.district?.id ? address.district.id : '')
+      setAddressLine(address.addressLine ?? '')
+    },
+    [setGovernorateId],
+  )
+
+  const selectCustomer = useCallback(
+    (customer: B2BSelectedCustomer | null) => {
+      setSelectedCustomer(customer)
+      setErrors((previous) => ({ ...previous, customer: undefined }))
+      if (!customer) return
+      const preferred = customer.addresses.find((address) => address.isDefault) ?? customer.addresses[0]
+      if (preferred) applySavedAddress(preferred)
+    },
+    [applySavedAddress],
+  )
+
+  const setCustomerMode = useCallback((mode: B2BCustomerMode) => {
+    setCustomerModeState(mode)
+    setErrors((previous) => ({ ...previous, customer: undefined }))
   }, [])
 
   useEffect(() => {
@@ -176,9 +230,12 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
   }, [])
 
   const submit = useCallback(async () => {
-    const trimmedName = customerName.trim()
+    const linkedCustomer = customerMode === 'existing' ? selectedCustomer : null
+    const trimmedName = linkedCustomer ? linkedCustomer.name : customerName.trim()
     const nextErrors: B2BOrderFormErrors = {}
-    if (trimmedName.length < 2) nextErrors.customer = 'customerRequired'
+    if (customerMode === 'existing' ? !linkedCustomer : trimmedName.length < 2) {
+      nextErrors.customer = 'customerRequired'
+    }
 
     if (items.length === 0) nextErrors.items = 'itemsRequired'
     else if (items.some((item) => !item.productId)) nextErrors.items = 'productRequired'
@@ -195,6 +252,7 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
     try {
       const payload = {
         customerName: trimmedName,
+        ...(linkedCustomer ? { userId: linkedCustomer.id } : {}),
         items: items.map((item) => ({
           productId: item.productId!,
           quantity: Math.max(1, Number.parseInt(item.quantity, 10) || 1),
@@ -224,6 +282,7 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
   }, [
     addressLine,
     couponCode,
+    customerMode,
     customerName,
     districtId,
     freeShipping,
@@ -231,9 +290,15 @@ export function useB2BOrderDrawer({ open, onCreated }: UseB2BOrderDrawerOptions)
     items,
     markPaid,
     onCreated,
+    selectedCustomer,
   ])
 
   return {
+    customerMode,
+    setCustomerMode,
+    selectedCustomer,
+    selectCustomer,
+    applySavedAddress,
     customerName,
     setCustomerName,
 

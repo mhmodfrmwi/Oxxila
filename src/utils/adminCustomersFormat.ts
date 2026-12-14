@@ -20,6 +20,7 @@ import {
   formatDashboardNumber,
 } from './adminDashboardFormat'
 import { customerInitials } from './adminOrdersFormat'
+import { uniqueContactPhones } from './contactPhone'
 
 export const ADMIN_CUSTOMER_NAME_MIN = 2
 export const ADMIN_CUSTOMER_NAME_MAX = 60
@@ -91,13 +92,8 @@ export function mapApiCustomerToAdminRow(user: ApiAdminCustomer): AdminCustomerR
   const id = String(user._id)
   const name = user.name?.trim() || '—'
   const email = user.email?.trim() || '—'
-  const phones = [
-    ...new Set(
-      [user.phone, ...(user.phones ?? [])]
-        .map((value) => value?.trim())
-        .filter((value): value is string => Boolean(value)),
-    ),
-  ]
+  // Same number typed differently (+20 15… vs 015…) is one phone.
+  const phones = uniqueContactPhones([user.phone, ...(user.phones ?? [])])
   const phone = phones[0] ?? null
   const avatar = user.avatar?.trim() || null
   const orders =
@@ -153,13 +149,8 @@ export function mapApiCustomerToAdminDetail(
   const id = String(user._id)
   const name = user.name?.trim() || '—'
   const email = user.email?.trim() || null
-  const phones = [
-    ...new Set(
-      [user.phone, ...(user.phones ?? [])]
-        .map((value) => value?.trim())
-        .filter((value): value is string => Boolean(value)),
-    ),
-  ]
+  // Same number typed differently (+20 15… vs 015…) is one phone.
+  const phones = uniqueContactPhones([user.phone, ...(user.phones ?? [])])
   const phone = phones[0] ?? null
   const avatar = user.avatar?.trim() || null
   const orders =

@@ -1,13 +1,17 @@
 // src/components/admin/orders/B2BOrderDrawer.tsx
-import { Loader2, Plus, Search, X } from 'lucide-react'
+import { Loader2, MapPin, Plus, Search, UserRound, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getAdminCustomers } from '../../../api/admin/customers'
 import { getAdminProducts } from '../../../api/admin/products'
 import { useToast } from '../../../context/ToastContext'
 import {
+  toB2BSelectedCustomer,
   useB2BOrderDrawer,
   type B2BOrderLineItem,
+  type B2BSelectedCustomer,
 } from '../../../hooks/useB2BOrderDrawer'
+import type { ApiAdminCustomerAddress } from '../../../types/adminCustomers'
 import { cn } from '../../../lib/cn'
 import { adminMenuItemClass, adminMenuPanelClass } from '../ui/adminMenuStyles'
 import type { ApiAdminOrder } from '../../../types/adminOrders'
@@ -179,6 +183,143 @@ function ProductSearchField({
   )
 }
 
+/** Search the website's registered customers by name, email or phone. */
+function CustomerSearchField({
+  selected,
+  onSelect,
+}: {
+  selected: B2BSelectedCustomer | null
+  onSelect: (customer: B2BSelectedCustomer | null) => void
+}) {
+  const { t } = useTranslation()
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<B2BSelectedCustomer[]>([])
+  const [searching, setSearching] = useState(false)
+  const [open, setOpen] = useState(false)
+  const requestId = useRef(0)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const keyword = query.trim()
+    if (!keyword) {
+      setResults([])
+      setSearching(false)
+      return
+    }
+    const id = ++requestId.current
+    setSearching(true)
+    const handle = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const response = await getAdminCustomers({ keyword, limit: 8, role: 'user' })
+          if (id !== requestId.current) return
+          setResults((response.data ?? []).map(toB2BSelectedCustomer))
+        } catch {
+          if (id !== requestId.current) return
+          setResults([])
+        } finally {
+          if (id === requestId.current) setSearching(false)
+        }
+      })()
+    }, 300)
+    return () => window.clearTimeout(handle)
+  }, [query])
+
+  useEffect(() => {
+    function onClickOutside(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('mousedown', onClickOutside)
+    return () => document.removeEventListener('mousedown', onClickOutside)
+  }, [])
+
+  if (selected) {
+    return (
+      <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent/5 px-[13.6px] py-[10.4px]">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">
+            <UserRound size={16} aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-primary-text">{selected.name}</p>
+            <p className="truncate text-xs text-primary-text/50" dir="ltr" style={{ textAlign: 'start' }}>
+              {[selected.phone, selected.email].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onSelect(null)}
+          className={cn('shrink-0 text-xs font-semibold text-accent hover:opacity-80', focusRingClasses)}
+        >
+          {t('admin.orders.b2b.changeCustomer')}
+        </button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="relative mt-2" ref={rootRef}>
+      <div className="relative">
+        <Search
+          size={14}
+          className="pointer-events-none absolute z-10 start-3 top-1/2 -translate-y-1/2 text-primary-text/30"
+          aria-hidden
+        />
+        <input
+          type="text"
+          value={query}
+          onFocus={() => setOpen(true)}
+          onChange={(event) => {
+            setQuery(event.target.value)
+            setOpen(true)
+          }}
+          placeholder={t('admin.orders.b2b.customerSearchPlaceholder')}
+          aria-label={t('admin.orders.b2b.customerSearchPlaceholder')}
+          className={cn(fieldClass, 'ps-9')}
+          autoComplete="off"
+        />
+      </div>
+      {open && query.trim() ? (
+        <div className={cn(adminMenuPanelClass, 'absolute inset-x-0 top-full z-20 mt-2 max-h-64 overflow-y-auto')}>
+          {searching ? (
+            <div className="flex items-center justify-center py-5">
+              <Loader2 size={16} className="animate-spin text-primary-text/40" aria-hidden />
+            </div>
+          ) : results.length === 0 ? (
+            <p className="px-3.5 py-3 text-sm text-primary-text/40">{t('admin.orders.b2b.customerNotFound')}</p>
+          ) : (
+            results.map((customer) => (
+              <button
+                key={customer.id}
+                type="button"
+                onClick={() => {
+                  onSelect(customer)
+                  setQuery('')
+                  setOpen(false)
+                }}
+                className={cn(adminMenuItemClass(), 'flex-col items-start gap-0.5')}
+              >
+                <span className="w-full truncate text-start font-medium">{customer.name}</span>
+                <span className="w-full truncate text-xs text-primary-text/45" dir="ltr" style={{ textAlign: 'start' }}>
+                  {[customer.phone, customer.email].filter(Boolean).join(' · ')}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+function savedAddressLabel(address: ApiAdminCustomerAddress): string {
+  return [address.label, address.governorate?.name, address.district?.name, address.addressLine]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(' · ')
+}
+
 export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -242,22 +383,55 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
           </p>
         ) : null}
 
-        {/* Customer — free-text name (not linked to a registered User) */}
+        {/* Customer — a customer registered on the website, or a free-text name */}
         <div>
-          <label className={labelClass} htmlFor={`${formId}-customer`}>
-            {t('admin.orders.b2b.customer')}
-          </label>
-          <input
-            id={`${formId}-customer`}
-            type="text"
-            value={drawer.customerName}
-            onChange={(event) => drawer.setCustomerName(event.target.value)}
-            placeholder={t('admin.orders.b2b.customerNamePlaceholder', {
-              defaultValue: 'Enter customer name...',
-            })}
-            className={cn(fieldClass, 'mt-2')}
-            autoComplete="off"
-          />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className={labelClass}>{t('admin.orders.b2b.customer')}</p>
+            <div
+              role="radiogroup"
+              aria-label={t('admin.orders.b2b.customer')}
+              className="inline-flex rounded-xl border border-primary-text/10 bg-primary-text/5 p-0.5"
+            >
+              {(['existing', 'new'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  role="radio"
+                  aria-checked={drawer.customerMode === mode}
+                  onClick={() => drawer.setCustomerMode(mode)}
+                  className={cn(
+                    'rounded-[10px] px-3 py-1.5 text-xs font-medium transition-colors',
+                    drawer.customerMode === mode
+                      ? 'bg-card text-primary-text shadow-sm'
+                      : 'text-primary-text/50 hover:text-primary-text',
+                    focusRingClasses,
+                  )}
+                >
+                  {t(mode === 'existing' ? 'admin.orders.b2b.customerModeExisting' : 'admin.orders.b2b.customerModeNew')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {drawer.customerMode === 'existing' ? (
+            <>
+              <CustomerSearchField selected={drawer.selectedCustomer} onSelect={drawer.selectCustomer} />
+              {drawer.selectedCustomer ? (
+                <p className="mt-1.5 text-xs text-primary-text/45">{t('admin.orders.b2b.linkedHint')}</p>
+              ) : null}
+            </>
+          ) : (
+            <input
+              id={`${formId}-customer`}
+              type="text"
+              value={drawer.customerName}
+              onChange={(event) => drawer.setCustomerName(event.target.value)}
+              placeholder={t('admin.orders.b2b.customerNamePlaceholder')}
+              aria-label={t('admin.orders.b2b.customer')}
+              className={cn(fieldClass, 'mt-2')}
+              autoComplete="off"
+            />
+          )}
           <FieldError message={drawer.errors.customer} />
         </div>
 
@@ -343,7 +517,31 @@ export function B2BOrderDrawer({ open, onClose, onCreated }: B2BOrderDrawerProps
         {/* Address */}
         <div>
           <p className={labelClass}>{t('admin.orders.b2b.address')}</p>
+          {drawer.customerMode === 'existing' && drawer.selectedCustomer?.addresses.length ? (
+            <div className="mt-2 flex flex-col gap-1.5">
+              <p className="text-[0.6875rem] text-primary-text/30">{t('admin.orders.b2b.savedAddress')}</p>
+              {drawer.selectedCustomer.addresses.map((address, index) => (
+                <button
+                  key={address._id ?? index}
+                  type="button"
+                  onClick={() => drawer.applySavedAddress(address)}
+                  className={cn(
+                    'flex w-full items-start gap-2 rounded-xl border px-3 py-2 text-start text-xs transition-colors',
+                    drawer.governorateId === address.governorate?.id &&
+                      drawer.addressLine === (address.addressLine ?? '')
+                      ? 'border-accent/40 bg-accent/10 text-primary-text'
+                      : 'border-primary-text/10 bg-card text-primary-text/70 hover:border-accent/30',
+                    focusRingClasses,
+                  )}
+                >
+                  <MapPin size={13} aria-hidden className="mt-0.5 shrink-0 text-accent" />
+                  <span className="min-w-0">{savedAddressLabel(address)}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="mt-3 flex flex-col gap-3">
+
             <div className="flex gap-3">
               <div className="flex-1">
                 <label className="text-[0.6875rem] text-primary-text/30">
