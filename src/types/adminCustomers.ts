@@ -6,6 +6,7 @@ export type AdminCustomersSegmentTab =
   | 'activeToday'
   | 'orderedToday'
   | 'new'
+  | 'ordered'
   | 'noOrders'
   | 'repeat'
   | 'partners'

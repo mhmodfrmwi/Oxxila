@@ -3156,6 +3156,7 @@
         "activeToday": "Active today",
         "orderedToday": "Ordered today",
         "new": "New (7 days)",
+        "ordered": "Ordered",
         "repeat": "Repeat buyers",
         "noOrders": "No orders yet",
         "noPhone": "No phone",

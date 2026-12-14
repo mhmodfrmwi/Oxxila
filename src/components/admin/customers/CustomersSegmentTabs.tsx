@@ -8,6 +8,7 @@ const TABS: readonly AdminCustomersSegmentTab[] = [
   'activeToday',
   'orderedToday',
   'new',
+  'ordered',
   'repeat',
   'noOrders',
   'noPhone',
