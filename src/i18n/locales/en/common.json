@@ -137,6 +137,16 @@
     }
   },
   "docs": {
+    "legal": {
+      "eyebrow": "Your rights and data",
+      "heading": "Privacy & Terms",
+      "lede": "How we use and protect your data, the terms of using the store, and how to have your data deleted.",
+      "navAria": "Privacy and terms sections",
+      "privacy": "What we collect, why, and how long we keep it.",
+      "terms": "Terms for the store, the Partner Program and business accounts.",
+      "data-deletion": "How to ask us to delete your data, and how long it takes.",
+      "open": "Read more"
+    },
     "navAria": "Documentation sections",
     "loadingPolicies": "Loading policies…",
     "policiesEyebrow": "Guides & policies",

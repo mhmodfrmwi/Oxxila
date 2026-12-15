@@ -1,5 +1,5 @@
 // src/App.tsx
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   ACCOUNT_CHANGE_PASSWORD_PATH,
@@ -18,8 +18,9 @@ import {
   ABOUT_PATH,
   TERMS_PATH,
   PRIVACY_PATH,
-  LEGAL_PRIVACY_URL,
-  LEGAL_TERMS_URL,
+  LEGAL_PATH,
+  LEGAL_PRIVACY_PATH,
+  LEGAL_TERMS_PATH,
   REFUND_POLICY_PATH,
   SHIPPING_POLICY_PATH,
   FORGOT_PASSWORD_PATH,
@@ -70,6 +71,9 @@ const AdminLayout = lazy(() =>
 
 const LandingPage = lazy(() =>
   import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })),
+)
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((module) => ({ default: module.LegalPage })),
 )
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((module) => ({ default: module.DocsPage })),
@@ -310,14 +314,6 @@ const AdminActivityLogPage = lazy(() =>
   })),
 )
 
-/** Full page load to a static file in /public (the router can't render it). */
-function StaticPageRedirect({ to }: { to: string }) {
-  useEffect(() => {
-    window.location.replace(to)
-  }, [to])
-  return <AppRouteFallback />
-}
-
 export default function App() {
   return (
     <AppErrorBoundary>
@@ -325,9 +321,10 @@ export default function App() {
       <Routes>
         <Route path={HOME_PATH} element={<LandingPage />} />
         <Route path={DOCS_PATH} element={<DocsPage />} />
+        <Route path={LEGAL_PATH} element={<LegalPage />} />
         <Route path={ABOUT_PATH} element={<Navigate to={DOCS_PATH} replace />} />
-        <Route path={TERMS_PATH} element={<StaticPageRedirect to={LEGAL_TERMS_URL} />} />
-        <Route path={PRIVACY_PATH} element={<StaticPageRedirect to={LEGAL_PRIVACY_URL} />} />
+        <Route path={TERMS_PATH} element={<Navigate to={LEGAL_TERMS_PATH} replace />} />
+        <Route path={PRIVACY_PATH} element={<Navigate to={LEGAL_PRIVACY_PATH} replace />} />
         <Route
           path={REFUND_POLICY_PATH}
           element={<Navigate to={`${DOCS_PATH}#refund-policy`} replace />}

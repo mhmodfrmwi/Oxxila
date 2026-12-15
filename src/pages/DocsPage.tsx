@@ -1,6 +1,7 @@
 // src/pages/DocsPage.tsx
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { AboutAuthenticityCtaSection } from '../components/about/AboutAuthenticityCtaSection'
 import { AboutHeroSection } from '../components/about/AboutHeroSection'
 import { AboutInfrastructureSection } from '../components/about/AboutInfrastructureSection'
@@ -10,8 +11,16 @@ import { AboutQualitySection } from '../components/about/AboutQualitySection'
 import { Footer } from '../components/landing/footer/Footer'
 import { Layout } from '../components/layout/Layout'
 import { PageBleed } from '../components/layout/PageBleed'
+import { LEGAL_PATH } from '../config/routes'
 import { DOCS_CONTENT } from '../content/docsContent'
 import { isArabicLocale } from '../utils/cmsLocaleText'
+
+/** Section id on /legal → its name (same labels as the footer links). */
+const LEGAL_LINKS = [
+  { id: 'privacy', labelKey: 'footer.policyLinks.privacy' },
+  { id: 'terms', labelKey: 'footer.policyLinks.terms' },
+  { id: 'data-deletion', labelKey: 'footer.policyLinks.dataDeletion' },
+] as const
 
 /**
  * Docs: About + ordering/payment/shipping/returns guides + policies. Fully static (bilingual copy
@@ -97,6 +106,24 @@ export function DocsPage() {
                 </ol>
               </section>
             ))}
+
+            <section id="legal" className="docs-policy-card scroll-mt-24" aria-labelledby="legal-title">
+              <header className="docs-policy-card__header">
+                <h2 id="legal-title" className="docs-policy-card__title">
+                  {t('docs.legal.heading')}
+                </h2>
+                <p className="docs-policy-card__subtitle">{t('docs.legal.lede')}</p>
+              </header>
+              <div className="docs-legal-links">
+                {LEGAL_LINKS.map(({ id, labelKey }) => (
+                  <Link key={id} to={`${LEGAL_PATH}#${id}`} className="docs-legal-links__item">
+                    <span className="docs-policy-card__item-title">{t(labelKey)}</span>
+                    <span className="docs-policy-card__item-text">{t(`docs.legal.${id}`)}</span>
+                    <span className="docs-legal-links__more">{t('docs.legal.open')}</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           </div>
         </div>
 

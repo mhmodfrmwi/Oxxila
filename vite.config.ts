@@ -1,6 +1,26 @@
-import { defineConfig, loadEnv } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+
+const LEGAL_SOURCE = 'src/content/legal.html'
+
+/** Serves the legal text as plain HTML at /legal.html (links given to Meta), from the same file the
+ * /legal page renders, so the two can't drift apart. */
+function staticLegalPage(): Plugin {
+  return {
+    name: 'oxxila-static-legal-page',
+    configureServer(server) {
+      server.middlewares.use('/legal.html', (_req, res) => {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.end(readFileSync(LEGAL_SOURCE, 'utf8'))
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'legal.html', source: readFileSync(LEGAL_SOURCE, 'utf8') })
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -26,7 +46,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), staticLegalPage()],
     // Expose BASE_URL from `.env` without clobbering Vite's import.meta.env.BASE_URL (app base path).
     define: {
       'import.meta.env.APP_API_BASE_URL': JSON.stringify(baseUrl),

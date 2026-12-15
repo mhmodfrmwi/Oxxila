@@ -362,4 +362,117 @@
   margin-bottom: 0;
 }
 
+/* Docs page: links to /legal */
+.docs-legal-links {
+  display: grid;
+  gap: 0.85rem;
+}
 
+@media (min-width: 640px) {
+  .docs-legal-links {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.docs-legal-links__item {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  background: var(--background);
+  padding: 1rem 1.1rem;
+  transition: border-color 0.2s ease;
+}
+
+.docs-legal-links__item:hover,
+.docs-legal-links__item:focus-visible {
+  border-color: var(--accent);
+}
+
+.docs-legal-links__more {
+  margin-top: auto;
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--accent);
+}
+
+/* Legal page (/legal): text comes as plain HTML from content/legal.html */
+.legal-page {
+  padding-top: 2.5rem;
+}
+
+.legal-page__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1.4rem;
+}
+
+.legal-page__nav-link {
+  border: 1px solid var(--border-subtle);
+  border-radius: 100px;
+  background: var(--card);
+  padding: 0.5rem 1.15rem;
+  font-size: 0.9375rem;
+  color: var(--primary-text);
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.legal-page__nav-link:hover,
+.legal-page__nav-link:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.legal-page__text {
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--secondary-text);
+  overflow-wrap: anywhere;
+}
+
+.legal-page__text h3 {
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-text);
+}
+
+.legal-page__text > :first-child {
+  margin-top: 0;
+}
+
+.legal-page__text p {
+  margin: 0 0 0.6rem;
+}
+
+.legal-page__text ul,
+.legal-page__text ol {
+  margin: 0 0 0.6rem;
+  padding-inline-start: 1.3rem;
+}
+
+.legal-page__text ul {
+  list-style: disc;
+}
+
+.legal-page__text ol {
+  list-style: decimal;
+}
+
+.legal-page__text li {
+  margin-block: 0.35rem;
+}
+
+.legal-page__text b {
+  font-weight: var(--font-weight-semibold);
+  color: var(--primary-text);
+}
+
+.legal-page__text a {
+  color: var(--primary-link, var(--accent));
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

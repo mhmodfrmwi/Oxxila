@@ -10,12 +10,12 @@ export const TERMS_PATH = '/terms'
 
 export const PRIVACY_PATH = '/privacy'
 
-/** Static legal page (public/legal.html): privacy, terms and data deletion in one place. It is plain
- * HTML so Meta's crawler can read it without JavaScript; these are the links given to Meta. */
-export const LEGAL_PAGE_URL = '/legal.html'
-export const LEGAL_PRIVACY_URL = `${LEGAL_PAGE_URL}#privacy`
-export const LEGAL_TERMS_URL = `${LEGAL_PAGE_URL}#terms`
-export const LEGAL_DATA_DELETION_URL = `${LEGAL_PAGE_URL}#data-deletion`
+/** Privacy, terms and data deletion in one page, in the site design. The same text is also served as
+ * plain HTML at /legal.html, which is what Meta's crawler reads (see vite.config.ts). */
+export const LEGAL_PATH = '/legal'
+export const LEGAL_PRIVACY_PATH = `${LEGAL_PATH}#privacy`
+export const LEGAL_TERMS_PATH = `${LEGAL_PATH}#terms`
+export const LEGAL_DATA_DELETION_PATH = `${LEGAL_PATH}#data-deletion`
 
 export const REFUND_POLICY_PATH = '/refund-policy'
 
