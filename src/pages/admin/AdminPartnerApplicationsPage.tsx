@@ -4,6 +4,7 @@
 import { Copy, ExternalLink, Inbox, Loader2, MessageCircle, RotateCw, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import { approvePartnerApplication, invitePartner, listPartnerApplications, rejectPartnerApplication } from '../../api/partnerHub'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
 import { AddPartnerDrawer } from '../../components/admin/partners/AddPartnerDrawer'
@@ -44,7 +45,9 @@ export function AdminPartnerApplicationsPage() {
   const [counts, setCounts] = useState<Counts>({})
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
-  const [adding, setAdding] = useState(false)
+  // Came from a customer's drawer: the new-partner form opens on their account.
+  const prefill = (useLocation().state as { addPartner?: string } | null)?.addPartner
+  const [adding, setAdding] = useState(Boolean(prefill))
 
   useEffect(() => {
     const controller = new AbortController()
@@ -128,7 +131,7 @@ export function AdminPartnerApplicationsPage() {
           <ApplicationCard key={selected._id} row={selected} canEdit={can('partners', 'update')} onDone={reload} />
         </div>
       )}
-      <AddPartnerDrawer open={adding} onClose={() => setAdding(false)} onAdded={reload} />
+      <AddPartnerDrawer open={adding} initialQuery={prefill} onClose={() => setAdding(false)} onAdded={reload} />
     </>
   )
 }

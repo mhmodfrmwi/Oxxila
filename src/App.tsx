@@ -112,9 +112,6 @@ const AccountOrdersPage = lazy(() =>
 const RewardsPage = lazy(() =>
   import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })),
 )
-const PartnerPage = lazy(() =>
-  import('./pages/PartnerPage').then((module) => ({ default: module.PartnerPage })),
-)
 const GiftCardsPage = lazy(() =>
   import('./pages/GiftCardsPage').then((module) => ({ default: module.GiftCardsPage })),
 )
@@ -455,7 +452,7 @@ const AdminPartnerContentSettingsPage = lazy(() =>
   import('./pages/admin/AdminPartnerContentSettingsPage').then((module) => ({ default: module.AdminPartnerContentSettingsPage })),
 )
 const AdminPartnersReportPage = lazy(() =>
-  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersReportPage })),
+  import('./pages/admin/AdminPartnersReportPage').then((module) => ({ default: module.AdminPartnersReportPage })),
 )
 const AdminLoyaltyRewardsPage = lazy(() =>
   import('./pages/admin/AdminLoyaltyPage').then((module) => ({
@@ -527,7 +524,7 @@ export default function App() {
         />
         <Route path={ACCOUNT_GIFT_CARDS_PATH} element={<GiftCardsPage />} />
         <Route path={ACCOUNT_REWARDS_PATH} element={<RewardsPage />} />
-        <Route path={ACCOUNT_PARTNER_PATH} element={<PartnerPage />} />
+        <Route path={ACCOUNT_PARTNER_PATH} element={<Navigate to={PARTNERS_APP_PATH} replace />} />
         <Route path={CHECKOUT_PATH} element={<CheckoutPage />} />
         <Route path={PAYMENT_PATH} element={<PaymentPage />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />

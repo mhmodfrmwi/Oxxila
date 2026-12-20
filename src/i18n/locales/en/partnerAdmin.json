@@ -212,8 +212,6 @@
     "none": "None",
     "byLevel": "By level",
     "setPersonal": "Personal rate for this partner",
-    "clearPersonal": "Remove personal rate",
-    "personalHelp": "Applies to new orders. If the level rate is higher, that one applies.",
     "viewTitle": "What they see on their dashboard",
     "viewHint": "Pick a template, then change single tabs if needed.",
     "template": "Partner template",
@@ -268,7 +266,11 @@
       "required": "Required",
       "deliverBy": "Due",
       "batch": "PR batch"
-    }
+    },
+    "badPercent": "Enter a number from 0 to 100",
+    "setDiscount": "Own discount for their code",
+    "termsHelp": "Leave empty to follow the level. Changes apply to new orders, and a higher level rate wins.",
+    "challengesSeen": "Challenges they see"
   },
   "preview": {
     "title": "{{name}} as they see it",

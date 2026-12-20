@@ -21,7 +21,7 @@ import { emptyTerms, termsErrors, termsPayload } from './partnerTermsForm'
 
 const FORM_ID = 'add-partner-form'
 
-export function AddPartnerDrawer({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded: () => void }) {
+export function AddPartnerDrawer({ open, initialQuery = '', onClose, onAdded }: { open: boolean; initialQuery?: string; onClose: () => void; onAdded: () => void }) {
   const { t } = useTranslation('hub')
   const [round, setRound] = useState(0)
   const [state, setState] = useState<{ ready: boolean; busy: boolean; done: boolean; isNew: boolean }>({ ready: false, busy: false, done: false, isNew: false })
@@ -62,19 +62,20 @@ export function AddPartnerDrawer({ open, onClose, onAdded }: { open: boolean; on
         ) : undefined
       }
     >
-      <AddPartnerForm key={round} onState={(patch) => setState((s) => ({ ...s, ...patch }))} onAdded={onAdded} />
+      <AddPartnerForm key={round} initialQuery={round === 0 ? initialQuery : ''} onState={(patch) => setState((s) => ({ ...s, ...patch }))} onAdded={onAdded} />
     </Drawer>
   )
 }
 
-function AddPartnerForm({ onState, onAdded }: {
+function AddPartnerForm({ initialQuery, onState, onAdded }: {
+  initialQuery: string
   onState: (patch: Partial<{ ready: boolean; busy: boolean; done: boolean; isNew: boolean }>) => void
   onAdded: () => void
 }) {
   const { t, i18n } = useTranslation('hub')
   const toast = useToast()
   const { program } = usePartnerProgram()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initialQuery)
   const [searching, setSearching] = useState(false)
   const [found, setFound] = useState<PartnerAccount | null | undefined>(undefined)
   const [person, setPerson] = useState({ name: '', email: '', phone: '' })

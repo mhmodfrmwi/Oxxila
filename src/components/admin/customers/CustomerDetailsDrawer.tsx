@@ -422,7 +422,7 @@ export function CustomerDetailsDrawer({
             </GlassCard>
           </section>
 
-          <CustomerPartnerSection customerId={customer.id} />
+          <CustomerPartnerSection customerId={customer.id} email={customer.email ?? ''} />
 
           <CustomerLoyaltySection customerId={customer.id} />
 

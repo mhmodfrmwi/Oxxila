@@ -185,7 +185,7 @@ export interface PartnerHub {
     boost?: number
     commission?: number
   }[]
-  view: { template: ViewTemplate; own: Partial<Record<PartnerTabKey, boolean>>; tabs: Record<PartnerTabKey, boolean> }
+  view: { template: ViewTemplate; own: Partial<Record<PartnerTabKey, boolean>>; tabs: Record<PartnerTabKey, boolean>; hiddenChallenges: string[] }
   money: null | {
     balance: PartnerBalance
     minWithdrawal: number

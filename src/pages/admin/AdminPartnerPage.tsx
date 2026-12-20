@@ -3,9 +3,11 @@ import { ArrowLeft, BadgeCheck, ChevronDown, Clock, Eye, Mail, MessageCircle, Mi
 import { useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { getPartnerHub, reactivatePartner, updatePartnerTerms } from '../../api/partnerAdmin'
+import { getPartnerHub, reactivatePartner } from '../../api/partnerAdmin'
 import { AdjustDialog, PreviewDialog, SuspendDialog } from '../../components/admin/partners/hub/PartnerDialogs'
 import { ChangeLevel } from '../../components/admin/partners/hub/ChangeLevel'
+import { HiddenChallenges } from '../../components/admin/partners/hub/HiddenChallenges'
+import { PartnerTerms } from '../../components/admin/partners/hub/PartnerTerms'
 import { PartnerViewEditor } from '../../components/admin/partners/hub/PartnerViewEditor'
 import { ErrorBlock, Fact, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
@@ -16,7 +18,6 @@ import { AdminMenuItem } from '../../components/admin/ui/adminMenu'
 import { adminMenuPanelAnchorClass, useAdminMenuDismiss } from '../../components/admin/ui/adminMenuStyles'
 import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
 import { AdminTabs } from '../../components/admin/ui/AdminTabs'
-import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { StatCard } from '../../components/admin/ui/StatCard'
 import { ADMIN_PARTNER_LIST_PATH, ADMIN_PARTNER_MESSAGES_PATH, adminDeliveriesPath } from '../../config/routes'
@@ -105,7 +106,6 @@ export function AdminPartnerPage() {
   const [tab, setTab] = useState<Tab>('sales')
   const [dlg, setDlg] = useState<null | 'suspend' | 'adjust' | 'preview'>(null)
   const [busy, setBusy] = useState(false)
-  const [rate, setRate] = useState<string | null>(null)
   const { data: hub, loading, error, reload } = useApi((signal) => getPartnerHub(id, { signal }), [id])
 
   if (error && !hub) return <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
@@ -119,20 +119,6 @@ export function AdminPartnerPage() {
     try {
       await reactivatePartner(id)
       toast.success(t('partner.reactivated'))
-      reload()
-    } catch (e) {
-      toast.error(t('common.failed'), errMsg(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function saveRate(value: number | null) {
-    setBusy(true)
-    try {
-      await updatePartnerTerms(id, { commissionRate: value })
-      toast.success(t('common.saved'))
-      setRate(null)
       reload()
     } catch (e) {
       toast.error(t('common.failed'), errMsg(e))
@@ -334,46 +320,16 @@ export function AdminPartnerPage() {
               <Fact label={t('partner.f.lastActive')}>{p.lastActiveAt ? date(p.lastActiveAt, true) : t('partner.neverOpened')}</Fact>
               {p.bestContent && <Fact label={t('partner.f.bestContent')}><span dir="ltr" className="break-all">{p.bestContent}</span></Fact>}
               {p.ideas && <Fact label={h('admin.applications.ideas')}><span className="whitespace-pre-line">{p.ideas}</span></Fact>}
-              {p.notes && <Fact label={t('partner.f.notes')}>{p.notes}</Fact>}
             </div>
           </SectionCard>
-          <SectionCard title={t('partner.terms')} subtitle={t('partner.termsHint')}>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Fact label={t('partner.f.level')}>{tierLabel(hub.level.current, lang)}</Fact>
-              <Fact label={t('partner.f.rateNow')}>{hub.terms.rate}%</Fact>
-              <Fact label={t('partner.f.personalRate')}>{hub.terms.commissionRate !== null ? `${hub.terms.commissionRate}%` : t('partner.none')}</Fact>
-              <Fact label={t('partner.f.discount')}>{hub.terms.discountValue !== null ? hub.terms.discountValue : t('partner.byLevel')}</Fact>
-            </div>
-            {canUpdate && !suspended && (
-              <div className="flex flex-col gap-2 border-t border-primary-text/10 pt-4">
-                <label className="text-sm font-medium text-primary-text" htmlFor="personal-rate">{t('partner.setPersonal')}</label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <input
-                    id="personal-rate"
-                    type="number"
-                    min={1}
-                    max={100}
-                    dir="ltr"
-                    value={rate ?? (hub.terms.commissionRate !== null ? String(hub.terms.commissionRate) : '')}
-                    onChange={(e) => setRate(e.target.value)}
-                    className={cn(adminInputClass, 'w-32 tabular-nums')}
-                  />
-                  <span className="text-sm text-primary-text/70">%</span>
-                  <AdminButton size="sm" disabled={busy || rate === null || !(Number(rate) >= 1 && Number(rate) <= 100)} onClick={() => void saveRate(Number(rate))}>{t('common.save')}</AdminButton>
-                  {hub.terms.commissionRate !== null && (
-                    <AdminButton size="sm" variant="secondary" disabled={busy} onClick={() => void saveRate(null)}>{t('partner.clearPersonal')}</AdminButton>
-                  )}
-                </div>
-                <p className="text-xs text-primary-text/70">{t('partner.personalHelp')}</p>
-              </div>
-            )}
-          </SectionCard>
+          <PartnerTerms hub={hub} partnerId={id} canEdit={canUpdate && !suspended} onDone={reload} />
         </div>
       )}
 
       {tab === 'view' && (
         <SectionCard title={t('partner.viewTitle')} subtitle={t('partner.viewHint')}>
           <PartnerViewEditor view={hub.view} partnerId={id} canEdit={canUpdate} onDone={reload} />
+          <HiddenChallenges hidden={hub.view.hiddenChallenges} partnerId={id} canEdit={canUpdate} onDone={reload} />
         </SectionCard>
       )}
 

@@ -106,6 +106,8 @@ export const pauseChallenge = (id: string, paused: boolean) =>
   apiRequest<ChDef>(`${CH}/${enc(id)}/pause`, { method: 'POST', auth: true, body: { paused } })
 export const deleteChallenge = (id: string) =>
   apiRequest<{ archived: boolean }>(`${CH}/${enc(id)}`, { method: 'DELETE', auth: true })
+export const setChallengeHidden = (partnerId: string, challengeId: string, hidden: boolean) =>
+  apiRequest<{ hidden: boolean }>(`/partners/users/${enc(partnerId)}/challenges/${enc(challengeId)}`, { method: 'PUT', auth: true, body: { hidden } })
 export const getChallengeRanking = (p: { period?: ChPeriod; challenge?: string }, o?: Opt) => {
   const qs = new URLSearchParams()
   if (p.period) qs.set('period', p.period)

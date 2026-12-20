@@ -41,11 +41,13 @@ export function PartnerHomePage() {
   return page(<HomeBody data={data} onSeen={() => setData({ ...data, levelUp: null })} />)
 }
 
+/** Same boxes as the loaded page, so nothing jumps when the numbers arrive. */
 function HomeSkeleton() {
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-4 lg:gap-4"><Skeleton className="h-28" /><Skeleton className="hidden h-28 lg:block" /><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4"><Skeleton className="h-60" /><Skeleton className="h-60" /></div>
+      <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4"><Skeleton className="h-56" /><Skeleton className="h-56" /></div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4"><Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-20 max-lg:col-span-2 lg:h-24" /></div>
+      <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
     </>
   )
 }
