@@ -51,14 +51,9 @@ import {
   PARTNERS_MONEY_PATH,
   PARTNERS_PRODUCTS_PATH,
   PARTNERS_APPLY_PATH,
-  PARTNERS_FORGOT_PATH,
-  PARTNERS_LOGIN_PATH,
-  PARTNERS_NEW_PASSWORD_PATH,
   PARTNERS_NOTIFICATIONS_PATH,
   PARTNERS_PATH,
-  PARTNERS_RESEND_PATH,
-  PARTNERS_RESET_PATH,
-  PARTNERS_WELCOME_PATH,
+  PARTNERS_ONBOARDING_PATH,
 } from './config/routes'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -186,23 +181,8 @@ const ProgramPage = lazy(() =>
 const ApplyPage = lazy(() =>
   import('./pages/partners/ApplyPage').then((module) => ({ default: module.ApplyPage })),
 )
-const PartnerLoginPage = lazy(() =>
-  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerLoginPage })),
-)
-const PartnerForgotPage = lazy(() =>
-  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerForgotPage })),
-)
-const PartnerResetPasswordPage = lazy(() =>
-  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerResetPasswordPage })),
-)
-const PartnerNewPasswordPage = lazy(() =>
-  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerNewPasswordPage })),
-)
-const PartnerResendPage = lazy(() =>
-  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerResendPage })),
-)
-const PartnerWelcomePage = lazy(() =>
-  import('./pages/partners/PartnerAppPages').then((module) => ({ default: module.PartnerWelcomePage })),
+const PartnerOnboardingPage = lazy(() =>
+  import('./pages/partners/PartnerOnboardingPage').then((module) => ({ default: module.PartnerOnboardingPage })),
 )
 const PartnerHomePage = lazy(() =>
   import('./pages/partners/PartnerHomePage').then((module) => ({ default: module.PartnerHomePage })),
@@ -549,13 +529,15 @@ export default function App() {
 
         <Route path={PARTNERS_PATH} element={<ProgramPage />} />
         <Route path={PARTNERS_APPLY_PATH} element={<ApplyPage />} />
-        <Route path={PARTNERS_LOGIN_PATH} element={<PartnerLoginPage />} />
-        <Route path={PARTNERS_FORGOT_PATH} element={<PartnerForgotPage />} />
-        <Route path={`${PARTNERS_RESET_PATH}/:token`} element={<PartnerResetPasswordPage />} />
-        <Route path={PARTNERS_NEW_PASSWORD_PATH} element={<PartnerNewPasswordPage />} />
-        <Route path={PARTNERS_RESEND_PATH} element={<PartnerResendPage />} />
+        {/* Links from the emails we sent while partners had their own sign-in. */}
+        {['login', 'new-password', 'resend', 'welcome'].map((old) => (
+          <Route key={old} path={`${PARTNERS_PATH}/${old}`} element={<Navigate to={PARTNERS_APP_PATH} replace />} />
+        ))}
+        {['forgot-password', 'reset-password/:token'].map((old) => (
+          <Route key={old} path={`${PARTNERS_PATH}/${old}`} element={<Navigate to={FORGOT_PASSWORD_PATH} replace />} />
+        ))}
         <Route element={<PartnerGuard />}>
-          <Route path={PARTNERS_WELCOME_PATH} element={<PartnerWelcomePage />} />
+          <Route path={PARTNERS_ONBOARDING_PATH} element={<PartnerOnboardingPage />} />
           <Route element={<DashShell />}>
             <Route path={PARTNERS_APP_PATH} element={<PartnerHomePage />} />
             <Route path={PARTNERS_NOTIFICATIONS_PATH} element={<PartnerNotificationsPage />} />

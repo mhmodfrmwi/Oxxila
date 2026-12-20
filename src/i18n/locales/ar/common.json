@@ -30,7 +30,8 @@
       "wishlist": "المفضلة",
       "giftCards": "بطاقات الهدايا",
       "storeCredit": "رصيد المتجر {{balance}}"
-    }
+    },
+    "partnerDashboard": "لوحة الشريك"
   },
   "actions": {
     "addToCart": "أضف إلى السلة",

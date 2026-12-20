@@ -13,25 +13,20 @@ import type {
 } from '../types/partnerHub'
 
 const enc = encodeURIComponent
-/** These work for visitors too; the token is only sent when there is one. */
-const maybeAuth = () => Boolean(getAccessToken())
 
 // ── Public ──
 
-export const getPartnerProgram = () => apiRequest<PartnerProgram>('/partners/program', { auth: maybeAuth() })
-export const applyToPartners = (payload: PartnerApplicationPayload) =>
-  apiRequest<{ reviewDays: number }>('/partners/apply', { method: 'POST', auth: maybeAuth(), body: payload })
-export const resendPartnerAccess = (email: string) =>
-  apiRequest<null>('/partners/resend', { method: 'POST', body: { email } })
+/** Works for visitors too; the token is only sent when there is one. */
+export const getPartnerProgram = () => apiRequest<PartnerProgram>('/partners/program', { auth: Boolean(getAccessToken()) })
 
 // ── Signed-in account ──
 
+export const applyToPartners = (payload: PartnerApplicationPayload) =>
+  apiRequest<{ reviewDays: number }>('/partners/apply', { method: 'POST', auth: true, body: payload })
 export const getPartnerHub = () => apiRequest<PartnerHubState>('/partners/hub', { auth: true })
 export const getPartnerShell = () => apiRequest<PartnerShell>('/partners/me/shell', { auth: true })
 export const finishPartnerWelcome = () => apiRequest<null>('/partners/me/welcome', { method: 'POST', auth: true })
 export const getPartnerNotices = () => apiRequest<PartnerNotice[]>('/partners/me/notifications', { auth: true })
-export const readPartnerNotices = () =>
-  apiRequest<null>('/partners/me/notifications/read', { method: 'POST', auth: true })
 
 // ── Admin ──
 
@@ -53,10 +48,8 @@ export const rejectPartnerApplication = (id: string, payload: { reason: string; 
 /** The store account behind a mobile number or an email, if there is one. */
 export const lookupPartnerAccount = (q: string) =>
   apiRequest<{ account: PartnerAccount | null }>(`/partners/lookup?q=${enc(q)}`, { auth: true })
-export const addPartner = (
-  payload: PartnerTerms & ({ userId: string } | { name: string; email: string; phone: string }),
-) =>
-  apiRequest<{ userId: string; emailed: boolean; loginUrl: string }>('/partners/users', {
+export const addPartner = (payload: PartnerTerms & { userId: string }) =>
+  apiRequest<{ userId: string; emailed: boolean; url: string }>('/partners/users', {
     method: 'POST',
     auth: true,
     body: payload,

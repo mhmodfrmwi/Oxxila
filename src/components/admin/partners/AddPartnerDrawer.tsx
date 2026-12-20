@@ -7,8 +7,7 @@ import { useToast } from '../../../context/ToastContext'
 import { usePartnerProgram } from '../../../hooks/usePartnerProgram'
 import { refreshPendingApplications } from '../../../hooks/useAdminNavBadges'
 import type { PartnerAccount } from '../../../types/partnerHub'
-import { isValidEmail } from '../../../utils/authValidation'
-import { hubError, initials, isEgyptMobile, mobileDigits } from '../../../utils/partnerHub'
+import { hubError, initials } from '../../../utils/partnerHub'
 import { AdminButton } from '../ui/AdminButton'
 import { AdminField } from '../ui/AdminField'
 import { AdminInitialsAvatar } from '../ui/AdminInitialsAvatar'
@@ -16,6 +15,7 @@ import { adminInputClass } from '../ui/adminInputStyles'
 import { Drawer } from '../ui/Drawer'
 import { StatusBadge } from '../ui/StatusBadge'
 import { cn } from '../../../lib/cn'
+import { NoStoreAccount } from './NoStoreAccount'
 import { PartnerTermsFields } from './PartnerTermsFields'
 import { emptyTerms, termsErrors, termsPayload } from './partnerTermsForm'
 
@@ -24,19 +24,19 @@ const FORM_ID = 'add-partner-form'
 export function AddPartnerDrawer({ open, initialQuery = '', onClose, onAdded }: { open: boolean; initialQuery?: string; onClose: () => void; onAdded: () => void }) {
   const { t } = useTranslation('hub')
   const [round, setRound] = useState(0)
-  const [state, setState] = useState<{ ready: boolean; busy: boolean; done: boolean; isNew: boolean }>({ ready: false, busy: false, done: false, isNew: false })
+  const [state, setState] = useState<{ ready: boolean; busy: boolean; done: boolean }>({ ready: false, busy: false, done: false })
 
   function close() {
     onClose()
     // A fresh form next time; after the slide-out, so it does not flash.
     window.setTimeout(() => {
       setRound((n) => n + 1)
-      setState({ ready: false, busy: false, done: false, isNew: false })
+      setState({ ready: false, busy: false, done: false })
     }, 300)
   }
   function another() {
     setRound((n) => n + 1)
-    setState({ ready: false, busy: false, done: false, isNew: false })
+    setState({ ready: false, busy: false, done: false })
   }
 
   return (
@@ -53,7 +53,7 @@ export function AddPartnerDrawer({ open, initialQuery = '', onClose, onAdded }: 
           </div>
         ) : state.ready ? (
           <div className="flex flex-col gap-3">
-            <p className="text-xs leading-5 text-secondary-text">{t(state.isNew ? 'admin.add.noteNew' : 'admin.add.note')}</p>
+            <p className="text-xs leading-5 text-secondary-text">{t('admin.add.note')}</p>
             <AdminButton type="submit" form={FORM_ID} disabled={state.busy} className="self-start">
               {state.busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
               {t('admin.add.submit')}
@@ -69,7 +69,7 @@ export function AddPartnerDrawer({ open, initialQuery = '', onClose, onAdded }: 
 
 function AddPartnerForm({ initialQuery, onState, onAdded }: {
   initialQuery: string
-  onState: (patch: Partial<{ ready: boolean; busy: boolean; done: boolean; isNew: boolean }>) => void
+  onState: (patch: Partial<{ ready: boolean; busy: boolean; done: boolean }>) => void
   onAdded: () => void
 }) {
   const { t, i18n } = useTranslation('hub')
@@ -78,7 +78,6 @@ function AddPartnerForm({ initialQuery, onState, onAdded }: {
   const [query, setQuery] = useState(initialQuery)
   const [searching, setSearching] = useState(false)
   const [found, setFound] = useState<PartnerAccount | null | undefined>(undefined)
-  const [person, setPerson] = useState({ name: '', email: '', phone: '' })
   const [terms, setTerms] = useState(() => emptyTerms())
   const [errors, setErrors] = useState<Record<string, string | undefined>>({})
   const [done, setDone] = useState<{ name: string; emailed: boolean; url: string } | null>(null)
@@ -94,8 +93,7 @@ function AddPartnerForm({ initialQuery, onState, onAdded }: {
       setFound(account)
       setErrors({})
       setTerms(emptyTerms(account?.code))
-      setPerson({ name: '', email: q.includes('@') ? q : '', phone: q.includes('@') ? '' : mobileDigits(q) })
-      onState({ ready: !blocked, isNew: !account })
+      onState({ ready: Boolean(account) && !blocked })
     } catch (error) {
       toast.error(hubError(t, error, i18n.language))
     } finally {
@@ -105,19 +103,14 @@ function AddPartnerForm({ initialQuery, onState, onAdded }: {
 
   async function submit(event: FormEvent) {
     event.preventDefault()
-    const next: Record<string, string | undefined> = { ...termsErrors(t, terms) }
-    if (!found) {
-      if (person.name.trim().length < 2) next.name = t('admin.add.needName')
-      if (!isValidEmail(person.email.trim())) next.email = t('admin.add.needEmail')
-      if (!isEgyptMobile(person.phone)) next.phone = t('admin.add.badPhone')
-    }
+    if (!found) return
+    const next = termsErrors(t, terms)
     setErrors(next)
     if (Object.values(next).some(Boolean)) return
     onState({ busy: true })
     try {
-      const who = found ? { userId: found._id } : { name: person.name.trim(), email: person.email.trim(), phone: mobileDigits(person.phone) }
-      const { emailed, loginUrl } = (await addPartner({ ...who, ...termsPayload(terms) })).data!
-      setDone({ name: found?.name ?? person.name.trim(), emailed, url: loginUrl })
+      const { emailed, url } = (await addPartner({ userId: found._id, ...termsPayload(terms) })).data!
+      setDone({ name: found.name, emailed, url })
       onState({ done: true })
       refreshPendingApplications()
       onAdded()
@@ -144,24 +137,6 @@ function AddPartnerForm({ initialQuery, onState, onAdded }: {
       </div>
     )
   }
-
-  const field = (key: 'name' | 'email' | 'phone', type: string) => (
-    <AdminField label={t(`admin.add.${key}`)} error={errors[key]}>
-      {({ id, describedBy }) => (
-        <input
-          id={id}
-          type={type}
-          aria-describedby={describedBy}
-          aria-invalid={errors[key] ? true : undefined}
-          dir={key === 'name' ? undefined : 'ltr'}
-          value={person[key]}
-          onChange={(event) => setPerson({ ...person, [key]: event.target.value })}
-          autoComplete="off"
-          className={cn(adminInputClass, key !== 'name' && 'rtl:text-right')}
-        />
-      )}
-    </AdminField>
-  )
 
   const blocked = found?.isPartner || found?.isAdmin
   return (
@@ -206,16 +181,10 @@ function AddPartnerForm({ initialQuery, onState, onAdded }: {
         </div>
       ) : null}
 
-      {found !== undefined && !blocked ? (
+      {found === null ? <NoStoreAccount /> : null}
+
+      {found && !blocked ? (
         <form id={FORM_ID} onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-5">
-          {found === null ? (
-            <>
-              <p role="status" className="rounded-xl bg-accent/5 px-3 py-2.5 text-sm text-secondary-text">{t('admin.add.notFound')}</p>
-              {field('name', 'text')}
-              {field('email', 'email')}
-              {field('phone', 'tel')}
-            </>
-          ) : null}
           <PartnerTermsFields
             form={terms}
             program={program}

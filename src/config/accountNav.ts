@@ -106,9 +106,9 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
   },
 ]
 
-/** The sections a given customer sees (the partner tab only for certified partners). */
-export function accountNavSections(isPartner: boolean): readonly AccountNavSection[] {
-  if (isPartner) return ACCOUNT_NAV_SECTIONS
+/** The sections a given customer sees (the partner entry only for partners, paused ones included). */
+export function accountNavSections(hasPartnerPortal: boolean): readonly AccountNavSection[] {
+  if (hasPartnerPortal) return ACCOUNT_NAV_SECTIONS
   return ACCOUNT_NAV_SECTIONS.map((section) => ({
     ...section,
     items: section.items.filter((item) => !item.partnerOnly),

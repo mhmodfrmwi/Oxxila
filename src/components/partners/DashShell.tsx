@@ -8,7 +8,7 @@ import { getPartnerUnread } from '../../api/partnerDash'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH,
-  PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_LOGIN_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
+  PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
 } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { usePartnerNotices } from '../../hooks/usePartnerNotices'
@@ -179,6 +179,7 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
         <div className="flex flex-none items-center gap-2.5">
           {act ? <div className="hidden lg:block">{act}</div> : null}
           <ThemeButton className="max-lg:hidden" />
+          <Link to={HOME_PATH} className="pp-ib" title={t('dash.store')} aria-label={t('dash.store')}><Store size={18} strokeWidth={1.7} aria-hidden /></Link>
           <button
             type="button"
             className="pp-ib"
@@ -258,7 +259,7 @@ function AccountMenu() {
   async function leave() {
     // Signed out on this device whatever the API answers.
     await logout().catch(() => {})
-    navigate(PARTNERS_LOGIN_PATH, { replace: true })
+    navigate(HOME_PATH, { replace: true })
   }
   return (
     <section className="pp-pop menu py-1.5" aria-label={t('dash.account')}>

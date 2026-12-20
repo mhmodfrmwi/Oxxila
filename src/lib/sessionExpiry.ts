@@ -5,11 +5,7 @@ import {
   FORGOT_PASSWORD_PATH,
   LOGIN_PATH,
   PARTNERS_APPLY_PATH,
-  PARTNERS_FORGOT_PATH,
-  PARTNERS_LOGIN_PATH,
   PARTNERS_PATH,
-  PARTNERS_RESEND_PATH,
-  PARTNERS_RESET_PATH,
   REGISTER_PATH,
   RESET_PASSWORD_PATH,
   VERIFY_OTP_PATH,
@@ -29,13 +25,7 @@ export function clearLocalAuthStorage(): void {
 }
 
 /** Partner pages that work without an account: an expired session must not move the visitor away. */
-const OPEN_PARTNER_PATHS = new Set([
-  PARTNERS_PATH,
-  PARTNERS_APPLY_PATH,
-  PARTNERS_LOGIN_PATH,
-  PARTNERS_FORGOT_PATH,
-  PARTNERS_RESEND_PATH,
-])
+const OPEN_PARTNER_PATHS = new Set([PARTNERS_PATH, PARTNERS_APPLY_PATH])
 
 export function isAuthEntryPath(pathname: string): boolean {
   return (
@@ -46,7 +36,6 @@ export function isAuthEntryPath(pathname: string): boolean {
     pathname === CHANGE_PASSWORD_PATH ||
     pathname === RESET_PASSWORD_PATH ||
     pathname.startsWith(`${RESET_PASSWORD_PATH}/`) ||
-    pathname.startsWith(`${PARTNERS_RESET_PATH}/`) ||
     OPEN_PARTNER_PATHS.has(pathname.replace(/\/+$/, ''))
   )
 }

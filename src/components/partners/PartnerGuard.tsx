@@ -3,31 +3,30 @@ import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
+  LOGIN_PATH,
   PARTNERS_APP_PATH,
   PARTNERS_APPLY_PATH,
-  PARTNERS_LOGIN_PATH,
-  PARTNERS_NEW_PASSWORD_PATH,
-  PARTNERS_WELCOME_PATH,
+  PARTNERS_ONBOARDING_PATH,
 } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { ApiError } from '../../lib/api'
 import type { PartnerShell } from '../../types/partnerHub'
+import { rememberReturnTo } from '../../utils/authReturnTo'
 import { PartnerContext } from './partnerContext'
 import { PButton, WaitingScreen } from './ui'
 
 /** Lets a partner in, and sends everyone else to the page they need. */
 export function PartnerGuard() {
   const { t } = useTranslation('hub')
-  const { isAuthenticated, user, setUser } = useAuth()
+  const { isAuthenticated, user } = useAuth()
   const { pathname, search } = useLocation()
   const [shell, setShell] = useState<PartnerShell | null>(null)
   const [problem, setProblem] = useState<'' | 'not-partner' | 'failed'>('')
   const [attempt, setAttempt] = useState(0)
-  const ready = isAuthenticated && !user?.mustChangePassword
   const userId = user?.id
 
   useEffect(() => {
-    if (!ready) return
+    if (!isAuthenticated) return
     let active = true
     getPartnerShell()
       .then((response) => {
@@ -38,22 +37,20 @@ export function PartnerGuard() {
       .catch((error: unknown) => {
         if (!active) return
         const code = error instanceof ApiError ? error.code : undefined
-        // The profile on this device did not know yet that the password is temporary.
-        if (code === 'MUST_CHANGE_PASSWORD' && user) setUser({ ...user, mustChangePassword: true })
-        else setProblem(code === 'NOT_PARTNER' ? 'not-partner' : 'failed')
+        setProblem(code === 'NOT_PARTNER' ? 'not-partner' : 'failed')
       })
     return () => {
       active = false
     }
-    // `user` changes identity on every profile refresh; the id is what matters here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, userId, attempt])
+  }, [isAuthenticated, userId, attempt])
 
   const update = useCallback((patch: Partial<PartnerShell>) => setShell((s) => (s ? { ...s, ...patch } : s)), [])
   const value = useMemo(() => (shell ? { shell, update } : null), [shell, update])
 
-  if (!isAuthenticated) return <Navigate to={PARTNERS_LOGIN_PATH} replace state={{ from: `${pathname}${search}` }} />
-  if (user?.mustChangePassword) return <Navigate to={PARTNERS_NEW_PASSWORD_PATH} replace />
+  if (!isAuthenticated) {
+    // Just signed out (or the session ended): whoever did it is already moving them on.
+    return shell ? <WaitingScreen /> : <SignInFirst from={`${pathname}${search}`} />
+  }
   if (problem === 'not-partner') return <Navigate to={PARTNERS_APPLY_PATH} replace />
   if (problem === 'failed') {
     return (
@@ -65,8 +62,16 @@ export function PartnerGuard() {
   }
   if (!value) return <WaitingScreen />
 
-  const welcome = value.shell.isNew && !value.shell.suspended
-  const atWelcome = pathname.replace(/\/+$/, '') === PARTNERS_WELCOME_PATH
-  if (welcome !== atWelcome) return <Navigate to={welcome ? PARTNERS_WELCOME_PATH : PARTNERS_APP_PATH} replace />
+  // Once, before anything else; a paused account has nothing to be introduced to.
+  const onboarding = value.shell.isNew && !value.shell.suspended
+  const atOnboarding = pathname.replace(/\/+$/, '') === PARTNERS_ONBOARDING_PATH
+  if (onboarding !== atOnboarding) return <Navigate to={onboarding ? PARTNERS_ONBOARDING_PATH : PARTNERS_APP_PATH} replace />
   return <PartnerContext.Provider value={value}><Outlet /></PartnerContext.Provider>
+}
+
+/** To the store's sign-in, and back here after it, Google and Facebook included. */
+function SignInFirst({ from }: { from: string }) {
+  const { t } = useTranslation('hub')
+  useEffect(() => rememberReturnTo(from), [from])
+  return <Navigate to={LOGIN_PATH} replace state={{ from, message: t('signIn.forDashboard') }} />
 }

@@ -10,7 +10,6 @@
     "join": "Become a partner"
   },
   "help": {
-    "whatsapp": "Need help? WhatsApp us",
     "whatsappShort": "WhatsApp us"
   },
   "share": {
@@ -62,8 +61,7 @@
     "ways": {
       "commission": {
         "title": "Commission on every order",
-        "text": "Earn your commission on every order with your code. It grows as your sales grow.",
-        "textUpTo": "{{rate}}% of the products, up to {{max}}% as your sales grow."
+        "text": "Earn your commission on every order with your code. It grows as your sales grow."
       },
       "campaigns": {
         "title": "Campaigns and products",
@@ -100,7 +98,6 @@
     "newOrderPaid": "Commission added"
   },
   "brand": {
-    "eyebrow": "Partners programme",
     "title": "Earn on every order with your code",
     "applyTitle": "A code in your name, earnings in your wallet",
     "points": {
@@ -118,14 +115,11 @@
       }
     },
     "example": "Example",
-    "sampleEarn": "This month",
-    "sampleChallenge": "Weekly challenge",
-    "sampleProgress": "7 of 10 orders"
+    "sampleEarn": "This month"
   },
   "apply": {
     "title": "Apply to join",
-    "lead": "Two minutes, no store account needed.",
-    "leadSignedIn": "Two minutes. We reply to your account's email.",
+    "lead": "Two minutes. We will answer on your account email.",
     "contact": "How to reach you",
     "where": "Where you post",
     "name": "Your name",
@@ -141,10 +135,8 @@
     "terms": "I accept the programme terms",
     "readTerms": "Read the terms",
     "send": "Send application",
-    "replyIn": "We reply by email within {{days}} days.",
     "codeExample": "Example of a code",
     "codeCouldBe": "Your code could be",
-    "yourName": "Your name",
     "sectionContactHint": "We reach you by email and WhatsApp.",
     "sectionWhereHint": "One account is enough. We look at the content itself.",
     "sectionTerms": "Terms",
@@ -194,8 +186,7 @@
     "contentType": "What is your content about?",
     "contentTypePlaceholder": "Routines, reviews, before and after…",
     "ideas": "An idea or experience to share?",
-    "ideasPlaceholder": "Write it here if you like",
-    "perk": "What you get"
+    "ideasPlaceholder": "Write it here if you like"
   },
   "terms": {
     "title": "Programme terms",
@@ -215,8 +206,7 @@
     "review": "We look at your content",
     "reviewText": "Within {{days}} days",
     "answer": "Our answer by email",
-    "answerNew": "If you're accepted, it has your code and login details",
-    "answerAccount": "You'll find it here in your account too"
+    "answerText": "You will get the answer on your account email, and here too"
   },
   "rejected": {
     "title": "Not this time, but the door is open",
@@ -228,9 +218,6 @@
     "title": "Congratulations {{name}}, you're in",
     "text": "Your code works and your dashboard is ready. You'll always find \"Partner dashboard\" in your store account.",
     "open": "Open the partner dashboard",
-    "otherDevice": "Signing in from another device",
-    "otherDeviceText": "Use the same email and sign-in method as the store.",
-    "noEmail": "Didn't get the email?",
     "offForBuyer": "{{discount}} off for anyone who buys with it",
     "yours": "and {{rate}}% for you"
   },
@@ -246,82 +233,12 @@
     "title": "This is an admin account",
     "text": "An admin account can't be a partner. Sign out and use a customer account to apply."
   },
-  "login": {
-    "title": "Welcome to your dashboard",
-    "lead": "Sign in with the email and password we sent you.",
-    "password": "Password",
-    "forgot": "Forgot your password?",
-    "submit": "Sign in",
-    "google": "Sign in with Google",
-    "notPartner": "Not a partner yet?",
-    "applyHere": "Apply here",
-    "noEmail": "Accepted but got no email?",
-    "wrong": "Wrong email or password.",
-    "expiredTitle": "The temporary password has expired",
-    "expiredText": "It only works for 3 days.",
-    "sendNew": "Send me a new one",
-    "sentNew": "We sent you an email with a new temporary password.",
-    "sessionExpired": "Sign in again to continue.",
-    "passwordSaved": "Your new password is saved. Sign in with it.",
-    "admin": "This is an admin account, not a partner account.",
-    "ticket": "Your code is waiting inside",
-    "or": "or",
-    "side": "Your work and your money in one place"
-  },
   "password": {
     "show": "Show password",
     "hide": "Hide password",
-    "newTitle": "Choose your password",
-    "newLead": "You'll sign in with it from now on.",
-    "new": "New password",
     "again": "Type it again",
-    "ruleLength": "8 characters or more",
-    "ruleDigit": "At least one number",
     "mismatch": "The two don't match.",
-    "weak": "Use 8 characters or more, with a number.",
-    "save": "Save and open my dashboard",
-    "saveReset": "Save password",
-    "badLink": "This link has expired or was already used.",
-    "askNew": "Ask for a new link"
-  },
-  "forgot": {
-    "title": "Forgot your password?",
-    "lead": "Enter your email and we'll send a link to choose a new one.",
-    "send": "Send the link",
-    "sentTitle": "Check your email",
-    "sentLead": "If there is an account for {{email}}, a link is on its way.",
-    "again": "Send it again",
-    "back": "Back to sign in"
-  },
-  "resend": {
-    "title": "Didn't get the email?",
-    "spam": "Check your spam folder",
-    "spamText": "Or \"Promotions\" in Gmail. The sender is Oxxila.",
-    "check": "Check the address",
-    "checkText": "Use the email you wrote in your application.",
-    "wait": "Give it a minute",
-    "waitText": "You can send it again every minute.",
-    "email": "Your email",
-    "send": "Send it again",
-    "sent": "If this email belongs to a partner, it will arrive within a minute.",
-    "nextIn": "You can send again in {{seconds}} seconds"
-  },
-  "welcome": {
-    "title": "Welcome {{name}}, this is your dashboard",
-    "lead": "Three things and you're set.",
-    "code": "Your code is ready",
-    "codeText": "It works from now.",
-    "ok": "Done",
-    "social": "Your accounts",
-    "socialNone": "We don't have your accounts yet. We'll ask you for them.",
-    "first": "Your first share",
-    "firstText": "Send the code to someone who'd like it.",
-    "share": "Share",
-    "howTitle": "How do you earn?",
-    "how1": "{{rate}}% of the products in every order with your code",
-    "how2": "Commission is available as soon as the order is delivered",
-    "how3": "Withdraw from EGP {{min}}, paid within {{days}} days",
-    "enter": "Open the dashboard"
+    "weak": "Use 8 characters or more, with a number."
   },
   "dash": {
     "aria": "Partner dashboard",
@@ -370,7 +287,8 @@
     "codeStopped": "Your code is off right now",
     "suspendedReason": "Reason: {{reason}}. If this is a mistake, message us and we'll review it with you.",
     "markAll": "Mark all as read",
-    "partnerAccount": "My partner account"
+    "partnerAccount": "My partner account",
+    "store": "Store"
   },
   "strip": {
     "pendingTitle": "Your partner application is being reviewed",
@@ -402,7 +320,7 @@
     "INACTIVE": "This account is deactivated.",
     "NOT_PARTNER": "This account isn't a partner.",
     "EMAIL_FAILED": "The email wasn't sent. Try again.",
-    "SAME_PASSWORD": "Choose a password other than the temporary one."
+    "NO_ACCOUNT": "This person has no store account yet."
   },
   "admin": {
     "applications": {
@@ -424,7 +342,7 @@
       "customer": "Customer · {{count}} orders",
       "customerLast": "Customer · {{count}} orders · last on {{date}}",
       "customerNone": "Has an account · no orders yet",
-      "noAccount": "No store account. Accepting creates one.",
+      "noAccount": "No store account yet",
       "item": "Item",
       "written": "Written in the application",
       "instagram": "Instagram",
@@ -490,21 +408,16 @@
       "found": "Has an account",
       "isPartner": "Already a partner",
       "isAdmin": "Admin account",
-      "notFound": "No account with these details. Add a name, an email and a mobile and we'll create one.",
-      "name": "Name",
-      "email": "Email",
-      "phone": "Mobile",
-      "needName": "Enter the name.",
-      "needEmail": "Enter a valid email.",
-      "badPhone": "Enter an Egyptian mobile number (11 digits).",
       "note": "They get an email with the code and the dashboard link.",
-      "noteNew": "They get an email with the code, the dashboard link and a temporary password.",
       "submit": "Add and send the link",
       "doneTitle": "{{name}} is now a partner",
       "doneEmailed": "The email was sent.",
       "doneNoEmail": "The email wasn't sent. Copy the link and send it yourself.",
       "another": "Add someone else",
-      "close": "Done"
+      "close": "Done",
+      "needAccount": "No store account matches. Send them the registration link, then search again once they register.",
+      "needAccountFor": "They need a store account with {{email}} before you approve, because they will sign in with it.",
+      "copyRegister": "Copy the registration link"
     }
   },
   "close": "Close",
@@ -734,7 +647,6 @@
     "socialHint": "That's how we find your posts on our own.",
     "save": "Save",
     "saved": "Saved",
-    "changePassword": "Change password",
     "passwordChanged": "Last changed {{date}}",
     "pw": {
       "title": "Change password",
@@ -1630,5 +1542,58 @@
   "theme": {
     "dark": "Dark mode",
     "light": "Light mode"
+  },
+  "signIn": {
+    "title": "First, a store account",
+    "text": "Your application and code belong to your Oxxila account, and you will use it to open your dashboard. Register in a minute and we will bring you back here.",
+    "register": "Create an account",
+    "login": "I have an account",
+    "forDashboard": "Sign in with your store account to open your partner dashboard."
+  },
+  "onb": {
+    "step": "Step {{at}} of {{of}}",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip",
+    "enter": "Open my dashboard",
+    "copy": "Copy the code",
+    "share": "Share the code",
+    "code": {
+      "title": "Welcome {{name}}, this is your code",
+      "text": "It works from now. Anyone who uses it gets a discount, and you get a commission."
+    },
+    "earn": {
+      "title": "You earn from every order",
+      "text": "Your commission is counted on the products after the discount.",
+      "you": "Your commission",
+      "buyer": "Off for the buyer",
+      "sample": "Example",
+      "order": "Order with your code",
+      "rate": "Your rate",
+      "yours": "You get"
+    },
+    "money": {
+      "title": "How your money reaches you",
+      "text": "Every commission goes through three steps, and you see them all in \"My money\".",
+      "ordered": "Someone buys with your code: on the way",
+      "delivered": "The order arrives: ready to withdraw",
+      "paid": "Withdraw from {{min}} EGP, and it reaches you within {{days}} days",
+      "add": "Add a payout method",
+      "added": "Payout method added"
+    },
+    "more": {
+      "title": "There is more than commission",
+      "text": "You will find these in your dashboard:",
+      "challenges": "Challenges",
+      "challengesText": "Reach a number of orders and get a reward.",
+      "campaigns": "Campaigns",
+      "campaignsText": "Make content about a product and get paid for it.",
+      "levels": "Levels",
+      "levelsText": "The more you sell, the higher your rate."
+    },
+    "ready": {
+      "title": "You are all set",
+      "text": "Send your code to the first person who would like it, and follow their order from your dashboard."
+    }
   }
 }

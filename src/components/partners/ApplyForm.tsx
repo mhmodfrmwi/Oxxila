@@ -6,7 +6,7 @@ import { applyToPartners } from '../../api/partnerHub'
 import { ApiError } from '../../lib/api'
 import { APPLICATION_FOLLOWERS, APPLICATION_INTERESTS, type ApplicationInterest, type PartnerApplicationPayload, type PartnerProgram } from '../../types/partnerHub'
 import { isValidEmail } from '../../utils/authValidation'
-import { firstName, GOVERNORATES, hubError, isEgyptMobile, mobileDigits } from '../../utils/partnerHub'
+import { firstName, GOVERNORATES, hubError, isEgyptMobile, isPlaceholderEmail, mobileDigits } from '../../utils/partnerHub'
 import { BrandPanel } from './BrandPanel'
 import { TermsDialog } from './TermsDialog'
 import { Field, FieldLabel, FieldNote, PButton, Ticket } from './ui'
@@ -31,17 +31,17 @@ function sampleCode(name: string, discount: number) {
 
 export function ApplyForm({ program, user, onSent }: {
   program: PartnerProgram
-  user: AuthUser | null
+  user: AuthUser
   onSent: (name: string) => void
 }) {
   const { t, i18n } = useTranslation('hub')
   const arabic = i18n.language.startsWith('ar')
-  // Signed in: the application belongs to the account, so its email is fixed.
-  const accountEmail = user?.email ?? ''
+  // We answer on the account's own address. Only Facebook accounts without one are asked for it.
+  const accountEmail = isPlaceholderEmail(user.email) ? '' : user.email
   const [values, setValues] = useState<Values>({
-    name: user?.name ?? '',
+    name: user.name ?? '',
     email: accountEmail,
-    whatsapp: user?.phone ?? '',
+    whatsapp: user.phone ?? '',
     governorate: '',
     instagram: '',
     facebook: '',
@@ -125,7 +125,7 @@ export function ApplyForm({ program, user, onSent }: {
         <div className="flex min-w-0 flex-col gap-5">
           <header className="px-1">
             <h1 className="pp-h1">{t('apply.title')}</h1>
-            <p className="pp-m mt-1 text-[16.5px]">{t(accountEmail ? 'apply.leadSignedIn' : 'apply.lead')}</p>
+            <p className="pp-m mt-1 text-[16.5px]">{t('apply.lead')}</p>
           </header>
           <section className="pp-sec">
             <SectionHead n={1} title={t('apply.interestsTitle')} hint={t('apply.interestsHint')} />
@@ -144,8 +144,8 @@ export function ApplyForm({ program, user, onSent }: {
             <SectionHead n={2} title={t('apply.contact')} hint={t('apply.sectionContactHint')} />
             <div className="grid gap-4 sm:grid-cols-2">
               <Field icon={UserRound} label={t('apply.name')} placeholder={t('apply.namePlaceholder')} autoComplete="name" maxLength={60} {...text('name')} />
-              <Field icon={Mail} label={t('apply.email')} placeholder="name@example.com" type="email" autoComplete="email" ltr readOnly={Boolean(accountEmail)} {...text('email')} />
-              <Field icon={MessageCircle} label={t('apply.whatsapp')} placeholder="01X XXXX XXXX" type="tel" autoComplete="tel" ltr wrapClassName="sm:col-span-2" {...text('whatsapp')} />
+              <Field icon={MessageCircle} label={t('apply.whatsapp')} placeholder="01X XXXX XXXX" type="tel" autoComplete="tel" ltr {...text('whatsapp')} />
+              {accountEmail ? null : <Field icon={Mail} label={t('apply.email')} placeholder="name@example.com" type="email" autoComplete="email" ltr wrapClassName="sm:col-span-2" {...text('email')} />}
               <Choice
                 icon={MapPin}
                 label={t('apply.governorate')}
@@ -160,7 +160,6 @@ export function ApplyForm({ program, user, onSent }: {
         </div>
         <aside className="max-lg:order-last">
           <BrandPanel
-            points
             className="h-full max-lg:hidden"
             title={t('brand.applyTitle')}
             ticket={

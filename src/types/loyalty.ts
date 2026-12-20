@@ -104,8 +104,10 @@ export interface LoyaltySummary {
   welcomeBonus?: number
   referralCode: string | null
   rewardsTourSeenAt: string | null
-  /** Certified partner: shows the partner tab and badge. */
+  /** Certified partner: shows the badge. */
   isPartner?: boolean
+  /** Active or paused partner: shows the ways into the partner dashboard. */
+  hasPartnerPortal?: boolean
 }
 
 export interface MyRewardCoupon {

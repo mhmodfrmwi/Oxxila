@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { StorePage } from '../../components/partners/StorePage'
 import { Photo, PLink, Ticket } from '../../components/partners/ui'
-import { PARTNERS_APP_PATH, PARTNERS_APPLY_PATH, PARTNERS_LOGIN_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_APPLY_PATH } from '../../config/routes'
 import { usePartnerHub } from '../../hooks/usePartnerHub'
 import { usePartnerProgram } from '../../hooks/usePartnerProgram'
 import type { PartnerTier } from '../../types/partnerHub'
@@ -64,7 +64,7 @@ export function ProgramPage() {
                 ) : (
                   <p className="pp-strong basis-full">{t('program.closed')}</p>
                 )}
-                <Link to={PARTNERS_LOGIN_PATH} className="pp-strong">{t('program.haveAccount')}</Link>
+                <Link to={PARTNERS_APP_PATH} className="pp-strong">{t('program.haveAccount')}</Link>
               </>
             )}
           </div>

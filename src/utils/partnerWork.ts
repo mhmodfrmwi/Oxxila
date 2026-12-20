@@ -112,7 +112,7 @@ export const phoneProblem = (t: TFunction<'hub'>, value: string): string => {
 
 const CODES = [
   'ALREADY_IN', 'CLOSED', 'NOT_ALLOWED', 'PRODUCT_NOT_IN_BATCH', 'INVITE_EXPIRED', 'ALREADY_SHIPPED', 'SUSPENDED',
-  'PR_STOCK_SHORT', 'NO_ADDRESS', 'MUST_CHANGE_PASSWORD', 'NOT_PARTNER',
+  'PR_STOCK_SHORT', 'NO_ADDRESS', 'NOT_PARTNER',
 ] as const
 
 /** A friendly line for what the campaigns API said no to. */

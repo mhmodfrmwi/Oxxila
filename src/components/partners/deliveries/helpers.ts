@@ -33,7 +33,7 @@ export const fileSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1
 
 const CODES = [
   'BAD_LINK', 'SCREENSHOT_REQUIRED', 'TASK_NOT_OPEN', 'FILE_TOO_BIG', 'BAD_FILE_TYPE', 'DISK_FULL', 'ALREADY_EXTENDED', 'TOO_LATE',
-  'PROBLEM_OPEN', 'NOT_RECEIVED', 'BAD_STATE', 'TASK_REQUIRED', 'SUSPENDED', 'TAB_OFF', 'BAD_UPLOAD', 'NOT_FOUND', 'MUST_CHANGE_PASSWORD', 'NOT_PARTNER',
+  'PROBLEM_OPEN', 'NOT_RECEIVED', 'BAD_STATE', 'TASK_REQUIRED', 'SUSPENDED', 'TAB_OFF', 'BAD_UPLOAD', 'NOT_FOUND', 'NOT_PARTNER',
 ] as const
 
 /** A friendly line for an API error of the deliveries endpoints. */

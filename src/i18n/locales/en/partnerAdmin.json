@@ -113,16 +113,13 @@
     },
     "col": {
       "partner": "Partner",
-      "code": "Code",
       "level": "Level",
       "sales": "Month sales",
       "available": "Available",
       "lastOrder": "Last order",
-      "status": "Status",
       "rate": "Rate",
       "commitment": "Commitment"
     },
-    "rate": "{{rate}}% commission",
     "custom": "own rate",
     "orders": "{{count}} orders",
     "onTheWay": "{{amount}} on the way",
@@ -154,11 +151,9 @@
     "monthSales": "Sales {{month}}",
     "monthOrders": "{{orders}} orders · {{delivered}} delivered",
     "lifetime": "Since the start",
-    "lifetimeHint": "{{orders}} orders · {{customers}} customers",
     "available": "Available to withdraw",
     "onTheWay": "{{amount}} still on the way",
     "withdrawn": "Withdrawn",
-    "inWithdrawal": "{{amount}} in a request",
     "wins": "Challenges won",
     "months": "Last 5 months",
     "monthsHint": "Delivered sales per month.",
@@ -372,10 +367,6 @@
       "full": "Content and sales",
       "sales": "Sales only"
     },
-    "templateHelp": {
-      "full": "Sees every open tab.",
-      "sales": "Sees sales and money only."
-    },
     "states": {
       "closed": "Closed",
       "pilot": "Pilot",
@@ -405,7 +396,11 @@
     "bulkConfirmHelp": "They become \"{{to}}\".",
     "bulkNobody": "Nobody would change.",
     "bulkApply": "Apply",
-    "bulkDone": "{{count}} partners changed"
+    "bulkDone": "{{count}} partners changed",
+    "templateHelp": {
+      "full": "Sees every open tab.",
+      "sales": "Sees sales and money only."
+    }
   },
   "money": {
     "title": "Withdrawal requests",
@@ -422,7 +417,6 @@
     "stillAvailable": "{{amount}} available",
     "copy": "Copy account",
     "late": "{{count}} days late",
-    "lateBanner": "{{count}} requests are past the promised date.",
     "empty": "No withdrawal requests waiting.",
     "paidEmpty": "Nothing here yet.",
     "noAccess": "You do not have access to money.",
@@ -652,8 +646,6 @@
       "empty": "No challenges yet",
       "emptyHelp": "Create the first one; partners who can see challenges will get it.",
       "edit": "Edit",
-      "pause": "Pause",
-      "resume": "Resume",
       "delete": "Delete",
       "pausedDone": "Challenge paused",
       "resumed": "Challenge resumed",
@@ -661,12 +653,9 @@
       "deletedDone": "Challenge deleted",
       "forAll": "All partners",
       "forSome": "{{count}} chosen partners",
-      "round": "Current round",
       "progress": "Participation",
       "joinedOf": "{{joined}} of {{eligible}}",
       "reachedClose": "Reached {{reached}} · close {{close}}",
-      "rewardsRound": "Round rewards",
-      "noRewards": "Nothing yet",
       "allTime": "Since the start",
       "awards": "{{count}} rewards",
       "paid": "{{amount}} paid",

@@ -113,16 +113,13 @@
     },
     "col": {
       "partner": "الشريك",
-      "code": "الكود",
       "level": "المستوى",
       "sales": "مبيعات الشهر",
       "available": "متاح للسحب",
       "lastOrder": "آخر طلب",
-      "status": "الحالة",
       "rate": "النسبة",
       "commitment": "الالتزام"
     },
-    "rate": "عمولة {{rate}}%",
     "custom": "نسبة خاصة",
     "orders": "{{count}} طلب",
     "onTheWay": "و{{amount}} في الطريق",
@@ -154,11 +151,9 @@
     "monthSales": "مبيعات {{month}}",
     "monthOrders": "{{orders}} طلب · اتسلّم منها {{delivered}}",
     "lifetime": "من أول ما بدأ",
-    "lifetimeHint": "{{orders}} طلب · {{customers}} عميل",
     "available": "متاح للسحب",
     "onTheWay": "و{{amount}} لسه في الطريق",
     "withdrawn": "اتسحب",
-    "inWithdrawal": "{{amount}} في طلب سحب",
     "wins": "تحديات كسبها",
     "months": "آخر 5 شهور",
     "monthsHint": "مبيعات اتسلّمت في كل شهر.",
@@ -372,10 +367,6 @@
       "full": "محتوى ومبيعات",
       "sales": "مبيعات بس"
     },
-    "templateHelp": {
-      "full": "بيشوف كل التابات المفتوحة.",
-      "sales": "بيشوف المبيعات والفلوس بس."
-    },
     "states": {
       "closed": "مقفول",
       "pilot": "تجريبي",
@@ -405,7 +396,11 @@
     "bulkConfirmHelp": "هيبقوا «{{to}}».",
     "bulkNobody": "مفيش حد هيتغيّر.",
     "bulkApply": "نفّذ",
-    "bulkDone": "اتغيّر {{count}} شريك"
+    "bulkDone": "اتغيّر {{count}} شريك",
+    "templateHelp": {
+      "full": "بيشوف كل التابات المفتوحة.",
+      "sales": "بيشوف المبيعات والفلوس بس."
+    }
   },
   "money": {
     "title": "طلبات السحب",
@@ -422,7 +417,6 @@
     "stillAvailable": "متاح له {{amount}}",
     "copy": "انسخ الحساب",
     "late": "متأخر {{count}} يوم",
-    "lateBanner": "{{count}} طلب عدّى ميعاد التحويل.",
     "empty": "مفيش طلبات سحب مستنية.",
     "paidEmpty": "مفيش حاجة هنا لسه.",
     "noAccess": "مالكش صلاحية الفلوس.",
@@ -652,8 +646,6 @@
       "empty": "مفيش تحديات لسه",
       "emptyHelp": "اعمل أول تحدي، وهيظهر للشركاء اللي بيشوفوا التحديات.",
       "edit": "عدّل",
-      "pause": "وقّف",
-      "resume": "كمّل",
       "delete": "امسح",
       "pausedDone": "التحدي وقف",
       "resumed": "التحدي كمّل",
@@ -661,12 +653,9 @@
       "deletedDone": "التحدي اتمسح",
       "forAll": "لكل الشركاء",
       "forSome": "لـ {{count}} شريك بعينهم",
-      "round": "الجولة دلوقتي",
       "progress": "المشاركة",
       "joinedOf": "{{joined}} من {{eligible}}",
       "reachedClose": "وصل {{reached}} · قرّب {{close}}",
-      "rewardsRound": "مكافآت الجولة",
-      "noRewards": "لسه ولا حاجة",
       "allTime": "من أول التحدي",
       "awards": "{{count}} مكافأة",
       "paid": "اتدفع {{amount}}",

@@ -126,6 +126,28 @@
   .pp-ic.on { background: var(--pp-brand); color: #fff; }
   .pp-ic.big { width: 72px; height: 72px; border-radius: 26px; }
 
+
+  /* Onboarding: one card per step, the picture beside the words (above them on a phone) */
+  .pp-onb { display: flex; flex-direction: column; }
+  .pp-onb > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px var(--pp-gutter); }
+  .pp-onb > main { width: 100%; max-width: 1060px; margin: auto; padding: 4px 16px 28px; display: flex; flex-direction: column; gap: 18px; }
+  .pp-onb-steps { display: flex; gap: 6px; }
+  .pp-onb-steps i { flex: 1; height: 5px; border-radius: 9px; background: var(--pp-tint2); transition: background-color 0.25s; }
+  .pp-onb-steps i.on { background: var(--pp-brand); }
+  .pp-onb-card { display: grid; overflow: hidden; border-radius: 32px; background: var(--pp-card); }
+  .pp-onb-art { display: flex; align-items: center; justify-content: center; min-height: 220px; padding: 26px 22px; background: var(--pp-hero); }
+  .pp-onb-text { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 26px 22px 28px; }
+  @media (min-width: 1024px) {
+    .pp-onb > main { padding-inline: 32px; }
+    .pp-onb-card { grid-template-columns: 1.15fr 1fr; min-height: 470px; }
+    .pp-onb-art { order: 2; padding: 40px; }
+    .pp-onb-text { padding: 48px 52px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pp-onb-card > * { animation: pp-onb-in 0.35s ease-out backwards; }
+    @keyframes pp-onb-in { from { opacity: 0; transform: translateY(8px); } }
+  }
+
   /* The code as a paper ticket */
   .pp-tks { filter: drop-shadow(0 18px 34px rgb(74 48 150 / 0.18)); }
   .pp-tk {
@@ -193,7 +215,6 @@
   .pp-show-cards { position: relative; display: flex; align-items: stretch; gap: 12px; margin-top: -78px; padding-inline: 28px; }
   .pp-show-cards .pp-tks { filter: none; }
   .pp-mini { display: flex; flex: 1; min-width: 132px; flex-direction: column; justify-content: space-between; border-radius: 22px; padding: 14px; background: var(--pp-card); color: var(--pp-ink); }
-  .pp-mini small, .pp-show-chal small { font-size: 12px; color: var(--pp-mute); }
   .pp-mini-l { font-size: 13px; color: var(--pp-mute); }
   .pp-mini b { font-size: 21px; line-height: 1.25; font-weight: 600; }
   .pp-show-body { padding: 22px 28px 28px; }
@@ -202,30 +223,10 @@
   .pp-show-body li > span:first-child { display: flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px; border-radius: 14px; background: rgb(255 255 255 / 0.16); }
   .pp-show-body li b { display: block; font-size: 15.5px; font-weight: 600; line-height: 1.5; }
   .pp-show-body li small { font-size: 13.5px; color: rgb(255 255 255 / 0.84); }
-  .pp-show-chal { display: flex; align-items: center; gap: 12px; max-width: 420px; margin-top: 16px; border-radius: 20px; padding: 11px 14px; background: var(--pp-card); color: var(--pp-ink); font-size: 14px; }
-  .pp-show-chal b { font-weight: 600; }
-  .pp-show.compact { min-height: 168px; justify-content: space-between; gap: 14px; border-radius: 0; padding: 20px 22px 48px; }
-  .pp-show.compact .pp-show-photo { position: absolute; z-index: -1; inset-block: 0; inset-inline-end: 0; width: 62%; height: 100%; object-fit: cover; object-position: 50% 26%; mask: linear-gradient(to left, #000 45%, transparent); }
-  [dir='rtl'] .pp-show.compact .pp-show-photo { mask: linear-gradient(to right, #000 45%, transparent); }
-  .pp-show.compact h2 { max-width: 210px; font-size: 22px; }
   @keyframes pp-rise { from { opacity: 0; transform: translateY(16px); } }
   @media (prefers-reduced-motion: no-preference) { .pp-float { animation: pp-rise .55s cubic-bezier(.2, .7, .3, 1) both; } }
 
-  .pp-auth { display: flex; flex-direction: column; }
-  .pp-auth > main { position: relative; z-index: 2; flex: 1; display: flex; flex-direction: column; gap: 18px; margin-top: -26px; padding: 16px 18px 26px; border-radius: 28px 28px 0 0; background: var(--pp-bg); }
-  .pp-auth-bar { display: flex; align-items: center; justify-content: space-between; }
-  .pp-gate { width: 100%; max-width: 440px; margin: auto; border-radius: 26px; padding: 24px 20px; background: var(--pp-card); box-shadow: var(--pp-shadow); }
-  .pp-gate h1 { font-size: 25px; line-height: 1.4; font-weight: 600; }
-  .pp-gate .pp-in { min-height: 50px; border-radius: 14px; }
-  .pp-gate .pp-b.lg { min-height: 52px; font-size: 16px; }
-  .pp-gate .pp-alert { border-radius: 14px; padding: 12px 15px; font-size: 14.5px; }
   @media (min-width: 1024px) {
-    .pp-auth { flex-direction: row-reverse; gap: 16px; height: 100dvh; min-height: 680px; padding: 16px; }
-    .pp-auth > aside { flex: 1 1 46%; max-width: 720px; }
-    .pp-auth .pp-show { height: 100%; }
-    .pp-auth > main { flex: 1 1 54%; margin: 0; padding: 14px 24px; border-radius: 0; }
-    .pp-gate { padding: 34px 36px; }
-    .pp-gate h1 { font-size: 28px; }
   }
 
   /* The partner card under the points in the store account */

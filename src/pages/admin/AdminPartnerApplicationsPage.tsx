@@ -8,6 +8,7 @@ import { useLocation } from 'react-router-dom'
 import { approvePartnerApplication, invitePartner, listPartnerApplications, rejectPartnerApplication } from '../../api/partnerHub'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
 import { AddPartnerDrawer } from '../../components/admin/partners/AddPartnerDrawer'
+import { NoStoreAccount } from '../../components/admin/partners/NoStoreAccount'
 import { PartnerTermsFields } from '../../components/admin/partners/PartnerTermsFields'
 import { emptyTerms, termsErrors, termsPayload, termsRate, type TermsForm } from '../../components/admin/partners/partnerTermsForm'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
@@ -288,8 +289,9 @@ function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicationRow;
                 </div>
               ) : null}
             </div>
+            {account ? null : <NoStoreAccount email={row.email} />}
             <div className="flex flex-wrap gap-2">
-              <AdminButton size="lg" disabled={busy} onClick={approve}>
+              <AdminButton size="lg" disabled={busy || !account} onClick={approve}>
                 {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
                 {t('admin.applications.approve')}
               </AdminButton>

@@ -30,7 +30,8 @@
       "wishlist": "Wishlist",
       "giftCards": "Gift Cards",
       "storeCredit": "Store credit {{balance}}"
-    }
+    },
+    "partnerDashboard": "Partner dashboard"
   },
   "actions": {
     "addToCart": "Add to Cart",

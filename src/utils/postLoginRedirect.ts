@@ -4,7 +4,6 @@ import {
   ADMIN_PATH,
   HOME_PATH,
   LOGIN_PATH,
-  PARTNERS_LOGIN_PATH,
 } from '../config/routes'
 
 /** Same role check as RequireAdmin — keep in sync; do not hardcode elsewhere. */
@@ -17,7 +16,6 @@ function isSafeCustomerReturnPath(path: string): boolean {
   if (!path.startsWith('/')) return false
   if (path.startsWith('//')) return false
   if (path === LOGIN_PATH || path.startsWith(`${LOGIN_PATH}?`)) return false
-  if (path === PARTNERS_LOGIN_PATH) return false
   if (path === ADMIN_PATH || path.startsWith(`${ADMIN_PATH}/`)) return false
   return true
 }

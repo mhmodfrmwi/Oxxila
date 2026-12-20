@@ -136,7 +136,7 @@ export function AccountSidebar({
       <AccountPartnerCard />
 
       <nav aria-label={t('profile.navAria')} className="mt-5 space-y-4">
-        {accountNavSections(Boolean(summary?.isPartner)).map((section) => (
+        {accountNavSections(Boolean(summary?.hasPartnerPortal)).map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
             <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}

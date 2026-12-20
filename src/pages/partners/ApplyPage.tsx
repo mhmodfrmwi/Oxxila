@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AcceptedView, NoticeView, RejectedView, SentView } from '../../components/partners/ApplicationStates'
+import { AcceptedView, AccountFirstView, NoticeView, RejectedView, SentView } from '../../components/partners/ApplicationStates'
 import { ApplyForm } from '../../components/partners/ApplyForm'
 import { StorePage } from '../../components/partners/StorePage'
 import { PButton } from '../../components/partners/ui'
@@ -42,21 +42,22 @@ function ApplyContent() {
   }
 
   const days = program.reviewDays
-  if (sentName !== null) return <SentView name={sentName} days={days} hasAccount={isAuthenticated} />
+  if (sentName !== null) return <SentView name={sentName} days={days} />
   if (isAuthenticated && user && user.role !== 'user') return <NoticeView kind="adminAccount" />
   if (hub?.isPartner) return <AcceptedView isNew={hub.isNew} name={user?.name ?? ''} />
   if (hub?.suspended) return <NoticeView kind="suspended" />
   const last = hub?.application
-  if (last?.status === 'pending') return <SentView name={user?.name} sentAt={last.createdAt} days={days} hasAccount />
+  if (last?.status === 'pending') return <SentView name={user?.name} sentAt={last.createdAt} days={days} />
   if (last?.status === 'rejected' && last.reapplyAt && new Date(last.reapplyAt).getTime() > openedAt) {
     return <RejectedView application={last} />
   }
   if (!program.applicationsOpen) return <NoticeView kind="closed" />
+  if (!isAuthenticated || !user) return <AccountFirstView />
   return (
     <ApplyForm
-      key={user?.id ?? 'guest'}
+      key={user.id}
       program={program}
-      user={isAuthenticated ? user : null}
+      user={user}
       onSent={(name) => {
         setSentName(name)
         window.scrollTo({ top: 0 })

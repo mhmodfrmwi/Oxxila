@@ -11,7 +11,7 @@ import { TermsDialog } from '../../components/partners/TermsDialog'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_LEVELS_PATH, PARTNERS_LOGIN_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
@@ -196,7 +196,7 @@ function PasswordDialog({ onClose, onDone }: { onClose: () => void; onDone: () =
     try {
       const { accessToken, user } = (await changePassword(current, next)).data!
       // This device gets the new session; the old token no longer works.
-      setSession(accessToken, { ...user, mustChangePassword: undefined })
+      setSession(accessToken, user)
       toast.success(t('pAcc.pw.done'))
       onDone()
       onClose()
@@ -321,7 +321,7 @@ function Help() {
   const navigate = useNavigate()
   async function leave() {
     await logout().catch(() => {})
-    navigate(PARTNERS_LOGIN_PATH, { replace: true })
+    navigate(HOME_PATH, { replace: true })
   }
   return (
     <Panel title={t('pAcc.help')}>

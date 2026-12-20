@@ -16,6 +16,7 @@ import {
   User,
   X,
   type LucideIcon,
+  BadgePercent,
 } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +31,7 @@ import {
   HOME_PATH,
   LOGIN_PATH,
   MY_ACCOUNT_PATH,
+  PARTNERS_APP_PATH,
   PARTNERS_PATH,
   SHOP_PATH,
 } from '../../config/routes'
@@ -98,6 +100,7 @@ export function Navbar() {
   const isAdmin = isAuthenticated && isAdminRole(user?.role)
   const { name, src, loading: avatarLoading } = useUserAvatar()
   const loyalty = useLoyaltySummary()
+  const hasPartnerPortal = isAuthenticated && Boolean(loyalty.summary?.hasPartnerPortal)
   const applicationsOpen = Boolean(usePartnerProgram().program?.applicationsOpen)
   const { itemCount, openCartDrawer } = useCart()
   const { itemCount: wishlistCount } = useWishlist()
@@ -122,7 +125,7 @@ export function Navbar() {
   const drawerSections = useMemo(() => {
     const isActivePath = (to: string) => pathname === to || pathname.startsWith(`${to}/`)
     const countLabel = (n: number) => (n > 99 ? '99+' : n > 0 ? String(n) : null)
-    const navSections = accountNavSections(Boolean(loyalty.summary?.isPartner))
+    const navSections = accountNavSections(hasPartnerPortal)
     const shoppingItems = navSections.find((s) => s.id === 'shopping')?.items ?? []
     const accountItems = navSections.find((s) => s.id === 'account')?.items ?? []
     const toItem = (item: AccountNavLink): DrawerItem => ({
@@ -168,7 +171,7 @@ export function Navbar() {
       sections.push({ id: 'account', label: t('accountNav.sections.account'), items: accountItems.map(toItem) })
     }
     return sections
-  }, [isAuthenticated, itemCount, loyalty.summary?.isPartner, navLinks, pathname, t, wishlistCount])
+  }, [isAuthenticated, itemCount, hasPartnerPortal, navLinks, pathname, t, wishlistCount])
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
@@ -309,6 +312,21 @@ export function Navbar() {
             >
               <LayoutDashboard size={18} aria-hidden />
               <span className="hidden lg:inline">{t('nav.adminDashboard')}</span>
+            </Link>
+          ) : null}
+          {hasPartnerPortal ? (
+            <Link
+              to={PARTNERS_APP_PATH}
+              title={t('nav.partnerDashboard')}
+              aria-label={t('nav.partnerDashboard')}
+              className={[
+                'inline-flex size-9 shrink-0 items-center justify-center gap-2 rounded-full sm:size-11 xl:size-auto xl:h-10 xl:px-4',
+                'bg-accent/10 text-sm font-semibold text-accent transition-colors hover:bg-accent/20',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent',
+              ].join(' ')}
+            >
+              <BadgePercent size={19} aria-hidden />
+              <span className="hidden xl:inline">{t('nav.partnerDashboard')}</span>
             </Link>
           ) : null}
           <WishlistPopover />

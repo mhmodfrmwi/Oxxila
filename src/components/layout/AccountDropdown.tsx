@@ -193,7 +193,7 @@ export function AccountDropdown({
       </Link>
 
       <div className="flex flex-col gap-1 p-2">
-        {accountNavSections(Boolean(summary?.isPartner)).map((section) => (
+        {accountNavSections(Boolean(summary?.hasPartnerPortal)).map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
             <p className="px-3 pb-1 pt-2 text-[11px] uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}

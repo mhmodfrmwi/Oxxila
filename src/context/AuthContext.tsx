@@ -18,7 +18,7 @@ import {
 } from '../api/auth'
 import { getUserProfile } from '../api/users'
 import { AUTH_TOKEN_KEY } from '../config/api'
-import { LOGIN_PATH, PARTNERS_LOGIN_PATH, PARTNERS_PATH } from '../config/routes'
+import { LOGIN_PATH } from '../config/routes'
 import { STORAGE_KEYS } from '../config/storage'
 import { ApiError, getAccessToken } from '../lib/api'
 import {
@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (!isAuthEntryPath(window.location.pathname)) {
         const { pathname, search } = window.location
-        navigate(pathname.startsWith(`${PARTNERS_PATH}/`) ? PARTNERS_LOGIN_PATH : LOGIN_PATH, {
+        navigate(LOGIN_PATH, {
           replace: true,
           state: { sessionExpired: true, from: `${pathname}${search}` },
         })

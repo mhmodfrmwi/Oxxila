@@ -2,27 +2,28 @@
 import { Check, Eye, Mail } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH,
+  LOGIN_PATH,
   PARTNERS_APP_PATH,
+  PARTNERS_APPLY_PATH,
   PARTNERS_PATH,
-  PARTNERS_RESEND_PATH,
-  PARTNERS_WELCOME_PATH,
+  PARTNERS_ONBOARDING_PATH,
+  REGISTER_PATH,
   SHOP_PATH,
 } from '../../config/routes'
 import { cn } from '../../lib/cn'
 import type { PartnerHubState, PartnerShell } from '../../types/partnerHub'
 import { discountLabel, firstName, formatDay } from '../../utils/partnerHub'
 import { PhotoSplit } from './StorePage'
+import { rememberReturnTo } from '../../utils/authReturnTo'
 import { PLink, Ticket, WhatsAppLink } from './ui'
 
-export function SentView({ name, sentAt, days, hasAccount }: {
+export function SentView({ name, sentAt, days }: {
   name?: string
   sentAt?: string
   days: number
-  hasAccount: boolean
 }) {
   const { t, i18n } = useTranslation('hub')
   const [when] = useState(() => sentAt ?? new Date().toISOString())
@@ -33,7 +34,7 @@ export function SentView({ name, sentAt, days, hasAccount }: {
       text: formatDay(when, i18n.language, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }),
     },
     { icon: Eye, title: t('sent.review'), text: t('sent.reviewText', { days }) },
-    { icon: Mail, title: t('sent.answer'), text: t(hasAccount ? 'sent.answerAccount' : 'sent.answerNew') },
+    { icon: Mail, title: t('sent.answer'), text: t('sent.answerText') },
   ]
   return (
     <div className="pp-wrap pt-4 pb-12 lg:pt-8 lg:pb-20">
@@ -108,15 +109,24 @@ export function AcceptedView({ isNew, name }: { isNew: boolean; name: string }) 
       {ticket ? <div className="mb-6 lg:hidden">{ticket}</div> : null}
       <h1 className="pp-h1">{t('accepted.title', { name: firstName(name) })}</h1>
       <p className="pp-m mt-1.5 mb-6 text-[16.5px]">{t('accepted.text')}</p>
-      <PLink to={isNew ? PARTNERS_WELCOME_PATH : PARTNERS_APP_PATH} size="lg" className="self-start max-sm:w-full">
+      <PLink to={isNew ? PARTNERS_ONBOARDING_PATH : PARTNERS_APP_PATH} size="lg" className="self-start max-sm:w-full">
         {t('accepted.open')}
       </PLink>
-      <div className="mt-8 border-t border-[var(--pp-line)] pt-5">
-        <h2 className="pp-h3">{t('accepted.otherDevice')}</h2>
-        <p className="pp-m">
-          {t('accepted.otherDeviceText')}{' '}
-          <Link to={PARTNERS_RESEND_PATH} className="pp-strong">{t('accepted.noEmail')}</Link>
-        </p>
+    </PhotoSplit>
+  )
+}
+
+/** Visitors sign in or register first; both bring them back to the form. */
+export function AccountFirstView() {
+  const { t } = useTranslation('hub')
+  useEffect(() => rememberReturnTo(PARTNERS_APPLY_PATH), [])
+  return (
+    <PhotoSplit photo="serum" position="50% 40%">
+      <h1 className="pp-h1">{t('signIn.title')}</h1>
+      <p className="pp-m mt-1.5 mb-6 text-[16.5px]">{t('signIn.text')}</p>
+      <div className="flex flex-wrap gap-2.5 max-sm:flex-col">
+        <PLink to={REGISTER_PATH} size="lg">{t('signIn.register')}</PLink>
+        <PLink to={LOGIN_PATH} state={{ from: PARTNERS_APPLY_PATH }} kind="l" size="lg">{t('signIn.login')}</PLink>
       </div>
     </PhotoSplit>
   )

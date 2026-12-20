@@ -64,18 +64,10 @@ export function accountSettingsPath(tab: AccountSettingsTab) {
 export const ACCOUNT_REWARDS_PATH = '/account/rewards'
 export const ACCOUNT_PARTNER_PATH = '/account/partner'
 
-/** Partners programme: public page, application, and the partner's own login. */
+/** Partners programme: public page, application, and the one-time onboarding after acceptance. */
 export const PARTNERS_PATH = '/partners'
 export const PARTNERS_APPLY_PATH = `${PARTNERS_PATH}/apply`
-export const PARTNERS_LOGIN_PATH = `${PARTNERS_PATH}/login`
-export const PARTNERS_FORGOT_PATH = `${PARTNERS_PATH}/forgot-password`
-/** Followed by the token from the email (the API writes this link). */
-export const PARTNERS_RESET_PATH = `${PARTNERS_PATH}/reset-password`
-/** First login with the temporary password. */
-export const PARTNERS_NEW_PASSWORD_PATH = `${PARTNERS_PATH}/new-password`
-/** "The email didn't arrive." */
-export const PARTNERS_RESEND_PATH = `${PARTNERS_PATH}/resend`
-export const PARTNERS_WELCOME_PATH = `${PARTNERS_PATH}/welcome`
+export const PARTNERS_ONBOARDING_PATH = `${PARTNERS_PATH}/onboarding`
 /** Partner dashboard (signed-in partners only). */
 export const PARTNERS_APP_PATH = `${PARTNERS_PATH}/app`
 export const PARTNERS_NOTIFICATIONS_PATH = `${PARTNERS_APP_PATH}/notifications`

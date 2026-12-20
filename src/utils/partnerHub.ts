@@ -81,3 +81,6 @@ export function initials(name: string) {
 /** Applications store the Arabic name. */
 export const governorateName = (value: string, language: string) =>
   language.startsWith('ar') ? value : (GOVERNORATES.find(([ar]) => ar === value)?.[1] ?? value)
+
+/** The made-up address of a Facebook account that shared none; it cannot receive mail. */
+export const isPlaceholderEmail = (email: string | undefined) => !email || /@oauth\./i.test(email)

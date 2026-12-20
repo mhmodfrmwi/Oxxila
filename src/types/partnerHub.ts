@@ -52,7 +52,6 @@ export interface PartnerHubState {
   suspended: boolean
   /** Accepted, but has not opened the dashboard yet. */
   isNew: boolean
-  mustChangePassword: boolean
   applicationsOpen: boolean
   application: {
     status: PartnerApplicationStatus
