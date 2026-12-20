@@ -27,6 +27,8 @@ export interface AdminOrdersFilters {
   statusTab: AdminOrdersStatusTab
   dateFrom: string
   dateTo: string
+  /** PR orders: all / only / exclude. */
+  pr: 'all' | 'only' | 'exclude'
   page: number
   limit: number
   sort: string
@@ -51,6 +53,7 @@ function normalizeFilters(
     statusTab: partial?.statusTab ?? 'all',
     dateFrom: partial?.dateFrom ?? '',
     dateTo: partial?.dateTo ?? '',
+    pr: partial?.pr ?? 'all',
     page: partial?.page ?? DEFAULT_PAGE,
     limit: partial?.limit ?? DEFAULT_LIMIT,
     sort: partial?.sort ?? DEFAULT_SORT,
@@ -95,6 +98,7 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
         ? { createdAtGte: startOfDayIso(filters.dateFrom) }
         : {}),
       ...(filters.dateTo ? { createdAtLte: endOfDayIso(filters.dateTo) } : {}),
+      ...(filters.pr !== 'all' ? { pr: filters.pr } : {}),
     }
   }, [
     debouncedKeyword,
@@ -102,6 +106,7 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
     filters.dateTo,
     filters.limit,
     filters.page,
+    filters.pr,
     filters.sort,
     filters.statusTab,
   ])
@@ -191,6 +196,10 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
     setFilters((previous) => ({ ...previous, dateTo, page: 1 }))
   }, [])
 
+  const setPr = useCallback((pr: AdminOrdersFilters['pr']) => {
+    setFilters((previous) => ({ ...previous, pr, page: 1 }))
+  }, [])
+
   const setPage = useCallback((page: number) => {
     setFilters((previous) => ({ ...previous, page: Math.max(1, page) }))
   }, [])
@@ -202,6 +211,7 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
       statusTab: 'all',
       dateFrom: '',
       dateTo: '',
+      pr: 'all',
       page: 1,
     }))
   }, [])
@@ -214,7 +224,8 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
     debouncedKeyword ||
       filters.statusTab !== 'all' ||
       filters.dateFrom ||
-      filters.dateTo,
+      filters.dateTo ||
+      filters.pr !== 'all',
   )
 
   const searchNeedsObjectId =
@@ -230,6 +241,7 @@ export function useAdminOrders(options?: UseAdminOrdersOptions) {
     setStatusTab,
     setDateFrom,
     setDateTo,
+    setPr,
     setPage,
     clearFilters,
     reload,

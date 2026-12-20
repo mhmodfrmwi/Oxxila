@@ -749,6 +749,62 @@
       "title": "Your code is off",
       "text": "{{reason}}"
     },
+        "campaignNew": {
+      "title": "New campaign: {{name}}",
+      "text": "Applications are open. See the details."
+    },
+    "batchOpen": {
+      "title": "A new batch is open",
+      "text": "Request a product and make content with it."
+    },
+    "campaignInvite": {
+      "title": "You are invited to a campaign",
+      "text": "{{name}}: your place is held until {{until}}."
+    },
+    "batchInvite": {
+      "title": "You are invited to batch {{number}}",
+      "text": "Your place is held until {{until}}."
+    },
+    "campaignResult_accepted": {
+      "title": "You are in a campaign",
+      "text": "{{name}}: congratulations, you are in."
+    },
+    "campaignResult_declined": {
+      "title": "Not this time",
+      "text": "{{name}}: {{reason}}"
+    },
+    "batchResult_accepted": {
+      "title": "You got into the batch",
+      "text": "Congratulations, your product is on its way."
+    },
+    "batchResult_next": {
+      "title": "Moved to the next batch",
+      "text": "No need to apply again, your request moved by itself."
+    },
+    "batchResult_declined": {
+      "title": "Not this time",
+      "text": "{{reason}}"
+    },
+    "giftSent": {
+      "title": "A gift from Oxxila is coming",
+      "text": "{{items}}: confirm your address and we send it."
+    },
+    "addressNeeded": {
+      "title": "We need your address",
+      "text": "Add your address so we can ship the product."
+    },
+    "productShipped": {
+      "title": "Your product is on its way",
+      "text": "Tracking number {{tracking}}"
+    },
+    "productShipped_notrack": {
+      "title": "Your product is on its way",
+      "text": "The courier will call you before arriving."
+    },
+    "campaignPaid": {
+      "title": "{{amount}} added to your balance",
+      "text": "Reward of campaign {{name}}."
+    },
     "reactivated": {
       "title": "Your code is back on",
       "text": "You take orders with your code again."
@@ -791,6 +847,11 @@
     "invalid": "Something in the details isn't right. Check it and try again."
   },
   "pChal": {
+    "rankTitle": "Ranking",
+    "rankMe": "You're number {{rank}} of {{total}} partners who started",
+    "rankNone": "You haven't started yet, your first order puts you on the board",
+    "rankSub": "{{total}} partners started",
+    "rankYou": "You",
     "sub": "What's running now, and everything you've won.",
     "section": {
       "day": "Today",
@@ -867,7 +928,7 @@
     "howTitle": "How it's counted",
     "how1": "Every order placed with your code and not cancelled counts.",
     "how2": "The reward is added once the orders that reached the goal are delivered.",
-    "how3": "Nobody else sees your numbers.",
+    "how3": "The ranking shows short names; nobody sees your earnings.",
     "past": "Times you won",
     "pastEmpty": "You haven't won this one yet.",
     "closed": "This challenge isn't running now, and what you won in it is kept.",
@@ -876,5 +937,344 @@
     "notFoundText": "It may have been closed or isn't available for your account.",
     "all": "All challenges",
     "round": "Period: {{from}} → {{to}}"
+  },
+  "pWork": {
+    "sub": "Apply, and we answer on a set date.",
+    "tabOpen": "Open",
+    "tabMine": "My campaigns",
+    "emptyTitle": "No open campaigns right now",
+    "emptyText": "You get a notification as soon as one opens. Until then, challenges run every day.",
+    "seeChallenges": "See challenges",
+    "seeOpen": "See what's open",
+    "mineTitle": "Every campaign you applied to",
+    "mineEmptyTitle": "You haven't applied to anything yet",
+    "mineEmptyText": "Campaigns you apply to show up here with their status.",
+    "col": {
+      "campaign": "Campaign",
+      "reward": "Reward",
+      "last": "Latest",
+      "status": "Status"
+    },
+    "status": {
+      "invited": "Invited",
+      "applied": "Under review",
+      "accepted": "Accepted",
+      "next": "Moved to next",
+      "declined": "Not this time",
+      "withdrawn": "Withdrawn",
+      "invite_declined": "Invite declined",
+      "expired": "Invite expired",
+      "cancelled": "Cancelled",
+      "done": "Done"
+    },
+    "next": {
+      "result": "Answer on {{date}}",
+      "ship": "Ships {{date}}",
+      "deliver": "Deliver by {{date}}",
+      "done": "Done"
+    },
+    "daysLeft_one": "{{count}} day left",
+    "daysLeft_other": "{{count}} days left",
+    "lastDay": "Last day",
+    "places_one": "{{count}} spot",
+    "places_other": "{{count}} spots",
+    "rewardChoice": "A product you pick from {{count}}",
+    "invited": "You're invited",
+    "detailsApply": "Details and apply",
+    "seeMine": "See your request",
+    "or": " or ",
+    "type": {
+      "reel": "Reel",
+      "post": "Post",
+      "story": "Story"
+    },
+    "format": {
+      "reel": "Reel",
+      "post": "Post",
+      "stories3": "3 stories"
+    },
+    "kind": {
+      "content": "Content",
+      "sales": "Sales",
+      "boost": "Extra commission",
+      "product": "Product"
+    },
+    "contentCount": "{{count}} × {{types}}",
+    "seconds": "{{min}} to {{max}} seconds",
+    "salesOrders_one": "{{count}} order in {{days}} days",
+    "salesOrders_other": "{{count}} orders in {{days}} days",
+    "salesMoney": "{{amount}} in sales within {{days}} days",
+    "boost": {
+      "live": "Running for you now",
+      "extra": "{{rate}}% extra commission",
+      "text": "Every {{products}} sold with your code earns you {{rate}}% instead of {{base}}%.",
+      "note": "No application, until the budget runs out"
+    },
+    "closed": {
+      "label": "Applications closed",
+      "remind": "Remind me next time",
+      "remindBatch": "Remind me next time",
+      "reminded": "We'll remind you",
+      "remindDone": "Done, we'll message you when the next one opens.",
+      "title": "“{{title}}” closed applications",
+      "text": "More campaigns are coming. Leave a mark and we'll tell you when the next one opens."
+    },
+    "batch": {
+      "title": "Ask for your product, make content with it",
+      "titleShort": "Ask for your product",
+      "text": "Tell us your idea. The best ideas come first.",
+      "pageTitle": "Ask for your product, make content your way",
+      "pageText": "Tell us your idea. The best ideas come first, and the product is delivered to your door for free.",
+      "pickProduct": "Pick a product",
+      "noProducts": "No products available right now.",
+      "looking": "What we're looking for",
+      "exampleTitle": "How to write your idea",
+      "strong": "A strong idea",
+      "strongText": "“I'll put sunscreen on half my face for a day at the beach, and show the difference at night.”",
+      "weak": "An idea that needs work",
+      "weakText": "“I'll film the product and give my opinion.”",
+      "priority": "Priority goes to the best idea, not to follower count.",
+      "apply": "Apply with your idea",
+      "applyNote": "The answer comes here and by email."
+    },
+    "invite": {
+      "banner": "You're invited: {{title}}",
+      "reserved": "Your spot is held until {{date}}",
+      "see": "See the invitation",
+      "have": "You have an invitation to this campaign",
+      "title": "Invitation",
+      "goneTitle": "This invitation isn't available",
+      "goneText": "It may have closed or expired.",
+      "expired": "Invitation expired",
+      "batchTitle": "Ask for your product, make content your way",
+      "team": "The Oxxila team",
+      "products": "Products",
+      "inTitle": "You're in right away",
+      "inText": "Saying yes puts you in without waiting for a selection.",
+      "get": "You get",
+      "formats": "A reel, a post or 3 stories",
+      "acceptPick": "Yes, I'll pick my product",
+      "accept": "Yes, count me in",
+      "full": "Full details",
+      "decline": "I can't this time",
+      "declineTitle": "Can't make it this time?",
+      "declineText": "Your spot will go to someone else.",
+      "declineYes": "Yes, I can't",
+      "accepted": "You're in the campaign",
+      "declined": "Okay, thanks"
+    },
+    "need": "What's needed",
+    "goal": "Goal",
+    "content": "Content",
+    "target": "Target",
+    "mustHave": "Must include",
+    "mustHaveValue": "The {{tag}} tag and the word “ad”",
+    "dos": "Do this",
+    "donts": "Don't do this",
+    "example": "See an example",
+    "reward": "Reward",
+    "cashNote": "The cash lands in your balance as soon as the work is approved.",
+    "f": {
+      "places": "Spots",
+      "apply": "Apply",
+      "result": "Result",
+      "answer": "Answer",
+      "ship": "Shipping",
+      "deliver": "Delivery"
+    },
+    "until": "until {{date}}",
+    "fromReceipt": "{{days}} days from receipt",
+    "shipFree": "{{date}}, on us",
+    "apply": "Apply to the campaign",
+    "applyNote": "Applying doesn't mean you're in. The answer comes on {{date}}.",
+    "confirmTitle": "Apply to “{{title}}”?",
+    "confirmLead": "The answer comes on {{date}}, here and by email.",
+    "confirmNote": "If you're accepted, you have {{days}} days from the day the product reaches you.",
+    "send": "Apply",
+    "back": "No, go back",
+    "cancel": "Cancel",
+    "optional": "(optional)",
+    "consent": "I agree that Oxxila may use this content in its ads.",
+    "consentNeeded": "You need to agree to the use of the content to apply.",
+    "applied": "Applied, we'll get back to you.",
+    "goneTitle": "This campaign isn't available",
+    "goneText": "It may have closed or not be open to your account.",
+    "available": "Available",
+    "soldOut": "Out",
+    "picked": "Picked",
+    "idea": {
+      "title": "Apply with your idea",
+      "product": "Product",
+      "format": "What will you post?",
+      "hook": "How will you start?",
+      "hookHint": "The first two seconds that make people stop",
+      "hookPlaceholder": "I've been out since 8 am and forgot to reapply my sunscreen.",
+      "shows": "What will you show?",
+      "showsHint": "The shots in order",
+      "showsPlaceholder": "A shot before, one 4 hours later, one at the end of the day.",
+      "why": "Why would anyone care?",
+      "whyHint": "What they get out of it",
+      "whyPlaceholder": "They'll learn how to protect their skin through a long day.",
+      "extra": "What else will you do with it?",
+      "extraHint": "Any extra post counts in challenges",
+      "checkTitle": "Before you send",
+      "check1": "The first two seconds are clear",
+      "check2": "The shots are in order",
+      "check3": "There's a reason to keep watching",
+      "send": "Send the request",
+      "note": "The answer comes on {{date}}: accepted, moved to the next round, or no.",
+      "sent": "Request received.",
+      "errProduct": "Pick a product.",
+      "errFormat": "Pick what you'll post.",
+      "errText": "Write a sentence or two at least."
+    },
+    "tl": {
+      "aria": "Request steps",
+      "applied": "Applied",
+      "review": "Review",
+      "result": "Result",
+      "ship": "Shipping",
+      "deliver": "Delivery",
+      "deliverNote": "From receipt"
+    },
+    "st": {
+      "page": "Your campaign request",
+      "waitBatch": "We're reviewing the ideas",
+      "waitCampaign": "We're reviewing your request",
+      "waitText": "The answer comes on {{date}}. Nothing for you to do.",
+      "yes": "Congrats, you're in",
+      "yesShip": "The product ships on {{date}}. You have {{days}} days from the day it arrives to post the content.",
+      "yesCash": "You have {{days}} days to post the content, and the cash lands in your balance once it's approved.",
+      "yesNeedsAddress": "Add your address so we can ship the product.",
+      "done": "This campaign is finished",
+      "doneText": "Thanks for your work.",
+      "nextTitle": "Great idea, but we ran out of units",
+      "nextText": "It moved to the next round by itself, no need to apply again.",
+      "noTitle": "Not this time",
+      "noText": "You can apply to any other campaign now.",
+      "teamNote": "Team note",
+      "withdrawn": "You withdrew from the campaign",
+      "withdrawnText": "Your spot went to the next person. You can apply to another campaign.",
+      "otherText": "This request isn't active.",
+      "seeOthers": "See other campaigns",
+      "track": "Track the shipment",
+      "quit": "I can't continue",
+      "summary": "Your request",
+      "product": "Product",
+      "campaign": "Campaign",
+      "format": "You'll post",
+      "idea": "Your idea"
+    },
+    "quit": {
+      "title": "Withdraw from the campaign?",
+      "text": "If you withdraw before shipping, your commitment isn't affected and your spot goes to the next person.",
+      "reason": "Reason",
+      "placeholder": "I'm traveling this week.",
+      "yes": "Withdraw",
+      "no": "No, I'll continue",
+      "done": "Your withdrawal is recorded."
+    },
+    "addr": {
+      "title": "Where should it go?",
+      "lead": "This address is used for every product from now on.",
+      "governorate": "Governorate",
+      "district": "Area",
+      "other": "Another area",
+      "line": "Street, building and apartment",
+      "linePlaceholder": "12 Makram Ebeid St, floor 3, apt 8",
+      "phone": "Mobile the courier will call",
+      "phoneShort": "The number is short. It must be 11 digits.",
+      "phoneStart": "The number must start with 01.",
+      "pickGovernorate": "Pick the governorate.",
+      "pickDistrict": "Pick the area.",
+      "lineBad": "Write the full address.",
+      "save": "Save address",
+      "saved": "Address saved.",
+      "shipTo": "Delivered to",
+      "change": "Change",
+      "add": "Add your address",
+      "none": "No address yet"
+    },
+    "prod": {
+      "sub": "Every product on its way to you or already with you, from a campaign or a gift.",
+      "giftLabel": "A gift from Oxxila",
+      "confirmAddress": "Confirm address",
+      "onWay": "On the way",
+      "received": "Received",
+      "fromGift": "A gift from Oxxila",
+      "fromCampaign": "Campaign “{{title}}”",
+      "shipsOn": "ships {{date}}",
+      "shippedOn": "shipped {{date}}",
+      "expected": "expected {{date}}",
+      "arrived": "arrived {{date}}",
+      "state": {
+        "preparing": "Preparing",
+        "shipped": "On the way",
+        "delivered": "Arrived"
+      },
+      "moreTitle": "Got more of them?",
+      "moreText": "Any extra post counts in challenges.",
+      "emptyTitle": "No products yet",
+      "emptyText": "When you're accepted to a campaign with a product, or we send you a gift, you'll follow it here until it arrives.",
+      "emptyAction": "Campaigns with products"
+    },
+    "gift": {
+      "title": "A product is coming",
+      "teamMessage": "A message from the team",
+      "nothingNeeded": "Nothing is needed from you. If you post about it with the tag, it counts in challenges.",
+      "confirm": "The address is right, send it",
+      "decline": "Thanks, I don't need it",
+      "confirmed": "Done, we'll ship it to you.",
+      "declined": "Okay, thanks.",
+      "goneTitle": "This gift isn't available",
+      "goneText": "It may have been confirmed already."
+    },
+    "track": {
+      "title": "{{name}} is on the way",
+      "arrivedTitle": "{{name}} arrived",
+      "steps": "Shipment steps",
+      "step": {
+        "address": "Address confirmed",
+        "left": "Left the warehouse",
+        "onway": "On the way to you",
+        "received": "Arrived"
+      },
+      "expected": "Expected {{date}}",
+      "askYou": "We'll ask you when it arrives",
+      "gotIt": "Did {{name}} arrive?",
+      "gotItText": "If it came before its date, tell us here.",
+      "received": "I got it",
+      "thanks": "Thanks, noted.",
+      "shipment": "Shipment",
+      "no": "Shipment number",
+      "eta": "Expected",
+      "to": "Going to",
+      "phone": "Your mobile",
+      "goneTitle": "This shipment isn't available",
+      "goneText": "It may not belong to your account."
+    },
+    "home": {
+      "gift": "{{product}} is coming as a gift from Oxxila",
+      "giftSee": "See it"
+    },
+    "todo": {
+      "title": "Waiting for you",
+      "gift": "A gift from Oxxila",
+      "invite": "Invitation",
+      "address": "Address"
+    },
+    "err": {
+      "ALREADY_IN": "You already applied to this campaign.",
+      "CLOSED": "Applications are closed.",
+      "NOT_ALLOWED": "This campaign isn't open to your account.",
+      "PRODUCT_NOT_IN_BATCH": "That product isn't one of the available ones.",
+      "INVITE_EXPIRED": "The invitation expired.",
+      "ALREADY_SHIPPED": "The product already shipped, so you can't withdraw now.",
+      "SUSPENDED": "Your account is stopped right now.",
+      "PR_STOCK_SHORT": "The units just ran out. Try again in a bit.",
+      "NO_ADDRESS": "Add your address first.",
+      "MUST_CHANGE_PASSWORD": "Choose a new password first.",
+      "NOT_PARTNER": "This account isn't a partner."
+    }
   }
 }

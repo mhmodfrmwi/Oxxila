@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { getPartnerHome, markLevelSeen } from '../../api/partnerDash'
 import { MonthChart, MoreLink, OrderStateTag, Panel, Ring, Stat } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { GiftBanner, TodoCard } from '../../components/partners/homeWork'
 import { PButton, PLink, Banner, Empty, IconRow, Meter, PDialog, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH } from '../../config/routes'
@@ -78,6 +79,9 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
           {t('pHome.personalText')}
         </Banner>
       ) : null}
+
+      {!suspended && data.banner?.kind === 'gift' ? <GiftBanner banner={data.banner} /> : null}
+      {!suspended && data.todo?.length ? <TodoCard items={data.todo} /> : null}
 
       {suspended ? <SuspendedHome data={data} /> : data.flags.noSales ? (
         <FirstDay data={data} showChallenges={showChallenges} />

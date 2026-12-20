@@ -1558,7 +1558,7 @@
       "partnerMoney": "Money",
       "partnerPaid": "Paid",
       "partnerSettings": "Settings",
-      "partnerChallenges": "Challenges",
+      "partnerChallenges": "Campaigns & challenges",
       "partnerRanking": "Ranking now",
       "partnerRounds": "Past rounds",
       "partnerManage": "Manage",
@@ -1580,7 +1580,12 @@
         "content": "Content",
         "admin": "Administration"
       },
-      "topBar": "Top bar"
+      "topBar": "Top bar",
+      "partnerCampaigns": "Campaigns",
+      "partnerCampaignsDone": "Finished campaigns",
+      "partnerPr": "PR products",
+      "partnerPrBatches": "Batches and requests",
+      "partnerPrStock": "Stock and distribution"
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -3003,7 +3008,14 @@
           "addressRequired": "Provide a saved address or governorate + address line"
         }
       },
-      "returnRequested": "Return requested"
+      "returnRequested": "Return requested",
+      "pr": {
+        "badge": "PR",
+        "filterLabel": "PR orders",
+        "all": "All orders",
+        "only": "PR orders only",
+        "exclude": "Without PR orders"
+      }
     },
     "returns": {
       "title": "Return Requests",

@@ -111,6 +111,8 @@ export function AdminOrdersPage() {
               keyword={list.filters.keyword}
               dateFrom={list.filters.dateFrom}
               dateTo={list.filters.dateTo}
+              pr={list.filters.pr}
+              onPrChange={list.setPr}
               onKeywordChange={list.setKeyword}
               onDateFromChange={list.setDateFrom}
               onDateToChange={list.setDateTo}

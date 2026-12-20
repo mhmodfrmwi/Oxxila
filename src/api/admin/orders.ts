@@ -16,6 +16,7 @@ function toQuery(params: AdminOrdersListParams): string {
     ['orderStatus', params.orderStatus],
     ['paymentStatus', params.paymentStatus],
     ['_id', params._id],
+    ['pr', params.pr],
   ]
   for (const [key, value] of entries) {
     if (value === undefined || value === '') continue

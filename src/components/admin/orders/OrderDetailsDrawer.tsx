@@ -401,6 +401,11 @@ export function OrderDetailsDrawer({
                       {t('admin.orders.details.orderLabel')}
                     </span>{' '}
                     <span className="font-semibold">{order.orderNumber}</span>
+                    {order.pr ? (
+                      <StatusBadge tone="info" className="ms-2" title={order.pr.label}>
+                        {t('admin.orders.pr.badge')}
+                      </StatusBadge>
+                    ) : null}
                   </p>
                   <StatusBadge tone={orderStatusBadgeTone(order.orderStatus)}>
                     {statusLabel}

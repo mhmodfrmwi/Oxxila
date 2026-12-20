@@ -74,8 +74,15 @@ export function OrdersCatalogTable({
         header: t('admin.orders.columns.orderId'),
         className: 'whitespace-nowrap',
         cell: (row) => (
-          <span className="text-sm font-semibold text-primary-text/90">
-            {row.orderNumber}
+          <span className="inline-flex items-center gap-2">
+            <span className="text-sm font-semibold text-primary-text/90">
+              {row.orderNumber}
+            </span>
+            {row.pr ? (
+              <StatusBadge tone="info" title={row.pr.label}>
+                {t('admin.orders.pr.badge')}
+              </StatusBadge>
+            ) : null}
           </span>
         ),
       },

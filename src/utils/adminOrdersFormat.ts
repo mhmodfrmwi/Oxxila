@@ -156,6 +156,7 @@ export function mapApiOrderToAdminRow(order: ApiAdminOrder): AdminOrderRow {
     carrierName: order.shipment?.carrierName?.trim() || null,
     hasCommittedCarrier: hasCommittedCarrier(order),
     trackingLabel: resolveTrackingLabel(order),
+    pr: order.pr ?? null,
   }
 }
 
@@ -212,6 +213,7 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
 
   return {
     id,
+    pr: order.pr ?? null,
     orderNumber: formatAdminOrderNumber(id),
     createdAt: order.createdAt,
     customerId: user?._id ?? user?.id ?? null,

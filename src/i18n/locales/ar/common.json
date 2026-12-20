@@ -1613,7 +1613,7 @@
       "partnerMoney": "الفلوس",
       "partnerPaid": "اتحوّل",
       "partnerSettings": "الإعدادات",
-      "partnerChallenges": "التحديات",
+      "partnerChallenges": "الحملات والتحديات",
       "partnerRanking": "الترتيب دلوقتي",
       "partnerRounds": "اللي فاتت",
       "partnerManage": "إدارة التحديات",
@@ -1635,7 +1635,12 @@
         "content": "المحتوى",
         "admin": "الإدارة"
       },
-      "topBar": "البانر العلوي"
+      "topBar": "البانر العلوي",
+      "partnerCampaigns": "الحملات",
+      "partnerCampaignsDone": "حملات خلصت",
+      "partnerPr": "منتجات الـ PR",
+      "partnerPrBatches": "الباتشات والطلبات",
+      "partnerPrStock": "المخزون والتوزيع"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",
@@ -3130,7 +3135,14 @@
           "addressRequired": "أدخل عنوانًا محفوظًا أو محافظة وعنوانًا تفصيليًا"
         }
       },
-      "returnRequested": "طلب إرجاع"
+      "returnRequested": "طلب إرجاع",
+      "pr": {
+        "badge": "PR",
+        "filterLabel": "طلبات الـ PR",
+        "all": "كل الطلبات",
+        "only": "طلبات الـ PR بس",
+        "exclude": "من غير طلبات الـ PR"
+      }
     },
     "returns": {
       "title": "طلبات الإرجاع",

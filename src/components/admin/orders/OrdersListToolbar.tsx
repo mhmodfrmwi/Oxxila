@@ -8,6 +8,8 @@ interface OrdersListToolbarProps {
   keyword: string
   dateFrom: string
   dateTo: string
+  pr: 'all' | 'only' | 'exclude'
+  onPrChange: (value: 'all' | 'only' | 'exclude') => void
   onKeywordChange: (value: string) => void
   onDateFromChange: (value: string) => void
   onDateToChange: (value: string) => void
@@ -18,6 +20,8 @@ export function OrdersListToolbar({
   keyword,
   dateFrom,
   dateTo,
+  pr,
+  onPrChange,
   onKeywordChange,
   onDateFromChange,
   onDateToChange,
@@ -57,6 +61,17 @@ export function OrdersListToolbar({
       </label>
 
       <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={pr}
+          disabled={disabled}
+          onChange={(event) => onPrChange(event.target.value as 'all' | 'only' | 'exclude')}
+          className={cn(fieldClass, 'h-[var(--admin-search-height-compact)] px-3')}
+          aria-label={t('admin.orders.pr.filterLabel')}
+        >
+          <option value="all">{t('admin.orders.pr.all')}</option>
+          <option value="only">{t('admin.orders.pr.only')}</option>
+          <option value="exclude">{t('admin.orders.pr.exclude')}</option>
+        </select>
         <label className="flex items-center gap-2">
           <span className="text-[0.6875rem] font-medium tracking-[0.08em] text-primary-text/40">
             {t('admin.orders.dateFrom')}

@@ -55,6 +55,12 @@ export interface AdminOrderUser {
 }
 
 /** Normalized row for the Orders list table. */
+/** A PR order: made for a partner at no charge. */
+export interface AdminOrderPr {
+  kind: 'campaign' | 'batch' | 'gift'
+  label?: string
+}
+
 export interface AdminOrderRow {
   id: string
   orderNumber: string
@@ -70,6 +76,8 @@ export interface AdminOrderRow {
   hasCommittedCarrier: boolean
   /** `shipment.trackingNumber` / `providerStateLabel` / `tracking.trackingNumber`. */
   trackingLabel: string | null
+  /** Set for orders made for a partner (PR / gift): `{ kind, label }`. */
+  pr: AdminOrderPr | null
 }
 
 export interface ApiAdminOrderItem {
@@ -111,6 +119,7 @@ export interface ApiAdminOrderTracking {
 /** Raw list/detail item from GET /api/v1/orders (admin). */
 export interface ApiAdminOrder {
   _id: string
+  pr?: AdminOrderPr | null
   user?:
     | string
     | {
@@ -168,6 +177,7 @@ export interface ApiAdminOrder {
 /** Normalized detail model for the Order Details drawer. */
 export interface AdminOrderDetail {
   id: string
+  pr: AdminOrderPr | null
   orderNumber: string
   createdAt: string
   customerId: string | null
@@ -244,4 +254,6 @@ export interface AdminOrdersListParams {
   /** ISO date strings for createdAt range (`createdAt[gte]` / `createdAt[lte]`). */
   createdAtGte?: string
   createdAtLte?: string
+  /** `only` = PR orders only, `exclude` = hide them. */
+  pr?: 'only' | 'exclude'
 }

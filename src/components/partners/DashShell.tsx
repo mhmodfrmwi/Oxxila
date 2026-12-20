@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import mark from '../../assets/oxxila-logo-mark.svg'
 import { getPartnerUnread } from '../../api/partnerDash'
+import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH,
   PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_LOGIN_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
@@ -23,17 +24,19 @@ interface NavItem {
   to: string
   icon: LucideIcon
   label: string
+  /** The number on the menu item (open invitations, gifts waiting). */
+  badge?: number
 }
 
 /** The menu follows what the team opened for this partner: home, money and account are always there. */
 function useNav() {
   const { shell } = usePartner()
-  const { tabs, suspended } = shell
+  const { tabs, suspended, counts } = shell
   const work: NavItem[] = suspended ? [] : [
-    tabs.campaigns && { to: PARTNERS_CAMPAIGNS_PATH, icon: Megaphone, label: 'campaigns' },
+    (tabs.campaigns || tabs.pr) && { to: PARTNERS_CAMPAIGNS_PATH, icon: Megaphone, label: 'campaigns', badge: counts?.campaigns },
     tabs.challenges && { to: PARTNERS_CHALLENGES_PATH, icon: Trophy, label: 'challenges' },
     tabs.deliveries && { to: PARTNERS_DELIVERIES_PATH, icon: Clapperboard, label: 'deliveries' },
-    tabs.pr && { to: PARTNERS_PRODUCTS_PATH, icon: Package, label: 'products' },
+    (tabs.pr || tabs.campaigns || (counts?.products ?? 0) > 0) && { to: PARTNERS_PRODUCTS_PATH, icon: Package, label: 'products', badge: counts?.products },
   ].filter((x): x is NavItem => Boolean(x))
   const home: NavItem = { to: PARTNERS_APP_PATH, icon: House, label: 'home' }
   const money: NavItem = { to: PARTNERS_MONEY_PATH, icon: Wallet, label: 'money' }
@@ -54,13 +57,17 @@ export function DashShell() {
     getPartnerUnread()
       .then((response) => active && update({ unread: response.data?.unread ?? 0 }))
       .catch(() => {})
+    // The menu badges (campaigns to answer, gifts waiting) move with what the partner just did.
+    getPartnerShell()
+      .then((response) => active && response.data?.counts && update({ counts: response.data.counts }))
+      .catch(() => {})
     return () => {
       active = false
     }
   }, [pathname, update])
 
-  const link = ({ to, icon: Icon, label }: NavItem) => (
-    <NavLink key={to} to={to} end className="pp-nv"><Icon size={18} strokeWidth={1.7} aria-hidden />{t(`dash.${label}`)}</NavLink>
+  const link = ({ to, icon: Icon, label, badge }: NavItem) => (
+    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><Icon size={18} strokeWidth={1.7} aria-hidden />{t(`dash.${label}`)}{badge ? <span className="pp-bdg ms-auto" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
   )
   return (
     <div className="pp pp-ds">
@@ -80,8 +87,11 @@ export function DashShell() {
       <div className="pp-mn">
         <Outlet />
         <nav className="pp-btm" aria-label={t('dash.aria')}>
-          {nav.phone.map(({ to, icon: Icon, label }) => (
-            <NavLink key={to} to={to} end><Icon size={20} strokeWidth={1.7} aria-hidden />{t(`dash.${label}`)}</NavLink>
+          {nav.phone.map(({ to, icon: Icon, label, badge }) => (
+            <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH}>
+              <span className="relative"><Icon size={20} strokeWidth={1.7} aria-hidden />{badge ? <span className="pp-bdg dot" aria-label={String(badge)}>{badge}</span> : null}</span>
+              {t(`dash.${label}`)}
+            </NavLink>
           ))}
         </nav>
       </div>

@@ -228,6 +228,30 @@ const PartnerAccountPage = lazy(() =>
 const PartnerMessagePage = lazy(() =>
   import('./pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerMessagePage })),
 )
+const PartnerCampaignsPage = lazy(() =>
+  import('./pages/partners/PartnerCampaignsPage').then((module) => ({ default: module.PartnerCampaignsPage })),
+)
+const PartnerWorkPage = lazy(() =>
+  import('./pages/partners/PartnerWorkPage').then((module) => ({ default: module.PartnerWorkPage })),
+)
+const PartnerIdeaPage = lazy(() =>
+  import('./pages/partners/PartnerIdeaPage').then((module) => ({ default: module.PartnerIdeaPage })),
+)
+const PartnerInvitePage = lazy(() =>
+  import('./pages/partners/PartnerInvitePage').then((module) => ({ default: module.PartnerInvitePage })),
+)
+const PartnerEntryPage = lazy(() =>
+  import('./pages/partners/PartnerEntryPage').then((module) => ({ default: module.PartnerEntryPage })),
+)
+const PartnerProductsPage = lazy(() =>
+  import('./pages/partners/PartnerProductsPage').then((module) => ({ default: module.PartnerProductsPage })),
+)
+const PartnerGiftPage = lazy(() =>
+  import('./pages/partners/PartnerGiftPage').then((module) => ({ default: module.PartnerGiftPage })),
+)
+const PartnerTrackPage = lazy(() =>
+  import('./pages/partners/PartnerTrackPage').then((module) => ({ default: module.PartnerTrackPage })),
+)
 const PartnerSoonPage = lazy(() =>
   import('./pages/partners/PartnerSoonPage').then((module) => ({ default: module.PartnerSoonPage })),
 )
@@ -379,6 +403,27 @@ const AdminPartnerChallengesRoundPage = lazy(() =>
 const AdminPartnerChallengesManagePage = lazy(() =>
   import('./pages/admin/AdminPartnerChallengesManagePage').then((module) => ({ default: module.AdminPartnerChallengesManagePage })),
 )
+const AdminPartnerCampaignsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerCampaignsPage').then((module) => ({ default: module.AdminPartnerCampaignsPage })),
+)
+const AdminPartnerCampaignPage = lazy(() =>
+  import('./pages/admin/AdminPartnerCampaignPage').then((module) => ({ default: module.AdminPartnerCampaignPage })),
+)
+const AdminPartnerCampaignFormPage = lazy(() =>
+  import('./pages/admin/AdminPartnerCampaignFormPage').then((module) => ({ default: module.AdminPartnerCampaignFormPage })),
+)
+const AdminPartnerPrBatchesPage = lazy(() =>
+  import('./pages/admin/AdminPartnerPrBatchesPage').then((module) => ({ default: module.AdminPartnerPrBatchesPage })),
+)
+const AdminPartnerPrBatchPage = lazy(() =>
+  import('./pages/admin/AdminPartnerPrBatchPage').then((module) => ({ default: module.AdminPartnerPrBatchPage })),
+)
+const AdminPartnerPrBatchFormPage = lazy(() =>
+  import('./pages/admin/AdminPartnerPrBatchFormPage').then((module) => ({ default: module.AdminPartnerPrBatchFormPage })),
+)
+const AdminPartnerPrStockPage = lazy(() =>
+  import('./pages/admin/AdminPartnerPrStockPage').then((module) => ({ default: module.AdminPartnerPrStockPage })),
+)
 const AdminPartnersReportPage = lazy(() =>
   import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersReportPage })),
 )
@@ -491,11 +536,20 @@ export default function App() {
             <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
             <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
             <Route path={PARTNERS_ACCOUNT_PATH} element={<PartnerAccountPage />} />
-            <Route path={PARTNERS_CAMPAIGNS_PATH} element={<PartnerSoonPage tab="campaigns" />} />
+            <Route path={PARTNERS_CAMPAIGNS_PATH} element={<PartnerCampaignsPage />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/c/:id`} element={<PartnerWorkPage type="campaign" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/b/:id`} element={<PartnerWorkPage type="batch" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/c/:id/invite`} element={<PartnerInvitePage type="campaign" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/b/:id/invite`} element={<PartnerInvitePage type="batch" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/c/:id/status`} element={<PartnerEntryPage type="campaign" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/b/:id/status`} element={<PartnerEntryPage type="batch" />} />
+            <Route path={`${PARTNERS_CAMPAIGNS_PATH}/b/:id/apply`} element={<PartnerIdeaPage />} />
             <Route path={PARTNERS_CHALLENGES_PATH} element={<PartnerChallengesPage />} />
             <Route path={`${PARTNERS_CHALLENGES_PATH}/:id`} element={<PartnerChallengePage />} />
             <Route path={PARTNERS_DELIVERIES_PATH} element={<PartnerSoonPage tab="deliveries" />} />
-            <Route path={PARTNERS_PRODUCTS_PATH} element={<PartnerSoonPage tab="pr" />} />
+            <Route path={PARTNERS_PRODUCTS_PATH} element={<PartnerProductsPage />} />
+            <Route path={`${PARTNERS_PRODUCTS_PATH}/gift/:id`} element={<PartnerGiftPage />} />
+            <Route path={`${PARTNERS_PRODUCTS_PATH}/track/:id`} element={<PartnerTrackPage />} />
             <Route path={`${PARTNERS_APP_PATH}/*`} element={<Navigate to={PARTNERS_APP_PATH} replace />} />
           </Route>
         </Route>
@@ -542,6 +596,16 @@ export default function App() {
           <Route path="partners/challenges/rounds" element={<AdminPartnerChallengesRoundsPage />} />
           <Route path="partners/challenges/rounds/:id" element={<AdminPartnerChallengesRoundPage />} />
           <Route path="partners/challenges/manage" element={<AdminPartnerChallengesManagePage />} />
+          <Route path="partners/campaigns" element={<AdminPartnerCampaignsPage mode="active" />} />
+          <Route path="partners/campaigns/done" element={<AdminPartnerCampaignsPage mode="done" />} />
+          <Route path="partners/campaigns/new" element={<AdminPartnerCampaignFormPage />} />
+          <Route path="partners/campaigns/:id" element={<AdminPartnerCampaignPage />} />
+          <Route path="partners/campaigns/:id/edit" element={<AdminPartnerCampaignFormPage />} />
+          <Route path="partners/pr" element={<AdminPartnerPrBatchesPage />} />
+          <Route path="partners/pr/new" element={<AdminPartnerPrBatchFormPage />} />
+          <Route path="partners/pr/stock" element={<AdminPartnerPrStockPage />} />
+          <Route path="partners/pr/batches/:id" element={<AdminPartnerPrBatchPage />} />
+          <Route path="partners/pr/batches/:id/edit" element={<AdminPartnerPrBatchFormPage />} />
           <Route path="partners/withdrawals" element={<AdminPartnerMoneyPage mode="open" />} />
           <Route path="partners/withdrawals/paid" element={<AdminPartnerMoneyPage mode="paid" />} />
           <Route path="partners/rules" element={<AdminPartnerRulesPage />} />

@@ -12,7 +12,7 @@ import { useLoad } from '../../components/partners/useLoad'
 import { PARTNERS_APP_PATH, PARTNERS_CHALLENGES_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { cn } from '../../lib/cn'
-import type { ChallengeDetail } from '../../types/partnerDash'
+import type { ChallengeDetail, ChallengeRanking, RankRow } from '../../types/partnerDash'
 import { challengeName, challengeUnit, dayLabel, isArabic, rewardText } from '../../utils/partnerDash'
 
 export function PartnerChallengePage() {
@@ -105,6 +105,7 @@ function Body({ c }: { c: ChallengeDetail }) {
               <ul className="flex flex-col gap-2">{rules.map((r) => <li key={r} className="flex items-start gap-2.5"><ChevronRight size={16} aria-hidden className="mt-1 flex-none text-[var(--pp-brand)] rtl:-scale-x-100" />{r}</li>)}</ul>
             </Panel>
           ) : null}
+          {c.ranking ? <RankingCard r={c.ranking} metric={c.metric} /> : null}
           <Panel title={t('pChal.past')}>
             {c.history.length === 0 ? <p className="pp-m">{t('pChal.pastEmpty')}</p> : (
               <ul className="pp-lines">
@@ -123,5 +124,23 @@ function Body({ c }: { c: ChallengeDetail }) {
         </div>
       </div>
     </>
+  )
+}
+
+function RankingCard({ r, metric }: { r: ChallengeRanking; metric: string }) {
+  const { t } = useTranslation('hub')
+  const row = (x: RankRow) => (
+    <li key={`${x.rank}-${x.name}`} className={cn('flex items-center gap-3 py-2.5', x.me && '-mx-2 rounded-xl bg-[var(--pp-soft)] px-2')}>
+      <span className="pp-step-n !size-8">{x.rank}</span>
+      <span className="min-w-0 flex-1 truncate font-semibold">{x.me ? t('pChal.rankYou') : x.name}</span>
+      <b dir="ltr">{challengeUnit(t, metric, x.value)}</b>
+    </li>
+  )
+  return (
+    <Panel title={t('pChal.rankTitle')} side={<span className="pp-m pp-s">{t('pChal.rankSub', { total: r.total })}</span>}>
+      <p className="mb-2 font-semibold">{r.me ? t('pChal.rankMe', { rank: r.me.rank, total: r.total }) : t('pChal.rankNone')}</p>
+      <ol className="pp-lines">{r.top.map(row)}</ol>
+      {r.mine ? <><div className="pp-m py-1 text-center" aria-hidden>…</div><ol>{row(r.mine)}</ol></> : null}
+    </Panel>
   )
 }

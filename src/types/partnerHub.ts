@@ -69,11 +69,15 @@ export interface PartnerShell {
   /** Which work pages the menu shows; home, money and account are always there. */
   tabs: { campaigns: boolean; challenges: boolean; pr: boolean; deliveries: boolean; levels: boolean }
   suspension: { reason: string; at: string | null } | null
+  /** Numbers for the menu badges: campaigns to answer or enter, products waiting for an address. */
+  counts?: { campaigns: number; products: number }
 }
 
 export type PartnerNoticeType =
   | 'accepted' | 'levelUp' | 'levelWarn' | 'levelDown' | 'suspended' | 'reactivated'
   | 'withdrawalPaid' | 'withdrawalRejected' | 'adjustment' | 'message'
+  | 'campaignNew' | 'batchOpen' | 'campaignInvite' | 'batchInvite' | 'campaignResult' | 'batchResult'
+  | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid'
 
 export interface PartnerNotice {
   _id: string
@@ -93,6 +97,17 @@ export interface PartnerNotice {
     title?: string
     body?: string
     link?: string
+    reservedUntil?: string
+    campaignId?: string
+    batchId?: string
+    giftId?: string
+    orderId?: string
+    number?: number
+    result?: string
+    trackingNo?: string | null
+    titleAr?: string
+    titleEn?: string
+    items?: { nameAr?: string; nameEn?: string; qty?: number }[]
   }
   read: boolean
   createdAt: string

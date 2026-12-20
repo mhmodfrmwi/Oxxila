@@ -1,5 +1,6 @@
 // src/types/partnerDash.ts — what the partner dashboard endpoints (`/partners/me/...`) return.
 import type { PartnerDiscount } from './partnerHub'
+import type { HomeBanner, TodoItem } from './partnerWork'
 
 export interface DashTabs {
   campaigns: boolean
@@ -131,6 +132,9 @@ export interface HomePayload {
   recentOrders: RecentOrder[]
   tabs: DashTabs
   view: 'full' | 'sales'
+  /** "مستني منك": gifts, invitations and addresses that need the partner. */
+  todo?: TodoItem[]
+  banner?: HomeBanner | null
 }
 
 export type PayoutType = 'wallet' | 'instapay' | 'bank'
@@ -303,7 +307,23 @@ export interface ChallengePast {
   paidAt: string | null
 }
 
+export interface RankRow {
+  rank: number
+  name: string
+  value: number
+  me: boolean
+}
+
+export interface ChallengeRanking {
+  total: number
+  me: { rank: number; value: number } | null
+  top: RankRow[]
+  /** The partner's own row when he is below the top list. */
+  mine: RankRow | null
+}
+
 export interface ChallengeDetail extends ChallengeItem {
+  ranking?: ChallengeRanking | null
   open: boolean
   rules: { ar: string; en: string }[]
   code: string | null

@@ -1,5 +1,5 @@
 // One line of the partner's notifications, in the bell and on the notifications page.
-import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CircleCheck, MessageCircle, PartyPopper, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CircleCheck, Gift, MapPin, Megaphone, MessageCircle, PartyPopper, Truck, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -20,6 +20,16 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   withdrawalRejected: Wallet,
   adjustment: ArrowUpRight,
   message: MessageCircle,
+  campaignNew: Megaphone,
+  batchOpen: Megaphone,
+  campaignInvite: Megaphone,
+  batchInvite: Megaphone,
+  campaignResult: PartyPopper,
+  batchResult: PartyPopper,
+  giftSent: Gift,
+  addressNeeded: MapPin,
+  productShipped: Truck,
+  campaignPaid: Banknote,
 }
 
 export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: (notice: PartnerNotice) => void }) {

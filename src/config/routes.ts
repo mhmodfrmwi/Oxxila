@@ -172,6 +172,17 @@ export const ADMIN_PARTNER_MESSAGES_PATH = `${ADMIN_PARTNERS_PATH}/messages`
 export const ADMIN_PARTNER_RULES_PATH = `${ADMIN_PARTNERS_PATH}/rules`
 /** One partner's page. */
 export const adminPartnerPath = (id: string) => `${ADMIN_PARTNER_LIST_PATH}/${id}`
+/** Phase 4: campaigns, PR batches and PR stock. */
+export const ADMIN_PARTNER_CAMPAIGNS_PATH = `${ADMIN_PARTNERS_PATH}/campaigns`
+export const ADMIN_PARTNER_CAMPAIGNS_DONE_PATH = `${ADMIN_PARTNER_CAMPAIGNS_PATH}/done`
+export const ADMIN_PARTNER_CAMPAIGN_NEW_PATH = `${ADMIN_PARTNER_CAMPAIGNS_PATH}/new`
+export const adminCampaignPath = (id: string) => `${ADMIN_PARTNER_CAMPAIGNS_PATH}/${id}`
+export const adminCampaignEditPath = (id: string) => `${ADMIN_PARTNER_CAMPAIGNS_PATH}/${id}/edit`
+export const ADMIN_PARTNER_PR_PATH = `${ADMIN_PARTNERS_PATH}/pr`
+export const ADMIN_PARTNER_PR_NEW_PATH = `${ADMIN_PARTNER_PR_PATH}/new`
+export const ADMIN_PARTNER_PR_STOCK_PATH = `${ADMIN_PARTNER_PR_PATH}/stock`
+export const adminBatchPath = (id: string) => `${ADMIN_PARTNER_PR_PATH}/batches/${id}`
+export const adminBatchEditPath = (id: string) => `${ADMIN_PARTNER_PR_PATH}/batches/${id}/edit`
 export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`
 export const ADMIN_MARKETING_COUPONS_PATH = `${ADMIN_MARKETING_PATH}/coupons`
 export const ADMIN_MARKETING_OFFERS_PATH = `${ADMIN_MARKETING_PATH}/offers`
