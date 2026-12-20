@@ -11,7 +11,7 @@ import { useToast } from '../../context/ToastContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { cn } from '../../lib/cn'
 import { focusRingClasses } from '../ui/interactionStyles'
-import { AccountPartnerCard } from '../partners/AccountPartnerCard'
+import { usePartnerHub } from '../../hooks/usePartnerHub'
 import { UserAvatar } from './UserAvatar'
 
 interface AccountSidebarProps {
@@ -35,6 +35,10 @@ export function AccountSidebar({
   const { logout } = useAuth()
   const { itemCount: wishlistCount } = useWishlist()
   const { summary } = useLoyaltySummary()
+  const { hub } = usePartnerHub()
+  // Customers who have not applied yet see the programme marked as new.
+  const newProgramme = Boolean(hub && !hub.isPartner && !hub.suspended && !hub.application && hub.applicationsOpen)
+  const sections = accountNavSections(Boolean(summary?.hasPartnerPortal))
   const toast = useToast()
   const [loggingOut, setLoggingOut] = useState(false)
 
@@ -133,10 +137,8 @@ export function AccountSidebar({
         </span>
       </Link>
 
-      <AccountPartnerCard />
-
       <nav aria-label={t('profile.navAria')} className="mt-5 space-y-4">
-        {accountNavSections(Boolean(summary?.hasPartnerPortal)).map((section) => (
+        {sections.map((section) => (
           <div key={section.id} role="group" aria-label={t(section.labelKey)}>
             <p className="mb-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary-text/80">
               {t(section.labelKey)}
@@ -147,6 +149,7 @@ export function AccountSidebar({
                 const Icon = item.icon
                 const active = isAccountNavActive(item, pathname)
                 const badge = item.id === 'wishlist' && wishlistCount > 0 ? wishlistCount : null
+                const isNew = item.id === 'partner' && newProgramme
                 return (
                   <li key={item.id} className="border-b border-border-subtle last:border-b-0">
                     <Link
@@ -183,6 +186,11 @@ export function AccountSidebar({
                         </span>
                         <span className="mt-0.5 truncate text-xs text-secondary-text">{t(item.hintKey)}</span>
                       </span>
+                      {isNew && (
+                        <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-on-emphasis">
+                          {t('accountNav.newBadge')}
+                        </span>
+                      )}
                       {badge !== null && (
                         <span className="min-w-6 shrink-0 rounded-full bg-accent/15 px-2 py-0.5 text-center text-xs font-semibold tabular-nums text-accent">
                           {badge > 99 ? '99+' : badge}
@@ -225,3 +233,4 @@ export function AccountSidebar({
     </aside>
   )
 }
+

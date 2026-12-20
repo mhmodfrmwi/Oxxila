@@ -42,7 +42,6 @@ import {
   RETURNS_HISTORY_PATH,
   WISHLIST_PATH,
   ADMIN_PATH,
-  PARTNERS_APP_PATH,
 } from './config/routes'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
@@ -97,6 +96,9 @@ const AccountOrdersPage = lazy(() =>
 )
 const RewardsPage = lazy(() =>
   import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })),
+)
+const AccountPartnerPage = lazy(() =>
+  import('./pages/partners/AccountPartnerPage').then((module) => ({ default: module.AccountPartnerPage })),
 )
 const GiftCardsPage = lazy(() =>
   import('./pages/GiftCardsPage').then((module) => ({ default: module.GiftCardsPage })),
@@ -339,7 +341,7 @@ export default function App() {
         />
         <Route path={ACCOUNT_GIFT_CARDS_PATH} element={<GiftCardsPage />} />
         <Route path={ACCOUNT_REWARDS_PATH} element={<RewardsPage />} />
-        <Route path={ACCOUNT_PARTNER_PATH} element={<Navigate to={PARTNERS_APP_PATH} replace />} />
+        <Route path={ACCOUNT_PARTNER_PATH} element={<AccountPartnerPage />} />
         <Route path={CHECKOUT_PATH} element={<CheckoutPage />} />
         <Route path={PAYMENT_PATH} element={<PaymentPage />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />

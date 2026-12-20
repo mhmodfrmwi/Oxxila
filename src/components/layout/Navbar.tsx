@@ -505,8 +505,8 @@ export function Navbar() {
                     <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start leading-tight">
                       <span className="w-full truncate font-display text-base font-semibold text-primary-text">{name}</span>
                       {user?.email ? (
-                        <span className="w-full truncate text-xs text-secondary-text" dir="ltr" style={{ textAlign: 'start' }}>
-                          {user.email}
+                        <span className="w-full truncate text-start text-xs text-secondary-text">
+                          <bdi dir="ltr">{user.email}</bdi>
                         </span>
                       ) : null}
                       <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-accent">

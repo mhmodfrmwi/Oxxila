@@ -4871,7 +4871,8 @@
   "accountNav": {
     "sections": {
       "shopping": "Shopping",
-      "account": "Account"
+      "account": "Account",
+      "partners": "Partnerships"
     },
     "orders": "My Orders",
     "ordersHint": "Track, cancel or return",
@@ -4885,7 +4886,10 @@
     "rewardsHint": "Your code, points and rewards",
     "partner": "Partner dashboard",
     "partnerHint": "Your code and commission",
-    "partnerBadge": "Certified partner"
+    "partnerBadge": "Certified partner",
+    "partnerProgram": "Partner programme",
+    "partnerProgramHint": "Apply or follow your application",
+    "newBadge": "New"
   },
   "settings": {
     "title": "Settings",

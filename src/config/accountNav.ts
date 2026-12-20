@@ -1,8 +1,9 @@
 // src/config/accountNav.ts
 import type { LucideIcon } from 'lucide-react'
-import { BadgeCheck, Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
+import { Handshake, Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
 import {
   ACCOUNT_ORDERS_PATH,
+  ACCOUNT_PARTNER_PATH,
   ACCOUNT_REWARDS_PATH,
   MY_ACCOUNT_PATH,
   PARTNERS_APP_PATH,
@@ -28,12 +29,10 @@ export interface AccountNavLink {
   activePrefixes?: readonly string[]
   /** Match `to` exactly instead of as a prefix. */
   end?: boolean
-  /** Only certified partners see it. */
-  partnerOnly?: boolean
 }
 
 export interface AccountNavSection {
-  id: 'shopping' | 'account'
+  id: 'shopping' | 'partners' | 'account'
   labelKey: string
   items: readonly AccountNavLink[]
 }
@@ -72,19 +71,24 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
         icon: Sparkles,
       },
       {
-        id: 'partner',
-        labelKey: 'accountNav.partner',
-        hintKey: 'accountNav.partnerHint',
-        to: PARTNERS_APP_PATH,
-        icon: BadgeCheck,
-        partnerOnly: true,
-      },
-      {
         id: 'wishlist',
         labelKey: 'accountNav.wishlist',
         hintKey: 'accountNav.wishlistHint',
         to: WISHLIST_PATH,
         icon: Heart,
+      },
+    ],
+  },
+  {
+    id: 'partners',
+    labelKey: 'accountNav.sections.partners',
+    items: [
+      {
+        id: 'partner',
+        labelKey: 'accountNav.partnerProgram',
+        hintKey: 'accountNav.partnerProgramHint',
+        to: ACCOUNT_PARTNER_PATH,
+        icon: Handshake,
       },
     ],
   },
@@ -106,12 +110,16 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
   },
 ]
 
-/** The sections a given customer sees (the partner entry only for partners, paused ones included). */
+/** The sections a given customer sees: partners get their dashboard where the others apply or follow their application. */
 export function accountNavSections(hasPartnerPortal: boolean): readonly AccountNavSection[] {
-  if (hasPartnerPortal) return ACCOUNT_NAV_SECTIONS
+  if (!hasPartnerPortal) return ACCOUNT_NAV_SECTIONS
   return ACCOUNT_NAV_SECTIONS.map((section) => ({
     ...section,
-    items: section.items.filter((item) => !item.partnerOnly),
+    items: section.items.map((item) =>
+      item.id === 'partner'
+        ? { ...item, labelKey: 'accountNav.partner', hintKey: 'accountNav.partnerHint', to: PARTNERS_APP_PATH }
+        : item,
+    ),
   }))
 }
 

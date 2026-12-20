@@ -5037,7 +5037,8 @@
   "accountNav": {
     "sections": {
       "shopping": "التسوق",
-      "account": "الحساب"
+      "account": "الحساب",
+      "partners": "الشراكات"
     },
     "orders": "طلباتي",
     "ordersHint": "تتبع أو إلغاء أو إرجاع",
@@ -5051,7 +5052,10 @@
     "rewardsHint": "كودك ونقاطك ومكافآتك",
     "partner": "لوحة الشركاء",
     "partnerHint": "كودك وعمولتك",
-    "partnerBadge": "شريك معتمد"
+    "partnerBadge": "شريك معتمد",
+    "partnerProgram": "برنامج الشركاء",
+    "partnerProgramHint": "قدّم أو تابع طلبك",
+    "newBadge": "جديد"
   },
   "settings": {
     "title": "الإعدادات",

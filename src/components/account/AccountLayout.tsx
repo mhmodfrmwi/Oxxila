@@ -10,6 +10,7 @@ import { Layout } from '../layout/Layout'
 import { PageBleed } from '../layout/PageBleed'
 import { AccountPartnerStrip } from '../partners/AccountPartnerStrip'
 import { Breadcrumb } from '../ui/Breadcrumb'
+import { AccountMobileProfile, AccountMobileTabs } from './AccountMobileNav'
 import { AccountSidebar } from './AccountSidebar'
 
 interface AccountLayoutProps {
@@ -49,16 +50,20 @@ export function AccountLayout({
 
           <AccountPartnerStrip />
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:gap-8">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:gap-8">
+            {/* Phones: profile card, then the pages as tabs that stay on top while scrolling. */}
+            <AccountMobileProfile name={name} email={email} avatar={src} avatarLoading={avatarLoading} />
+            <AccountMobileTabs />
             <AccountSidebar
               name={name}
               email={email}
               avatar={src}
               avatarLoading={avatarLoading}
-              className="lg:sticky lg:top-6"
+              className="max-lg:hidden lg:sticky lg:top-6"
             />
 
-            <section className="min-w-0 rounded-3xl border border-border-subtle bg-card p-5 shadow-sm sm:p-8 lg:p-10">
+            {/* Phones use the whole width: no card around the page, its own cards are enough. */}
+            <section className="min-w-0 sm:rounded-3xl sm:border sm:border-border-subtle sm:bg-card sm:p-8 sm:shadow-sm lg:p-10">
               {children}
             </section>
           </div>

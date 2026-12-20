@@ -1,6 +1,7 @@
 import { Clock, MessageSquareText, PartyPopper } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { PARTNERS_APP_PATH, PARTNERS_APPLY_PATH } from '../../config/routes'
+import { useLocation } from 'react-router-dom'
+import { ACCOUNT_PARTNER_PATH, PARTNERS_APP_PATH } from '../../config/routes'
 import { usePartnerHub } from '../../hooks/usePartnerHub'
 import { formatDay } from '../../utils/partnerHub'
 import { PLink } from './ui'
@@ -9,7 +10,9 @@ import { PLink } from './ui'
 export function AccountPartnerStrip() {
   const { t, i18n } = useTranslation('hub')
   const { hub } = usePartnerHub()
-  if (!hub || hub.suspended) return null
+  const { pathname } = useLocation()
+  // The programme page tells the same story in full.
+  if (!hub || hub.suspended || pathname === ACCOUNT_PARTNER_PATH) return null
 
   const last = hub.application
   const view = hub.isPartner
@@ -17,9 +20,9 @@ export function AccountPartnerStrip() {
       ? { icon: PartyPopper, title: t('strip.newTitle'), text: t('strip.newText'), to: PARTNERS_APP_PATH, action: t('strip.newAction') }
       : null
     : last?.status === 'pending'
-      ? { icon: Clock, title: t('strip.pendingTitle'), text: t('strip.pendingText', { date: formatDay(last.createdAt, i18n.language) }) }
+      ? { icon: Clock, title: t('strip.pendingTitle'), text: t('strip.pendingText', { date: formatDay(last.createdAt, i18n.language) }), to: ACCOUNT_PARTNER_PATH, action: t('strip.pendingAction') }
       : last?.status === 'rejected' && last.reapplyAt
-        ? { icon: MessageSquareText, title: t('strip.rejectedTitle'), text: t('rejected.again', { date: formatDay(last.reapplyAt, i18n.language) }), to: PARTNERS_APPLY_PATH, action: t('strip.rejectedAction') }
+        ? { icon: MessageSquareText, title: t('strip.rejectedTitle'), text: t('rejected.again', { date: formatDay(last.reapplyAt, i18n.language) }), to: ACCOUNT_PARTNER_PATH, action: t('strip.rejectedAction') }
         : null
   if (!view) return null
   const Icon = view.icon

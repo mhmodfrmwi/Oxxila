@@ -19,6 +19,8 @@ export interface PartnerProgram {
   discount: PartnerDiscount
   minWithdrawal: number
   reviewDays: number
+  /** How long after a no before applying again. */
+  reapplyDays: number
 }
 
 export const APPLICATION_INTERESTS = ['ugc', 'affiliate', 'sales', 'design', 'medical', 'events', 'expansion'] as const
@@ -59,6 +61,8 @@ export interface PartnerHubState {
     rejectReason: string
     rejectTip: string
     reapplyAt: string | null
+    /** What the applicant sent; the email is the account's. */
+    answers: Omit<PartnerApplicationPayload, 'acceptTerms' | 'locale'>
   } | null
 }
 

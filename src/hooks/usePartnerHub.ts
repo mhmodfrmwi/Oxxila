@@ -3,6 +3,10 @@ import { getPartnerHub } from '../api/partnerHub'
 import { useAuth } from '../context/AuthContext'
 import type { PartnerHubState } from '../types/partnerHub'
 
+const CHANGED = 'oxxila:partner-hub-changed'
+/** After applying or changing the application: every part of the page that shows it reads it again. */
+export const announcePartnerHubChange = () => window.dispatchEvent(new Event(CHANGED))
+
 /** Where the signed-in account stands with the partners programme. `null` for visitors. */
 export function usePartnerHub() {
   const { isAuthenticated, user } = useAuth()
@@ -21,6 +25,9 @@ export function usePartnerHub() {
 
   useEffect(() => {
     void reload()
+    const again = () => void reload()
+    window.addEventListener(CHANGED, again)
+    return () => window.removeEventListener(CHANGED, again)
   }, [reload])
 
   const ready = state.userId === userId

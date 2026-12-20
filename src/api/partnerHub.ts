@@ -23,6 +23,9 @@ export const getPartnerProgram = () => apiRequest<PartnerProgram>('/partners/pro
 
 export const applyToPartners = (payload: PartnerApplicationPayload) =>
   apiRequest<{ reviewDays: number }>('/partners/apply', { method: 'POST', auth: true, body: payload })
+/** Changes the answers of the application that is still waiting. */
+export const updatePartnerApplication = (payload: PartnerApplicationPayload) =>
+  apiRequest<{ updatedAt: string }>('/partners/apply', { method: 'PATCH', auth: true, body: payload })
 export const getPartnerHub = () => apiRequest<PartnerHubState>('/partners/hub', { auth: true })
 export const getPartnerShell = () => apiRequest<PartnerShell>('/partners/me/shell', { auth: true })
 export const finishPartnerWelcome = () => apiRequest<null>('/partners/me/welcome', { method: 'POST', auth: true })
