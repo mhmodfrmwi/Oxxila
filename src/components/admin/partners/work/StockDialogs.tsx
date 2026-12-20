@@ -6,11 +6,11 @@ import { useToast } from '../../../../context/ToastContext'
 import type { ProductRef } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField, AdminNumberInput } from '../../ui/AdminField'
-import { adminInputClass } from '../../ui/adminInputStyles'
 import { Dialog } from '../../ui/Dialog'
+import { adminInputClass } from '../../ui/adminInputStyles'
 import { Segmented } from '../hub/kit'
 import { textArea, useWork, type PickedPartner } from './helpers'
-import { PartnerPicker, ProductPicker } from './shared'
+import { PartnerPicker, ProductPicker } from './pickers'
 
 /** Move units from the store into PR stock (+) or back (−). */
 export function AllocateDialog({ open, product, onClose, onDone }: { open: boolean; product: ProductRef | null; onClose: () => void; onDone: () => void }) {

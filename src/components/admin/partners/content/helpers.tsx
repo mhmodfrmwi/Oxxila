@@ -86,8 +86,3 @@ export function hoursLeftOf(iso: string | null | undefined): number | null {
   if (!iso) return null
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 3600000))
 }
-
-export function daysLeftOf(iso: string | null | undefined): number | null {
-  if (!iso) return null
-  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000)
-}

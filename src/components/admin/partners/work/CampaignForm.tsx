@@ -1,5 +1,5 @@
 // Campaign form (content / sales / boost) with the live partner card beside it.
-import { Plus, Trash2, X } from 'lucide-react'
+import { Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getLevels } from '../../../../api/partnerAdmin'
@@ -8,145 +8,17 @@ import { adminCampaignPath } from '../../../../config/routes'
 import { useToast } from '../../../../context/ToastContext'
 import { useAdminPermissions } from '../../../../hooks/useAdminPermissions'
 import { cn } from '../../../../lib/cn'
-import type {
-  Audience,
-  Bilingual,
-  CampaignCard,
-  CampaignFull,
-  CampaignKind,
-  CampaignPayload,
-  ContentType,
-  ProductRef,
-} from '../../../../types/partnerWorkAdmin'
+import type { Audience, CampaignCard, CampaignFull, CampaignKind, CampaignPayload, ContentType } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField, AdminNumberInput } from '../../ui/AdminField'
-import { adminInputClass } from '../../ui/adminInputStyles'
 import { Select } from '../../ui/Select'
+import { adminInputClass } from '../../ui/adminInputStyles'
 import { SectionCard, Segmented } from '../hub/kit'
-import { fromLocalInput, textArea, toLocalInput, useWork, type PickedPartner } from './helpers'
-import { PartnerCardPreview, PartnerPicker, ProductPicker, StockWarn } from './shared'
-
-interface Form {
-  kind: CampaignKind
-  titleAr: string
-  titleEn: string
-  descAr: string
-  descEn: string
-  goalAr: string
-  goalEn: string
-  dos: Bilingual[]
-  donts: Bilingual[]
-  coverImage: string
-  exampleUrl: string
-  types: ContentType[]
-  count: string
-  minSeconds: string
-  maxSeconds: string
-  metric: 'orders' | 'sales'
-  target: string
-  days: string
-  boostProducts: ProductRef[]
-  extraRate: string
-  budget: string
-  places: string
-  withBundle: boolean
-  cash: string
-  bundle: { product: ProductRef; qty: string }[]
-  audience: Audience
-  minTier: string
-  partners: PickedPartner[]
-  applyUntil: string
-  resultAt: string
-  shipAt: string
-  startsAt: string
-  endsAt: string
-}
-
-const asRef = (p: ProductRef | string): ProductRef => (typeof p === 'string' ? { _id: p, nameAr: p } : p)
-
-function emptyForm(kind: CampaignKind = 'content'): Form {
-  return {
-    kind,
-    titleAr: '', titleEn: '', descAr: '', descEn: '', goalAr: '', goalEn: '',
-    dos: [], donts: [], coverImage: '', exampleUrl: '',
-    types: ['reel'], count: '1', minSeconds: '', maxSeconds: '',
-    metric: 'orders', target: '', days: '7',
-    boostProducts: [], extraRate: '5', budget: '',
-    places: '', withBundle: false, cash: '', bundle: [],
-    audience: 'all', minTier: '', partners: [],
-    applyUntil: '', resultAt: '', shipAt: '', startsAt: '', endsAt: '',
-  }
-}
-
-function fromCampaign(c: CampaignFull): Form {
-  return {
-    kind: c.kind,
-    titleAr: c.titleAr ?? '', titleEn: c.titleEn ?? '', descAr: c.descAr ?? '', descEn: c.descEn ?? '', goalAr: c.goalAr ?? '', goalEn: c.goalEn ?? '',
-    dos: (c.dos ?? []).map((x) => ({ ar: x.ar, en: x.en })),
-    donts: (c.donts ?? []).map((x) => ({ ar: x.ar, en: x.en })),
-    coverImage: c.coverImage ?? '', exampleUrl: c.exampleUrl ?? '',
-    types: c.content?.types ?? ['reel'], count: String(c.content?.count ?? 1),
-    minSeconds: c.content?.minSeconds ? String(c.content.minSeconds) : '', maxSeconds: c.content?.maxSeconds ? String(c.content.maxSeconds) : '',
-    metric: c.sales?.metric ?? 'orders', target: c.sales ? String(c.sales.target) : '', days: String(c.sales?.days ?? 7),
-    boostProducts: (c.boost?.products ?? []).map(asRef), extraRate: String(c.boost?.extraRate ?? 5), budget: c.boost?.budget != null ? String(c.boost.budget) : '',
-    places: c.places != null ? String(c.places) : '',
-    withBundle: (c.reward?.bundle ?? []).length > 0,
-    cash: c.reward?.cash ? String(c.reward.cash) : '',
-    bundle: (c.reward?.bundle ?? []).map((b) => ({ product: asRef(b.product), qty: String(b.qty) })),
-    audience: c.audience ?? 'all', minTier: c.minTier ?? '',
-    partners: (c.partners ?? []).map((p) => (typeof p === 'string' ? { _id: p, name: p } : { _id: p._id, name: p.name ?? p._id, code: p.code })),
-    applyUntil: toLocalInput(c.applyUntil), resultAt: toLocalInput(c.resultAt), shipAt: toLocalInput(c.shipAt),
-    startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
-  }
-}
-
-function BilingualList({
-  label,
-  help,
-  rows,
-  onChange,
-  disabled,
-  max = 8,
-}: {
-  label: string
-  help?: string
-  rows: Bilingual[]
-  onChange: (r: Bilingual[]) => void
-  disabled?: boolean
-  max?: number
-}) {
-  const { t } = useWork()
-  return (
-    <div className="flex flex-col gap-2">
-      <span className="text-sm font-medium text-primary-text">{label}</span>
-      {help && <p className="text-xs text-primary-text/55">{help}</p>}
-      {rows.map((r, i) => (
-        <div key={i} className="flex items-start gap-2">
-          <div className="grid flex-1 gap-2 sm:grid-cols-2">
-            <input aria-label={`${label} ${i + 1} (ar)`} className={adminInputClass} maxLength={200} value={r.ar} disabled={disabled} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, ar: e.target.value } : x)))} />
-            <input aria-label={`${label} ${i + 1} (en)`} dir="ltr" className={adminInputClass} maxLength={200} value={r.en} disabled={disabled} onChange={(e) => onChange(rows.map((x, j) => (j === i ? { ...x, en: e.target.value } : x)))} />
-          </div>
-          <AdminButton variant="ghost" size="sm" aria-label={t('common.remove')} disabled={disabled} onClick={() => onChange(rows.filter((_, j) => j !== i))}>
-            <X size={15} aria-hidden />
-          </AdminButton>
-        </div>
-      ))}
-      {rows.length < max && (
-        <AdminButton variant="ghost" size="sm" className="self-start" disabled={disabled} onClick={() => onChange([...rows, { ar: '', en: '' }])}>
-          <Plus size={14} aria-hidden /> {t('work.form.addRow')}
-        </AdminButton>
-      )}
-    </div>
-  )
-}
-
-function DateField({ label, value, onChange, error, disabled, help }: { label: string; value: string; onChange: (v: string) => void; error?: string; disabled?: boolean; help?: string }) {
-  return (
-    <AdminField label={label} error={error} help={help}>
-      {({ id }) => <input id={id} type="datetime-local" dir="ltr" className={adminInputClass} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} />}
-    </AdminField>
-  )
-}
+import { emptyForm, fromCampaign, type Form } from './campaignFormModel'
+import { BilingualList, DateField } from './formFields'
+import { fromLocalInput, textArea, useWork } from './helpers'
+import { PartnerPicker, ProductPicker } from './pickers'
+import { PartnerCardPreview, StockWarn } from './shared'
 
 export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
   const { t, pick, money, err } = useWork()

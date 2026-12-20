@@ -29,9 +29,6 @@ export const dayLabel = (value: string | null | undefined, language: string) => 
 /** A round ends at midnight: its last day is the day before. */
 export const lastDayLabel = (end: string, language: string) => dayLabel(new Date(new Date(end).getTime() - 1).toISOString(), language)
 
-/** Days from today to a date (never below 0). */
-export const daysUntil = (value: string) => Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000))
-
 /** What a challenge asks for, in words. */
 export const challengeUnit = (t: TFunction<'hub'>, metric: string, value: number) =>
   metric === 'sales' ? egp(t, value) : t(metric === 'newCustomers' ? 'pHome.unitCustomers' : 'pHome.unitOrders', { count: value })

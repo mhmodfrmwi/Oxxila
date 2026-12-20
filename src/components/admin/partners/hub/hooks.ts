@@ -1,8 +1,8 @@
 // Hooks and helpers for the admin partners-hub pages.
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, type ApiResponse } from '../../../../lib/api'
-import { isAbortError } from '../../../../lib/isAbortError'
+import { usePartnerRequest } from '../../../../hooks/usePartnerRequest'
 import { formatMoney } from '../../../../utils/formatProductPrice'
 import type { PartnerTabKey } from '../../../../types/partnerAdmin'
 import { NS } from './i18n'
@@ -14,33 +14,11 @@ export function usePT() {
   return useTranslation(NS)
 }
 
-/** Loads something from the API; reload() runs it again. */
+/** Loads something from the API; reload() runs it again. `error` is the message, hidden while a reload runs. */
 export function useApi<T>(load: (signal: AbortSignal) => Promise<ApiResponse<T>>, deps: unknown[]) {
-  const [data, setData] = useState<T | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [tick, setTick] = useState(0)
-  const loadRef = useRef(load)
-  useEffect(() => {
-    loadRef.current = load
-  })
-  useEffect(() => {
-    const c = new AbortController()
-    setLoading(true)
-    setError(null)
-    loadRef
-      .current(c.signal)
-      .then((r) => !c.signal.aborted && setData(r.data ?? null))
-      .catch((e) => {
-        if (isAbortError(e)) return
-        setError(e instanceof ApiError ? e.message : 'error')
-      })
-      .finally(() => !c.signal.aborted && setLoading(false))
-    return () => c.abort()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [...deps, tick])
-  const reload = useCallback(() => setTick((n) => n + 1), [])
-  return { data, loading, error, reload, setData }
+  const { data, loading, error, reload, setData } = usePartnerRequest(load, deps)
+  const message = error == null || loading ? null : error instanceof ApiError ? error.message : 'error'
+  return { data, loading, error: message, reload, setData }
 }
 
 export function useMoneyFmt() {

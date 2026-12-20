@@ -66,9 +66,6 @@ export const stateTone = (state: DeliveryState): 'ok' | 'wa' | 'gr' | 'no' | und
 export const contentTone = (status: ContentStatus): 'ok' | 'wa' | 'gr' | 'no' | undefined =>
   status === 'approved' ? 'ok' : status === 'changes' ? 'no' : status === 'in_review' || status === 'awaiting_partner' ? 'wa' : 'gr'
 
-/** The product line under a task title, or the batch / campaign title when there is no product. */
-export const taskSub = (card: TaskCard) => card.product?.name ?? ''
-
 export const urlHost = (url: string | null) => {
   if (!url) return ''
   try {

@@ -8,11 +8,11 @@ import { cn } from '../../../../lib/cn'
 import { STAT_KEYS, type ContentCard, type ContentSource, type ContentStatus, type FileRef, type StatKey } from '../../../../types/partnerContentAdmin'
 import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminButton } from '../../ui/AdminButton'
-import { adminInputClass } from '../../ui/adminInputStyles'
 import { Dialog } from '../../ui/Dialog'
+import { adminInputClass } from '../../ui/adminInputStyles'
 import { Pill } from '../hub/kit'
 import { textArea } from '../work/helpers'
-import { PartnerPicker } from '../work/shared'
+import { PartnerPicker } from '../work/pickers'
 import { sizeText, isVideo, useAuthBlob, useCT } from './helpers'
 
 /** Owner picker search that works with only the partnerContent permission. */

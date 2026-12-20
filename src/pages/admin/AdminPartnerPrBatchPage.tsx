@@ -1,19 +1,19 @@
 // src/pages/admin/AdminPartnerPrBatchPage.tsx — one PR batch: state, distribution, latest requests, ideas review.
 import { Pencil, Send, UserPlus } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useNavigate } from 'react-router-dom'
 import { batchAction, deleteBatch, getBatch, listBatches, sendBatchResults, type BatchAction } from '../../api/partnerWork.admin'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
+import { ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { BatchRequests } from '../../components/admin/partners/work/BatchRequests'
+import { InviteDialog, SendResultsDialog } from '../../components/admin/partners/work/dialogs'
 import { ageText, useDo, useWork } from '../../components/admin/partners/work/helpers'
-import { BatchStatePill, ConfirmDialog, DatesStrip, InviteDialog, PartnerCardPreview, SendResultsDialog, StateStrip } from '../../components/admin/partners/work/shared'
+import { BatchStatePill, ConfirmDialog, DatesStrip, PartnerCardPreview, StateStrip } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { ADMIN_PARTNER_PR_PATH, adminBatchEditPath, adminBatchPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
-import { useNavigate } from 'react-router-dom'
 
 export function AdminPartnerPrBatchPage() {
   const { id = '' } = useParams()

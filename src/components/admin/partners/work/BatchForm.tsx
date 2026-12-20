@@ -8,11 +8,12 @@ import { useToast } from '../../../../context/ToastContext'
 import type { BatchFull, BatchMin, BatchPayload, CampaignCard, ProductRef } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField, AdminNumberInput } from '../../ui/AdminField'
-import { adminInputClass } from '../../ui/adminInputStyles'
 import { Select } from '../../ui/Select'
+import { adminInputClass } from '../../ui/adminInputStyles'
 import { SectionCard } from '../hub/kit'
 import { fromLocalInput, textArea, toLocalInput, useWork } from './helpers'
-import { PartnerCardPreview, ProductPicker, StockWarn } from './shared'
+import { ProductPicker } from './pickers'
+import { PartnerCardPreview, StockWarn } from './shared'
 
 interface Row {
   product: ProductRef
