@@ -34,16 +34,15 @@ function estimate(sales: number, tiers: PartnerTier[]) {
 
 export function ProgramPage() {
   const { t } = useTranslation('hub')
-  const { program, failed } = usePartnerProgram()
+  const { program } = usePartnerProgram()
   const { hub } = usePartnerHub()
 
   const tiers = program?.tiers ?? []
   const rate = tiers[0]?.commissionRate ?? 20
-  const max = tiers.at(-1)?.commissionRate ?? rate
-  const closed = program ? !program.applicationsOpen : failed
+  const closed = program ? !program.applicationsOpen : false
   const isPartner = Boolean(hub?.isPartner)
   const canApply = !closed && !isPartner
-  const values = { days: program?.reviewDays ?? 3, min: num(program?.minWithdrawal ?? 500), rate, max }
+  const values = { days: program?.reviewDays ?? 3, min: num(program?.minWithdrawal ?? 500) }
 
   return (
     <StorePage>
@@ -83,7 +82,7 @@ export function ProgramPage() {
           <div className="absolute start-3.5 bottom-[22px] w-[230px] lg:-start-10 lg:bottom-[54px] lg:w-[290px]">
             <Ticket code={`SARA${program?.discount.value ?? 10}`} size="s">
               <span className="pp-m">{t('program.newOrder')}</span>
-              <b className="pp-okc pp-strong">{t('money', { amount: `+${num((AVERAGE_ORDER * rate) / 100)}` })}</b>
+              <b className="pp-okc pp-strong">{t('program.newOrderPaid')}</b>
             </Ticket>
           </div>
         </div>
@@ -116,9 +115,7 @@ export function ProgramPage() {
               <Photo name={photo} position={position} className="h-[220px] lg:h-[340px]" />
               <h3 className="mt-4 text-[21px] font-semibold">{t(`program.ways.${id}.title`)}</h3>
               <p className="pp-m max-w-[380px]">
-                {id === 'commission' && max > rate
-                  ? t('program.ways.commission.textUpTo', values)
-                  : t(`program.ways.${id}.text`, values)}
+                {t(`program.ways.${id}.text`)}
               </p>
             </article>
           ))}
@@ -164,7 +161,7 @@ function Calculator({ tiers }: { tiers: PartnerTier[] }) {
               max={100}
               value={orders}
               onChange={(event) => setOrders(Number(event.target.value))}
-              className="h-7 w-full accent-[#6c55f2]"
+              className="h-7 w-full accent-[var(--pp-brand)]"
             />
           </label>
           <p className="pp-m pp-s">

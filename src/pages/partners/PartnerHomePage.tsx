@@ -1,19 +1,21 @@
 // The partner's home: code, money on the way, the month, the level and the last orders.
-import { ArrowDownToLine, ArrowLeft, ArrowUp, AtSign, Check, Clock, Copy, Megaphone, Percent, Share2, ShoppingBag, TrendingDown } from 'lucide-react'
+import { ArrowDownToLine, ArrowLeft, ArrowUp, AtSign, ChartNoAxesColumn, Check, Clock, Copy, Megaphone, Percent, Share2, ShoppingBag, TrendingDown, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { getPartnerHome, markLevelSeen } from '../../api/partnerDash'
+import { Art } from '../../components/partners/art'
+import { METRIC_ICON, periodTone } from '../../components/partners/challengeLook'
 import { MonthChart, MoreLink, OrderStateTag, Panel, Ring, Stat } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
 import { GiftBanner, TodoCard } from '../../components/partners/homeWork'
-import { PButton, PLink, Banner, Empty, IconRow, Meter, PDialog, Skeleton } from '../../components/partners/ui'
+import { PButton, PLink, Banner, Empty, IconRow, PDialog, Skeleton, Ticket } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import type { DashChallenge, HomePayload, RecentOrder } from '../../types/partnerDash'
 import { useNow } from '../../hooks/useNow'
-import { challengeUnit, dayLabel, daysTo, egp, isArabic, monthLabel, num, tierName, challengePath } from '../../utils/partnerDash'
+import { challengeUnit, dayLabel, daysTo, egp, isArabic, monthLabel, num, tierName, challengePath, rewardText } from '../../utils/partnerDash'
 import { discountLabel, firstName, formatDay } from '../../utils/partnerHub'
 import { usePartner } from '../../components/partners/partnerContext'
 
@@ -43,7 +45,7 @@ function HomeSkeleton() {
   return (
     <>
       <div className="grid gap-3 lg:grid-cols-4 lg:gap-4"><Skeleton className="h-28" /><Skeleton className="hidden h-28 lg:block" /><Skeleton className="h-24" /><Skeleton className="h-24" /></div>
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4"><Skeleton className="h-60" /><Skeleton className="h-60" /></div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4"><Skeleton className="h-60" /><Skeleton className="h-60" /></div>
     </>
   )
 }
@@ -87,18 +89,24 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
         <FirstDay data={data} showChallenges={showChallenges} />
       ) : (
         <>
+          <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4">
+            <BalanceCard data={data} />
+            <CodeTicket data={data} onCopy={() => void copy()} onShare={() => void share()} />
+          </div>
           <Kpis data={data} />
-          <div className="lg:hidden"><CodeRow data={data} onCopy={() => void copy()} onShare={() => void share()} /></div>
-          <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
-            <Panel title={t('pHome.monthByMonth')} side={<span className="pp-m pp-s">{t('pHome.inEgp')}</span>}>
+          {/* Two separate columns, so a short card never stretches to match a long one. */}
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1.75fr_1fr] lg:items-start lg:gap-4">
+            <div className="flex min-w-0 flex-col gap-3 max-lg:contents lg:gap-4">
+            <Panel className="max-lg:order-2" title={t('pHome.monthByMonth')} side={<span className="pp-m pp-s">{t('pHome.inEgp')}</span>}>
               <MonthChart months={data.months} goal={nextGoal} goalLabel={data.level.next ? `${tierName(data.level.next, lang)} ${egp(t, data.level.next.minMonthlySales)}` : undefined} />
             </Panel>
-            <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
+            <div className="min-w-0 max-lg:order-3"><OrdersCard orders={data.recentOrders} /></div>
+            </div>
+            <div className="flex min-w-0 flex-col gap-3 max-lg:order-1 lg:gap-4">
               {showLevel ? <LevelCard data={data} /> : <RateCard data={data} />}
               {showChallenges ? <ChallengesCard challenges={data.challenges} /> : null}
             </div>
           </div>
-          <OrdersCard orders={data.recentOrders} />
         </>
       )}
 
@@ -109,45 +117,52 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
 
 const shellBase = (data: HomePayload) => data.rate.base
 
+/** The money first: what can be taken out now, and the button that does it. */
+function BalanceCard({ data, stopped }: { data: HomePayload; stopped?: boolean }) {
+  const { t } = useTranslation('hub')
+  return (
+    <section className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
+      <Art name="wallet" size={150} className="art" />
+      <div>
+        <div className="text-[13.5px] text-white/90">{t('pHome.available')}</div>
+        <div className="pp-bal-v">{egp(t, data.balance.available)}</div>
+        <div className="text-[12.5px] text-white/90">{stopped ? t('pHome.stillYours') : t('pHome.arrives', { days: data.payoutDays })}</div>
+      </div>
+      <div><PLink kind="w" to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine} className="!min-h-[42px] !px-6">{t('pHome.withdraw')}</PLink></div>
+    </section>
+  )
+}
+
 function Kpis({ data }: { data: HomePayload }) {
   const { t, i18n } = useTranslation('hub')
   const { balance, month } = data
-  const lang = i18n.language
-  const name = monthLabel(month.key, lang)
+  const name = monthLabel(month.key, i18n.language)
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-[1.35fr_1fr_1fr_1fr] lg:gap-4">
-      <section className="pp-card pp-hero col-span-2 flex items-center justify-between gap-3 lg:col-span-1">
-        <div>
-          <div className="pp-s">{t('pHome.available')}</div>
-          <div className="pp-num !text-[30px] text-[#3b1d6e]">{egp(t, balance.available)}</div>
-          <div className="text-xs">{t('pHome.arrives', { days: data.payoutDays })}</div>
-        </div>
-        <PLink to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine}>{t('pHome.withdraw')}</PLink>
-      </section>
-      <Stat label={t('pHome.onTheWay')} value={egp(t, balance.onTheWay)} note={t('pHome.onTheWayText')} className="order-3 col-span-2 lg:order-none lg:col-span-1" />
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+      <Stat icon={Truck} tone="t-wa" label={t('pHome.onTheWay')} value={egp(t, balance.onTheWay)} note={t('pHome.onTheWayText')} className="max-lg:order-3 max-lg:col-span-2 max-lg:!flex-row" />
       <Stat
+        icon={ChartNoAxesColumn}
+        tone="t-ok"
         label={t('pHome.monthSales', { month: name })}
         value={egp(t, month.sales)}
         note={month.changePercent === null ? t('pHome.placed', { amount: egp(t, month.placedSales) }) : t(month.changePercent >= 0 ? 'pHome.moreThan' : 'pHome.lessThan', { percent: Math.abs(month.changePercent) })}
       />
-      <Stat label={t('pHome.monthOrders')} value={num(month.orders)} note={t('pHome.sinceFirst', { month: name })} />
+      <Stat icon={ShoppingBag} tone="t-v" label={t('pHome.monthOrders')} value={num(month.orders)} note={t('pHome.sinceFirst', { month: name })} />
     </div>
   )
 }
 
-function CodeRow({ data, onCopy, onShare }: { data: HomePayload; onCopy: () => void; onShare: () => void }) {
+/** The code as the paper ticket, with the two things a partner does with it. */
+function CodeTicket({ data, onCopy, onShare }: { data: HomePayload; onCopy: () => void; onShare: () => void }) {
   const { t } = useTranslation('hub')
   return (
-    <section className="pp-card flex items-center justify-between gap-2 !px-3.5 !py-2.5">
-      <div>
-        <div className="pp-m text-xs">{t('yourCode')}</div>
-        <bdi dir="ltr" className="block text-[19px] leading-tight font-semibold tracking-[.04em] text-[var(--pp-plum)]">{data.code}</bdi>
+    <div className="flex flex-col justify-center gap-2.5 rounded-[18px] bg-[var(--pp-soft)] p-3.5">
+      <Ticket code={data.code} size="s"><span>{t('dash.buyerGets', { discount: discountLabel(t, data.discount) })}</span></Ticket>
+      <div className="flex gap-2">
+        <PButton kind="w" icon={Copy} className="flex-1" onClick={onCopy}>{t('dash.copy')}</PButton>
+        <PButton icon={Share2} className="flex-1" onClick={onShare}>{t('dash.shareIt')}</PButton>
       </div>
-      <div className="flex gap-1.5">
-        <PButton kind="l" size="sm" onClick={onCopy}>{t('dash.copy')}</PButton>
-        <PButton size="sm" icon={Share2} onClick={onShare}>{t('dash.shareIt')}</PButton>
-      </div>
-    </section>
+    </div>
   )
 }
 
@@ -157,13 +172,13 @@ function FirstDay({ data, showChallenges }: { data: HomePayload; showChallenges:
   const discount = discountLabel(t, data.discount)
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[1fr_1.6fr] lg:gap-4">
-        <section className="pp-card pp-hero flex flex-col justify-center gap-1 !p-[26px]">
-          <span>{t('dash.codeLive')}</span>
-          <bdi dir="ltr" className="self-start text-4xl leading-tight font-semibold tracking-[.04em] text-[var(--pp-plum)]">{data.code}</bdi>
-          <span>{t('dash.buyerGets', { discount })}</span>
-          <div className="mt-3.5 flex flex-wrap gap-2">
-            <PButton icon={Share2} onClick={() => void share()}>{t('dash.shareCode')}</PButton>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1.6fr] lg:gap-4">
+        <section className="pp-card pp-bal flex flex-col justify-center gap-3 !p-5">
+          <Art name="spark" size={130} className="art" />
+          <span className="text-[15px] font-semibold">{t('dash.codeLive')}</span>
+          <Ticket code={data.code} size="s"><span>{t('dash.buyerGets', { discount })}</span></Ticket>
+          <div className="flex gap-2">
+            <PButton kind="w" icon={Share2} className="flex-1" onClick={() => void share()}>{t('dash.shareCode')}</PButton>
             <PButton kind="w" icon={Copy} onClick={() => void copy()}>{t('dash.copy')}</PButton>
           </div>
         </section>
@@ -187,7 +202,7 @@ function FirstDay({ data, showChallenges }: { data: HomePayload; showChallenges:
         </section>
       </div>
       <div className={showChallenges ? 'grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4' : undefined}>
-        <Empty icon={ShoppingBag} title={t('dash.emptyOrders')} text={t('dash.emptyOrdersText')} />
+        <Empty art="bag" title={t('dash.emptyOrders')} text={t('dash.emptyOrdersText')} />
         {showChallenges ? <ChallengesCard challenges={data.challenges} /> : null}
       </div>
     </>
@@ -198,14 +213,11 @@ function SuspendedHome({ data }: { data: HomePayload }) {
   const { t } = useTranslation('hub')
   return (
     <>
-      <section className="pp-card pp-hero flex flex-wrap items-center justify-between gap-3.5">
-        <div>
-          <div className="pp-s">{t('pHome.available')}</div>
-          <div className="pp-num !text-[34px] text-[#3b1d6e]">{egp(t, data.balance.available)}</div>
-          <div className="pp-s">{t('pHome.stillYours')}</div>
-        </div>
-        <PLink to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine}>{t('pHome.withdraw')}</PLink>
-      </section>
+      <BalanceCard data={data} stopped />
+      <div className="grid grid-cols-2 gap-3 lg:gap-4">
+        <Stat icon={Truck} tone="t-wa" label={t('pHome.onTheWay')} value={egp(t, data.balance.onTheWay)} note={t('pMoney.onwayNote')} />
+        <Stat icon={ArrowDownToLine} tone="t-ok" label={t('pMoney.withdrawnBefore')} value={egp(t, data.balance.withdrawn)} note={data.balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
+      </div>
       <OrdersCard orders={data.recentOrders} />
     </>
   )
@@ -270,15 +282,18 @@ export function ChallengesCard({ challenges }: { challenges: DashChallenge[] }) 
         {challenges.map((c) => {
           const step = challengeStep(c)
           if (!step) return null
-          const reward = step.rewardType === 'cash' ? egp(t, step.value) : step.rewardType === 'boost' ? t('pHome.rewardBoost', { value: step.value }) : t('pHome.rewardPoints', { value: num(step.value) })
+          const Icon = METRIC_ICON[c.metric] ?? METRIC_ICON.orders
+          const reward = rewardText(t, step.rewardType, step.value)
           return (
-            <li key={c._id} className="py-3 first:pt-0 last:pb-0">
-              <div className="flex items-center justify-between gap-2">
-                <Link to={challengePath(c._id)} className="font-semibold">{isArabic(lang) ? c.nameAr : c.nameEn}{c.endsAt ? <span className="pp-m pp-s font-normal"> · {t('pHome.daysLeft', { count: daysTo(c.endsAt, now) })}</span> : null}</Link>
-                <b className="text-[var(--pp-ok)]">{reward}</b>
-              </div>
-              <div className="mt-1.5"><Meter percent={(c.progress / step.target) * 100} label={isArabic(lang) ? c.nameAr : c.nameEn} /></div>
-              <div className="pp-m mt-1 text-xs">{t('pHome.progressOf', { value: num(c.progress), target: challengeUnit(t, c.metric, step.target) })}</div>
+            <li key={c._id} className={`${periodTone(c.period)} py-3 first:pt-0 last:pb-0`}>
+              <Link to={challengePath(c._id)} className="pp-plain flex items-center gap-3 no-underline">
+                <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2"><b className="truncate font-semibold">{isArabic(lang) ? c.nameAr : c.nameEn}</b><b className="flex-none text-[var(--pp-ok)]">{reward}</b></span>
+                  <span className="pp-track my-1.5"><i><b style={{ width: `${Math.min(100, (c.progress / step.target) * 100)}%` }} /></i></span>
+                  <span className="pp-m flex justify-between gap-2 text-xs"><span>{t('pHome.progressOf', { value: num(Math.min(c.progress, step.target)), target: challengeUnit(t, c.metric, step.target) })}</span>{c.endsAt ? <span>{t('pHome.daysLeft', { count: daysTo(c.endsAt, now) })}</span> : null}</span>
+                </span>
+              </Link>
             </li>
           )
         })}
@@ -320,7 +335,7 @@ export function OrdersCard({ orders }: { orders: RecentOrder[] }) {
             {orders.slice(0, 5).map((o) => (
               <li key={o._id} className="flex items-center gap-3 py-3">
                 <div className="min-w-0 flex-1">
-                  <b className="block font-semibold" dir="ltr" style={{ textAlign: 'start' }}>{o.orderRef}</b>
+                  <b className="block font-semibold"><bdi dir="ltr">{o.orderRef}</bdi></b>
                   <span className="pp-m pp-s">{dayLabel(o.createdAt, lang)} · {o.customer} · {egp(t, o.base)}</span>
                 </div>
                 <div className="flex flex-none flex-col items-end gap-0.5"><b>{o.state === 'cancelled' ? egp(t, 0) : egp(t, o.commission)}</b><OrderStateTag state={o.state} /></div>
@@ -376,10 +391,10 @@ function LevelUpDialog({ data, onSeen }: { data: HomePayload; onSeen: () => void
 
 function LevelBox({ label, name, rate, on }: { label: string; name: string; rate: number; on?: boolean }) {
   return (
-    <div className={`flex-1 rounded-[14px] p-3 text-center ${on ? 'bg-[#e4dcff]' : 'bg-[#f6f4fd]'}`}>
+    <div className={`flex-1 rounded-[14px] p-3 text-center ${on ? 'bg-[var(--pp-tint2)]' : 'bg-[var(--pp-tint)]'}`}>
       <div className="pp-m text-xs">{label}</div>
       <div className="text-base font-semibold">{name}</div>
-      <div className={`text-[22px] font-semibold ${on ? 'text-[#4b36c6]' : 'text-[#6d688f]'}`} dir="ltr">{rate}%</div>
+      <div className={`text-[22px] font-semibold ${on ? 'text-[var(--pp-link)]' : 'text-[var(--pp-mute)]'}`} dir="ltr">{rate}%</div>
     </div>
   )
 }

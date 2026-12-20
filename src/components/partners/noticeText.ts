@@ -1,8 +1,8 @@
 // What a notification says and where it leads.
 import { useTranslation } from 'react-i18next'
-import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import type { PartnerNotice } from '../../types/partnerHub'
-import { egp, num } from '../../utils/partnerDash'
+import { challengePath, egp, num, rewardText } from '../../utils/partnerDash'
 import { formatDay } from '../../utils/partnerHub'
 
 /** Where a line leads when it is opened. */
@@ -20,6 +20,7 @@ export function noticePath(notice: PartnerNotice) {
       return batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${batchId}/status` : PARTNERS_CAMPAIGNS_PATH
     }
     case 'campaignPaid': return PARTNERS_MONEY_PATH
+    case 'challengeWon': return notice.params.challengeId ? challengePath(notice.params.challengeId) : PARTNERS_CHALLENGES_PATH
     case 'giftSent': return notice.params.giftId ? `${PARTNERS_PRODUCTS_PATH}/gift/${notice.params.giftId}` : PARTNERS_PRODUCTS_PATH
     case 'productShipped': return notice.params.orderId ? `${PARTNERS_PRODUCTS_PATH}/track/${notice.params.orderId}` : PARTNERS_PRODUCTS_PATH
     default: return PARTNERS_APP_PATH
@@ -34,10 +35,11 @@ export function useNoticeText() {
     const amount = Math.abs(p.amount ?? 0)
     const key = (notice.type === 'campaignResult' || notice.type === 'batchResult') && p.result ? `${notice.type}_${p.result}` : notice.type === 'productShipped' && !p.trackingNo ? 'productShipped_notrack' : notice.type
     const ar = i18n.language === 'ar'
-    const name = ar ? p.titleAr || p.titleEn : p.titleEn || p.titleAr
+    const name = ar ? p.titleAr || p.nameAr || p.titleEn || p.nameEn : p.titleEn || p.nameEn || p.titleAr || p.nameAr
     const items = (p.items ?? []).map((i) => (ar ? i.nameAr || i.nameEn : i.nameEn || i.nameAr)).filter(Boolean).join(ar ? '، ' : ', ')
+    const reward = p.rewardType && p.value !== undefined ? rewardText(t, p.rewardType, p.value) : ''
     return {
-      title: t(`pNews.${key}.title`, { amount: egp(t, amount), rate: p.rate ?? '', name: name ?? '', number: p.number ?? '', items }),
+      title: t(`pNews.${key}.title`, { amount: egp(t, amount), rate: p.rate ?? '', name: name ?? '', number: p.number ?? '', items, reward }),
       text: t(`pNews.${key}.text`, {
         name: name ?? '',
         number: p.number ?? '',

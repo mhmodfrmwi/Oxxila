@@ -1585,7 +1585,13 @@
       "partnerCampaignsDone": "Finished campaigns",
       "partnerPr": "PR products",
       "partnerPrBatches": "Batches and requests",
-      "partnerPrStock": "Stock and distribution"
+      "partnerPrStock": "Stock and distribution",
+      "partnerContent": "Content",
+      "partnerContentReview": "Review",
+      "partnerDeliveries": "Deliveries",
+      "partnerUploads": "Upload tasks",
+      "partnerLibrary": "Folders",
+      "partnerContentSettings": "Meta and AI"
     },
     "permissionDenied": {
       "title": "Access denied",

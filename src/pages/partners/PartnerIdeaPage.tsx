@@ -94,7 +94,7 @@ function IdeaForm({ d }: { d: WorkDetail }) {
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} noValidate className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+    <form onSubmit={(e) => void submit(e)} noValidate className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
       <div className="flex flex-col gap-3 lg:gap-4">
         <section className="pp-card flex flex-col gap-3.5">
           <Section title={t('pWork.idea.product')}>

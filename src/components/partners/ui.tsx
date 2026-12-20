@@ -1,9 +1,10 @@
 // src/components/partners/ui.tsx — building blocks shared by the partner pages and the partner dashboard.
 import '../../styles/partners.css'
-import { Check, Eye, EyeOff, Loader2, X, type LucideIcon } from 'lucide-react'
+import { Check, Eye, EyeOff, Loader2, LockKeyhole, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, type LinkProps } from 'react-router-dom'
+import { Art, type ArtName } from './art'
 import mark from '../../assets/oxxila-logo-mark.svg'
 import { useWhatsAppSupport } from '../../hooks/useWhatsAppSupport'
 import { cn } from '../../lib/cn'
@@ -90,25 +91,36 @@ interface FieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'classN
   error?: string
   hint?: string
   ltr?: boolean
+  /** A small picture at the start of the box. */
+  icon?: LucideIcon
+  optional?: boolean
   wrapClassName?: string
 }
 
-export function Field({ label, error, hint, ltr, wrapClassName, ...props }: FieldProps) {
+export function Field({ label, error, hint, ltr, icon: Icon, optional, wrapClassName, ...props }: FieldProps) {
   const id = useId()
   return (
     <label className={cn('pp-f', wrapClassName)} htmlFor={id}>
-      {label}
-      <input
-        id={id}
-        className="pp-in"
-        dir={ltr ? 'ltr' : undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error || hint ? `${id}-d` : undefined}
-        {...props}
-      />
+      <FieldLabel optional={optional}>{label}</FieldLabel>
+      <span className="pp-in-w">
+        {Icon ? <Icon size={19} strokeWidth={1.7} aria-hidden /> : null}
+        <input
+          id={id}
+          className="pp-in"
+          dir={ltr ? 'ltr' : undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error || hint ? `${id}-d` : undefined}
+          {...props}
+        />
+      </span>
       <FieldNote id={`${id}-d`} error={error} hint={hint} />
     </label>
   )
+}
+
+export function FieldLabel({ children, optional }: { children: ReactNode; optional?: boolean }) {
+  const { t } = useTranslation('hub')
+  return <span>{children}{optional ? <span className="pp-m pp-s font-normal"> ({t('apply.optional')})</span> : null}</span>
 }
 
 export function FieldNote({ id, error, hint }: { id: string; error?: string; hint?: string }) {
@@ -117,7 +129,7 @@ export function FieldNote({ id, error, hint }: { id: string; error?: string; hin
   return null
 }
 
-export function PasswordField({ label, error, ...props }: FieldProps) {
+export function PasswordField({ label, error, ...props }: Omit<FieldProps, 'icon' | 'optional' | 'hint' | 'ltr' | 'wrapClassName'>) {
   const { t } = useTranslation('hub')
   const id = useId()
   const [shown, setShown] = useState(false)
@@ -125,12 +137,13 @@ export function PasswordField({ label, error, ...props }: FieldProps) {
   return (
     <div className="pp-f">
       <label htmlFor={id}>{label}</label>
-      <span className="relative block">
+      <span className="pp-in-w relative">
+        <LockKeyhole size={19} strokeWidth={1.7} aria-hidden />
         <input
           id={id}
           className="pp-in"
           dir="ltr"
-          style={{ paddingInline: 56 }}
+          style={{ paddingInlineEnd: 56 }}
           type={shown ? 'text' : 'password'}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-d` : undefined}
@@ -206,7 +219,7 @@ export function Banner({ tone = 'v', icon: Icon, title, children, actions }: {
       <Icon size={22} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
       <div className="min-w-0 flex-[1_1_220px]">
         <div className="text-[15px] font-semibold">{title}</div>
-        {children ? <div className="text-[#4d4778]">{children}</div> : null}
+        {children ? <div className="text-[var(--pp-body)]">{children}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </section>
@@ -279,10 +292,16 @@ export function PDialog({ title, lead, onClose, children, footer, wide }: {
 }
 
 /** The big round icon with a title and a line, for pages with nothing to show yet. */
-export function Empty({ icon: Icon, title, text, children }: { icon: LucideIcon; title: string; text?: string; children?: ReactNode }) {
+/** Nothing here yet: one picture, one line, and the useful button. */
+export function Empty({ icon: Icon, art, title, text, children }: { icon?: LucideIcon; art?: ArtName; title: string; text?: string; children?: ReactNode }) {
   return (
-    <section className="pp-card flex flex-col items-center gap-1 !py-11 text-center">
-      <span className="pp-ic !size-16 !rounded-[22px]"><Icon size={26} strokeWidth={1.6} aria-hidden /></span>
+    <section className="pp-card flex flex-col items-center gap-1 !py-9 text-center">
+      {art ? <Art name={art} size={104} className="text-[var(--pp-link)]" /> : Icon ? (
+        <span className="relative flex h-[84px] w-[66px] items-center justify-center pt-5 text-[var(--pp-link)]">
+          <svg viewBox="4.5 1.8 15 20.9" aria-hidden className="absolute inset-0 size-full"><path d={DROP} fill="var(--pp-soft)" /></svg>
+          <Icon size={26} strokeWidth={1.6} aria-hidden className="relative" />
+        </span>
+      ) : null}
       <h2 className="pp-h2 mt-2.5">{title}</h2>
       {text ? <p className="pp-m max-w-[380px]">{text}</p> : null}
       {children ? <div className="mt-3.5">{children}</div> : null}
@@ -295,6 +314,20 @@ export function Meter({ percent, label, tall }: { percent: number; label?: strin
   return (
     <div className={cn('pp-meter', tall && 'tall')} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(value)} aria-label={label}>
       <span style={{ width: `${value}%` }} />
+    </div>
+  )
+}
+
+const DROP = 'M12 1.8S4.5 10.2 4.5 15.2a7.5 7.5 0 0 0 15 0C19.5 10.2 12 1.8 12 1.8z'
+/** Progress as drops, one for each order. For small goals only; use Meter for the rest. */
+export function Drops({ got, of, label, size = 30 }: { got: number; of: number; label?: string; size?: number }) {
+  return (
+    <div className="flex" style={{ gap: Math.round(size / 5) }} role="progressbar" aria-valuemin={0} aria-valuemax={of} aria-valuenow={Math.min(got, of)} aria-label={label}>
+      {Array.from({ length: of }, (_, i) => (
+        <svg key={i} viewBox="0 0 24 24" aria-hidden className="h-auto min-w-0 flex-[1_1_0]" style={{ maxWidth: size }}>
+          <path d={DROP} fill={i < got ? 'var(--pp-brand)' : 'var(--pp-tint2)'} />
+        </svg>
+      ))}
     </div>
   )
 }

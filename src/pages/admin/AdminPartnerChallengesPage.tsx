@@ -6,7 +6,7 @@ import { getChallengeRanking } from '../../api/partnerAdmin'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { PeriodPill, RewardsFacts, StatsGrid, TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { RankTable, TopThree } from '../../components/admin/partners/challenges/RankTable'
+import { Podium, RankTable } from '../../components/admin/partners/challenges/RankTable'
 import { ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
@@ -134,12 +134,6 @@ export function AdminPartnerChallengesPage() {
             <StatsGrid stats={data.stats} filter={filter} onFilter={setFilter} />
           </SectionCard>
 
-          {data.top3.length > 0 && (
-            <SectionCard title={t('ch.top3')}>
-              <TopThree rows={data.top3} metric={sel.metric} levels={sel.levels.length} />
-            </SectionCard>
-          )}
-
           <div className="grid items-start gap-5 xl:grid-cols-[1fr_320px]">
             <SectionCard title={t('ch.ranking.table', { name: name(sel) })} subtitle={t(`ch.filterHint.${filter}`, { count: rows.length })}>
               {rows.length === 0 ? (
@@ -148,9 +142,16 @@ export function AdminPartnerChallengesPage() {
                 <RankTable rows={rows} metric={sel.metric} levels={sel.levels.length} />
               )}
             </SectionCard>
-            <SectionCard title={t('ch.rewards.title')} subtitle={t('ch.rewards.help')}>
-              <RewardsFacts rewards={data.rewards} className="sm:grid-cols-2 xl:grid-cols-2" />
-            </SectionCard>
+            <div className="flex flex-col gap-5">
+              {data.top3.length > 0 && (
+                <SectionCard title={t('ch.top3')}>
+                  <Podium rows={data.top3} metric={sel.metric} />
+                </SectionCard>
+              )}
+              <SectionCard title={t('ch.rewards.title')} subtitle={t('ch.rewards.help')}>
+                <RewardsFacts rewards={data.rewards} className="sm:grid-cols-2 xl:grid-cols-2" />
+              </SectionCard>
+            </div>
           </div>
         </>
       )}

@@ -1,5 +1,5 @@
 // One line of the partner's notifications, in the bell and on the notifications page.
-import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CircleCheck, Gift, MapPin, Megaphone, MessageCircle, PartyPopper, Truck, TrendingDown, TrendingUp, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CircleCheck, Gift, MapPin, Megaphone, MessageCircle, PartyPopper, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -7,7 +7,6 @@ import type { PartnerNotice, PartnerNoticeType } from '../../types/partnerHub'
 import { egp } from '../../utils/partnerDash'
 import { formatAgo } from '../../utils/partnerHub'
 import { noticePath, useNoticeText } from './noticeText'
-import { SoftIcon } from './ui'
 
 const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   accepted: PartyPopper,
@@ -30,7 +29,14 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   addressNeeded: MapPin,
   productShipped: Truck,
   campaignPaid: Banknote,
+  challengeWon: Trophy,
 }
+
+/** Green for money and good news, amber for what needs an answer, rose for what stopped. */
+const OK = new Set<PartnerNoticeType>(['accepted', 'levelUp', 'reactivated', 'withdrawalPaid', 'campaignPaid', 'campaignResult', 'batchResult'])
+const WAIT = new Set<PartnerNoticeType>(['levelWarn', 'addressNeeded', 'giftSent', 'challengeWon', 'productShipped'])
+const BAD = new Set<PartnerNoticeType>(['levelDown', 'suspended', 'withdrawalRejected'])
+const toneOf = (n: PartnerNotice) => (OK.has(n.type) ? 't-ok' : WAIT.has(n.type) ? 't-wa' : BAD.has(n.type) ? 't-ro' : 't-v')
 
 export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: (notice: PartnerNotice) => void }) {
   const { t, i18n } = useTranslation('hub')
@@ -39,8 +45,8 @@ export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: 
   const Icon = ICONS[notice.type] ?? MessageCircle
   const label = notice.type === 'adjustment' && (notice.params.amount ?? 0) < 0 ? t('pNews.adjustment.minusTitle', { amount: egp(t, Math.abs(notice.params.amount ?? 0)) }) : title
   return (
-    <Link to={noticePath(notice)} onClick={() => onOpen?.(notice)} className={cn('pp-plain flex items-start gap-3 px-[18px] py-3 no-underline', !notice.read && 'bg-[#faf8ff]')}>
-      <SoftIcon icon={Icon} on={!notice.read} />
+    <Link to={noticePath(notice)} onClick={() => onOpen?.(notice)} className={cn('pp-plain flex items-start gap-3 px-[18px] py-3 no-underline', !notice.read && 'bg-[var(--pp-tint)]')}>
+      <span className={cn('pp-ti', toneOf(notice))}><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <b className={cn('block', notice.read ? 'font-medium' : 'font-semibold')}>{label}</b>
         {text ? <span className="pp-m pp-s block [overflow-wrap:anywhere]">{text}</span> : null}

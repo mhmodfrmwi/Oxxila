@@ -54,7 +54,7 @@ export function SentView({ name, sentAt, days, hasAccount }: {
           </ol>
           <PLink to={SHOP_PATH} kind="l" className="mt-8">{t('keepShopping')}</PLink>
         </div>
-        <div className="flex items-center justify-center bg-[#f0ebff] lg:flex-1">
+        <div className="flex items-center justify-center bg-[var(--pp-soft)] lg:flex-1">
           <img src="/images/partners/line.png" alt="" className="h-[230px] w-full object-contain lg:h-[480px]" />
         </div>
       </section>

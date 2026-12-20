@@ -1,14 +1,16 @@
 // Money: the balance, every move, and withdrawing.
-import { ArrowDownToLine, ChevronLeft, ChevronRight, Send, Wallet } from 'lucide-react'
+import { ArrowDownToLine, Banknote, Gift, Send, ShoppingBag, Trophy, Truck, TrendingDown, Wallet, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerMoney } from '../../api/partnerDash'
 import { MethodDialog, RowDialog, WithdrawDialog } from '../../components/partners/MoneyDialogs'
-import { Stat } from '../../components/partners/dashParts'
+import { Art } from '../../components/partners/art'
+import { Panel, Stat, type Tone } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
-import { Banner, Empty, Meter, PButton, Skeleton, Tag } from '../../components/partners/ui'
+import { Banner, Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
+import { PARTNERS_ACCOUNT_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { cn } from '../../lib/cn'
 import type { MoneyFilter, MoneyPayload, MoneyRow } from '../../types/partnerDash'
@@ -37,12 +39,10 @@ export function PartnerMoneyPage() {
         <>
           {justAdded ? <AddedNotice data={data} onClose={() => setJustAdded(false)} /> : null}
           <Balance data={data} onWithdraw={() => setDialog(data.payoutMethods.length ? 'withdraw' : 'method')} onRow={setRow} />
-          <Ledger data={data} filter={filter} onFilter={(f) => { setFilter(f); setPage(1) }} onPage={setPage} onRow={setRow} />
-          <p className="pp-m pp-s flex flex-wrap items-center gap-x-2 gap-y-1">
-            {t('pMoney.howOnway')}<ChevronLeft size={14} aria-hidden className="ltr:hidden" /><ChevronRight size={14} aria-hidden className="rtl:hidden" />
-            {t('pMoney.howAvailable')}<ChevronLeft size={14} aria-hidden className="ltr:hidden" /><ChevronRight size={14} aria-hidden className="rtl:hidden" />
-            {t('pMoney.howPaid')}<span>{t('pMoney.howCancel')}</span>
-          </p>
+          <div className="pp-side">
+            <div><Ledger data={data} filter={filter} onFilter={(f) => { setFilter(f); setPage(1) }} onPage={setPage} onRow={setRow} /></div>
+            <aside><Method data={data} onAdd={() => setDialog('method')} /><Journey /></aside>
+          </div>
           {dialog === 'withdraw' ? <WithdrawDialog data={data} onClose={() => setDialog('')} onDone={() => { setPage(1); setFilter('all'); reload() }} onAddMethod={() => setDialog('method')} /> : null}
           {dialog === 'method' ? (
             <MethodDialog
@@ -93,32 +93,84 @@ function Balance({ data, onWithdraw, onRow }: { data: MoneyPayload; onWithdraw: 
           {open.method ? t('pMoney.openText', { method: `${t(`pMoney.method.${open.method.type}`)} •••• ${open.method.last4}` }) : t('pMoney.openTextPlain')}
         </Banner>
       ) : null}
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-4">
-        <section className="pp-card pp-hero flex flex-wrap items-center justify-between gap-3.5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-4">
+        <section className="pp-card pp-bal flex flex-wrap items-end justify-between gap-4 !p-5 lg:!p-6">
+          <Art name="wallet" size={140} className="art mid" />
           <div className="min-w-0">
-            <div className="pp-s">{t('pHome.available')}</div>
-            <div className="text-[34px] leading-[1.3] font-semibold text-[#3b1d6e]">{egp(t, balance.available)}</div>
-            {data.shortBy > 0 && !open ? <div className="pp-s">{t('pMoney.shortBy', { amount: egp(t, data.shortBy), min: egp(t, data.minWithdrawal) })}</div> : (
-              <div className="pp-s">{method ? <>{t('pMoney.to')} {line}</> : t('pMoney.methodNone')}</div>
-            )}
-            {waiting && method ? <div className="text-xs">{t('pMoney.worksFrom', { date: `${dayLabel(method.usableAt, lang)} ${timeOfDay(method.usableAt, lang)}` })}</div> : null}
+            <div className="text-[13.5px] text-white/90">{t('pHome.available')}</div>
+            <div className="pp-bal-v">{egp(t, balance.available)}</div>
+            <div className="text-[13px] text-white/90">
+              {data.shortBy > 0 && !open ? t('pMoney.shortBy', { amount: egp(t, data.shortBy), min: egp(t, data.minWithdrawal) }) : method ? <>{t('pMoney.to')} {line}</> : t('pMoney.methodNone')}
+            </div>
+            {waiting && method ? <div className="text-xs text-white/90">{t('pMoney.worksFrom', { date: `${dayLabel(method.usableAt, lang)} ${timeOfDay(method.usableAt, lang)}` })}</div> : null}
           </div>
           {data.shortBy > 0 && !open ? (
-            <div className="min-w-[150px] flex-[0_1_190px]">
-              <Meter percent={(balance.available / data.minWithdrawal) * 100} label={t('pMoney.towardMin')} />
+            <div className="w-full max-w-[260px]" role="progressbar" aria-label={t('pMoney.towardMin')} aria-valuemin={0} aria-valuemax={data.minWithdrawal} aria-valuenow={balance.available}>
+              <div className="h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white" style={{ width: `${Math.min(100, (balance.available / data.minWithdrawal) * 100)}%` }} /></div>
               <div className="mt-1 text-xs" dir="ltr">{num(balance.available)} / {num(data.minWithdrawal)}</div>
             </div>
           ) : (
-            <PButton icon={ArrowDownToLine} onClick={onWithdraw} disabled={!canTry && !noMethodYet}>{noMethodYet ? t('pMoney.addMethodFirst') : t('pHome.withdraw')}</PButton>
+            <PButton kind="w" icon={ArrowDownToLine} className="!min-h-[42px] !px-6" onClick={onWithdraw} disabled={!canTry && !noMethodYet}>{noMethodYet ? t('pMoney.addMethodFirst') : t('pHome.withdraw')}</PButton>
           )}
         </section>
         <div className="grid grid-cols-2 gap-3 lg:contents lg:gap-4">
-          <Stat label={t('pHome.onTheWay')} value={egp(t, balance.onTheWay)} note={t('pMoney.onwayNote')} />
-          <Stat label={t('pMoney.withdrawnBefore')} value={egp(t, balance.withdrawn)} note={balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
+          <Stat icon={Truck} tone="t-wa" label={t('pHome.onTheWay')} value={egp(t, balance.onTheWay)} note={t('pMoney.onwayNote')} />
+          <Stat icon={Banknote} tone="t-ok" label={t('pMoney.withdrawnBefore')} value={egp(t, balance.withdrawn)} note={balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
         </div>
       </div>
     </>
   )
+}
+
+/** Where the money goes, with the link that changes it. */
+function Method({ data, onAdd }: { data: MoneyPayload; onAdd: () => void }) {
+  const { t } = useTranslation('hub')
+  const m = data.payoutMethods.at(-1)
+  const { shell } = usePartner()
+  return (
+    <Panel title={t('pAcc.payout')}>
+      {m ? (
+        <div className="flex items-center gap-3">
+          <span className="pp-ti t-ok"><Wallet size={19} strokeWidth={1.8} aria-hidden /></span>
+          <span className="min-w-0 flex-1"><b className="block font-semibold">{methodLabel(t, m)}</b><span className="pp-m pp-s"><bdi dir="ltr">•••• {last4(m.account)}</bdi></span></span>
+          <PLink kind="l" size="sm" to={PARTNERS_ACCOUNT_PATH}>{t('pMoney.change')}</PLink>
+        </div>
+      ) : (
+        <><p className="pp-m mb-3">{t('pMoney.methodNone')}</p>{shell.suspended ? null : <PButton kind="l" size="sm" onClick={onAdd}>{t('pMoney.addMethodFirst')}</PButton>}</>
+      )}
+    </Panel>
+  )
+}
+
+/** The way of one commission: ordered, delivered, paid. */
+function Journey() {
+  const { t } = useTranslation('hub')
+  const steps: [LucideIcon, Tone, string][] = [[ShoppingBag, 't-wa', 'howOnway'], [Truck, 't-v', 'howAvailable'], [Banknote, 't-ok', 'howPaid']]
+  return (
+    <Panel title={t('pMoney.journey')}>
+      <ol className="flex flex-col">
+        {steps.map(([Icon, tone, key], i) => (
+          <li key={key} className={cn(tone, 'relative flex items-center gap-3', i < 2 && 'pb-4')}>
+            {i < 2 ? <span aria-hidden className="absolute start-[18px] top-[38px] bottom-0 w-0.5 bg-[var(--pp-edge)]" /> : null}
+            <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span><span>{t(`pMoney.${key}`)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="pp-m pp-s mt-3 border-t border-[var(--pp-line)] pt-3">{t('pMoney.howCancel')}</p>
+    </Panel>
+  )
+}
+
+const ROW_LOOK: Record<MoneyRow['type'], [LucideIcon, Tone]> = {
+  order: [ShoppingBag, 't-v'],
+  challenge: [Trophy, 't-wa'],
+  bonus: [Gift, 't-ok'],
+  deduction: [TrendingDown, 't-ro'],
+  withdrawal: [ArrowDownToLine, 't-gr'],
+}
+function RowIcon({ row }: { row: MoneyRow }) {
+  const [Icon, tone] = ROW_LOOK[row.type] ?? ROW_LOOK.bonus
+  return <span className={`pp-ti ${tone} !size-[34px] !rounded-[11px]`}><Icon size={17} strokeWidth={1.8} aria-hidden /></span>
 }
 
 function stateTag(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRow) {
@@ -163,7 +215,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
       </div>
       {data.rows.length === 0 ? (
         filter === 'all' && data.balance.earned === 0 ? (
-          <Empty icon={Wallet} title={t('pMoney.emptyTitle')} text={t('pMoney.emptyText')}>
+          <Empty art="wallet" title={t('pMoney.emptyTitle')} text={t('pMoney.emptyText')}>
             {shell.suspended ? null : <PButton icon={Send} onClick={() => void share()}>{t('dash.shareCode')}</PButton>}
           </Empty>
         ) : (
@@ -179,7 +231,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
             <tbody>
               {data.rows.map((row) => (
                 <tr key={row._id} className="clickable" onClick={() => onRow(row)}>
-                  <td><button type="button" className="pp-plain font-semibold text-start" onClick={(e) => { e.stopPropagation(); onRow(row) }}>{rowHeading(t, row, lang)}</button></td>
+                  <td><button type="button" className="pp-plain flex items-center gap-3 font-semibold text-start" onClick={(e) => { e.stopPropagation(); onRow(row) }}><RowIcon row={row} />{rowHeading(t, row, lang)}</button></td>
                   <td>{dayLabel(row.at, lang)}</td>
                   <td className="pp-m">{detail(t, row, lang)}</td>
                   <td><span className={amountClass(row)} dir="ltr">{amountText(t, row)}</span></td>
@@ -192,6 +244,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
             {data.rows.map((row) => (
               <li key={row._id}>
                 <button type="button" className="flex w-full items-center gap-3 py-3 text-start" onClick={() => onRow(row)}>
+                  <RowIcon row={row} />
                   <span className="min-w-0 flex-1">
                     <b className="block font-semibold">{rowHeading(t, row, lang)}</b>
                     <span className="pp-m pp-s">{[dayLabel(row.at, lang), detail(t, row, lang)].filter(Boolean).join(' · ')}</span>

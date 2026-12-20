@@ -13,6 +13,7 @@ import { Select } from '../../ui/Select'
 import { ErrorBlock, PartnerLink, Pill } from '../hub/kit'
 import { tierLabel } from '../hub/hooks'
 import { useWork } from './helpers'
+import { CommitmentText } from './shared'
 
 const RATINGS = ['strong', 'good', 'weak'] as const
 const DECISIONS = ['accepted', 'next', 'declined'] as const
@@ -97,7 +98,7 @@ export function BatchRequests({ batch, tick, onChanged }: { batch: BatchFull; ti
                     {r.partner.monthSales != null && ` · ${t('work.entries.monthSales', { v: money(r.partner.monthSales) })}`}
                   </span>
                 </span>
-                <span className="text-xs text-primary-text/55">{t('work.requests.commitment')}: {r.partner.commitment ? `${r.partner.commitment.done}/${r.partner.commitment.total}` : '—'}</span>
+                <span className="text-xs text-primary-text/55">{t('work.requests.commitment')}: <CommitmentText value={r.partner.commitment} /></span>
                 {r.challengeWins != null && <span className="text-xs text-primary-text/55">{t('work.requests.challengeWins', { n: r.challengeWins })}</span>}
                 {r.source === 'moved' && <Pill tone="accent">{t('work.requests.moved', { n: r.movedFrom?.number ?? '' })}</Pill>}
                 {r.source === 'invited' && <Pill tone="accent">{t('work.entries.invitedTag')}</Pill>}

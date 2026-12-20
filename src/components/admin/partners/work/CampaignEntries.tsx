@@ -13,6 +13,7 @@ import { EmptyState } from '../../ui/EmptyState'
 import { ErrorBlock, PartnerLink, Pill, Segmented } from '../hub/kit'
 import { tierLabel } from '../hub/hooks'
 import { useWork } from './helpers'
+import { CommitmentText } from './shared'
 
 type Filter = 'all' | 'applied' | 'invited' | 'accepted'
 type Sort = 'sales' | 'tier' | 'date'
@@ -125,7 +126,7 @@ export function CampaignEntries({
       {rows === null && error && <ErrorBlock onRetry={() => load()} />}
       {rows && rows.length === 0 && <EmptyState bare compact title={t('work.entries.empty')} />}
       {rows && rows.length > 0 && (
-        <div className="admin-table-scroll overflow-x-auto">
+        <div className="admin-table-scroll relative overflow-x-auto">
           <table className="w-full min-w-[820px] border-collapse">
             <thead>
               <tr className="border-b border-primary-text/10">
@@ -153,7 +154,7 @@ export function CampaignEntries({
                       <div dir="ltr" className="text-start">{r.partner.instagram ? `@${r.partner.instagram.replace(/^@/, '')}` : '—'}</div>
                       <div className="text-xs text-primary-text/55">{r.partner.followers != null ? num(r.partner.followers) : '—'}</div>
                     </td>
-                    <td className={td}>{r.partner.commitment ? `${r.partner.commitment.done}/${r.partner.commitment.total}` : '—'}</td>
+                    <td className={td}><CommitmentText value={r.partner.commitment} /></td>
                     <td className={cn(td, 'max-w-[240px] text-primary-text/70')}>{r.pitch || '—'}</td>
                     <td className={td}>
                       {decidable ? (

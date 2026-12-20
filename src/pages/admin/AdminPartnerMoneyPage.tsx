@@ -1,11 +1,12 @@
 // src/pages/admin/AdminPartnerMoneyPage.tsx — withdrawal requests: approve, mark transferred with the transfer number, reject.
-import { Check, Copy, Loader2, Wallet } from 'lucide-react'
+import { AlarmClock, Banknote, Check, Copy, Loader2, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { approveWithdrawal, listWithdrawals, payWithdrawal, rejectWithdrawal } from '../../api/partners'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { ErrorBlock, PartnerLink, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
+import { StatCard } from '../../components/admin/ui/StatCard'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { Dialog } from '../../components/admin/ui/Dialog'
@@ -83,7 +84,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
       cell: (r) => (
         <span className="flex flex-col">
           {r.partner ? <PartnerLink id={r.partner._id} name={r.partner.name} /> : '—'}
-          <span className="text-xs text-primary-text/50">{date(r.createdAt, true)}</span>
+          <span className="text-xs text-primary-text/70">{date(r.createdAt, true)}</span>
         </span>
       ),
     },
@@ -94,7 +95,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
       cell: (r) => (
         <span className="flex flex-col">
           <b className="text-primary-text">{money(r.amount)}</b>
-          {mode === 'open' && r.partnerAvailable !== undefined && <span className="text-xs text-primary-text/50">{t('money.stillAvailable', { amount: money(r.partnerAvailable) })}</span>}
+          {mode === 'open' && r.partnerAvailable !== undefined && <span className="text-xs text-primary-text/70">{t('money.stillAvailable', { amount: money(r.partnerAvailable) })}</span>}
         </span>
       ),
     },
@@ -106,9 +107,9 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           <span className="flex flex-col text-xs">
             <span className="font-semibold text-primary-text">{t(`methodType.${r.method.type}`)}</span>
             <span dir="ltr" className="font-mono text-primary-text/80">{r.method.account}</span>
-            <span className="text-primary-text/50">{[r.method.bankName, r.method.provider, r.method.holderName].filter(Boolean).join(' · ')}</span>
+            <span className="text-primary-text/70">{[r.method.bankName, r.method.provider, r.method.holderName].filter(Boolean).join(' · ')}</span>
           </span>
-          <button type="button" aria-label={t('money.copy')} title={t('money.copy')} onClick={() => copy(r)} className="rounded-lg p-1.5 text-primary-text/50 hover:bg-primary-text/10 hover:text-accent">
+          <button type="button" aria-label={t('money.copy')} title={t('money.copy')} onClick={() => copy(r)} className="rounded-lg p-1.5 text-primary-text/70 hover:bg-primary-text/10 hover:text-accent">
             {copied === r._id ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
           </button>
         </span>
@@ -119,7 +120,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           id: 'due',
           header: t('money.col.due'),
           cell: (r) => (
-            <span className="flex flex-col gap-1">
+            <span className="flex flex-col items-start gap-1">
               <span className="text-sm text-primary-text/80">{r.dueAt ? date(r.dueAt) : '—'}</span>
               {(r.lateDays ?? 0) > 0 ? <Pill tone="danger">{t('money.late', { count: r.lateDays })}</Pill> : <Pill tone="neutral">{t(`status.${r.status}`)}</Pill>}
             </span>
@@ -129,11 +130,11 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           id: 'result',
           header: t('money.col.result'),
           cell: (r) => (
-            <span className="flex flex-col gap-1 text-xs">
+            <span className="flex flex-col items-start gap-1 text-xs">
               <Pill tone={r.status === 'paid' ? 'success' : 'danger'}>{t(`status.${r.status}`)}</Pill>
               {r.reference && <span dir="ltr" className="font-mono text-primary-text/70">#{r.reference}</span>}
-              {r.adminNote && <span className="text-primary-text/55">{r.adminNote}</span>}
-              <span className="text-primary-text/45">{date(r.paidAt ?? r.rejectedAt ?? r.createdAt)}</span>
+              {r.adminNote && <span className="text-primary-text/70">{r.adminNote}</span>}
+              <span className="text-primary-text/70">{date(r.paidAt ?? r.rejectedAt ?? r.createdAt)}</span>
             </span>
           ),
         },
@@ -167,7 +168,13 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
         }
         actions={mode === 'paid' ? <Segmented value={closed} onChange={setClosed} label={t('money.paidTitle')} options={[{ value: 'paid', label: t('status.paid') }, { value: 'rejected', label: t('status.rejected') }]} /> : undefined}
       />
-      {mode === 'open' && late > 0 && <p className="rounded-xl bg-support-error/10 px-4 py-3 text-sm text-support-error">{t('money.lateBanner', { count: late })}</p>}
+      {mode === 'open' && rows.length > 0 && (
+        <div className="grid grid-cols-3 gap-3 xl:gap-4">
+          <StatCard strong icon={<Wallet size={16} />} label={t('money.statCount')} value={num(rows.length)} />
+          <StatCard strong icon={<Banknote size={16} />} label={t('money.statTotal')} value={money(total)} />
+          <StatCard strong icon={<AlarmClock size={16} />} label={t('money.statLate')} value={<span className={late > 0 ? 'text-support-error' : undefined}>{num(late)}</span>} />
+        </div>
+      )}
       <SectionCard>
         {error && !data ? (
           <ErrorBlock onRetry={reload} />
@@ -212,17 +219,17 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           <div className="flex flex-col gap-3">
             {pay && (
               <div className="rounded-xl bg-primary-text/[0.04] p-3 text-sm">
-                <span className="text-xs text-primary-text/55">{t('money.transferTo')}</span>
+                <span className="text-xs text-primary-text/70">{t('money.transferTo')}</span>
                 <p className="font-semibold text-primary-text">{t(`methodType.${action.row.method.type}`)}</p>
                 <p dir="ltr" className="font-mono text-primary-text/80">{action.row.method.account}</p>
-                <p className="text-xs text-primary-text/55">{[action.row.method.bankName, action.row.method.provider, action.row.method.holderName].filter(Boolean).join(' · ')}</p>
+                <p className="text-xs text-primary-text/70">{[action.row.method.bankName, action.row.method.provider, action.row.method.holderName].filter(Boolean).join(' · ')}</p>
               </div>
             )}
             <label className="grid gap-1.5 text-sm font-medium text-primary-text">
               {pay ? t('money.reference') : t('money.reason')}
               <input dir={pay ? 'ltr' : i18n.dir()} className={adminInputClass} value={text} onChange={(e) => setText(e.target.value)} maxLength={pay ? 120 : 300} />
             </label>
-            {pay && <p className="text-xs text-primary-text/55">{t('money.payNote')}</p>}
+            {pay && <p className="text-xs text-primary-text/70">{t('money.payNote')}</p>}
           </div>
         )}
       </Dialog>

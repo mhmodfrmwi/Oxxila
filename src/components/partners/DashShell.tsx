@@ -1,5 +1,5 @@
 // Frame of the partner dashboard: sidebar with the code, top bar with notifications and the account menu.
-import { ArrowRight, Ban, Bell, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, Package, Share2, Store, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Ban, Bell, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, MessageCircle, Package, Share2, Store, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -15,9 +15,10 @@ import { usePartnerNotices } from '../../hooks/usePartnerNotices'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { cn } from '../../lib/cn'
 import { initials } from '../../utils/partnerHub'
-import { Logo } from '../ui/Logo'
 import { NoticeRow } from './notices'
 import { usePartner } from './partnerContext'
+import { PartnersLogo } from './PartnersLogo'
+import { ThemeButton } from './ThemeButton'
 import { PButton, WhatsAppLink } from './ui'
 
 interface NavItem {
@@ -35,7 +36,7 @@ function useNav() {
   const work: NavItem[] = suspended ? [] : [
     (tabs.campaigns || tabs.pr) && { to: PARTNERS_CAMPAIGNS_PATH, icon: Megaphone, label: 'campaigns', badge: counts?.campaigns },
     tabs.challenges && { to: PARTNERS_CHALLENGES_PATH, icon: Trophy, label: 'challenges' },
-    tabs.deliveries && { to: PARTNERS_DELIVERIES_PATH, icon: Clapperboard, label: 'deliveries' },
+    (tabs.deliveries || (counts?.deliveries ?? 0) > 0) && { to: PARTNERS_DELIVERIES_PATH, icon: Clapperboard, label: 'deliveries', badge: counts?.deliveries },
     (tabs.pr || tabs.campaigns || (counts?.products ?? 0) > 0) && { to: PARTNERS_PRODUCTS_PATH, icon: Package, label: 'products', badge: counts?.products },
   ].filter((x): x is NavItem => Boolean(x))
   const home: NavItem = { to: PARTNERS_APP_PATH, icon: House, label: 'home' }
@@ -47,12 +48,18 @@ function useNav() {
 
 export function DashShell() {
   const { t } = useTranslation('hub')
-  const { update } = usePartner()
+  const { update, shell: { suspended } } = usePartner()
   const { pathname } = useLocation()
+  // The home page has the code on a ticket of its own.
+  const onHome = pathname.replace(/\/$/, '') === PARTNERS_APP_PATH
   const nav = useNav()
 
   // The number on the bell is kept fresh whenever the partner moves between pages.
+  // The first page needs nothing: the guard has just read the same numbers.
+  const seenPath = useRef(pathname)
   useEffect(() => {
+    if (seenPath.current === pathname) return
+    seenPath.current = pathname
     let active = true
     getPartnerUnread()
       .then((response) => active && update({ unread: response.data?.unread ?? 0 }))
@@ -67,13 +74,13 @@ export function DashShell() {
   }, [pathname, update])
 
   const link = ({ to, icon: Icon, label, badge }: NavItem) => (
-    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><Icon size={18} strokeWidth={1.7} aria-hidden />{t(`dash.${label}`)}{badge ? <span className="pp-bdg ms-auto" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
+    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><span className="pp-nv-i"><Icon size={17} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg ms-auto" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
   )
   return (
     <div className="pp pp-ds">
       <aside className="pp-sb">
         <div className="pp-sbi">
-          <div className="px-2.5 pb-4"><Logo linkTo={HOME_PATH} /></div>
+          <div className="px-2 pb-5"><PartnersLogo to={HOME_PATH} /></div>
           <nav aria-label={t('dash.aria')} className="flex flex-col gap-0.5">
             {link(nav.home)}
             {nav.work.length ? <div className="pp-nvh">{t('dash.workHeading')}</div> : null}
@@ -81,10 +88,11 @@ export function DashShell() {
             <div className="pp-nvh">{t('dash.accountHeading')}</div>
             {nav.side.map(link)}
           </nav>
-          <CodeCard />
+          {onHome && !suspended ? null : <CodeCard />}
         </div>
       </aside>
       <div className="pp-mn">
+        {onHome ? <div className="px-4 pt-3.5 lg:hidden"><PartnersLogo to={HOME_PATH} size="sm" /></div> : null}
         <Outlet />
         <nav className="pp-btm" aria-label={t('dash.aria')}>
           {nav.phone.map(({ to, icon: Icon, label, badge }) => (
@@ -104,7 +112,7 @@ function CodeCard() {
   const { shell } = usePartner()
   const { copy, share } = usePartnerShare(shell.code, shell.discount)
   return (
-    <div className={cn('pp-mtk mt-auto', shell.suspended && 'opacity-60')}>
+    <div className={cn('pp-mtk mt-auto', shell.suspended && 'grayscale')}>
       <div>
         <div>
           <div className="pp-m text-xs">{t(shell.suspended ? 'dash.codeOff' : 'yourCode')}</div>
@@ -170,6 +178,7 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
         </div>
         <div className="flex flex-none items-center gap-2.5">
           {act ? <div className="hidden lg:block">{act}</div> : null}
+          <ThemeButton className="max-lg:hidden" />
           <button
             type="button"
             className="pp-ib"
@@ -205,11 +214,11 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
             <Ban size={22} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
             <div className="min-w-0 flex-[1_1_220px]">
               <div className="text-[15px] font-semibold">{t('dash.codeStopped')}</div>
-              <div className="text-[#4d4778]">
+              <div className="text-[var(--pp-body)]">
                 {shell.suspension?.reason ? t('dash.suspendedReason', { reason: shell.suspension.reason }) : t('dash.suspendedText')}
               </div>
             </div>
-            <WhatsAppLink className="pp-b w">{t('help.whatsappShort')}</WhatsAppLink>
+            <WhatsAppLink className="pp-b w"><MessageCircle size={18} strokeWidth={1.7} aria-hidden />{t('help.whatsappShort')}</WhatsAppLink>
           </section>
         ) : null}
         {act ? <div className="lg:hidden">{act}</div> : null}
@@ -225,7 +234,7 @@ function BellPanel() {
   const { notices, failed, markOne, markAll } = usePartnerNotices()
   return (
     <section className="pp-pop" aria-label={t('dash.notifications')}>
-      <div className="flex items-center justify-between gap-3 border-b border-[#f0ecfb] px-[18px] py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--pp-line)] px-[18px] py-3">
         <h2 className="pp-h2">{t('dash.notifications')}</h2>
         {shell.unread ? <PButton kind="g" size="sm" onClick={() => void markAll().catch(() => {})}>{t('dash.markAll')}</PButton> : null}
       </div>
@@ -235,7 +244,7 @@ function BellPanel() {
       <div className="pp-lines max-h-[60dvh] overflow-y-auto">
         {notices?.slice(0, 5).map((notice) => <NoticeRow key={notice._id} notice={notice} onOpen={(n) => markOne(n._id)} />)}
       </div>
-      <Link to={PARTNERS_NOTIFICATIONS_PATH} className="block border-t border-[#f0ecfb] py-3 text-center font-semibold">{t('dash.allNotifications')}</Link>
+      <Link to={PARTNERS_NOTIFICATIONS_PATH} className="block border-t border-[var(--pp-line)] py-3 text-center font-semibold">{t('dash.allNotifications')}</Link>
     </section>
   )
 }
@@ -253,7 +262,7 @@ function AccountMenu() {
   }
   return (
     <section className="pp-pop menu py-1.5" aria-label={t('dash.account')}>
-      <div className="border-b border-[#f0ecfb] px-[18px] pt-1.5 pb-2.5">
+      <div className="border-b border-[var(--pp-line)] px-[18px] pt-1.5 pb-2.5">
         <b className="block font-semibold">{shell.name}</b>
         <span className="pp-m pp-s block [overflow-wrap:anywhere]"><bdi dir="ltr">{shell.email}</bdi></span>
       </div>
@@ -262,6 +271,7 @@ function AccountMenu() {
       <button type="button" lang={other} className="pp-row" onClick={() => void i18n.changeLanguage(other)}>
         <Languages size={18} strokeWidth={1.7} aria-hidden />{other === 'ar' ? 'العربية' : 'English'}
       </button>
+      <ThemeButton row />
       <button type="button" className="pp-row" onClick={() => void leave()}><LogOut size={18} strokeWidth={1.7} aria-hidden className="rtl:-scale-x-100" />{t('dash.logout')}</button>
     </section>
   )

@@ -43,6 +43,28 @@ export function TopThree({ rows, metric, levels }: { rows: ChRankRow[]; metric: 
   )
 }
 
+const STEP = [
+  { h: 'h-28', cls: 'bg-[#f6d985] text-[#6b4a00]' },
+  { h: 'h-20', cls: 'bg-[#d6dbe5] text-[#3d4658]' },
+  { h: 'h-16', cls: 'bg-[#ecc4a0] text-[#6e3d17]' },
+]
+/** First place in the middle, second and third beside it. */
+export function Podium({ rows, metric }: { rows: ChRankRow[]; metric: ChMetric }) {
+  const { t, unit } = useChLabels()
+  if (rows.length === 0) return null
+  return (
+    <ol className="flex items-end justify-center gap-2" aria-label={t('ch.top3')}>
+      {rows.slice(0, 3).map((r, i) => (
+        <li key={r.partner} className="flex min-w-0 max-w-32 flex-1 flex-col items-center gap-1.5 text-center" style={{ order: [1, 0, 2][i] }}>
+          <RankBadge rank={r.rank ?? i + 1} />
+          <PartnerLink id={r.partner} name={r.name} className="max-w-full truncate text-sm" />
+          <span className={cn('flex w-full items-center justify-center rounded-t-2xl px-1 text-sm font-bold tabular-nums', STEP[i]!.h, STEP[i]!.cls)}>{unit(metric, r.value)}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 export function RankTable({
   rows,
   metric,
@@ -64,7 +86,7 @@ export function RankTable({
   const th = 'px-3 py-2.5 text-start text-xs font-medium text-primary-text/50'
   return (
     <div className="flex flex-col gap-3">
-      <div className="admin-table-scroll overflow-x-auto">
+      <div className="admin-table-scroll relative overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-primary-text/10">

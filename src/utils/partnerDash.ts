@@ -26,6 +26,9 @@ export const timeOfDay = (value: string, language: string) =>
 
 export const dayLabel = (value: string | null | undefined, language: string) => (value ? formatDay(value, language) : '')
 
+/** A round ends at midnight: its last day is the day before. */
+export const lastDayLabel = (end: string, language: string) => dayLabel(new Date(new Date(end).getTime() - 1).toISOString(), language)
+
 /** Days from today to a date (never below 0). */
 export const daysUntil = (value: string) => Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 86_400_000))
 
@@ -77,7 +80,7 @@ export const daysTo = (value: string, now: number) => Math.max(0, Math.ceil((new
 // ── Challenges ──
 
 export const rewardText = (t: TFunction<'hub'>, type: 'cash' | 'boost' | 'points', value: number) =>
-  type === 'cash' ? egp(t, value) : type === 'boost' ? t('pHome.rewardBoost', { value }) : t('pHome.rewardPoints', { value: num(value) })
+  type === 'cash' ? egp(t, value) : type === 'boost' ? t('pHome.rewardBoost', { value: `\u2066+${value}%\u2069` }) : t('pHome.rewardPoints', { value: num(value) })
 
 export const challengeName = (c: { nameAr: string; nameEn: string }, language: string) => (isArabic(language) ? c.nameAr : c.nameEn)
 
@@ -87,9 +90,12 @@ export function timeLeft(t: TFunction<'hub'>, seconds: number): string {
   const d = Math.floor(seconds / 86_400)
   const h = Math.floor((seconds % 86_400) / 3600)
   const m = Math.max(1, Math.ceil((seconds % 3600) / 60))
-  if (d >= 1) return h ? t('pChal.left.dh', { d, h }) : t('pChal.left.d', { d })
-  if (h >= 1) return m && m < 60 ? t('pChal.left.hm', { h, m }) : t('pChal.left.h', { h })
-  return t('pChal.left.m', { m })
+  const D = t('pChal.left.days', { count: d })
+  const H = t('pChal.left.hours', { count: h })
+  const M = t('pChal.left.minutes', { count: m })
+  if (d >= 1) return h ? t('pChal.left.two', { a: D, b: H }) : t('pChal.left.one', { a: D })
+  if (h >= 1) return m < 60 ? t('pChal.left.two', { a: H, b: M }) : t('pChal.left.one', { a: H })
+  return t('pChal.left.one', { a: M })
 }
 
 export const challengePath = (id: string) => `${PARTNERS_CHALLENGES_PATH}/${id}`

@@ -21,6 +21,11 @@ export interface PartnerProgram {
   reviewDays: number
 }
 
+export const APPLICATION_INTERESTS = ['ugc', 'affiliate', 'sales', 'design', 'medical', 'events', 'expansion'] as const
+export type ApplicationInterest = (typeof APPLICATION_INTERESTS)[number]
+export const APPLICATION_FOLLOWERS = ['under5k', '5to20k', '20to100k', 'over100k'] as const
+export type ApplicationFollowers = (typeof APPLICATION_FOLLOWERS)[number]
+
 export interface PartnerApplicationPayload {
   name: string
   email: string
@@ -29,6 +34,12 @@ export interface PartnerApplicationPayload {
   instagram: string
   facebook: string
   bestContent: string
+  interests: ApplicationInterest[]
+  area: string
+  tiktok: string
+  followers: '' | ApplicationFollowers
+  contentType: string
+  ideas: string
   acceptTerms: boolean
   locale: 'ar' | 'en'
 }
@@ -64,20 +75,21 @@ export interface PartnerShell {
   tier: { key: string; nameAr: string; nameEn: string } | null
   view: 'full' | 'sales'
   minWithdrawal: number
+  payoutDays: number
   social: { instagram: string; facebook: string }
   unread: number
   /** Which work pages the menu shows; home, money and account are always there. */
   tabs: { campaigns: boolean; challenges: boolean; pr: boolean; deliveries: boolean; levels: boolean }
   suspension: { reason: string; at: string | null } | null
   /** Numbers for the menu badges: campaigns to answer or enter, products waiting for an address. */
-  counts?: { campaigns: number; products: number }
+  counts?: { campaigns: number; products: number; deliveries?: number }
 }
 
 export type PartnerNoticeType =
   | 'accepted' | 'levelUp' | 'levelWarn' | 'levelDown' | 'suspended' | 'reactivated'
   | 'withdrawalPaid' | 'withdrawalRejected' | 'adjustment' | 'message'
   | 'campaignNew' | 'batchOpen' | 'campaignInvite' | 'batchInvite' | 'campaignResult' | 'batchResult'
-  | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid'
+  | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid' | 'challengeWon'
 
 export interface PartnerNotice {
   _id: string
@@ -107,6 +119,11 @@ export interface PartnerNotice {
     trackingNo?: string | null
     titleAr?: string
     titleEn?: string
+    nameAr?: string
+    nameEn?: string
+    challengeId?: string
+    rewardType?: 'cash' | 'boost' | 'points'
+    value?: number
     items?: { nameAr?: string; nameEn?: string; qty?: number }[]
   }
   read: boolean
@@ -137,6 +154,13 @@ export interface PartnerApplicationRow {
   instagram: string
   facebook: string
   bestContent: string
+  /** Optional extras, empty on older applications. */
+  interests?: ApplicationInterest[]
+  area?: string
+  tiktok?: string
+  followers?: '' | ApplicationFollowers
+  contentType?: string
+  ideas?: string
   locale?: 'ar' | 'en'
   status: PartnerApplicationStatus
   rejectReason: string

@@ -84,7 +84,7 @@ function Body({ d, type, reservedUntil, message }: { d: WorkDetail; type: WorkTy
 
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
         <section className="pp-card flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2">
             <Tag tone={expired ? 'no' : 'wa'}><CalendarClock size={13} strokeWidth={1.8} aria-hidden />{expired ? t('pWork.invite.expired') : t('pWork.invite.reserved', { date: dayLabel(reservedUntil, lang) })}</Tag>
@@ -100,7 +100,7 @@ function Body({ d, type, reservedUntil, message }: { d: WorkDetail; type: WorkTy
           ) : (
             <p className="whitespace-pre-line">{d.desc}</p>
           )}
-          <div className="pp-bn v !items-start"><Zap size={20} strokeWidth={1.7} aria-hidden className="pp-bn-i mt-0.5" /><div><b className="block font-semibold">{t('pWork.invite.inTitle')}</b><span className="text-[#4d4778]">{t('pWork.invite.inText')}</span></div></div>
+          <div className="pp-bn v !items-start"><Zap size={20} strokeWidth={1.7} aria-hidden className="pp-bn-i mt-0.5" /><div><b className="block font-semibold">{t('pWork.invite.inTitle')}</b><span className="text-[var(--pp-body)]">{t('pWork.invite.inText')}</span></div></div>
         </section>
         <section className="pp-card flex h-fit flex-col gap-3">
           <Facts rows={[

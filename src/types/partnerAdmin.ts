@@ -1,4 +1,5 @@
 // src/types/partnerAdmin.ts — phase 2 admin API (see docs/partners-hub/plans/phase2-api.md, B–F)
+import type { DeliveryState } from './partnerDeliveries'
 
 export type OverviewPeriod = 'today' | '7d' | 'month' | '90d'
 export type PartnerTabKey = 'campaigns' | 'challenges' | 'pr' | 'deliveries' | 'levels'
@@ -43,6 +44,26 @@ export interface PartnerOverview {
   money: boolean
 }
 
+/** On-time tasks out of the last six finished ones; null before the first. */
+export interface Commitment {
+  done: number
+  total: number
+  ratio?: number
+}
+
+export interface PartnerTask {
+  _id: string
+  kind: 'campaign' | 'batch'
+  ref: string
+  titleAr: string
+  titleEn: string
+  requiredAr: string
+  requiredEn: string
+  state: DeliveryState
+  deliverBy: string | null
+  at: string
+}
+
 export interface DirectoryRow {
   _id: string
   name: string
@@ -65,6 +86,7 @@ export interface DirectoryRow {
   available?: number
   onTheWay?: number
   openWithdrawal?: number | null
+  commitment?: Commitment | null
 }
 
 export interface DirectoryData {
@@ -126,6 +148,12 @@ export interface PartnerHub {
     instagram?: string
     facebook?: string
     governorate?: string
+    area?: string
+    tiktok?: string
+    followers?: string
+    interests?: string[]
+    contentType?: string
+    ideas?: string
     bestContent?: string
     approvedBy?: string | null
     approvedAt?: string | null
@@ -133,6 +161,9 @@ export interface PartnerHub {
     locale?: string
   }
   suspension: null | { reason: string; at: string }
+  commitment?: Commitment | null
+  /** The last 20 deliveries; null without the content permission. */
+  tasks?: PartnerTask[] | null
   terms: { tier: string | null; commissionRate: number | null; discountValue: number | null; rate: number }
   level: LevelInfo
   sales: {

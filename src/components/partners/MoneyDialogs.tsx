@@ -16,7 +16,7 @@ const TYPE_ICONS: Record<PayoutType, LucideIcon> = { wallet: Smartphone, instapa
 
 function Kv({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <div className="rounded-[14px] bg-[#f7f5ff] px-4 py-1.5">
+    <div className="rounded-[14px] bg-[var(--pp-tint)] px-4 py-1.5">
       {rows.map(([label, value]) => <div key={label} className="pp-kv"><span className="pp-m">{label}</span><span>{value}</span></div>)}
     </div>
   )
@@ -31,8 +31,8 @@ function Steps({ steps, at }: { steps: [string, string][]; at: number }) {
         const now = i === at
         return (
           <li key={title} aria-current={now ? 'step' : undefined} className="relative flex gap-3 pb-3.5 last:pb-0">
-            {i < steps.length - 1 ? <span className={cn('absolute start-3 top-7 bottom-0 w-0.5 -translate-x-1/2 rtl:translate-x-1/2', done ? 'bg-[#6c55f2]' : 'bg-[#e2dbf8]')} style={{ insetInlineStart: 12 }} /> : null}
-            <span className={cn('flex size-[26px] flex-none items-center justify-center rounded-full border-2 text-xs font-semibold', done || now ? 'border-[#6c55f2] bg-[#6c55f2] text-white' : 'border-[#d8cff7] bg-white text-[#857fa8]')}>
+            {i < steps.length - 1 ? <span className={cn('absolute start-3 top-7 bottom-0 w-0.5 -translate-x-1/2 rtl:translate-x-1/2', done ? 'bg-[var(--pp-brand)]' : 'bg-[var(--pp-edge)]')} style={{ insetInlineStart: 12 }} /> : null}
+            <span className={cn('flex size-[26px] flex-none items-center justify-center rounded-full border-2 text-xs font-semibold', done || now ? 'border-[var(--pp-brand)] bg-[var(--pp-brand)] text-white' : 'border-[var(--pp-dash)] bg-[var(--pp-card)] text-[var(--pp-mute)]')}>
               {done ? <Check size={14} strokeWidth={3} aria-hidden /> : i + 1}
             </span>
             <span className="min-w-0"><span className={cn('block', now ? 'font-semibold' : 'font-medium', !done && !now && 'pp-m')}>{title}</span><span className="pp-m text-xs">{text}</span></span>

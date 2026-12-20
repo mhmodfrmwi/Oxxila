@@ -252,9 +252,6 @@ const PartnerGiftPage = lazy(() =>
 const PartnerTrackPage = lazy(() =>
   import('./pages/partners/PartnerTrackPage').then((module) => ({ default: module.PartnerTrackPage })),
 )
-const PartnerSoonPage = lazy(() =>
-  import('./pages/partners/PartnerSoonPage').then((module) => ({ default: module.PartnerSoonPage })),
-)
 const PartnerNotificationsPage = lazy(() =>
   import('./pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerNotificationsPage })),
 )
@@ -424,6 +421,39 @@ const AdminPartnerPrBatchFormPage = lazy(() =>
 const AdminPartnerPrStockPage = lazy(() =>
   import('./pages/admin/AdminPartnerPrStockPage').then((module) => ({ default: module.AdminPartnerPrStockPage })),
 )
+const PartnerDeliveriesPage = lazy(() =>
+  import('./pages/partners/PartnerDeliveriesPage').then((module) => ({ default: module.PartnerDeliveriesPage })),
+)
+const PartnerDeliveryPage = lazy(() =>
+  import('./pages/partners/PartnerDeliveryPage').then((module) => ({ default: module.PartnerDeliveryPage })),
+)
+const PartnerAddContentPage = lazy(() =>
+  import('./pages/partners/PartnerAddContentPage').then((module) => ({ default: module.PartnerAddContentPage })),
+)
+const PartnerTaskActionPage = lazy(() =>
+  import('./pages/partners/PartnerTaskActionPage').then((module) => ({ default: module.PartnerTaskActionPage })),
+)
+const AdminPartnerContentPage = lazy(() =>
+  import('./pages/admin/AdminPartnerContentPage').then((module) => ({ default: module.AdminPartnerContentPage })),
+)
+const AdminPartnerContentItemPage = lazy(() =>
+  import('./pages/admin/AdminPartnerContentItemPage').then((module) => ({ default: module.AdminPartnerContentItemPage })),
+)
+const AdminPartnerDeliveriesPage = lazy(() =>
+  import('./pages/admin/AdminPartnerDeliveriesPage').then((module) => ({ default: module.AdminPartnerDeliveriesPage })),
+)
+const AdminPartnerUploadsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerUploadsPage').then((module) => ({ default: module.AdminPartnerUploadsPage })),
+)
+const AdminPartnerLibraryPage = lazy(() =>
+  import('./pages/admin/AdminPartnerLibraryPage').then((module) => ({ default: module.AdminPartnerLibraryPage })),
+)
+const AdminPartnerLibraryFolderPage = lazy(() =>
+  import('./pages/admin/AdminPartnerLibraryFolderPage').then((module) => ({ default: module.AdminPartnerLibraryFolderPage })),
+)
+const AdminPartnerContentSettingsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerContentSettingsPage').then((module) => ({ default: module.AdminPartnerContentSettingsPage })),
+)
 const AdminPartnersReportPage = lazy(() =>
   import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersReportPage })),
 )
@@ -546,7 +576,12 @@ export default function App() {
             <Route path={`${PARTNERS_CAMPAIGNS_PATH}/b/:id/apply`} element={<PartnerIdeaPage />} />
             <Route path={PARTNERS_CHALLENGES_PATH} element={<PartnerChallengesPage />} />
             <Route path={`${PARTNERS_CHALLENGES_PATH}/:id`} element={<PartnerChallengePage />} />
-            <Route path={PARTNERS_DELIVERIES_PATH} element={<PartnerSoonPage tab="deliveries" />} />
+            <Route path={PARTNERS_DELIVERIES_PATH} element={<PartnerDeliveriesPage />} />
+            <Route path={`${PARTNERS_DELIVERIES_PATH}/add`} element={<PartnerAddContentPage />} />
+            <Route path={`${PARTNERS_DELIVERIES_PATH}/:kind/:item`} element={<PartnerDeliveryPage />} />
+            <Route path={`${PARTNERS_DELIVERIES_PATH}/:kind/:item/extend`} element={<PartnerTaskActionPage action="extend" />} />
+            <Route path={`${PARTNERS_DELIVERIES_PATH}/:kind/:item/problem`} element={<PartnerTaskActionPage action="problem" />} />
+            <Route path={`${PARTNERS_DELIVERIES_PATH}/:kind/:item/quit`} element={<PartnerTaskActionPage action="quit" />} />
             <Route path={PARTNERS_PRODUCTS_PATH} element={<PartnerProductsPage />} />
             <Route path={`${PARTNERS_PRODUCTS_PATH}/gift/:id`} element={<PartnerGiftPage />} />
             <Route path={`${PARTNERS_PRODUCTS_PATH}/track/:id`} element={<PartnerTrackPage />} />
@@ -606,6 +641,14 @@ export default function App() {
           <Route path="partners/pr/stock" element={<AdminPartnerPrStockPage />} />
           <Route path="partners/pr/batches/:id" element={<AdminPartnerPrBatchPage />} />
           <Route path="partners/pr/batches/:id/edit" element={<AdminPartnerPrBatchFormPage />} />
+          <Route path="partners/content" element={<AdminPartnerContentPage />} />
+          <Route path="partners/content/item/:id" element={<AdminPartnerContentItemPage />} />
+          <Route path="partners/content/deliveries" element={<AdminPartnerDeliveriesPage />} />
+          <Route path="partners/content/deliveries/:kind/:ref" element={<AdminPartnerDeliveriesPage />} />
+          <Route path="partners/content/uploads" element={<AdminPartnerUploadsPage />} />
+          <Route path="partners/content/library" element={<AdminPartnerLibraryPage />} />
+          <Route path="partners/content/library/:by/:key" element={<AdminPartnerLibraryFolderPage />} />
+          <Route path="partners/content/settings" element={<AdminPartnerContentSettingsPage />} />
           <Route path="partners/withdrawals" element={<AdminPartnerMoneyPage mode="open" />} />
           <Route path="partners/withdrawals/paid" element={<AdminPartnerMoneyPage mode="paid" />} />
           <Route path="partners/rules" element={<AdminPartnerRulesPage />} />

@@ -127,7 +127,7 @@ export function AdminPartnerPrStockPage() {
           {data.rows.length === 0 ? (
             <EmptyState bare icon={<Boxes size={22} aria-hidden />} title={t('work.stock.empty')} description={t('work.stock.emptyHelp')} />
           ) : (
-            <div className="admin-table-scroll overflow-x-auto">
+            <div className="admin-table-scroll relative overflow-x-auto">
               <table className="w-full min-w-[860px] border-collapse">
                 <thead>
                   <tr className="border-b border-primary-text/10">
@@ -201,7 +201,7 @@ export function AdminPartnerPrStockPage() {
         {givenError && <ErrorBlock onRetry={() => setTick((n) => n + 1)} />}
         {given && given.rows.length === 0 && <EmptyState bare compact title={t('work.given.empty')} />}
         {given && given.rows.length > 0 && (
-          <div className="admin-table-scroll overflow-x-auto">
+          <div className="admin-table-scroll relative overflow-x-auto">
             <table className="w-full min-w-[720px] border-collapse">
               <thead>
                 <tr className="border-b border-primary-text/10">

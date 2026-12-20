@@ -104,7 +104,7 @@ export function DataTable<T>({
         </div>
       )}
 
-      <div className="admin-table-scroll overflow-x-auto overscroll-x-contain">
+      <div className="admin-table-scroll relative overflow-x-auto overscroll-x-contain">
         <table
           className="w-full border-collapse text-start text-sm"
           style={{ minWidth }}

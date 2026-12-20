@@ -24,13 +24,13 @@ export function PartnerLink({ id, name, className }: { id: string; name: string;
 /** +22% / −5% pill. */
 export function Delta({ percent, suffix }: { percent: number | null | undefined; suffix?: string }) {
   const { t } = usePT()
-  if (percent === null || percent === undefined) return <span className="text-xs text-primary-text/45">{t('common.noCompare')}</span>
+  if (percent === null || percent === undefined) return <span className="text-xs text-primary-text/70">{t('common.noCompare')}</span>
   const up = percent >= 0
   return (
     <span className={cn('inline-flex items-center gap-1 text-xs font-medium', up ? 'text-support-success' : 'text-support-error')}>
       {up ? <ArrowUpRight size={13} aria-hidden /> : <ArrowDownRight size={13} aria-hidden />}
       <span dir="ltr">{up ? '+' : ''}{Math.round(percent)}%</span>
-      {suffix && <span className="font-normal text-primary-text/50">{suffix}</span>}
+      {suffix && <span className="font-normal text-primary-text/70">{suffix}</span>}
     </span>
   )
 }
@@ -54,7 +54,7 @@ export function SectionCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             {title && <h2 className="text-base font-bold text-primary-text">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-primary-text/55">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-primary-text/70">{subtitle}</p>}
           </div>
           {actions}
         </div>
@@ -66,7 +66,7 @@ export function SectionCard({
 
 export function LoadingBlock({ className }: { className?: string }) {
   return (
-    <div className={cn('flex items-center justify-center py-16 text-primary-text/50', className)} role="status">
+    <div className={cn('flex items-center justify-center py-16 text-primary-text/70', className)} role="status">
       <Loader2 className="animate-spin" size={22} aria-hidden />
     </div>
   )
@@ -86,11 +86,39 @@ export function ErrorBlock({ onRetry }: { onRetry?: () => void }) {
   )
 }
 
+export type TileTone = 'accent' | 'warning' | 'success' | 'danger' | 'neutral'
+const TILE: Record<TileTone, string> = {
+  accent: 'bg-accent/12 text-accent',
+  warning: 'bg-support-warning/12 text-support-warning',
+  success: 'bg-support-success/10 text-support-success',
+  danger: 'bg-support-error/10 text-support-error',
+  neutral: 'bg-primary-text/[0.07] text-primary-text/70',
+}
+/** Coloured square behind an icon. */
+export const IconTile = ({ tone = 'accent', children, className }: { tone?: TileTone; children: ReactNode; className?: string }) => (
+  <span aria-hidden className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', TILE[tone], className)}>{children}</span>
+)
+
+/** «5 من 6» with a small bar: how many of the last tasks came on time. */
+export function CommitmentBar({ value }: { value: { done: number; total: number } | null | undefined }) {
+  const { t } = usePT()
+  if (!value) return <span className="text-xs text-primary-text/70">{t('directory.noCommitment')}</span>
+  const pct = (value.done / value.total) * 100
+  return (
+    <span className="flex w-24 flex-col gap-1">
+      <span className="text-sm tabular-nums text-primary-text">{t('directory.commitmentOf', { done: value.done, total: value.total })}</span>
+      <span className="h-1.5 overflow-hidden rounded-full bg-primary-text/[0.08]">
+        <span className={cn('block h-full rounded-full', pct >= 80 ? 'bg-support-success' : pct >= 50 ? 'bg-support-warning' : 'bg-support-error')} style={{ width: `${pct}%` }} />
+      </span>
+    </span>
+  )
+}
+
 /** Small label/value pair. */
 export function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-xs text-primary-text/50">{label}</span>
+      <span className="text-xs text-primary-text/70">{label}</span>
       <span className="min-w-0 break-words text-sm font-medium text-primary-text">{children}</span>
     </div>
   )

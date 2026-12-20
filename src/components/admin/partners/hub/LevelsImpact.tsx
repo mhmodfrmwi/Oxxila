@@ -21,10 +21,10 @@ function Group({ title, entry, tone }: { title: string; entry: ImpactEntry; tone
           {entry.list.map((p) => (
             <li key={p._id} className="flex flex-wrap items-center gap-2">
               <PartnerLink id={p._id} name={p.name} className="text-xs" />
-              <span dir="ltr" className="text-primary-text/45">{p.from.rate}% → {p.to.rate}%</span>
+              <span dir="ltr" className="text-primary-text/70">{p.from.rate}% → {p.to.rate}%</span>
             </li>
           ))}
-          {entry.count > entry.list.length && <li className="text-primary-text/45">{t('levels.more', { count: entry.count - entry.list.length })}</li>}
+          {entry.count > entry.list.length && <li className="text-primary-text/70">{t('levels.more', { count: entry.count - entry.list.length })}</li>}
         </ul>
       )}
     </li>
@@ -69,7 +69,7 @@ export function LevelsImpact({ preview, className }: { preview: LevelsPreview; c
         <Group title={t('levels.rateDrops')} entry={preview.rateDrops} tone="warning" />
         <Group title={t('levels.discountChanges')} entry={preview.discountChanges} tone="accent" />
       </ul>
-      <p className="text-xs text-primary-text/55">{t('levels.oldOrders')}</p>
+      <p className="text-xs text-primary-text/70">{t('levels.oldOrders')}</p>
     </div>
   )
 }

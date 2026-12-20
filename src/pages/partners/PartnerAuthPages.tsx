@@ -103,14 +103,14 @@ export function PartnerLoginPage() {
         ) : null}
         {error ? <p role="alert" className="pp-alert">{error}</p> : null}
         {note ? <p role="status" className="pp-alert ok">{note}</p> : null}
-        <Field label={t('apply.email')} type="email" name="email" autoComplete="username" ltr value={email} onChange={(e) => setEmail(e.target.value)} />
+        <Field icon={Mail} label={t('apply.email')} type="email" name="email" autoComplete="username" ltr value={email} onChange={(e) => setEmail(e.target.value)} />
         <PasswordField label={t('login.password')} name="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Link to={PARTNERS_FORGOT_PATH} className="self-start font-semibold">{t('login.forgot')}</Link>
         <PButton type="submit" size="lg" full loading={busy}>{t('login.submit')}</PButton>
       </form>
-      <div className="mt-7 flex flex-col gap-1.5 border-t border-[var(--pp-line)] pt-6">
+      <div className="pp-s mt-5 flex flex-col items-center gap-1 border-t border-[var(--pp-line)] pt-4 text-center">
         <p>{t('login.notPartner')} <Link to={PARTNERS_APPLY_PATH} className="font-semibold">{t('login.applyHere')}</Link></p>
-        <Link to={PARTNERS_RESEND_PATH} className="self-start">{t('login.noEmail')}</Link>
+        <Link to={PARTNERS_RESEND_PATH}>{t('login.noEmail')}</Link>
       </div>
     </AuthGate>
   )
@@ -266,7 +266,7 @@ export function PartnerForgotPage() {
         {sent ? (
           form.error ? <p role="alert" className="pp-alert">{form.error}</p> : null
         ) : (
-          <Field label={t('apply.email')} type="email" autoComplete="username" ltr value={form.email} error={form.error} onChange={(e) => form.setEmail(e.target.value)} />
+          <Field icon={Mail} label={t('apply.email')} type="email" autoComplete="username" ltr value={form.email} error={form.error} onChange={(e) => form.setEmail(e.target.value)} />
         )}
         <PButton type="submit" size="lg" full kind={sent ? 'l' : 'p'} loading={form.busy} disabled={form.left > 0}>
           {form.left ? t('resend.nextIn', { seconds: form.left }) : t(sent ? 'forgot.again' : 'forgot.send')}
@@ -291,7 +291,7 @@ export function PartnerResendPage() {
           <IconRow icon={Clock} title={t('resend.wait')} text={t('resend.waitText')} />
         </ul>
         <form onSubmit={(event) => void form.submit(event)} noValidate className="flex flex-col gap-4">
-          <Field label={t('resend.email')} type="email" autoComplete="email" ltr value={form.email} error={form.error} onChange={(e) => form.setEmail(e.target.value)} />
+          <Field icon={Mail} label={t('resend.email')} type="email" autoComplete="email" ltr value={form.email} error={form.error} onChange={(e) => form.setEmail(e.target.value)} />
           {form.sentTo && !form.error ? <p role="status" className="pp-alert ok">{t('resend.sent')}</p> : null}
           <div className="flex flex-wrap gap-2.5 max-sm:flex-col">
             <PButton type="submit" loading={form.busy} disabled={form.left > 0}>

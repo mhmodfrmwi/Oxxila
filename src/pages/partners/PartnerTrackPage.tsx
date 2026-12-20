@@ -67,7 +67,7 @@ function Body({ d, reload }: { d: TrackPayload; reload: () => void }) {
     return at ? dayLabel(at, lang) : ''
   }
   return (
-    <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
+    <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
       <div className="flex flex-col gap-3 lg:gap-4">
         <Panel title={t('pWork.track.steps')}>
           <ol className="pp-lines">

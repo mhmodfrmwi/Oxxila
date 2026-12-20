@@ -1640,7 +1640,13 @@
       "partnerCampaignsDone": "حملات خلصت",
       "partnerPr": "منتجات الـ PR",
       "partnerPrBatches": "الباتشات والطلبات",
-      "partnerPrStock": "المخزون والتوزيع"
+      "partnerPrStock": "المخزون والتوزيع",
+      "partnerContent": "المحتوى",
+      "partnerContentReview": "المراجعة",
+      "partnerDeliveries": "التسليمات",
+      "partnerUploads": "مهام الرفع",
+      "partnerLibrary": "الفولدرات",
+      "partnerContentSettings": "Meta والـ AI"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",

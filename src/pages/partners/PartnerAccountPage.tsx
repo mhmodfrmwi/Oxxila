@@ -1,5 +1,5 @@
 // Account: contact details, language, emails, how to get paid, password.
-import { Check, Globe, KeyRound, Layers, LogOut, MessageCircle, Package, Trash2, Wallet } from 'lucide-react'
+import { AtSign, Check, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -7,6 +7,7 @@ import { changePassword, getPartnerAccount, removePayoutMethod, savePartnerAccou
 import { MethodDialog } from '../../components/partners/MoneyDialogs'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { TermsDialog } from '../../components/partners/TermsDialog'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -16,8 +17,9 @@ import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
 import type { AccountPayload } from '../../types/partnerDash'
 import { useNow } from '../../hooks/useNow'
-import { dashError, dayLabel, isWaiting, last4, methodLabel } from '../../utils/partnerDash'
-import { isEgyptMobile, mobileDigits } from '../../utils/partnerHub'
+import { usePartnerShare } from '../../hooks/usePartnerShare'
+import { dashError, dayLabel, isWaiting, last4, methodLabel, tierName } from '../../utils/partnerDash'
+import { initials, isEgyptMobile, mobileDigits } from '../../utils/partnerHub'
 
 function Line({ icon, title, text, children }: { icon: Parameters<typeof SoftIcon>[0]['icon']; title: ReactNode; text?: ReactNode; children?: ReactNode }) {
   return (
@@ -53,6 +55,7 @@ export function PartnerAccountPage() {
     <DashPage title={t('dash.account')} sub={data ? t('pAcc.since', { date: dayLabel(data.since, i18n.language) }) : undefined}>
       {failed && !data ? <div role="alert" className="pp-alert flex flex-wrap items-center justify-between gap-3">{t('loadFailed')}<PButton kind="w" size="sm" onClick={reload}>{t('retry')}</PButton></div> : null}
       {!data && !failed ? <><Skeleton className="h-52" /><Skeleton className="h-52" /></> : null}
+      {data ? <Summary /> : null}
       {data ? (
         <div className="grid items-start gap-3 lg:grid-cols-2 lg:gap-4">
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
@@ -78,6 +81,28 @@ export function PartnerAccountPage() {
   )
 }
 
+/** Who this is, in one strip: name, level, rate and code. */
+function Summary() {
+  const { t, i18n } = useTranslation('hub')
+  const { shell } = usePartner()
+  const { copy } = usePartnerShare(shell.code, shell.discount)
+  return (
+    <section className="pp-hd t-v flex flex-wrap items-center gap-x-4 gap-y-3 !py-4">
+      <span className="pp-av !size-14 !bg-[var(--pp-card)] !text-lg" aria-hidden>{initials(shell.name)}</span>
+      <div className="min-w-0 flex-[1_1_180px]">
+        <b className="block truncate text-[18px] font-semibold">{shell.name}</b>
+        <span className="text-[var(--pp-body)]">{shell.suspended ? t('dash.suspendedTitle') : [shell.tier ? tierName(shell.tier, i18n.language) : '', t('dash.rate', { rate: shell.rate })].filter(Boolean).join(' · ')}</span>
+      </div>
+      {shell.suspended ? null : (
+        <button type="button" className="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--pp-dash)] bg-[var(--pp-card)] px-4 py-2 text-start" onClick={() => void copy()}>
+          <span><span className="pp-m block text-xs">{t('yourCode')}</span><bdi dir="ltr" className="text-[18px] leading-tight font-semibold tracking-[.04em] text-[var(--pp-plum)]">{shell.code}</bdi></span>
+          <Copy size={17} strokeWidth={1.8} role="img" aria-label={t('dash.copy')} className="text-[var(--pp-link)]" />
+        </button>
+      )}
+    </section>
+  )
+}
+
 function ShortcutLine({ to, icon, title }: { to: string; icon: Parameters<typeof SoftIcon>[0]['icon']; title: string }) {
   return <li><Link to={to} className="pp-plain flex items-center gap-3 py-3 no-underline"><SoftIcon icon={icon} /><b className="flex-1 font-semibold">{title}</b></Link></li>
 }
@@ -92,6 +117,15 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pass, setPass] = useState(false)
+  const [edit, setEdit] = useState(false)
+  const open = () => {
+    setPhone(data.phone)
+    setInstagram(data.instagram)
+    setFacebook(data.facebook)
+    setError('')
+    setEdit(true)
+  }
+  const editButton = (label: string, onClick: () => void) => <PButton kind="g" size="sm" aria-label={`${t('pAcc.edit')}: ${label}`} onClick={onClick}>{t('pAcc.edit')}</PButton>
   const dirty = phone !== data.phone || instagram !== data.instagram || facebook !== data.facebook
 
   async function submit(event: FormEvent) {
@@ -102,23 +136,40 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
     const failed = await onSave({ phone: mobileDigits(phone), instagram: instagram.trim(), facebook: facebook.trim() }, t('pAcc.saved'))
     setBusy(false)
     if (failed) setError(failed)
+    else setEdit(false)
   }
 
   return (
-    <Panel title={t('pAcc.details')}>
+    <>
+      <Panel title={t('pAcc.details')}>
+        <ul className="pp-lines">
+          <Line icon={Phone} title={data.phone ? <bdi dir="ltr">{data.phone}</bdi> : t('pAcc.notAdded')} text={t('pAcc.phone')}>{editButton(t('pAcc.phone'), open)}</Line>
+          <Line icon={Mail} title={<bdi dir="ltr">{data.email}</bdi>} text={t('pAcc.email')} />
+          {data.hasPassword ? (
+            <Line icon={Lock} title={t('pAcc.password')} text={data.passwordChangedAt ? t('pAcc.passwordChanged', { date: dayLabel(data.passwordChangedAt, i18n.language) }) : undefined}>{editButton(t('pAcc.password'), () => setPass(true))}</Line>
+          ) : null}
+        </ul>
+      </Panel>
+      <Panel title={t('pAcc.socials')}>
+        <p className="pp-m pp-s -mt-2 mb-3">{t('pAcc.socialHint')}</p>
+        <ul className="pp-lines">
+          <Line icon={AtSign} title={data.instagram ? <bdi dir="ltr">{data.instagram}</bdi> : t('pAcc.notAdded')} text={t('pAcc.instagram')}>{editButton(t('pAcc.instagram'), open)}</Line>
+          <Line icon={UsersRound} title={data.facebook ? <bdi dir="ltr">{data.facebook}</bdi> : t('pAcc.notAdded')} text={t('pAcc.facebook')}>{editButton(t('pAcc.facebook'), open)}</Line>
+        </ul>
+      </Panel>
+      {edit ? <PDialog title={t('pAcc.editTitle')} onClose={() => setEdit(false)}>
       <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-3.5">
-        <Field label={t('pAcc.email')} value={data.email} readOnly ltr />
         <Field label={t('pAcc.phone')} value={phone} onChange={(e) => { setPhone(e.target.value); setError('') }} error={error} ltr inputMode="tel" autoComplete="tel" />
         <Field label={t('pAcc.instagram')} value={instagram} onChange={(e) => setInstagram(e.target.value)} hint={t('pAcc.socialHint')} ltr maxLength={200} placeholder="@name" />
         <Field label={t('pAcc.facebook')} value={facebook} onChange={(e) => setFacebook(e.target.value)} ltr maxLength={300} />
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <PButton type="submit" loading={busy} disabled={!dirty}>{t('pAcc.save')}</PButton>
-          {data.hasPassword ? <PButton kind="g" icon={KeyRound} onClick={() => setPass(true)}>{t('pAcc.changePassword')}</PButton> : null}
+        <div className="flex gap-2">
+          <PButton type="submit" className="flex-1" loading={busy} disabled={!dirty}>{t('pAcc.save')}</PButton>
+          <PButton kind="l" onClick={() => setEdit(false)}>{t('pMoney.cancel')}</PButton>
         </div>
-        {data.hasPassword && data.passwordChangedAt ? <p className="pp-m pp-s">{t('pAcc.passwordChanged', { date: dayLabel(data.passwordChangedAt, i18n.language) })}</p> : null}
       </form>
+      </PDialog> : null}
       {pass ? <PasswordDialog onClose={() => setPass(false)} onDone={onPassword} /> : null}
-    </Panel>
+    </>
   )
 }
 
@@ -266,6 +317,7 @@ function Payout({ data, onChanged, suspended }: { data: AccountPayload; onChange
 function Help() {
   const { t } = useTranslation('hub')
   const { logout } = useAuth()
+  const [terms, setTerms] = useState(false)
   const navigate = useNavigate()
   async function leave() {
     await logout().catch(() => {})
@@ -279,12 +331,18 @@ function Help() {
             <SoftIcon icon={MessageCircle} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('help.whatsappShort')}</b><span className="pp-m pp-s">{t('pAcc.whatsappText')}</span></span>
           </WhatsAppLink>
         </li>
+        <li className="py-3">
+          <button type="button" className="flex w-full items-center gap-3 text-start" onClick={() => setTerms(true)}>
+            <SoftIcon icon={FileText} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('pAcc.terms')}</b><span className="pp-m pp-s">{t('pAcc.termsText')}</span></span>
+          </button>
+        </li>
         <li className="py-3 last:pb-0">
           <button type="button" className="flex w-full items-center gap-3 text-start" onClick={() => void leave()}>
             <SoftIcon icon={LogOut} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('dash.logout')}</b><span className="pp-m pp-s">{t('pAcc.logoutText')}</span></span>
           </button>
         </li>
       </ul>
+      {terms ? <TermsDialog onClose={() => setTerms(false)} /> : null}
     </Panel>
   )
 }

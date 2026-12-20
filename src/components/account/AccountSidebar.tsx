@@ -11,6 +11,7 @@ import { useToast } from '../../context/ToastContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { cn } from '../../lib/cn'
 import { focusRingClasses } from '../ui/interactionStyles'
+import { AccountPartnerCard } from '../partners/AccountPartnerCard'
 import { UserAvatar } from './UserAvatar'
 
 interface AccountSidebarProps {
@@ -131,6 +132,8 @@ export function AccountSidebar({
           <ChevronRight size={13} aria-hidden className="rtl:-scale-x-100" />
         </span>
       </Link>
+
+      <AccountPartnerCard />
 
       <nav aria-label={t('profile.navAria')} className="mt-5 space-y-4">
         {accountNavSections(Boolean(summary?.isPartner)).map((section) => (

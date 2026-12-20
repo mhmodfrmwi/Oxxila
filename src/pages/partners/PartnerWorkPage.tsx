@@ -9,7 +9,7 @@ import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Banner, Empty, PButton, PDialog, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { AddressBox, Bullets, Consent, Facts, LoadError, ProductPicker, Section } from '../../components/partners/workParts'
+import { AddressBox, Bullets, Consent, Facts, LoadError, ProductPicker, Section, WorkTop } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
@@ -84,13 +84,10 @@ function CampaignBody({ d }: { d: WorkDetail }) {
   return (
     <>
       <InviteNote d={d} />
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
-        <section className="pp-card flex flex-col gap-5">
-          {d.coverImage ? <img src={d.coverImage} alt="" className="pp-cv big" /> : null}
-          <div className="flex flex-wrap items-center gap-2">
-            {chip ? <Tag tone="wa">{chip}</Tag> : null}
-            <Tag tone="gr">{t(`pWork.kind.${d.kind}`)}</Tag>
-          </div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+        <section className="pp-cc h-fit">
+          <WorkTop card={d} big>{chip ? <Tag tone="wa">{chip}</Tag> : null}</WorkTop>
+          <div className="flex flex-col gap-5 p-4 lg:p-5">
           <div>
             <h2 className="pp-h2 !text-[20px]">{cardTitle(d, lang)}</h2>
             <p className="mt-1.5 max-w-[620px] whitespace-pre-line">{cardDesc(d, lang)}</p>
@@ -106,6 +103,7 @@ function CampaignBody({ d }: { d: WorkDetail }) {
           {dos.length ? <Section title={t('pWork.dos')}><Bullets items={dos} tone="yes" /></Section> : null}
           {donts.length ? <Section title={t('pWork.donts')}><Bullets items={donts} tone="no" /></Section> : null}
           {d.exampleUrl ? <a href={d.exampleUrl} target="_blank" rel="noopener noreferrer" className="pp-uline">{t('pWork.example')}</a> : null}
+          </div>
         </section>
         <div className="flex flex-col gap-3 lg:gap-4">
           <section className="pp-card flex flex-col gap-3">
@@ -190,10 +188,10 @@ function BatchBody({ d }: { d: WorkDetail }) {
   return (
     <>
       <InviteNote d={d} />
-      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
-        <section className="pp-card flex flex-col gap-5">
-          {d.coverImage ? <img src={d.coverImage} alt="" className="pp-cv big" /> : null}
-          <div className="flex flex-wrap items-center gap-2">{chip ? <Tag tone="wa">{chip}</Tag> : null}</div>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+        <section className="pp-cc h-fit">
+          <WorkTop card={d} big>{chip ? <Tag tone="wa">{chip}</Tag> : null}</WorkTop>
+          <div className="flex flex-col gap-5 p-4 lg:p-5">
           <div>
             <h2 className="pp-h2 !text-[20px]">{t('pWork.batch.pageTitle')}</h2>
             <p className="mt-1.5 max-w-[620px]">{t('pWork.batch.pageText')}</p>
@@ -208,6 +206,7 @@ function BatchBody({ d }: { d: WorkDetail }) {
               <div className="pp-ex"><b>{t('pWork.batch.weak')}</b><p>{t('pWork.batch.weakText')}</p></div>
             </div>
           </Section>
+          </div>
         </section>
         <section className="pp-card flex h-fit flex-col gap-3">
           <h2 className="pp-h2">{t('pWork.reward')}</h2>

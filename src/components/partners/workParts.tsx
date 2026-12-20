@@ -1,11 +1,13 @@
 // Pieces of the campaigns and products pages: cards, the address box, the timeline, product pickers.
-import { CalendarClock, Check, Gift, MapPin, Megaphone, Package, Send, Users, Zap } from 'lucide-react'
+import { BellRing, CalendarClock, Check, Gift, MapPin, Megaphone, Package, Send, Users, Zap } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import type { PrAddressInfo, ProductItem, TimelineStep, WorkCard, WorkProduct } from '../../types/partnerWork'
 import { dayLabel } from '../../utils/partnerDash'
 import { cardTitle, daysChip, productName, rewardLine, workDesc, workPath, workStatusPath, workTitle } from '../../utils/partnerWork'
+import { Art, type ArtName } from './art'
+import type { Tone } from './dashParts'
 import { PButton, PLink, Tag } from './ui'
 
 export const LoadError = ({ onRetry }: { onRetry: () => void }) => {
@@ -24,21 +26,37 @@ export function Thumb({ src, size = 48 }: { src?: string | null; size?: number }
 
 // ── Cards ──
 
+const WORK_LOOK: Record<string, [ArtName, Tone]> = { content: ['reel', 't-v'], sales: ['bag', 't-wa'], boost: ['spark', 't-ok'], product: ['box', 't-ro'] }
+const workLook = (card: WorkCard) => (card.type === 'batch' ? WORK_LOOK.product : WORK_LOOK[card.kind] ?? WORK_LOOK.content)
+
+/** The top of a work card: the campaign's photo, or a picture of what the work is. */
+export function WorkTop({ card, big, children }: { card: WorkCard; big?: boolean; children?: ReactNode }) {
+  const { t } = useTranslation('hub')
+  const [art, tone] = workLook(card)
+  return (
+    <div className={cn('pp-wt', tone, big && 'big')}>
+      {card.coverImage ? <img src={card.coverImage} alt="" loading="lazy" /> : <Art name={art} size={92} className="art" />}
+      <span className="pp-pill !bg-[var(--pp-card)] text-[12px]">{t(`pWork.kind.${card.type === 'batch' ? 'product' : card.kind}`)}</span>
+      <span className="flex flex-wrap gap-1.5">{children}</span>
+    </div>
+  )
+}
+
 /** One open campaign (or the open PR round, shown as a campaign). */
-export function OpenCard({ card }: { card: WorkCard }) {
+export function OpenCard({ card, wide }: { card: WorkCard; wide?: boolean }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const chip = daysChip(t, card.daysLeft)
   const reward = rewardLine(t, card)
   const mine = card.mine && card.mine.status !== 'invited'
   return (
-    <article className="pp-card pp-wc flex flex-col gap-3">
-      {card.coverImage ? <img src={card.coverImage} alt="" className="pp-cv" loading="lazy" /> : null}
-      <div className="flex flex-wrap items-center gap-2">
+    <article className={cn('pp-cc h-full', wide && 'wide pp-lone')}>
+      <WorkTop card={card}>
         {chip ? <Tag tone="wa"><CalendarClock size={13} strokeWidth={1.8} aria-hidden />{chip}</Tag> : null}
         {mine ? <Tag tone="ok">{t(`pWork.status.${card.mine!.status}`)}</Tag> : null}
         {card.invite ? <Tag>{t('pWork.invited')}</Tag> : null}
-      </div>
+      </WorkTop>
+      <div className="flex flex-1 flex-col gap-3 p-4">
       <div className="min-w-0">
         <h3 className="text-[16px] leading-[1.5] font-semibold">{workTitle(t, card, lang)}</h3>
         <p className="pp-m line-clamp-2">{workDesc(t, card, lang)}</p>
@@ -47,7 +65,8 @@ export function OpenCard({ card }: { card: WorkCard }) {
         {reward ? <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--pp-ok)]"><Gift size={15} strokeWidth={1.8} aria-hidden /><bdi>{reward}</bdi></span> : null}
         {card.places ? <span className="pp-m inline-flex items-center gap-1.5"><Users size={15} strokeWidth={1.8} aria-hidden />{t('pWork.places', { count: card.places })}</span> : null}
       </div>
-      <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} size="sm" full kind={mine ? 'l' : 'p'}>{t(mine ? 'pWork.seeMine' : 'pWork.detailsApply')}</PLink>
+      <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} full kind={mine ? 'l' : 'p'}>{t(mine ? 'pWork.seeMine' : 'pWork.detailsApply')}</PLink>
+      </div>
     </article>
   )
 }
@@ -57,11 +76,12 @@ export function BoostCard({ card, onShare }: { card: WorkCard; onShare: () => vo
   const { t, i18n } = useTranslation('hub')
   const b = card.boost
   return (
-    <article className="pp-card pp-wc flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <article className="pp-cc h-full">
+      <WorkTop card={card}>
         <Tag tone="ok"><Zap size={13} strokeWidth={1.8} aria-hidden />{t('pWork.boost.live')}</Tag>
         {b ? <Tag tone="wa">{t('pWork.boost.extra', { rate: b.extraRate })}</Tag> : null}
-      </div>
+      </WorkTop>
+      <div className="flex flex-1 flex-col gap-3 p-4">
       <div className="min-w-0">
         <h3 className="text-[16px] leading-[1.5] font-semibold">{cardTitle(card, i18n.language)}</h3>
         {b ? (
@@ -69,7 +89,8 @@ export function BoostCard({ card, onShare }: { card: WorkCard; onShare: () => vo
         ) : null}
       </div>
       <p className="pp-m pp-s mt-auto">{t('pWork.boost.note')}</p>
-      <PButton kind="l" size="sm" icon={Send} onClick={onShare}>{t('dash.shareCode')}</PButton>
+      <PButton kind="l" icon={Send} onClick={onShare}>{t('dash.shareCode')}</PButton>
+      </div>
     </article>
   )
 }
@@ -79,13 +100,13 @@ export function ClosedCard({ card, remind, busy, onRemind }: { card: WorkCard; r
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   return (
-    <article className="pp-card pp-wc flex flex-col gap-3">
-      <div><Tag tone="gr">{t('pWork.closed.label')}</Tag></div>
-      <div className="min-w-0">
-        <h3 className="text-[16px] leading-[1.5] font-semibold">{workTitle(t, card, lang)}</h3>
-        <p className="pp-m line-clamp-2">{workDesc(t, card, lang)}</p>
+    <article className="pp-card flex flex-wrap items-center gap-3">
+      <span className="pp-ti t-gr"><BellRing size={18} strokeWidth={1.8} aria-hidden /></span>
+      <div className="min-w-[160px] flex-1">
+        <h3 className="text-[15px] leading-[1.5] font-semibold">{workTitle(t, card, lang)}</h3>
+        <p className="pp-m pp-s">{t('pWork.closed.label')}</p>
       </div>
-      <RemindButton on={remind} busy={busy} type={card.type} onClick={onRemind} className="mt-auto" />
+      <RemindButton on={remind} busy={busy} type={card.type} onClick={onRemind} />
     </article>
   )
 }
@@ -109,8 +130,8 @@ export function InviteBanner({ card }: { card: WorkCard }) {
       <Megaphone size={22} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
       <div className="min-w-0 flex-[1_1_240px]">
         <div className="text-[15px] font-semibold">{t('pWork.invite.banner', { title: workTitle(t, card, lang) })}</div>
-        {inv.message ? <div className="text-[#4d4778]">«{inv.message}»</div> : null}
-        <div className="text-[#4d4778]">{t('pWork.invite.reserved', { date: dayLabel(inv.reservedUntil, lang) })}</div>
+        {inv.message ? <div className="text-[var(--pp-body)]">«{inv.message}»</div> : null}
+        <div className="text-[var(--pp-body)]">{t('pWork.invite.reserved', { date: dayLabel(inv.reservedUntil, lang) })}</div>
       </div>
       <PLink to={`${workPath(card.type, card._id)}/invite`} kind="w">{t('pWork.invite.see')}</PLink>
     </section>
@@ -134,13 +155,13 @@ export function AddressBox({ info, onChange }: { info: PrAddressInfo; onChange: 
   )
 }
 
-export function Consent({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
+export function Consent({ checked, onChange, text }: { checked: boolean; onChange: (value: boolean) => void; text?: string }) {
   const { t } = useTranslation('hub')
   const id = useId()
   return (
     <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5">
       <input id={id} type="checkbox" className="pp-check mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{t('pWork.consent')}</span>
+      <span>{text ?? t('pWork.consent')}</span>
     </label>
   )
 }
@@ -204,7 +225,7 @@ export function Bullets({ items, tone }: { items: string[]; tone: 'yes' | 'no' }
 export function ProductPicker({ products, value, onChange, label }: { products: WorkProduct[]; value: string; onChange?: (id: string) => void; label: string }) {
   const { t, i18n } = useTranslation('hub')
   return (
-    <div role="radiogroup" aria-label={label} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div role="radiogroup" aria-label={label} className="grid gap-2.5 sm:grid-cols-2">
       {products.map((p) => {
         const on = value === p._id
         return (
@@ -214,7 +235,7 @@ export function ProductPicker({ products, value, onChange, label }: { products: 
             role="radio"
             aria-checked={on}
             disabled={!p.available || !onChange}
-            className={cn('pp-pk', on && 'on')}
+            className={cn('pp-pk', on && 'on', !p.available && 'off')}
             onClick={() => onChange?.(p._id)}
           >
             <Thumb src={p.image} size={56} />

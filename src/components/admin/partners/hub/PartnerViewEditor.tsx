@@ -44,7 +44,7 @@ export function PartnerViewEditor({ view, partnerId, canEdit, onDone }: { view: 
             { value: 'sales', label: t('view.templates.sales') },
           ]}
         />
-        <p className="text-xs text-primary-text/55">{t('view.templateHelp.' + view.template)}</p>
+        <p className="text-xs text-primary-text/70">{t('view.templateHelp.' + view.template)}</p>
       </div>
       <ul className="flex flex-col divide-y divide-primary-text/10 rounded-2xl border border-primary-text/10">
         {TAB_KEYS.map((k) => {
@@ -55,7 +55,7 @@ export function PartnerViewEditor({ view, partnerId, canEdit, onDone }: { view: 
             <li key={k} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <span className="flex flex-col">
                 <span className="text-sm font-semibold text-primary-text">{t(`tabs.${k}`)}</span>
-                <span className="text-xs text-primary-text/50">{t('partner.nowSees')}: {eff ? t('common.yes') : t('common.no')}</span>
+                <span className="text-xs text-primary-text/70">{t('partner.nowSees')}: {eff ? t('common.yes') : t('common.no')}</span>
               </span>
               <span className="flex items-center gap-2">
                 {!eff && <Pill>{t('partner.hidden')}</Pill>}
@@ -75,7 +75,7 @@ export function PartnerViewEditor({ view, partnerId, canEdit, onDone }: { view: 
           )
         })}
       </ul>
-      <p className="text-xs leading-5 text-primary-text/55">{t('view.always')} {t('view.closedWins')}</p>
+      <p className="text-xs leading-5 text-primary-text/70">{t('view.always')} {t('view.closedWins')}</p>
       {canEdit && hasOwn && (
         <AdminButton variant="secondary" size="sm" className={cn('self-start')} disabled={busy} onClick={() => void save({ resetTabs: true })}>
           <RotateCcw size={14} aria-hidden />

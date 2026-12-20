@@ -1,5 +1,5 @@
 // Notifications: the list, and a message from the team on its own page.
-import { Bell, MessageCircle } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -31,10 +31,10 @@ export function PartnerNotificationsPage() {
       {failed ? <p role="alert" className="pp-alert">{t('loadFailed')}</p> : null}
       {!notices && !failed ? <Skeleton className="h-40" /> : null}
       {notices?.length === 0 ? (
-        <Empty icon={Bell} title={t('pNews.emptyTitle')} text={t('pNews.emptyText')}><PLink kind="l" to={PARTNERS_APP_PATH}>{t('pNews.toHome')}</PLink></Empty>
+        <Empty art="bell" title={t('pNews.emptyTitle')} text={t('pNews.emptyText')}><PLink kind="l" to={PARTNERS_APP_PATH}>{t('pNews.toHome')}</PLink></Empty>
       ) : null}
       {notices?.length ? (
-        <div className="grid items-start gap-3 lg:grid-cols-[1fr_300px] lg:gap-4">
+        <div className="grid items-start grid-cols-1 gap-3 lg:grid-cols-[1fr_300px] lg:gap-4">
           <div className="flex min-w-0 flex-col gap-3 lg:gap-4">
             {fresh.length ? <Group title={t('pNews.fresh')}>{fresh.map((n) => <NoticeRow key={n._id} notice={n} onOpen={(x) => markOne(x._id)} />)}</Group> : null}
             {old.length ? <Group title={t(fresh.length ? 'pNews.earlier' : 'pNews.all')}>{old.map((n) => <NoticeRow key={n._id} notice={n} />)}</Group> : null}
@@ -78,10 +78,10 @@ export function PartnerMessagePage() {
   return (
     <DashPage title={t('pNews.messageTitle')} sub={t('dash.notifications')} back={PARTNERS_NOTIFICATIONS_PATH}>
       {!data ? <Skeleton className="h-64" /> : (
-        <div className="grid items-start gap-3 lg:grid-cols-[1fr_300px] lg:gap-4">
+        <div className="grid items-start grid-cols-1 gap-3 lg:grid-cols-[1fr_300px] lg:gap-4">
           <article className="pp-card !p-[18px] lg:!p-[26px]">
             <div className="mb-4 flex items-center gap-3">
-              <span className="pp-av !bg-[#f1edff]"><img src={mark} alt="" className="size-[22px] object-contain" /></span>
+              <span className="pp-av !bg-[var(--pp-soft)]"><img src={mark} alt="" className="size-[22px] object-contain" /></span>
               <div>
                 <b className="font-semibold">{t('pNews.fromTeam')}</b>
                 <div className="pp-m pp-s">{dayLabel(data.createdAt, i18n.language)} · {timeOfDay(data.createdAt, i18n.language)}</div>

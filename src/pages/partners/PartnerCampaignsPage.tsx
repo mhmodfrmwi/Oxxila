@@ -1,8 +1,8 @@
 // Campaigns: what is open for the partner (campaigns and the open PR round) and everything he entered.
-import { Megaphone } from 'lucide-react'
+import { ChevronLeft, Clapperboard, PackageCheck, Send, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { getPartnerCampaigns, setRemind } from '../../api/partnerWork'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -72,25 +72,70 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
   return (
     <>
       {data.invites.map((card) => <InviteBanner key={card._id} card={card} />)}
+      <div className="pp-side">
+      <div>
       {nothing ? (
-        <Empty icon={Megaphone} title={t('pWork.emptyTitle')} text={t('pWork.emptyText')}>
+        <Empty art="campaign" title={t('pWork.emptyTitle')} text={t('pWork.emptyText')}>
           {shell.tabs.challenges ? <PLink kind="l" to={PARTNERS_CHALLENGES_PATH}>{t('pWork.seeChallenges')}</PLink> : null}
         </Empty>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
-          {cards.map((card) => (card.kind === 'boost'
-            ? <BoostCard key={card._id} card={card} onShare={() => void share()} />
-            : <OpenCard key={card._id} card={card} />))}
+        <div className="grid gap-3 sm:grid-cols-2 lg:gap-4">
+          {cards.map((card, i) => {
+            // An odd last card takes the whole row.
+            const alone = cards.length % 2 === 1 && i === cards.length - 1
+            return (
+              <div key={card._id} className={alone ? 'sm:col-span-2' : undefined}>
+                {card.kind === 'boost' ? <BoostCard card={card} onShare={() => void share()} /> : <OpenCard card={card} wide={alone} />}
+              </div>
+            )
+          })}
         </div>
       )}
       {data.closed.length ? (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        <div className="flex flex-col gap-3">
           {data.closed.map((card) => (
             <ClosedCard key={card._id} card={card} remind={data.remind[card.type === 'batch' ? 'batch' : 'campaigns']} busy={busy === (card.type === 'batch' ? 'batch' : 'campaigns')} onRemind={() => void remind(card)} />
           ))}
         </div>
       ) : null}
+      </div>
+      <aside><MineNow rows={data.mine} /><HowItWorks /></aside>
+      </div>
     </>
+  )
+}
+
+/** What the partner already joined and has not finished: the next date, one click away. */
+function MineNow({ rows }: { rows: MyWorkRow[] }) {
+  const { t, i18n } = useTranslation('hub')
+  const live = rows.filter((r) => r.status === 'applied' || r.status === 'accepted' || r.status === 'next').slice(0, 3)
+  if (!live.length) return null
+  return (
+    <Panel title={t('pWork.mineNow')}>
+      <ul className="pp-lines">
+        {live.map((r) => (
+          <li key={`${r.type}-${r._id}`}>
+            <Link to={workStatusPath(r.type, r.ref ?? r._id)} className="pp-plain flex items-center gap-3 py-2.5 no-underline">
+              <span className={`pp-ti ${r.status === 'accepted' ? 't-ok' : 't-wa'}`}><Clapperboard size={18} strokeWidth={1.8} aria-hidden /></span>
+              <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{r.type === 'batch' ? t('pWork.batch.titleShort') : cardTitle(r, i18n.language)}</b><span className="pp-m pp-s">{nextText(t, r.next, i18n.language) || statusText(t, r.status)}</span></span>
+              <ChevronLeft size={16} aria-hidden className="pp-m flex-none ltr:-scale-x-100" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+function HowItWorks() {
+  const { t } = useTranslation('hub')
+  const steps = [[Send, 't-v'], [PackageCheck, 't-wa'], [Wallet, 't-ok']] as const
+  return (
+    <Panel title={t('pWork.howTitle')}>
+      <ol className="flex flex-col gap-3">
+        {steps.map(([Icon, tone], i) => <li key={tone} className={`${tone} flex items-center gap-3`}><span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span><span>{t(`pWork.how${i + 1}`)}</span></li>)}
+      </ol>
+    </Panel>
   )
 }
 
@@ -100,7 +145,7 @@ function MineTab({ rows, onSeeOpen }: { rows: MyWorkRow[]; onSeeOpen: () => void
   const navigate = useNavigate()
   if (rows.length === 0) {
     return (
-      <Empty icon={Megaphone} title={t('pWork.mineEmptyTitle')} text={t('pWork.mineEmptyText')}>
+      <Empty art="campaign" title={t('pWork.mineEmptyTitle')} text={t('pWork.mineEmptyText')}>
         <PButton kind="l" onClick={onSeeOpen}>{t('pWork.seeOpen')}</PButton>
       </Empty>
     )

@@ -85,6 +85,10 @@ export const PARTNERS_ACCOUNT_PATH = `${PARTNERS_APP_PATH}/account`
 export const PARTNERS_CAMPAIGNS_PATH = `${PARTNERS_APP_PATH}/campaigns`
 export const PARTNERS_CHALLENGES_PATH = `${PARTNERS_APP_PATH}/challenges`
 export const PARTNERS_DELIVERIES_PATH = `${PARTNERS_APP_PATH}/deliveries`
+/** Phase 5: one task, adding content, and the task's actions. */
+export const partnerTaskPath = (kind: 'campaign' | 'batch', item: string) => `${PARTNERS_DELIVERIES_PATH}/${kind}/${item}`
+export const PARTNERS_ADD_CONTENT_PATH = `${PARTNERS_DELIVERIES_PATH}/add`
+export const partnerTaskActionPath = (kind: 'campaign' | 'batch', item: string, action: 'extend' | 'problem' | 'quit') => `${partnerTaskPath(kind, item)}/${action}`
 export const PARTNERS_PRODUCTS_PATH = `${PARTNERS_APP_PATH}/products`
 
 export const ACCOUNT_GIFT_CARDS_PATH = '/account/gift-cards'
@@ -183,6 +187,15 @@ export const ADMIN_PARTNER_PR_NEW_PATH = `${ADMIN_PARTNER_PR_PATH}/new`
 export const ADMIN_PARTNER_PR_STOCK_PATH = `${ADMIN_PARTNER_PR_PATH}/stock`
 export const adminBatchPath = (id: string) => `${ADMIN_PARTNER_PR_PATH}/batches/${id}`
 export const adminBatchEditPath = (id: string) => `${ADMIN_PARTNER_PR_PATH}/batches/${id}/edit`
+/** Phase 5: content review, deliveries, upload tasks, media library, Meta and AI settings. */
+export const ADMIN_PARTNER_CONTENT_PATH = `${ADMIN_PARTNERS_PATH}/content`
+export const adminContentPath = (id: string) => `${ADMIN_PARTNER_CONTENT_PATH}/item/${id}`
+export const ADMIN_PARTNER_DELIVERIES_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/deliveries`
+export const adminDeliveriesPath = (kind: 'campaign' | 'batch', ref: string) => `${ADMIN_PARTNER_DELIVERIES_PATH}/${kind}/${ref}`
+export const ADMIN_PARTNER_UPLOADS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/uploads`
+export const ADMIN_PARTNER_LIBRARY_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/library`
+export const adminLibraryFolderPath = (by: 'task' | 'partner' | 'day', key: string) => `${ADMIN_PARTNER_LIBRARY_PATH}/${by}/${encodeURIComponent(key)}`
+export const ADMIN_PARTNER_CONTENT_SETTINGS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/settings`
 export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`
 export const ADMIN_MARKETING_COUPONS_PATH = `${ADMIN_MARKETING_PATH}/coupons`
 export const ADMIN_MARKETING_OFFERS_PATH = `${ADMIN_MARKETING_PATH}/offers`

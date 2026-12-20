@@ -29,7 +29,7 @@ export function AccountPartnerStrip() {
       <span className="pp-ic"><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
       <div className="min-w-0 flex-[1_1_220px]">
         <b className="block font-semibold">{view.title}</b>
-        <span className="text-[#4d4778]">{view.text}</span>
+        <span className="text-[var(--pp-body)]">{view.text}</span>
       </div>
       {view.to ? <PLink to={view.to} size="sm" kind={hub.isPartner ? 'p' : 'w'}>{view.action}</PLink> : null}
     </section>

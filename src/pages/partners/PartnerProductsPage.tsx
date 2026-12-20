@@ -1,5 +1,6 @@
 // منتجاتي: gifts waiting for an address, what is on the way and what arrived.
-import { ChevronLeft, Gift, Package } from 'lucide-react'
+import { ChevronLeft, Gift } from 'lucide-react'
+import { Art } from '../../components/partners/art'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router-dom'
 import { getMyProducts } from '../../api/partnerWork'
@@ -9,7 +10,7 @@ import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { ItemsLine, LoadError } from '../../components/partners/workParts'
-import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH, partnerTaskPath } from '../../config/routes'
 import type { ProductRow } from '../../types/partnerWork'
 import { dayLabel } from '../../utils/partnerDash'
 import { giftPath, trackPath } from '../../utils/partnerWork'
@@ -27,14 +28,14 @@ export function PartnerProductsPage() {
       ) : !data ? (
         <><Skeleton className="h-28" /><Skeleton className="h-40" /></>
       ) : empty ? (
-        <Empty icon={Package} title={t('pWork.prod.emptyTitle')} text={t('pWork.prod.emptyText')}>
+        <Empty art="box" title={t('pWork.prod.emptyTitle')} text={t('pWork.prod.emptyText')}>
           {shell.tabs.campaigns || shell.tabs.pr ? <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.prod.emptyAction')}</PLink> : null}
         </Empty>
       ) : (
         <>
           {data.waiting.map((g) => (
-            <section key={g._id} className="pp-card flex flex-wrap items-center gap-4">
-              <span className="pp-ic on"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
+            <section key={g._id} className="pp-hd t-wa flex flex-wrap items-center gap-4 !py-4">
+              <span className="pp-ti !bg-[var(--pp-card)]"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
               <div className="min-w-[180px] flex-1">
                 <div className="pp-m pp-s">{t('pWork.prod.giftLabel')}</div>
                 <ItemsLine items={g.items} />
@@ -43,14 +44,19 @@ export function PartnerProductsPage() {
               <PLink to={giftPath(g._id)}>{t('pWork.prod.confirmAddress')}</PLink>
             </section>
           ))}
+          <div className={shell.tabs.challenges ? 'pp-side' : undefined}>
+          <div className="flex flex-col gap-3 lg:gap-4">
           {data.onWay.length ? <Group title={t('pWork.prod.onWay')} rows={data.onWay} /> : null}
           {data.received.length ? <Group title={t('pWork.prod.received')} rows={data.received} /> : null}
+          </div>
           {shell.tabs.challenges ? (
-            <section className="pp-card flex flex-wrap items-center justify-between gap-3">
-              <div><b className="block font-semibold">{t('pWork.prod.moreTitle')}</b><span className="pp-m">{t('pWork.prod.moreText')}</span></div>
+            <aside><section className="pp-card t-v flex flex-col items-center gap-2 text-center">
+              <Art name="box" size={84} />
+              <div className="mb-1"><b className="block font-semibold">{t('pWork.prod.moreTitle')}</b><span className="pp-m">{t('pWork.prod.moreText')}</span></div>
               <PLink kind="l" to={PARTNERS_CHALLENGES_PATH}>{t('dash.challenges')}</PLink>
-            </section>
+            </section></aside>
           ) : null}
+          </div>
         </>
       )}
     </DashPage>
@@ -80,6 +86,11 @@ function Group({ title, rows }: { title: string; rows: ProductRow[] }) {
               </span>
             </Link>
             <p className="pp-m pp-s -mt-1 pb-3 sm:hidden">{[source(r), when(r)].filter(Boolean).join(' · ')}</p>
+            {r.contentState && r.source.kind !== 'gift' ? (
+              <p className="pp-s -mt-1 pb-3">
+                <Link to={r.source.item ? partnerTaskPath(r.source.kind, r.source.item) : PARTNERS_DELIVERIES_PATH} className="pp-uline">{t('deliv.prodLink', { state: t(`deliv.state.${r.contentState}`) })}</Link>
+              </p>
+            ) : null}
           </li>
         ))}
       </ul>

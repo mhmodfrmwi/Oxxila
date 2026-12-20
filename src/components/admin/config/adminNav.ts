@@ -3,6 +3,7 @@ import {
   Activity,
   BadgeCheck,
   BarChart3,
+  Clapperboard,
   Boxes,
   Cog,
   Gift,
@@ -39,6 +40,11 @@ import {
   ADMIN_PARTNER_PAID_PATH,
   ADMIN_PARTNER_PR_PATH,
   ADMIN_PARTNER_PR_STOCK_PATH,
+  ADMIN_PARTNER_CONTENT_PATH,
+  ADMIN_PARTNER_DELIVERIES_PATH,
+  ADMIN_PARTNER_UPLOADS_PATH,
+  ADMIN_PARTNER_LIBRARY_PATH,
+  ADMIN_PARTNER_CONTENT_SETTINGS_PATH,
   ADMIN_PARTNER_RULES_PATH,
   ADMIN_PARTNER_VIEW_PATH,
   ADMIN_PARTNER_WITHDRAWALS_PATH,
@@ -72,7 +78,7 @@ import type { AdminPermissionsMap, AdminTabKey } from '../../../types/adminPermi
  * Group → item (icon, optional children) → sub-tab (leaf route).
  */
 
-export type AdminNavBadge = 'pendingReturns' | 'pendingApplications'
+export type AdminNavBadge = 'pendingReturns' | 'pendingApplications' | 'contentReview' | 'contentDeliveries' | 'contentUploads'
 
 export interface AdminNavLeaf {
   id: string
@@ -238,6 +244,18 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         children: [
           leaf('partnerPrBatches', 'admin.nav.partnerPrBatches', ADMIN_PARTNER_PR_PATH, 'partners'),
           leaf('partnerPrStock', 'admin.nav.partnerPrStock', ADMIN_PARTNER_PR_STOCK_PATH, 'partners'),
+        ],
+      },
+      {
+        id: 'partnerContent',
+        labelKey: 'admin.nav.partnerContent',
+        icon: Clapperboard,
+        children: [
+          leaf('partnerContentReview', 'admin.nav.partnerContentReview', ADMIN_PARTNER_CONTENT_PATH, 'partnerContent', { end: true, badge: 'contentReview' }),
+          leaf('partnerDeliveries', 'admin.nav.partnerDeliveries', ADMIN_PARTNER_DELIVERIES_PATH, 'partnerContent', { badge: 'contentDeliveries' }),
+          leaf('partnerUploads', 'admin.nav.partnerUploads', ADMIN_PARTNER_UPLOADS_PATH, 'partnerContent', { badge: 'contentUploads' }),
+          leaf('partnerLibrary', 'admin.nav.partnerLibrary', ADMIN_PARTNER_LIBRARY_PATH, 'partnerContent'),
+          leaf('partnerContentSettings', 'admin.nav.partnerContentSettings', ADMIN_PARTNER_CONTENT_SETTINGS_PATH, 'partnerContent'),
         ],
       },
       {

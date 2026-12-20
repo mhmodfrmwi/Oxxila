@@ -116,14 +116,14 @@ export function AdminPartnerViewPage() {
       />
 
       <SectionCard title={t('view.matrixTitle')} subtitle={t('view.matrixHint')}>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead>
-              <tr className="text-xs text-primary-text/55">
+              <tr className="text-xs text-primary-text/70">
                 <th className="px-3 pb-2 text-start font-medium">{t('view.col.tab')}</th>
                 <th className="px-3 pb-2 text-start font-medium">{t('view.col.programme')}</th>
-                <th className="px-3 pb-2 text-center font-medium">{t('view.templates.full')}<br /><span className="font-normal text-primary-text/45">{t('view.nowCount', { count: num(form.counts.full) })}</span></th>
-                <th className="px-3 pb-2 text-center font-medium">{t('view.templates.sales')}<br /><span className="font-normal text-primary-text/45">{t('view.nowCount', { count: num(form.counts.sales) })}</span></th>
+                <th className="px-3 pb-2 text-center font-medium">{t('view.templates.full')}<br /><span className="font-normal text-primary-text/70">{t('view.nowCount', { count: num(form.counts.full) })}</span></th>
+                <th className="px-3 pb-2 text-center font-medium">{t('view.templates.sales')}<br /><span className="font-normal text-primary-text/70">{t('view.nowCount', { count: num(form.counts.sales) })}</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-primary-text/10">
@@ -151,7 +151,7 @@ export function AdminPartnerViewPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-primary-text/55">{t('view.custom', { count: form.counts.custom })} {t('view.closedWins')}</p>
+        <p className="text-xs text-primary-text/70">{t('view.custom', { count: form.counts.custom })} {t('view.closedWins')}</p>
         <div className="flex flex-wrap items-center gap-3 border-t border-primary-text/10 pt-4">
           <span className="text-sm font-medium text-primary-text">{t('view.defaultView')}</span>
           <Segmented<ViewTemplate> value={form.defaultView} disabled={!canEdit} onChange={(v) => setForm({ ...form, defaultView: v })} label={t('view.defaultView')} options={tplOptions} />
@@ -161,13 +161,13 @@ export function AdminPartnerViewPage() {
       <div className="grid gap-5 xl:grid-cols-2">
         <SectionCard title={t('view.pilotTitle')} subtitle={hasPilotTab ? t('view.pilotHint') : t('view.pilotNone')}>
           <ul className="flex flex-wrap gap-2">
-            {form.pilot.length === 0 && <li className="text-sm text-primary-text/50">{t('view.pilotEmpty')}</li>}
+            {form.pilot.length === 0 && <li className="text-sm text-primary-text/70">{t('view.pilotEmpty')}</li>}
             {form.pilot.map((p) => (
               <li key={p._id} className="inline-flex items-center gap-1.5 rounded-full border border-primary-text/10 bg-primary-text/[0.04] py-1 ps-3 pe-1.5 text-sm">
                 <PartnerLink id={p._id} name={p.name} className="text-sm" />
-                <span dir="ltr" className="text-xs text-primary-text/45">{p.code}</span>
+                <span dir="ltr" className="text-xs text-primary-text/70">{p.code}</span>
                 {canEdit && (
-                  <button type="button" aria-label={t('common.remove')} className="rounded-full p-1 text-primary-text/50 hover:bg-support-error/10 hover:text-support-error" onClick={() => setForm({ ...form, pilot: form.pilot.filter((x) => x._id !== p._id) })}>
+                  <button type="button" aria-label={t('common.remove')} className="rounded-full p-1 text-primary-text/70 hover:bg-support-error/10 hover:text-support-error" onClick={() => setForm({ ...form, pilot: form.pilot.filter((x) => x._id !== p._id) })}>
                     <X size={13} aria-hidden />
                   </button>
                 )}
@@ -183,7 +183,7 @@ export function AdminPartnerViewPage() {
               {found.filter((f) => !form.pilot.some((p) => p._id === f._id)).map((f) => (
                 <button key={f._id} type="button" className="flex items-center justify-between rounded-xl border border-primary-text/10 px-3 py-2 text-start text-sm hover:border-accent/40 hover:bg-accent/5" onClick={() => { setForm({ ...form, pilot: [...form.pilot, f] }); setFind('') }}>
                   <span>{f.name}</span>
-                  <span dir="ltr" className="text-xs text-primary-text/50">{f.code}</span>
+                  <span dir="ltr" className="text-xs text-primary-text/70">{f.code}</span>
                 </button>
               ))}
             </div>
@@ -237,7 +237,7 @@ export function AdminPartnerViewPage() {
                 <Pill>{p.code}</Pill>
               </li>
             ))}
-            {who && who.count > who.list.length && <li className="text-xs text-primary-text/50">{t('levels.more', { count: who.count - who.list.length })}</li>}
+            {who && who.count > who.list.length && <li className="text-xs text-primary-text/70">{t('levels.more', { count: who.count - who.list.length })}</li>}
           </ul>
         )}
       </Dialog>

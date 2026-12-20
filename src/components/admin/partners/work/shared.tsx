@@ -188,9 +188,12 @@ export function PartnerPicker({
   onChange,
   max,
   single,
+  search,
 }: {
   value: PickedPartner[]
   onChange: (v: PickedPartner[]) => void
+  /** Other search (the content team has no `partners` permission). */
+  search?: (q: string) => Promise<PickedPartner[]>
   max?: number
   single?: boolean
 }) {
@@ -203,12 +206,13 @@ export function PartnerPicker({
       return
     }
     const id = window.setTimeout(() => {
-      getPartnerDirectory({ status: 'active', q, sort: 'name', page: 1, limit: 6 })
-        .then((r) => setFound((r.data?.rows ?? []).map((x) => ({ _id: x._id, name: x.name, code: x.code }))))
-        .catch(() => setFound([]))
+      const run = search
+        ? search(q)
+        : getPartnerDirectory({ status: 'active', q, sort: 'name', page: 1, limit: 6 }).then((r) => (r.data?.rows ?? []).map((x) => ({ _id: x._id, name: x.name, code: x.code })))
+      run.then(setFound).catch(() => setFound([]))
     }, 300)
     return () => window.clearTimeout(id)
-  }, [q])
+  }, [q, search])
   const full = !single && max !== undefined && value.length >= max
   return (
     <div className="flex flex-col gap-2">
@@ -553,5 +557,16 @@ export function PartnerCardPreview({ card, className }: { card: CampaignCard; cl
       </div>
       <span className="inline-flex h-9 items-center justify-center rounded-xl bg-accent text-sm font-medium text-on-emphasis">{t(card.type === 'batch' ? 'work.preview.ctaBatch' : card.kind === 'boost' ? 'work.preview.ctaBoost' : 'work.preview.cta')}</span>
     </div>
+  )
+}
+
+/** "4/5" coloured by how much was delivered on time; "—" when the partner has no finished task yet. */
+export function CommitmentText({ value }: { value?: { done: number; total: number } | null }) {
+  if (!value || !value.total) return <span className="text-primary-text/40">—</span>
+  const ratio = value.done / value.total
+  return (
+    <span dir="ltr" className={cn('font-semibold', ratio >= 0.8 ? 'text-support-success' : ratio >= 0.5 ? 'text-support-warning' : 'text-support-error')}>
+      {value.done}/{value.total}
+    </span>
   )
 }

@@ -1,41 +1,69 @@
 // src/pages/admin/AdminPartnerOverviewPage.tsx — partners programme: the numbers and what waits for the team.
-import { Banknote, ShoppingBag, Store, TrendingUp } from 'lucide-react'
+import { Banknote, ChevronLeft, CircleCheck, Clapperboard, PackageX, ShoppingBag, Store, TrendingUp, Upload, UserPlus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPartnerOverview } from '../../api/partnerAdmin'
 import { RevenueAreaChart } from '../../components/admin/dashboard/charts/RevenueAreaChart'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { Delta, ErrorBlock, LoadingBlock, PartnerLink, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { Delta, ErrorBlock, IconTile, LoadingBlock, PartnerLink, SectionCard, Segmented, type TileTone } from '../../components/admin/partners/hub/kit'
 import { tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { StatCard } from '../../components/admin/ui/StatCard'
-import { ADMIN_PARTNER_APPLICATIONS_PATH, ADMIN_PARTNER_LEVELS_PATH, ADMIN_PARTNER_LIST_PATH, ADMIN_PARTNER_WITHDRAWALS_PATH } from '../../config/routes'
+import {
+  ADMIN_PARTNER_APPLICATIONS_PATH,
+  ADMIN_PARTNER_CONTENT_PATH,
+  ADMIN_PARTNER_CONTENT_SETTINGS_PATH,
+  ADMIN_PARTNER_DELIVERIES_PATH,
+  ADMIN_PARTNER_LEVELS_PATH,
+  ADMIN_PARTNER_LIST_PATH,
+  ADMIN_PARTNER_UPLOADS_PATH,
+  ADMIN_PARTNER_WITHDRAWALS_PATH,
+} from '../../config/routes'
+import { useAdminPermissions } from '../../hooks/useAdminPermissions'
+import type { ContentOverview } from '../../types/partnerContentAdmin'
+import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { cn } from '../../lib/cn'
+import { governorateName } from '../../utils/partnerHub'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
 import type { OverviewPeriod } from '../../types/partnerAdmin'
 
 const PERIODS: OverviewPeriod[] = ['today', '7d', 'month', '90d']
 
-function WaitRow({ to, title, hint, tone }: { to: string; title: string; hint?: string; tone?: 'warn' }) {
+function WaitRow({ to, icon: Icon, title, hint, tone = 'accent' }: { to: string; icon: LucideIcon; title: string; hint?: string; tone?: TileTone }) {
   return (
     <Link
       to={to}
-      className={cn(
-        'flex items-center justify-between gap-3 rounded-xl border border-primary-text/10 bg-primary-text/[0.03] px-4 py-3 transition-colors hover:border-accent/40 hover:bg-accent/5',
-        focusRingClasses,
-      )}
+      className={cn('flex items-center gap-3 rounded-xl border border-primary-text/10 p-2.5 transition-colors hover:border-accent/40 hover:bg-accent/5', focusRingClasses)}
     >
-      <span className="flex min-w-0 flex-col">
+      <IconTile tone={tone}><Icon size={17} /></IconTile>
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-sm font-semibold text-primary-text">{title}</span>
-        {hint && <span className={cn('text-xs', tone === 'warn' ? 'text-support-warning' : 'text-primary-text/55')}>{hint}</span>}
+        {hint && <span className={cn('text-xs', tone === 'danger' ? 'text-support-error' : 'text-primary-text/70')}>{hint}</span>}
       </span>
-      <span aria-hidden className="text-primary-text/40 rtl:rotate-180">›</span>
+      <ChevronLeft size={16} aria-hidden className="shrink-0 text-primary-text/40 ltr:rotate-180" />
     </Link>
+  )
+}
+
+/** Phase 5: «ربط Meta وقف». */
+function MetaAlert({ content }: { content: ContentOverview }) {
+  const { t } = usePT()
+  if (!content.metaDown) return null
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-support-error/35 bg-support-error/[0.07] px-4 py-3.5" role="alert" data-testid="meta-down-alert">
+      <div className="min-w-0">
+        <p className="text-sm font-bold text-primary-text">{t('content.overview.metaDownTitle')}</p>
+        <p className="mt-0.5 text-sm text-primary-text/70">{t('content.overview.metaDownText')}</p>
+        {content.metaError && <p className="mt-1 break-words text-xs text-support-error" dir="ltr">{content.metaError}</p>}
+      </div>
+      <Link to={ADMIN_PARTNER_CONTENT_SETTINGS_PATH} className={adminButtonClasses()}>{t('content.overview.reconnect')}</Link>
+    </div>
   )
 }
 
 export function AdminPartnerOverviewPage() {
   const { t, i18n } = usePT()
+  const { can } = useAdminPermissions()
   const lang = i18n.language
   const money = useMoneyFmt()
   const num = useNumFmt()
@@ -44,6 +72,14 @@ export function AdminPartnerOverviewPage() {
   const { data, loading, error, reload } = useApi((signal) => getPartnerOverview(period, { signal }), [period])
 
   const w = data?.waiting
+  const content = can('partnerContent', 'read') ? (data as unknown as { content?: ContentOverview } | null)?.content : undefined
+  const work: { to: string; icon: LucideIcon; title: string; tone?: TileTone }[] = content
+    ? [
+        { to: ADMIN_PARTNER_CONTENT_PATH, icon: Clapperboard, n: content.review, label: t('content.overview.review') },
+        { to: ADMIN_PARTNER_UPLOADS_PATH, icon: Upload, n: content.uploads, label: t('content.overview.uploads') },
+        { to: ADMIN_PARTNER_DELIVERIES_PATH, icon: PackageX, n: content.problems, label: t('content.overview.problems'), tone: 'danger' as const },
+      ].filter((x) => x.n > 0).map(({ n, label, ...x }) => ({ ...x, title: `${label}: ${num(n)}` }))
+    : []
   const maxLevel = Math.max(1, ...(data?.levels.distribution.map((d) => d.count) ?? [1]))
   const periodLabel = t(`overview.compareLabel.${period}`)
 
@@ -68,6 +104,7 @@ export function AdminPartnerOverviewPage() {
         <LoadingBlock />
       ) : (
         <div className={cn('flex flex-col gap-5 transition-opacity', loading && 'opacity-60')}>
+          {content && <MetaAlert content={content} />}
           <div className={cn('grid gap-4 sm:grid-cols-2', data.headline.owed ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
             <StatCard
               strong
@@ -101,7 +138,7 @@ export function AdminPartnerOverviewPage() {
             )}
           </div>
 
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <SectionCard
               title={t('overview.chart')}
               subtitle={t('overview.chartHint', { previous: money(data.headline.sales.previous), label: periodLabel })}
@@ -118,6 +155,7 @@ export function AdminPartnerOverviewPage() {
                 {w && w.applications.count > 0 ? (
                   <WaitRow
                     to={ADMIN_PARTNER_APPLICATIONS_PATH}
+                    icon={UserPlus}
                     title={t('overview.applications', { count: w.applications.count })}
                     hint={w.applications.oldestAt ? t('overview.oldest', { date: date(w.applications.oldestAt) }) : undefined}
                   />
@@ -125,20 +163,22 @@ export function AdminPartnerOverviewPage() {
                 {w?.withdrawals && w.withdrawals.count > 0 ? (
                   <WaitRow
                     to={ADMIN_PARTNER_WITHDRAWALS_PATH}
+                    icon={Banknote}
                     title={t('overview.withdrawals', { count: w.withdrawals.count, amount: money(w.withdrawals.amount) })}
                     hint={w.withdrawals.lateCount > 0 ? t('overview.late', { count: w.withdrawals.lateCount }) : undefined}
-                    tone="warn"
+                    tone={w.withdrawals.lateCount > 0 ? 'danger' : 'success'}
                   />
                 ) : null}
-                {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0))) && (
-                  <p className="rounded-xl bg-support-success/10 px-4 py-3 text-sm text-support-success">{t('overview.allClear')}</p>
+                {work.map((x) => <WaitRow key={x.to} {...x} />)}
+                {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0))) && !work.length && (
+                  <p className="flex items-center gap-2 rounded-xl bg-support-success/10 px-4 py-3 text-sm text-support-success"><CircleCheck size={16} aria-hidden />{t('overview.allClear')}</p>
                 )}
                 {w && w.applications.items.length > 0 && (
                   <ul className="mt-1 flex flex-col gap-1.5 border-t border-primary-text/10 pt-3 text-xs text-primary-text/70">
                     {w.applications.items.map((a, i) => (
                       <li key={i} className="flex justify-between gap-2">
                         <span className="truncate font-medium text-primary-text">{a.name}</span>
-                        <span className="shrink-0 text-primary-text/50">{[a.governorate, date(a.createdAt)].filter(Boolean).join(' · ')}</span>
+                        <span className="shrink-0 text-primary-text/70">{[a.governorate ? governorateName(a.governorate, lang) : '', date(a.createdAt)].filter(Boolean).join(' · ')}</span>
                       </li>
                     ))}
                   </ul>
@@ -165,13 +205,13 @@ export function AdminPartnerOverviewPage() {
                       <span className="w-5 text-center text-xs tabular-nums text-primary-text/40">{num(i + 1)}</span>
                       <span className="flex min-w-0 flex-1 flex-col">
                         <PartnerLink id={p._id} name={p.name} className="truncate text-sm" />
-                        <span className="text-xs text-primary-text/50">
+                        <span className="text-xs text-primary-text/70">
                           <span dir="ltr">{p.code}</span> · {tierLabel(p.tier as never, lang)}
                         </span>
                       </span>
                       <span className="flex flex-col items-end text-end">
                         <span className="text-sm font-semibold tabular-nums text-primary-text">{money(p.sales)}</span>
-                        <span className="text-xs text-primary-text/50">{t('overview.ordersCount', { count: p.orders })}</span>
+                        <span className="text-xs text-primary-text/70">{t('overview.ordersCount', { count: p.orders })}</span>
                       </span>
                     </li>
                   ))}

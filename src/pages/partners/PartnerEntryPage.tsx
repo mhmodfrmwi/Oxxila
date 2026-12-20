@@ -86,10 +86,10 @@ function Body({ d, mine, type, reload }: { d: WorkDetail; mine: WorkMine; type: 
   return (
     <>
       {!HIDE_TIMELINE.has(status) && mine.timeline.length ? <section className="pp-card"><Timeline steps={mine.timeline} current={current} /></section> : null}
-      <div className="grid gap-3 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
-        <section className="pp-card flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
+        <section className={`pp-hd h-fit flex flex-col gap-3 ${status === 'accepted' || status === 'done' ? 't-ok' : status === 'applied' || status === 'next' ? 't-wa' : 't-gr'}`}>
           <div className="flex items-start gap-3">
-            <span className={`pp-ic flex-none ${status === 'accepted' || status === 'done' ? 'on' : ''}`}><Icon size={20} strokeWidth={1.7} aria-hidden /></span>
+            <span className="pp-ti !size-12 !bg-[var(--pp-card)]"><Icon size={20} strokeWidth={1.7} aria-hidden /></span>
             <div className="min-w-0">
               <h2 className="pp-h2 !text-[19px]">{head.title}</h2>
               <p className="mt-1">{head.text}</p>

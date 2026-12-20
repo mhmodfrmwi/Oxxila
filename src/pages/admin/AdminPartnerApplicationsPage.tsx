@@ -238,7 +238,12 @@ function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicationRow;
     [t('admin.applications.facebook'), link(row.facebook, t('admin.applications.openProfile'), 'https://www.facebook.com/')],
     [t('admin.applications.whatsapp'), <bdi key="w" dir="ltr">{row.whatsapp}</bdi>],
     [t('admin.applications.email'), <bdi key="e" dir="ltr" className="[overflow-wrap:anywhere]">{row.email}</bdi>],
-    [t('admin.applications.governorate'), governorateName(row.governorate, i18n.language)],
+    [t('admin.applications.governorate'), [governorateName(row.governorate, i18n.language), row.area].filter(Boolean).join(' · ')],
+    ...(row.interests?.length ? [[t('admin.applications.interests'), row.interests.map((x) => t(`apply.interests.${x}`)).join(' · ')] as [string, ReactNode]] : []),
+    ...(row.tiktok ? [[t('apply.tiktok'), link(row.tiktok, t('admin.applications.openProfile'), 'https://www.tiktok.com/@')] as [string, ReactNode]] : []),
+    ...(row.followers ? [[t('apply.followers'), t(`apply.followersOptions.${row.followers}`)] as [string, ReactNode]] : []),
+    ...(row.contentType ? [[t('admin.applications.contentType'), row.contentType] as [string, ReactNode]] : []),
+    ...(row.ideas ? [[t('admin.applications.ideas'), <span key="i" className="whitespace-pre-line [overflow-wrap:anywhere]">{row.ideas}</span>] as [string, ReactNode]] : []),
     [t('admin.applications.applied'), day(row.createdAt)],
   ]
 

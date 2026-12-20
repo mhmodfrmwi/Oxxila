@@ -195,7 +195,7 @@ export function PreviewDialog({ open, onClose, partnerId, name }: { open: boolea
           />
           <Pill tone="warning">{t('preview.readOnly')}</Pill>
           {data?.tabs && (
-            <span className="text-xs text-primary-text/55">
+            <span className="text-xs text-primary-text/70">
               {t('preview.tabs')}: {Object.entries(data.tabs).filter(([, on]) => on).map(([k]) => t(`tabs.${k}`, { defaultValue: k })).join('، ') || '—'}
             </span>
           )}
@@ -213,8 +213,8 @@ export function PreviewDialog({ open, onClose, partnerId, name }: { open: boolea
               {kv(t('preview.rate'), `${d.rate?.total ?? 0}%`)}
               {kv(t('preview.monthSales'), money(d.month?.sales ?? 0))}
               {kv(t('preview.level'), tierLabel(d.level?.current, i18n.language))}
-              <h4 className="mb-1 mt-4 text-xs font-semibold text-primary-text/55">{t('preview.recent')}</h4>
-              {(d.recentOrders ?? []).length === 0 ? <p className="text-sm text-primary-text/50">—</p> : (d.recentOrders as Obj[]).map((o) => kv(`${o.orderRef} · ${date(o.createdAt)}`, money(o.commission ?? 0), String(o._id)))}
+              <h4 className="mb-1 mt-4 text-xs font-semibold text-primary-text/70">{t('preview.recent')}</h4>
+              {(d.recentOrders ?? []).length === 0 ? <p className="text-sm text-primary-text/70">—</p> : (d.recentOrders as Obj[]).map((o) => kv(`${o.orderRef} · ${date(o.createdAt)}`, money(o.commission ?? 0), String(o._id)))}
             </>
           ) : page === 'money' ? (
             <>
@@ -223,7 +223,7 @@ export function PreviewDialog({ open, onClose, partnerId, name }: { open: boolea
               {kv(t('preview.inWithdrawal'), money(bal.inWithdrawal ?? 0))}
               {kv(t('preview.withdrawn'), money(bal.withdrawn ?? 0))}
               {kv(t('preview.canWithdraw'), d.canWithdraw ? t('common.yes') : t('preview.shortBy', { amount: money(d.shortBy ?? 0) }))}
-              <h4 className="mb-1 mt-4 text-xs font-semibold text-primary-text/55">{t('preview.rows')}</h4>
+              <h4 className="mb-1 mt-4 text-xs font-semibold text-primary-text/70">{t('preview.rows')}</h4>
               {((d.rows ?? []) as Obj[]).slice(0, 8).map((r) => kv(`${t(`ledger.${r.type}`, { defaultValue: r.type })} · ${date(r.at)}`, money(r.amount ?? 0), String(r._id)))}
             </>
           ) : page === 'levels' ? (

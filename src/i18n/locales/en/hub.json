@@ -21,12 +21,17 @@
   },
   "band": {
     "title1": "Do you talk about your skin?",
-    "title2": "Get your own code and earn.",
-    "text": "Anyone who buys with your code gets {{discount}} off, and you get {{rate}}% of the order. Plus products and paid campaigns.",
+    "title2": "Let it pay you back.",
+    "text": "Get a discount code in your name and earn your commission on every order that uses it. Plus products sent to your door and challenges with rewards.",
     "apply": "Apply now",
     "how": "How does it work?",
     "off": "{{discount}} off",
-    "cut": "and {{rate}}% for you"
+    "cut": "and your commission",
+    "perks": {
+      "commission": "Your commission on every order",
+      "products": "Products to try",
+      "challenges": "Challenges and rewards"
+    }
   },
   "program": {
     "name": "Partners programme",
@@ -57,7 +62,7 @@
     "ways": {
       "commission": {
         "title": "Commission on every order",
-        "text": "{{rate}}% of the products in every order with your code.",
+        "text": "Earn your commission on every order with your code. It grows as your sales grow.",
         "textUpTo": "{{rate}}% of the products, up to {{max}}% as your sales grow."
       },
       "campaigns": {
@@ -72,8 +77,8 @@
     "calc": {
       "title": "How much could you earn a month?",
       "orders": "Orders with your code",
-      "noteTiers": "Based on an average order of EGP {{avg}}. An estimate; the rate grows with your sales.",
-      "note": "Based on an average order of EGP {{avg}}. An estimate.",
+      "noteTiers": "Based on an average order of EGP {{avg}}. An estimate; your rate is set with you and grows with your sales.",
+      "note": "Based on an average order of EGP {{avg}}. An estimate; your rate is set with you.",
       "result": "Your commission, about",
       "from": "from sales of EGP {{sales}}"
     },
@@ -91,16 +96,17 @@
         "q": "When can I withdraw a commission?",
         "a": "As soon as the order reaches the customer."
       }
-    }
+    },
+    "newOrderPaid": "Commission added"
   },
   "brand": {
     "eyebrow": "Partners programme",
     "title": "Earn on every order with your code",
-    "applyTitle": "Your own code, and commission on every order",
+    "applyTitle": "A code in your name, earnings in your wallet",
     "points": {
       "commission": {
-        "title": "Commission on every order",
-        "text": "With your code, growing as your sales grow."
+        "title": "Your commission on every order",
+        "text": "It grows as your sales grow."
       },
       "code": {
         "title": "A discount code in your name",
@@ -110,7 +116,11 @@
         "title": "Earnings in your wallet",
         "text": "Withdraw by Vodafone Cash or InstaPay."
       }
-    }
+    },
+    "example": "Example",
+    "sampleEarn": "This month",
+    "sampleChallenge": "Weekly challenge",
+    "sampleProgress": "7 of 10 orders"
   },
   "apply": {
     "title": "Apply to join",
@@ -132,6 +142,7 @@
     "readTerms": "Read the terms",
     "send": "Send application",
     "replyIn": "We reply by email within {{days}} days.",
+    "codeExample": "Example of a code",
     "codeCouldBe": "Your code could be",
     "yourName": "Your name",
     "sectionContactHint": "We reach you by email and WhatsApp.",
@@ -157,7 +168,34 @@
       "social": "Add Instagram or Facebook. One is enough.",
       "best": "Add a link to your best content.",
       "terms": "You need to accept the terms."
-    }
+    },
+    "optional": "optional",
+    "interestsTitle": "How would you like to work with us?",
+    "interestsHint": "Choose what suits you, more than one is fine.",
+    "interests": {
+      "ugc": "Content and videos",
+      "affiliate": "Affiliate marketing",
+      "sales": "Direct sales",
+      "design": "Design and AI",
+      "medical": "Medical content",
+      "events": "Events and bazaars",
+      "expansion": "Growing in governorates"
+    },
+    "area": "Area",
+    "areaPlaceholder": "For example: Nasr City",
+    "tiktok": "TikTok",
+    "followers": "Followers, roughly",
+    "followersOptions": {
+      "under5k": "Under 5K",
+      "5to20k": "5K to 20K",
+      "20to100k": "20K to 100K",
+      "over100k": "Over 100K"
+    },
+    "contentType": "What is your content about?",
+    "contentTypePlaceholder": "Routines, reviews, before and after…",
+    "ideas": "An idea or experience to share?",
+    "ideasPlaceholder": "Write it here if you like",
+    "perk": "What you get"
   },
   "terms": {
     "title": "Programme terms",
@@ -227,7 +265,8 @@
     "passwordSaved": "Your new password is saved. Sign in with it.",
     "admin": "This is an admin account, not a partner account.",
     "ticket": "Your code is waiting inside",
-    "or": "or"
+    "or": "or",
+    "side": "Your work and your money in one place"
   },
   "password": {
     "show": "Show password",
@@ -281,7 +320,7 @@
     "howTitle": "How do you earn?",
     "how1": "{{rate}}% of the products in every order with your code",
     "how2": "Commission is available as soon as the order is delivered",
-    "how3": "Withdraw from EGP {{min}}",
+    "how3": "Withdraw from EGP {{min}}, paid within {{days}} days",
     "enter": "Open the dashboard"
   },
   "dash": {
@@ -340,7 +379,13 @@
     "newText": "Your code is ready and your dashboard is waiting.",
     "newAction": "Open your dashboard",
     "rejectedTitle": "Your partner application wasn't accepted this time",
-    "rejectedAction": "See why"
+    "rejectedAction": "See why",
+    "cardTitle": "Earn with Oxxila",
+    "cardText": "A code in your name, and your commission on every order.",
+    "cardApply": "Apply now",
+    "cardPartner": "Partner dashboard",
+    "cardPartnerText": "Your code, money and challenges in one place.",
+    "cardOpen": "Open"
   },
   "errors": {
     "general": "Something went wrong. Try again.",
@@ -417,7 +462,10 @@
       "sendAgain": "Send the email again",
       "sentAgain": "The email was sent again.",
       "copyLink": "Copy login link",
-      "linkCopied": "Link copied."
+      "linkCopied": "Link copied.",
+      "interests": "Wants to work in",
+      "contentType": "Content about",
+      "ideas": "Idea or experience"
     },
     "terms": {
       "level": "Level",
@@ -498,7 +546,7 @@
     "boostText": "It includes a {{boost}}% boost until {{date}}.",
     "challenges": "Challenges",
     "all": "All",
-    "rewardBoost": "+{{value}}% commission",
+    "rewardBoost": "{{value}} commission",
     "rewardPoints": "{{value}} points",
     "daysLeft_one": "{{count}} day left",
     "daysLeft_other": "{{count}} days left",
@@ -651,7 +699,9 @@
       "done": "Payout method saved"
     },
     "addedTitle": "Payout method saved",
-    "addedText": "You can withdraw with it right away."
+    "addedText": "You can withdraw with it right away.",
+    "change": "Change",
+    "journey": "How a commission moves"
   },
   "pLevels": {
     "sub": "The more your monthly sales grow, the more your commission grows.",
@@ -685,7 +735,7 @@
     "save": "Save",
     "saved": "Saved",
     "changePassword": "Change password",
-    "passwordChanged": "Password last changed: {{date}}",
+    "passwordChanged": "Last changed {{date}}",
     "pw": {
       "title": "Change password",
       "current": "Current password",
@@ -710,7 +760,14 @@
     "removed": "Removed",
     "help": "Help",
     "whatsappText": "We reply during working hours",
-    "logoutText": "From this device"
+    "logoutText": "From this device",
+    "terms": "Programme terms",
+    "termsText": "Five simple points we all keep to.",
+    "edit": "Edit",
+    "editTitle": "Edit your details",
+    "notAdded": "Not added yet",
+    "password": "Password",
+    "socials": "My social accounts"
   },
   "pNews": {
     "new": "New",
@@ -749,7 +806,7 @@
       "title": "Your code is off",
       "text": "{{reason}}"
     },
-        "campaignNew": {
+    "campaignNew": {
       "title": "New campaign: {{name}}",
       "text": "Applications are open. See the details."
     },
@@ -825,6 +882,10 @@
     "message": {
       "title": "",
       "text": ""
+    },
+    "challengeWon": {
+      "title": "Congrats, you won {{reward}}",
+      "text": "You hit the goal of “{{name}}”."
     }
   },
   "pSoon": {
@@ -866,12 +927,15 @@
       "range": "Event"
     },
     "left": {
-      "dh": "{{d}}d {{h}}h left",
-      "d": "{{d}} days left",
-      "hm": "{{h}}h {{m}}m left",
-      "h": "{{h}}h left",
-      "m": "{{m}}m left",
-      "over": "Ended"
+      "two": "{{a}} {{b}} left",
+      "one": "{{a}} left",
+      "over": "Ended",
+      "days_one": "{{count}}d",
+      "days_other": "{{count}}d",
+      "hours_one": "{{count}}h",
+      "hours_other": "{{count}}h",
+      "minutes_one": "{{count}}m",
+      "minutes_other": "{{count}}m"
     },
     "starts": "Starts {{date}}",
     "state": {
@@ -936,7 +1000,20 @@
     "notFoundTitle": "This challenge doesn't exist",
     "notFoundText": "It may have been closed or isn't available for your account.",
     "all": "All challenges",
-    "round": "Period: {{from}} → {{to}}"
+    "round": "Period: {{from}} → {{to}}",
+    "tabNow": "Running now",
+    "tabWon": "Won",
+    "reward": "Reward",
+    "doneOne": "Goal reached",
+    "goalAndReward": "Goal and reward",
+    "goal": "Goal",
+    "endsOn": "Ends",
+    "onTop": "On top of your usual commission.",
+    "nearest": "Your closest reward",
+    "winHow": "How to win",
+    "winStep1": "Share your code with your followers.",
+    "winStep2": "Every order with it brings you closer.",
+    "winStep3": "Reach the goal and the reward is yours."
   },
   "pWork": {
     "sub": "Apply, and we answer on a set date.",
@@ -1275,6 +1352,283 @@
       "NO_ADDRESS": "Add your address first.",
       "MUST_CHANGE_PASSWORD": "Choose a new password first.",
       "NOT_PARTNER": "This account isn't a partner."
-    }
+    },
+    "mineNow": "You are working on",
+    "howTitle": "How it works",
+    "how1": "Apply for what suits you.",
+    "how2": "If accepted, we send the product and you start.",
+    "how3": "Finish the task and your reward is added."
+  },
+  "deliv": {
+    "sub": "What is asked of you, and everything you delivered.",
+    "addBtn": "Add a post",
+    "title": "My deliveries",
+    "taskTitle": "Task",
+    "optional": "(optional)",
+    "cancel": "Cancel",
+    "change": "Change",
+    "remove": "Remove",
+    "drop": "Drag the picture here",
+    "dropOr": "or tap to choose it from your device",
+    "uploading": "Uploading the file",
+    "uploadingPct": "Uploading... {{percent}}%",
+    "free": "No campaign",
+    "lateTag": "Late",
+    "overdue": "Past the deadline",
+    "teamNote": "Note from the team",
+    "deadline": "You have until {{date}}",
+    "noDeadline": "The deadline is set when the product arrives",
+    "waitProduct": "The clock starts when the product arrives",
+    "dueTitle": "Asked of you",
+    "emptyTitle": "Nothing is asked of you right now",
+    "emptyText": "When you are accepted on a campaign, what is required shows up here with its deadline.",
+    "deliveredTitle": "What you delivered",
+    "deliveredEmpty": "You have not delivered anything yet. It will show up here.",
+    "newPostTitle": "Posted something new?",
+    "newPostText": "If it tags or mentions us we get it on our own. If it is in a group or has no mention, send it from here.",
+    "postOrReel": "Post or reel",
+    "story": "Story",
+    "metaDown": {
+      "title": "We cannot see our account right now",
+      "text": "Send the link until it is back, and we will review it as usual."
+    },
+    "state": {
+      "waiting_product": "Waiting for product",
+      "due": "Due",
+      "in_review": "In review",
+      "changes": "Needs changes",
+      "done": "Approved",
+      "late": "Late",
+      "missed": "Deadline missed",
+      "paused": "Paused",
+      "quit": "Withdrawn",
+      "cancelled": "Cancelled"
+    },
+    "cstatus": {
+      "owner_unknown": "In review",
+      "awaiting_partner": "Waiting for you",
+      "in_review": "In review",
+      "changes": "Needs changes",
+      "approved": "Approved",
+      "rejected": "Not suitable",
+      "gone": "Removed"
+    },
+    "format": {
+      "reel": "Reel",
+      "post": "Post",
+      "story": "Story"
+    },
+    "cta": {
+      "deliver": "Continue",
+      "fix": "Fix and resend",
+      "details": "Details"
+    },
+    "step": {
+      "aria": "Delivery steps",
+      "received": "Product arrives",
+      "receivedDone": "Product arrived",
+      "receivedHint": "Once it reaches you",
+      "posted": "Post the content",
+      "postedDone": "Content posted",
+      "postedHint": "On your account",
+      "delivered": "Confirm delivery",
+      "deliveredDone": "Delivered",
+      "deliveredHint": "One tap",
+      "review": "Review",
+      "reviewDone": "Approved",
+      "reviewChanges": "Needs changes",
+      "reviewHint": "Within two days",
+      "until": "By {{date}}"
+    },
+    "confirm": {
+      "chip": "Waiting for your answer",
+      "title": "Is this yours?",
+      "text": "We found a {{format}} tagging Oxxila that looks like yours.",
+      "counted": "We will count it for: {{task}}",
+      "yes": "Yes, that is it",
+      "other": "No, it is for another task",
+      "no": "No, not for a task",
+      "sentYes": "Done, sent for review.",
+      "sentNo": "Done, counted with no task and sent for review.",
+      "otherTitle": "Which task is it for?",
+      "otherText": "Pick the task this content belongs to.",
+      "otherSave": "Count it for this task",
+      "otherNone": "There is no other open task that fits it."
+    },
+    "resubmit": {
+      "cta": "I fixed it, send again",
+      "title": "Send again after the fix",
+      "text": "If you changed the link or the picture, add them here. If you edited the same post, just press send.",
+      "newLink": "New link",
+      "newShot": "New screenshot of the numbers",
+      "send": "Send again",
+      "sent": "Sent for review again."
+    },
+    "goneTitle": "This task is not available",
+    "goneText": "It may have been cancelled or it is not yours.",
+    "backToList": "Back to my deliveries",
+    "backToTask": "Back to the task",
+    "head": {
+      "waiting": "The product has not reached you yet",
+      "waitingText": "The deadline starts when it arrives, and then you can post the content.",
+      "due": "Post the content on your account",
+      "dueText": "You have until {{date}}. Once it is up we find it and ask you to confirm.",
+      "late": "The deadline passed",
+      "lateText": "It was {{date}}. You can still deliver, but it will count as late.",
+      "review": "We are reviewing your delivery",
+      "reviewText": "We reply within two days. Nothing is needed from you now.",
+      "changes": "One small change needed",
+      "changesText": "One fix and it is approved. You have until {{date}}.",
+      "done": "Your delivery is approved",
+      "doneText": "Thank you. Keep the content up so people can find it.",
+      "paused": "The deadline is paused",
+      "pausedText": "We paused the deadline until we answer your product problem.",
+      "missed": "The deadline passed",
+      "missedText": "The delivery was not made in time. Talk to us if you need anything.",
+      "quit": "You withdrew from this task",
+      "quitText": "We noted your withdrawal.",
+      "cancelled": "The task was cancelled",
+      "cancelledText": "The team cancelled this task. It does not affect your commitment."
+    },
+    "extended": "The deadline was extended by {{count}} days.",
+    "notShown": "Posted it but it is not here?",
+    "notShownText": "Add the link and we will pick it up right away.",
+    "addLink": "Add the link",
+    "addStory": "Add a story",
+    "whatsapp": "Chat on WhatsApp",
+    "trackProduct": "Track my product",
+    "seeRequest": "See my request",
+    "seeCampaigns": "See other campaigns",
+    "sentTitle": "What you sent for this task",
+    "sentEmpty": "You have not added anything for this task yet.",
+    "requiredTitle": "What is required",
+    "req": {
+      "what": "Required",
+      "tag": "Tag",
+      "ad": "Word",
+      "adValue": "Ad",
+      "account": "Account",
+      "public": "Must be public",
+      "deadline": "Deadline",
+      "length": "Length",
+      "seconds": "{{min}} to {{max}} seconds",
+      "goal": "Goal",
+      "dos": "Do",
+      "donts": "Do not",
+      "ideas": "Ideas",
+      "example": "See an example"
+    },
+    "needTitle": "Need something?",
+    "need": {
+      "extend": "I need more time",
+      "problem": "Problem with the product",
+      "quit": "I want to withdraw"
+    },
+    "add": {
+      "postTitle": "Add a post",
+      "storyTitle": "Add a story",
+      "postSub": "For posts in a group, or posts without a mention.",
+      "storySub": "A story vanishes after 24 hours, so send it before.",
+      "kindAria": "Kind of content",
+      "link": "Post link",
+      "formatAria": "Reel or post",
+      "shot": "A screenshot of the post and its numbers",
+      "shotHint": "The picture should be clear with the numbers visible. You do not type the numbers, we read them from the picture.",
+      "shotHintIg": "A screenshot is not required on Instagram, but it helps us if you send one.",
+      "storyFile": "The video or picture",
+      "storyFileHint": "The story itself, before it vanishes.",
+      "storyShot": "Screenshot of the numbers",
+      "storyShotHint": "Send the file or the screenshot, at least one of them.",
+      "task": "What is it for?",
+      "free": "No campaign",
+      "freeHint": "It is reviewed and counts for content challenges if there are any.",
+      "ads": "I agree that Oxxila may use this content in its ads",
+      "sent": "Sent for review.",
+      "sendPost": "Send the post",
+      "sendStory": "Send the story"
+    },
+    "extend": {
+      "title": "Need more time?",
+      "noTitle": "No extra time right now",
+      "noText": "The deadline is not set yet.",
+      "once": "Once per task.",
+      "now": "Deadline now",
+      "new": "New deadline",
+      "reason": "Reason",
+      "placeholder": "For example: travelling or sick",
+      "safe": "Your commitment is not affected if you deliver before {{date}}.",
+      "send": "Add {{count}} days",
+      "done": "Deadline extended."
+    },
+    "problem": {
+      "title": "Problem with the product",
+      "noTitle": "You cannot report now",
+      "noText": "You can report a problem after the product arrives and before you deliver.",
+      "note": "Tell us",
+      "placeholder": "Write what happened",
+      "photo": "A picture of the product",
+      "pauseTitle": "The deadline stops as soon as you send.",
+      "pauseText": "It starts again when the replacement reaches you. We reply within a day.",
+      "send": "Send the problem",
+      "done": "We got it, and we will reply.",
+      "kind": {
+        "not_arrived": "It did not arrive",
+        "broken": "It arrived broken",
+        "wrong": "Wrong product"
+      },
+      "answer": "Team reply",
+      "open": "You reported a problem ({{kind}}). The deadline is paused until we reply.",
+      "resent": "We are sending a replacement, and the deadline restarts when it arrives."
+    },
+    "quit": {
+      "title": "Withdraw from this task?",
+      "beforeTitle": "The product has not reached you yet",
+      "beforeText": "Before the product arrives you withdraw from your campaign request page.",
+      "beforeGo": "Go to my request",
+      "noTitle": "You cannot withdraw now",
+      "noText": "The task is finished or closed.",
+      "warnTitle": "You already have the product",
+      "warnText": "Withdrawing now affects your commitment and your selection for the next campaigns.",
+      "reason": "Reason",
+      "reasonHint": "A reason is required (at least 3 characters).",
+      "placeholder": "Why can you not deliver?",
+      "reasonNeeded": "Write the reason first.",
+      "send": "Withdraw from the task",
+      "keep": "No, I will continue",
+      "done": "We noted your withdrawal."
+    },
+    "err": {
+      "BAD_LINK": "The link is not valid. Copy it in full from Instagram, Facebook or TikTok.",
+      "DUPLICATE_MINE": "You already sent this link.",
+      "DUPLICATE_OTHER": "This link was already sent by someone else.",
+      "SCREENSHOT_REQUIRED": "Add a screenshot with the numbers.",
+      "STORY_NEEDS": "Send the story file or a screenshot of the numbers, at least one.",
+      "TASK_NOT_OPEN": "This task is not open for this kind of content. Pick another task or \"No campaign\".",
+      "FILE_TOO_BIG": "The file is too big. Video up to 200 MB, pictures up to 15 (screenshots 10).",
+      "BAD_FILE_TYPE": "This file type is not accepted. Send a picture or an mp4 / mov video.",
+      "DISK_FULL": "The server cannot take files right now. Try again later.",
+      "ALREADY_EXTENDED": "You already took extra time on this task, and it is once only.",
+      "TOO_LATE": "It is too late to ask for more time. Talk to us if you need it.",
+      "PROBLEM_OPEN": "You already have an open problem on this task, we are about to reply.",
+      "NOT_RECEIVED": "The product has not reached you yet. Withdraw from your request page.",
+      "BAD_STATE": "Things changed. Refresh the page and try again.",
+      "TASK_REQUIRED": "Pick the task first.",
+      "SUSPENDED": "Your account is suspended right now.",
+      "TAB_OFF": "Deliveries are not open for your account.",
+      "BAD_UPLOAD": "The file is not valid. Try again.",
+      "NOT_FOUND": "We could not find that.",
+      "MUST_CHANGE_PASSWORD": "Choose a new password first.",
+      "NOT_PARTNER": "This account is not a partner."
+    },
+    "todo": {
+      "deliver": "Deliver the content",
+      "confirm_content": "Confirm this is your post",
+      "changes": "Changes needed"
+    },
+    "prodLink": "Delivery: {{state}}"
+  },
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
   }
 }

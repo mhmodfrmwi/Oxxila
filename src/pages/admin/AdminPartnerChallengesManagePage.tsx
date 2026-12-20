@@ -1,26 +1,36 @@
 // src/pages/admin/AdminPartnerChallengesManagePage.tsx — create, edit, pause and remove challenges.
-import { EyeOff, Loader2, Pause, Pencil, Play, Plus, Trash2, Trophy } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { CalendarDays, CalendarRange, EyeOff, Gift, Loader2, PartyPopper, Pencil, Plus, Sun, Trash2, Trophy } from 'lucide-react'
+import { useState } from 'react'
 import { deleteChallenge, getChallengeList, pauseChallenge } from '../../api/partnerAdmin'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { ChallengeModal } from '../../components/admin/partners/challenges/ChallengeModal'
-import { PeriodPill, TimeLeft } from '../../components/admin/partners/challenges/shared'
+import { TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
-import { errMsg, useApi, useDateFmt, usePT } from '../../components/admin/partners/hub/hooks'
+import { ErrorBlock, IconTile, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { errMsg, useApi, useDateFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
+import { AdminSwitch } from '../../components/admin/ui/AdminSwitch'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
+import { METRIC_ICON } from '../../components/partners/challengeLook'
+import { focusRingClasses } from '../../components/ui/interactionStyles'
 import { useToast } from '../../context/ToastContext'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
+import { cn } from '../../lib/cn'
 import type { ChListItem, ChStatus } from '../../types/partnerAdmin'
 
 const STATUS_TONE: Record<ChStatus, 'success' | 'warning' | 'neutral' | 'accent'> = { running: 'success', paused: 'warning', upcoming: 'accent', ended: 'neutral' }
 
+/** Same colours the partner sees: day amber, week violet, month green, event rose. */
+const LOOK = {
+  day: [Sun, 'warning', 'bg-support-warning'],
+  week: [CalendarRange, 'accent', 'bg-accent'],
+  month: [CalendarDays, 'success', 'bg-support-success'],
+  range: [PartyPopper, 'danger', 'bg-support-error'],
+} as const
+
 export function AdminPartnerChallengesManagePage() {
   const { t, name, levelsText, money, num } = useChLabels()
-  const { i18n } = usePT()
-  const lang = i18n.language
   const roundLabel = useRoundLabel()
   const fmtDate = useDateFmt()
   const toast = useToast()
@@ -66,6 +76,65 @@ export function AdminPartnerChallengesManagePage() {
   if (!data) return <LoadingBlock />
   const list = data.challenges
   const running = list.filter((c) => c.status === 'running').length
+  const events = list.filter((c) => c.period === 'range')
+
+  const card = (c: ChListItem) => {
+    const Metric = METRIC_ICON[c.metric] ?? Trophy
+    const won = [
+      c.rewards.cash !== undefined && c.rewards.cash > 0 ? money(c.rewards.cash) : null,
+      c.rewards.points !== undefined && c.rewards.points > 0 ? t('ch.reward.points', { value: num(c.rewards.points) }) : null,
+      c.rewards.boosts > 0 ? t('ch.rounds.boosts', { count: c.rewards.boosts }) : null,
+      c.rewards.pending > 0 ? t('ch.rounds.pending', { count: c.rewards.pending }) : null,
+    ].filter(Boolean).join(' · ')
+    const pct = c.stats.eligible ? Math.round((c.stats.reached / c.stats.eligible) * 100) : 0
+    return (
+      <SectionCard key={c._id} className={cn('!gap-3.5', c.status === 'paused' && 'opacity-75')}>
+        <div className="flex items-start gap-3">
+          <IconTile tone={LOOK[c.period][1]}><Metric size={18} /></IconTile>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-sm leading-6 font-bold text-primary-text">{name(c)}</h3>
+            <p className="text-xs text-primary-text/70">
+              {t(`ch.metric.${c.metric}`)} · {c.audience === 'all' ? t('ch.manage.forAll') : t('ch.manage.forSome', { count: c.partners?.length ?? 0 })}
+              {c.period === 'range' && c.startsAt && c.endsAt && ` · ${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}`}
+            </p>
+          </div>
+          {canUpdate && c.status !== 'ended' ? (
+            <AdminSwitch checked={c.status !== 'paused'} disabled={busy === c._id} onChange={() => void togglePause(c)} label={<span className="sr-only">{name(c)}</span>} className="!w-auto" />
+          ) : null}
+        </div>
+        <ul className="flex flex-col gap-1.5" aria-label={t('ch.modal.levels')}>
+          {levelsText(c).map((l, i) => (
+            <li key={i} className="flex items-center gap-2 rounded-xl bg-primary-text/[0.04] px-3 py-2 text-sm font-medium text-primary-text"><Gift size={14} aria-hidden className="shrink-0 text-support-success" />{l}</li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-1.5">
+          <span className="flex justify-between gap-3 text-xs text-primary-text/60">
+            <span>{t('ch.manage.progress')} {t('ch.manage.joinedOf', { joined: num(c.stats.joined), eligible: num(c.stats.eligible) })}</span>
+            <span>{t('ch.manage.reachedClose', { reached: num(c.stats.reached), close: num(c.stats.close) })}</span>
+          </span>
+          <span className="h-2 overflow-hidden rounded-full bg-primary-text/[0.08]" aria-hidden><span className={cn('block h-full rounded-full', LOOK[c.period][2])} style={{ width: `${pct}%` }} /></span>
+        </div>
+        <p className="text-xs leading-5 text-primary-text/60">
+          {roundLabel(c.period, c.round.start, c.round.end)}
+          {c.status === 'running' && <> · <TimeLeft round={c.round} /></>}
+          <br />
+          {t('ch.rounds.winners', { count: c.rewards.winners })}{won ? ` · ${won}` : ''} · {t('ch.manage.allTime')} {t('ch.manage.awards', { count: num(c.totals.awards) })}{c.totals.paid !== undefined && c.totals.paid > 0 ? ` · ${t('ch.manage.paid', { amount: money(c.totals.paid) })}` : ''}
+          {c.maxCost !== undefined && c.maxCost > 0 && <><br />{t('ch.manage.maxCost', { amount: money(c.maxCost) })}</>}
+          {c.hiddenFor > 0 && <span className="mt-0.5 flex items-center gap-1.5"><EyeOff size={12} aria-hidden />{t('ch.manage.hiddenFor', { count: c.hiddenFor })}</span>}
+        </p>
+        <div className="mt-auto flex items-center gap-1.5 border-t border-primary-text/10 pt-3">
+          <Pill tone={STATUS_TONE[c.status]}>{t(`ch.status.${c.status}`)}</Pill>
+          <span className="flex-1" />
+          {canUpdate && <AdminButton variant="secondary" size="sm" onClick={() => setEditing(c)}><Pencil size={13} aria-hidden /> {t('ch.manage.edit')}</AdminButton>}
+          {canDelete && (
+            <button type="button" aria-label={`${t('ch.manage.delete')} ${name(c)}`} title={t('ch.manage.delete')} onClick={() => setRemoving(c)} className={cn('rounded-lg p-2 text-primary-text/70 hover:bg-support-error/10 hover:text-support-error', focusRingClasses)}>
+              <Trash2 size={15} aria-hidden />
+            </button>
+          )}
+        </div>
+      </SectionCard>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -93,90 +162,44 @@ export function AdminPartnerChallengesManagePage() {
           />
         </SectionCard>
       ) : (
-        <ul className="flex flex-col gap-4">
-          {list.map((c) => (
-            <li key={c._id}>
-              <SectionCard
-                title={
-                  <span className="flex flex-wrap items-center gap-2">
-                    {name(c)}
-                    <PeriodPill period={c.period} />
-                    <Pill tone={STATUS_TONE[c.status]}>{t(`ch.status.${c.status}`)}</Pill>
-                  </span>
-                }
-                subtitle={
-                  <>
-                    {t(`ch.metric.${c.metric}`)} · {c.audience === 'all' ? t('ch.manage.forAll') : t('ch.manage.forSome', { count: c.partners?.length ?? 0 })}
-                    {c.period === 'range' && c.startsAt && c.endsAt && ` · ${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}`}
-                  </>
-                }
-                actions={
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {canUpdate && (
-                      <AdminButton variant="secondary" size="sm" onClick={() => setEditing(c)}>
-                        <Pencil size={13} aria-hidden /> {t('ch.manage.edit')}
-                      </AdminButton>
-                    )}
-                    {canUpdate && c.status !== 'ended' && (
-                      <AdminButton variant="secondary" size="sm" disabled={busy === c._id} onClick={() => void togglePause(c)}>
-                        {busy === c._id ? <Loader2 size={13} className="animate-spin" aria-hidden /> : c.status === 'paused' ? <Play size={13} aria-hidden /> : <Pause size={13} aria-hidden />}
-                        {t(c.status === 'paused' ? 'ch.manage.resume' : 'ch.manage.pause')}
-                      </AdminButton>
-                    )}
-                    {canDelete && (
-                      <AdminButton variant="danger" size="sm" onClick={() => setRemoving(c)}>
-                        <Trash2 size={13} aria-hidden /> {t('ch.manage.delete')}
-                      </AdminButton>
-                    )}
-                  </div>
-                }
-              >
-                {c.descAr || c.descEn ? <p className="text-sm text-primary-text/70">{(lang === 'ar' ? c.descAr : c.descEn) || c.descAr || c.descEn}</p> : null}
-                <ul className="flex flex-wrap gap-2" aria-label={t('ch.modal.levels')}>
-                  {levelsText(c).map((l, i) => (
-                    <li key={i} className="rounded-full border border-primary-text/10 bg-primary-text/[0.04] px-3 py-1 text-xs font-medium text-primary-text/80">{l}</li>
-                  ))}
-                </ul>
-                <div className="grid gap-x-6 gap-y-3 border-t border-primary-text/10 pt-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <Mini label={t('ch.manage.round')}>
-                    {roundLabel(c.period, c.round.start, c.round.end)}
-                    {c.status !== 'paused' && <TimeLeft round={c.round} className="block text-xs font-normal text-primary-text/50" />}
-                  </Mini>
-                  <Mini label={t('ch.manage.progress')}>
-                    {t('ch.manage.joinedOf', { joined: num(c.stats.joined), eligible: num(c.stats.eligible) })}
-                    <span className="block text-xs font-normal text-primary-text/50">{t('ch.manage.reachedClose', { reached: num(c.stats.reached), close: num(c.stats.close) })}</span>
-                  </Mini>
-                  <Mini label={t('ch.manage.rewardsRound')}>
-                    {t('ch.rounds.winners', { count: c.rewards.winners })}
-                    <span className="block text-xs font-normal text-primary-text/50">
-                      {[
-                        c.rewards.cash !== undefined && c.rewards.cash > 0 ? money(c.rewards.cash) : null,
-                        c.rewards.points !== undefined && c.rewards.points > 0 ? t('ch.reward.points', { value: num(c.rewards.points) }) : null,
-                        c.rewards.boosts > 0 ? t('ch.rounds.boosts', { count: c.rewards.boosts }) : null,
-                        c.rewards.pending > 0 ? t('ch.rounds.pending', { count: c.rewards.pending }) : null,
-                      ].filter(Boolean).join(' · ') || t('ch.manage.noRewards')}
-                    </span>
-                  </Mini>
-                  <Mini label={t('ch.manage.allTime')}>
-                    {t('ch.manage.awards', { count: num(c.totals.awards) })}
-                    {c.totals.paid !== undefined && <span className="block text-xs font-normal text-primary-text/50">{t('ch.manage.paid', { amount: money(c.totals.paid) })}</span>}
-                  </Mini>
-                </div>
-                {((c.maxCost ?? 0) > 0 || c.hiddenFor > 0) && (
-                  <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-primary-text/55">
-                    {c.maxCost !== undefined && c.maxCost > 0 && <span>{t('ch.manage.maxCost', { amount: money(c.maxCost) })}</span>}
-                    {c.hiddenFor > 0 && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <EyeOff size={12} aria-hidden />
-                        {t('ch.manage.hiddenFor', { count: c.hiddenFor })}
-                      </span>
-                    )}
-                  </div>
-                )}
-              </SectionCard>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {(['day', 'week', 'month'] as const).map((period) => {
+              const items = list.filter((c) => c.period === period)
+              const [Icon, tone] = LOOK[period]
+              return (
+                <section key={period} className="flex min-w-0 flex-col gap-3">
+                  <h2 className="flex items-center gap-2.5 text-base font-bold text-primary-text">
+                    <IconTile tone={tone}><Icon size={17} /></IconTile>
+                    {t(`ch.period.${period}`)}
+                    <span className="text-xs font-normal tabular-nums text-primary-text/70">{num(items.length)}</span>
+                  </h2>
+                  {items.map(card)}
+                  {items.length === 0 && (
+                    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-primary-text/15 px-4 py-7 text-center text-sm text-primary-text/70">
+                      {t('ch.manage.emptyPeriod')}
+                      {canCreate && <AdminButton size="sm" variant="secondary" onClick={() => setEditing('new')}><Plus size={14} aria-hidden />{t('ch.manage.new')}</AdminButton>}
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+          <section className="flex flex-col gap-3">
+            <h2 className="flex items-center gap-2.5 text-base font-bold text-primary-text">
+              <IconTile tone={LOOK.range[1]}><PartyPopper size={17} /></IconTile>
+              {t('ch.manage.eventTitle')}
+            </h2>
+            {events.length ? (
+              <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{events.map(card)}</div>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-primary-text/15 px-4 py-4 text-sm text-primary-text/60">
+                {t('ch.manage.eventHelp')}
+                {canCreate && <AdminButton size="sm" variant="secondary" onClick={() => setEditing('new')}><Plus size={14} aria-hidden />{t('ch.manage.new')}</AdminButton>}
+              </div>
+            )}
+          </section>
+        </>
       )}
 
       <ChallengeModal open={editing !== null} challenge={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={reload} />
@@ -201,15 +224,6 @@ export function AdminPartnerChallengesManagePage() {
           <p className="mt-3 rounded-xl bg-support-warning/10 px-3 py-2 text-sm text-support-warning">{t('ch.manage.deleteUsed', { count: removing.totals.awards })}</p>
         )}
       </Dialog>
-    </div>
-  )
-}
-
-function Mini({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-xs text-primary-text/50">{label}</span>
-      <span className="text-sm font-medium text-primary-text">{children}</span>
     </div>
   )
 }

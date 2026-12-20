@@ -59,7 +59,7 @@ export function ChangeLevel({
         />
         <AdminButton variant="secondary" disabled={!pick} onClick={() => setOpen(true)}>{t('partner.changeLevelBtn')}</AdminButton>
       </div>
-      {!levelsOn && <p className="text-xs text-primary-text/55">{t('partner.changeLevelOff')}</p>}
+      {!levelsOn && <p className="text-xs text-primary-text/70">{t('partner.changeLevelOff')}</p>}
       {createPortal(<Dialog
         open={open}
         onClose={() => setOpen(false)}

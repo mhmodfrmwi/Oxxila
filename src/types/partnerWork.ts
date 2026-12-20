@@ -193,7 +193,7 @@ export interface ProductItem {
 export interface ProductRow {
   /** The order id. */
   _id: string
-  source: { kind: 'campaign' | 'batch' | 'gift'; ref: string; title: string }
+  source: { kind: 'campaign' | 'batch' | 'gift'; ref: string; item?: string | null; title: string }
   items: ProductItem[]
   status: ProductStatus
   shipAt: string | null
@@ -261,9 +261,11 @@ export interface PrAddressInput {
 // ── Home and shell ──
 
 export interface TodoItem {
-  kind: 'gift' | 'invite' | 'address'
+  kind: 'gift' | 'invite' | 'address' | 'deliver' | 'confirm_content' | 'changes'
   title: string
   ref: string
+  /** For `deliver` and `changes`: campaign or batch task. */
+  type?: 'campaign' | 'batch'
   until?: string | null
 }
 
