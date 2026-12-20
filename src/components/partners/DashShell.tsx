@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import mark from '../../assets/oxxila-logo-mark.svg'
-import { getPartnerUnread } from '../../api/partnerDash'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH,
@@ -46,6 +45,8 @@ function useNav() {
   return { work, side: [money, ...levels, account], phone: [home, ...work.slice(0, 2), money, account], home }
 }
 
+const SHELL_REFRESH_MS = 20_000
+
 export function DashShell() {
   const { t } = useTranslation('hub')
   const { update, shell: { suspended } } = usePartner()
@@ -54,22 +55,30 @@ export function DashShell() {
   const onHome = pathname.replace(/\/$/, '') === PARTNERS_APP_PATH
   const nav = useNav()
 
-  // The number on the bell is kept fresh whenever the partner moves between pages.
-  // The first page needs nothing: the guard has just read the same numbers.
+  // The bell and the menu badges (campaigns to answer, gifts waiting) follow what the partner just did. They are read
+  // again when the partner moves to another page, at most every SHELL_REFRESH_MS, and a moment after the move so the
+  // new page's own request goes first. The first page needs nothing: the guard has just read the same numbers.
   const seenPath = useRef(pathname)
+  const readAt = useRef<number | null>(null)
   useEffect(() => {
     if (seenPath.current === pathname) return
     seenPath.current = pathname
+    // The guard read it when the dashboard opened; count from the first move.
+    readAt.current ??= Date.now()
+    if (Date.now() - readAt.current < SHELL_REFRESH_MS) return
     let active = true
-    getPartnerUnread()
-      .then((response) => active && update({ unread: response.data?.unread ?? 0 }))
-      .catch(() => {})
-    // The menu badges (campaigns to answer, gifts waiting) move with what the partner just did.
-    getPartnerShell()
-      .then((response) => active && response.data?.counts && update({ counts: response.data.counts }))
-      .catch(() => {})
+    const timer = window.setTimeout(() => {
+      readAt.current = Date.now()
+      getPartnerShell()
+        .then((response) => {
+          if (!active || !response.data) return
+          update({ unread: response.data.unread ?? 0, ...(response.data.counts ? { counts: response.data.counts } : {}) })
+        })
+        .catch(() => {})
+    }, 1500)
     return () => {
       active = false
+      window.clearTimeout(timer)
     }
   }, [pathname, update])
 
