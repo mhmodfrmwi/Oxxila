@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { PARTNERS_NEW_PASSWORD_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
@@ -63,9 +64,12 @@ export function LoginForm() {
   useEffect(() => {
     if (isAuthenticated) {
       consumeReturnTo()
-      navigate(resolvePostLoginPath(user?.role, returnTo), { replace: true })
+      navigate(
+        user?.mustChangePassword ? PARTNERS_NEW_PASSWORD_PATH : resolvePostLoginPath(user?.role, returnTo),
+        { replace: true },
+      )
     }
-  }, [isAuthenticated, navigate, returnTo, user?.role])
+  }, [isAuthenticated, navigate, returnTo, user?.mustChangePassword, user?.role])
 
   useEffect(() => {
     const state = location.state as {
@@ -97,7 +101,10 @@ export function LoginForm() {
       const nextUser = await login({ email, password })
       toast.success(t('auth.login.successTitle'), t('auth.login.welcomeBack', { name: nextUser.name }))
       consumeReturnTo()
-      navigate(resolvePostLoginPath(nextUser.role, returnTo), { replace: true })
+      navigate(
+        nextUser.mustChangePassword ? PARTNERS_NEW_PASSWORD_PATH : resolvePostLoginPath(nextUser.role, returnTo),
+        { replace: true },
+      )
     } catch (err) {
       const message =
         err instanceof ApiError ? err.message : t('auth.login.failedFallback')

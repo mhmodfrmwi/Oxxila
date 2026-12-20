@@ -8,6 +8,7 @@ import { useUserAvatar } from '../../hooks/useUserAvatar'
 import { Footer } from '../landing/footer/Footer'
 import { Layout } from '../layout/Layout'
 import { PageBleed } from '../layout/PageBleed'
+import { AccountPartnerStrip } from '../partners/AccountPartnerStrip'
 import { Breadcrumb } from '../ui/Breadcrumb'
 import { AccountSidebar } from './AccountSidebar'
 
@@ -45,6 +46,8 @@ export function AccountLayout({
               ...(breadcrumbLabel ? [{ label: breadcrumbLabel }] : []),
             ]}
           />
+
+          <AccountPartnerStrip />
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,16.5rem)_minmax(0,1fr)] lg:items-start xl:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:gap-8">
             <AccountSidebar

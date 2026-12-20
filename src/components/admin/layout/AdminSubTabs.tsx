@@ -1,7 +1,7 @@
 // src/components/admin/layout/AdminSubTabs.tsx
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAdminPendingReturns } from '../../../hooks/useAdminPendingReturns'
+import { useAdminNavBadges } from '../../../hooks/useAdminNavBadges'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import type { AdminNavItem, AdminNavLeaf } from '../config/adminNav'
@@ -19,7 +19,7 @@ interface AdminSubTabsProps {
  */
 export function AdminSubTabs({ item, activeLeaf, className }: AdminSubTabsProps) {
   const { t } = useTranslation()
-  const { count: pendingReturns } = useAdminPendingReturns()
+  const badgeFor = useAdminNavBadges()
   const leaves = item.children ?? []
   if (leaves.length < 2) return null
 
@@ -32,7 +32,7 @@ export function AdminSubTabs({ item, activeLeaf, className }: AdminSubTabsProps)
       )}
     >
       {leaves.map((leaf) => {
-        const count = leaf.badge === 'pendingReturns' ? pendingReturns : 0
+        const count = badgeFor(leaf.badge)
         const isActive = leaf.id === activeLeaf.id
         return (
           <NavLink

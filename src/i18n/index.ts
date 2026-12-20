@@ -7,6 +7,8 @@ import enCommon from './locales/en/common.json'
 import arCommon from './locales/ar/common.json'
 import enPartner from './locales/en/partner.json'
 import arPartner from './locales/ar/partner.json'
+import enHub from './locales/en/hub.json'
+import arHub from './locales/ar/hub.json'
 
 export const SUPPORTED_LANGUAGES = ['en', 'ar'] as const
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number]
@@ -38,11 +40,11 @@ void i18n
   .use(initReactI18next)
   .init({
     resources: {
-      en: { common: enCommon, partner: enPartner },
-      ar: { common: arCommon, partner: arPartner },
+      en: { common: enCommon, partner: enPartner, hub: enHub },
+      ar: { common: arCommon, partner: arPartner, hub: arHub },
     },
     defaultNS: 'common',
-    ns: ['common', 'partner'],
+    ns: ['common', 'partner', 'hub'],
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,

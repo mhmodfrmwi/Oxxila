@@ -12,6 +12,7 @@ import {
   RETURNS_HISTORY_PATH,
   SHOP_PATH,
   TRACK_ORDER_PATH,
+  PARTNERS_PATH,
 } from '../../../config/routes'
 import { FooterSettingsProvider, type FooterSettingsContextValue } from '../../../context/FooterSettingsContext'
 import { FadeUp } from '../../ui/FadeUp'
@@ -69,6 +70,7 @@ export function Footer({ settings }: FooterProps = {}) {
       },
       { label: t('footer.shoppingLinks.returns'), to: RETURNS_HISTORY_PATH },
       { label: t('footer.shoppingLinks.trackOrder'), to: TRACK_ORDER_PATH },
+      { label: t('hub:program.name'), to: PARTNERS_PATH },
     ],
     [t],
   )

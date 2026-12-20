@@ -64,6 +64,29 @@ export function accountSettingsPath(tab: AccountSettingsTab) {
 export const ACCOUNT_REWARDS_PATH = '/account/rewards'
 export const ACCOUNT_PARTNER_PATH = '/account/partner'
 
+/** Partners programme: public page, application, and the partner's own login. */
+export const PARTNERS_PATH = '/partners'
+export const PARTNERS_APPLY_PATH = `${PARTNERS_PATH}/apply`
+export const PARTNERS_LOGIN_PATH = `${PARTNERS_PATH}/login`
+export const PARTNERS_FORGOT_PATH = `${PARTNERS_PATH}/forgot-password`
+/** Followed by the token from the email (the API writes this link). */
+export const PARTNERS_RESET_PATH = `${PARTNERS_PATH}/reset-password`
+/** First login with the temporary password. */
+export const PARTNERS_NEW_PASSWORD_PATH = `${PARTNERS_PATH}/new-password`
+/** "The email didn't arrive." */
+export const PARTNERS_RESEND_PATH = `${PARTNERS_PATH}/resend`
+export const PARTNERS_WELCOME_PATH = `${PARTNERS_PATH}/welcome`
+/** Partner dashboard (signed-in partners only). */
+export const PARTNERS_APP_PATH = `${PARTNERS_PATH}/app`
+export const PARTNERS_NOTIFICATIONS_PATH = `${PARTNERS_APP_PATH}/notifications`
+export const PARTNERS_MONEY_PATH = `${PARTNERS_APP_PATH}/money`
+export const PARTNERS_LEVELS_PATH = `${PARTNERS_APP_PATH}/levels`
+export const PARTNERS_ACCOUNT_PATH = `${PARTNERS_APP_PATH}/account`
+export const PARTNERS_CAMPAIGNS_PATH = `${PARTNERS_APP_PATH}/campaigns`
+export const PARTNERS_CHALLENGES_PATH = `${PARTNERS_APP_PATH}/challenges`
+export const PARTNERS_DELIVERIES_PATH = `${PARTNERS_APP_PATH}/deliveries`
+export const PARTNERS_PRODUCTS_PATH = `${PARTNERS_APP_PATH}/products`
+
 export const ACCOUNT_GIFT_CARDS_PATH = '/account/gift-cards'
 
 export const CHECKOUT_PATH = '/checkout'
@@ -134,8 +157,21 @@ export const ADMIN_PROMOTIONS_PATH = `${ADMIN_PATH}/promotions`
 export const ADMIN_LOYALTY_PATH = `${ADMIN_PATH}/loyalty`
 export const ADMIN_LOYALTY_REWARDS_PATH = `${ADMIN_LOYALTY_PATH}/rewards`
 export const ADMIN_PARTNERS_PATH = `${ADMIN_PATH}/partners`
+export const ADMIN_PARTNER_APPLICATIONS_PATH = `${ADMIN_PARTNERS_PATH}/applications`
 export const ADMIN_PARTNER_CHALLENGES_PATH = `${ADMIN_PARTNERS_PATH}/challenges`
+export const ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH = `${ADMIN_PARTNER_CHALLENGES_PATH}/rounds`
+export const ADMIN_PARTNER_CHALLENGE_MANAGE_PATH = `${ADMIN_PARTNER_CHALLENGES_PATH}/manage`
+/** One finished round. */
+export const adminChallengeRoundPath = (id: string) => `${ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH}/${id}`
 export const ADMIN_PARTNER_WITHDRAWALS_PATH = `${ADMIN_PARTNERS_PATH}/withdrawals`
+export const ADMIN_PARTNER_PAID_PATH = `${ADMIN_PARTNER_WITHDRAWALS_PATH}/paid`
+export const ADMIN_PARTNER_LIST_PATH = `${ADMIN_PARTNERS_PATH}/list`
+export const ADMIN_PARTNER_LEVELS_PATH = `${ADMIN_PARTNERS_PATH}/levels`
+export const ADMIN_PARTNER_VIEW_PATH = `${ADMIN_PARTNERS_PATH}/view`
+export const ADMIN_PARTNER_MESSAGES_PATH = `${ADMIN_PARTNERS_PATH}/messages`
+export const ADMIN_PARTNER_RULES_PATH = `${ADMIN_PARTNERS_PATH}/rules`
+/** One partner's page. */
+export const adminPartnerPath = (id: string) => `${ADMIN_PARTNER_LIST_PATH}/${id}`
 export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`
 export const ADMIN_MARKETING_COUPONS_PATH = `${ADMIN_MARKETING_PATH}/coupons`
 export const ADMIN_MARKETING_OFFERS_PATH = `${ADMIN_MARKETING_PATH}/offers`

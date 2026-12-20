@@ -3,6 +3,7 @@ import type { AuthUser } from '../api/auth'
 import { allNavLeaves, findNavLeaf } from '../components/admin/config/adminNav'
 import {
   ADMIN_TAB_KEYS,
+  TAB_PARENT,
   type AdminCrudAction,
   type AdminPermissionsMap,
   type AdminTabKey,
@@ -37,7 +38,8 @@ export function normalizePermissions(input?: Partial<AdminPermissionsMap>): Admi
   const out = {} as AdminPermissionsMap
 
   for (const key of ADMIN_TAB_KEYS) {
-    const row = src[key]
+    const parent = TAB_PARENT[key]
+    const row = src[key] ?? (parent ? src[parent] : undefined)
     out[key] = {
       create: Boolean(row?.create),
       read: Boolean(row?.read),
@@ -82,12 +84,35 @@ export function resolveAdminTabFromPath(pathname: string): AdminTabKey | null {
   return findNavLeaf(pathname)?.permission ?? null
 }
 
-/** First nav route the admin may open (super-admin-only routes skipped). */
-export function firstAllowedAdminPath(permissions: AdminPermissionsMap | null): string | null {
+/** Path segments two routes share from the start (`/admin/partners/x` vs `/admin/partners` = 2). */
+function sharedSegments(a: string, b: string): number {
+  const x = a.split('/').filter(Boolean)
+  const y = b.split('/').filter(Boolean)
+  let n = 0
+  while (n < x.length && n < y.length && x[n] === y[n]) n += 1
+  return n
+}
+
+/**
+ * Nav route the admin may open (super-admin-only routes skipped). With `near`, the allowed route
+ * closest to it wins (a denied partners page falls back to the partners overview, not the
+ * first item of the sidebar); otherwise the first allowed route.
+ */
+export function firstAllowedAdminPath(
+  permissions: AdminPermissionsMap | null,
+  near?: string,
+): string | null {
   if (!permissions) return null
+  let best: string | null = null
+  let bestScore = -1
   for (const leaf of allNavLeaves()) {
     if (leaf.superAdminOnly || !leaf.permission) continue
-    if (canReadTab(permissions, leaf.permission)) return leaf.to
+    if (!canReadTab(permissions, leaf.permission)) continue
+    const score = near ? sharedSegments(near, leaf.to) : 0
+    if (score > bestScore) {
+      best = leaf.to
+      bestScore = score
+    }
   }
-  return null
+  return best
 }

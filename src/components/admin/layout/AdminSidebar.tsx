@@ -3,12 +3,11 @@ import { ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useAdminPendingReturns } from '../../../hooks/useAdminPendingReturns'
+import { useAdminNavBadges } from '../../../hooks/useAdminNavBadges'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import {
-  type AdminNavBadge,
   type AdminNavItem,
   type AdminNavLeaf,
   filterAdminNavTree,
@@ -43,7 +42,7 @@ function CountBadge({ count, compact = false }: { count: number; compact?: boole
           ? 'absolute -top-1 -end-1 min-w-4 px-1 text-[0.6875rem] leading-4'
           : 'ms-auto min-w-5 px-1.5 py-px text-[0.65rem]',
       )}
-      aria-label={t('admin.returns.pendingBadgeAria', { count })}
+      aria-label={t('admin.nav.pendingBadgeAria', { count })}
     >
       {count > 99 ? '99+' : count}
     </span>
@@ -113,7 +112,7 @@ export function AdminSidebar({
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const { permissions, isSuperAdmin } = useAdminPermissions()
-  const { count: pendingReturns } = useAdminPendingReturns()
+  const badgeFor = useAdminNavBadges()
   const rail = variant === 'desktop' && collapsed
 
   const groups = useMemo(
@@ -132,8 +131,6 @@ export function AdminSidebar({
     if (!activeItemId) return
     setOpenIds((prev) => (prev.has(activeItemId) ? prev : new Set(prev).add(activeItemId)))
   }, [activeItemId])
-
-  const badgeFor = (badge?: AdminNavBadge) => (badge === 'pendingReturns' ? pendingReturns : 0)
 
   function toggle(id: string) {
     setOpenIds((prev) => {

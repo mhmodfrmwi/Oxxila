@@ -23,7 +23,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import {
@@ -49,6 +49,7 @@ import { AdminTabs } from '../../components/admin/ui/AdminTabs'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { CustomerDetailsDrawer } from '../../components/admin/customers/CustomerDetailsDrawer'
+import { AddPartnerDrawer } from '../../components/admin/partners/AddPartnerDrawer'
 import { ChallengeLivePreview, PartnerChallengesPreview, PartnerDashboardPreview } from '../../components/admin/partners/PartnerChallengesPreview'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
@@ -90,17 +91,19 @@ function useMoney() {
   return (v: number) => formatMoney(v, i18n.language)
 }
 
-function Header({ subtitleKey }: { subtitleKey: string }) {
+function Header({ subtitleKey, children }: { subtitleKey: string; children?: ReactNode }) {
   const { t } = useTranslation('partner')
   return (
     <AdminPageHeader
       title={t('admin.title')}
       subtitle={t(subtitleKey)}
       actions={
-        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--admin-nav-active-border)] bg-[var(--admin-nav-active-bg)] px-4 py-2 text-xs text-accent">
-          <BadgeCheck size={14} aria-hidden />
-          {t('badge')}
-        </span>
+        children ?? (
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--admin-nav-active-border)] bg-[var(--admin-nav-active-bg)] px-4 py-2 text-xs text-accent">
+            <BadgeCheck size={14} aria-hidden />
+            {t('badge')}
+          </span>
+        )
       }
     />
   )
@@ -112,7 +115,7 @@ function SettingsCard() {
   const { t } = useTranslation('partner')
   const toast = useToast()
   const { can } = useAdminPermissions()
-  const canEdit = can('loyalty', 'update')
+  const canEdit = can('partners', 'update')
   const [form, setForm] = useState<PartnerSettings | null>(null)
   const [saving, setSaving] = useState(false)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -156,7 +159,7 @@ function SettingsCard() {
           onChange={(e) => setForm({ ...form, [key]: e.target.value } as PartnerSettings)}
           className={cn(adminInputClass, 'pe-12')}
         />
-        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-primary-text/40">{suffix}</span>
+        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-primary-text/40">{suffix}</span>
       </span>
       <span className="text-xs font-normal text-primary-text/50">{help}</span>
     </label>
@@ -229,6 +232,9 @@ function CodeChip({ code }: { code?: string }) {
 
 export function AdminPartnersPage() {
   const { t, i18n } = useTranslation('partner')
+  const { t: tHub } = useTranslation('hub')
+  const { can } = useAdminPermissions()
+  const [adding, setAdding] = useState(false)
   const money = useMoney()
   const [rows, setRows] = useState<PartnerListRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -390,7 +396,15 @@ export function AdminPartnersPage() {
 
   return (
     <>
-      <Header subtitleKey="admin.partners.subtitle" />
+      <Header subtitleKey="admin.partners.subtitle">
+        {can('partners', 'create') ? (
+          <AdminButton onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden />
+            {tHub('admin.add.open')}
+          </AdminButton>
+        ) : undefined}
+      </Header>
+      <AddPartnerDrawer open={adding} onClose={() => setAdding(false)} onAdded={() => setReloadKey((k) => k + 1)} />
       <div className="flex flex-col gap-[var(--admin-content-gap-tight)]">
         <div className="flex flex-wrap gap-[var(--admin-content-gap-tight)]">
           <StatCard strong className={kpiClass} icon={kpiIcon(Users)} label={t('admin.partners.kpi.partners')} value={loading ? '…' : String(rows.length)} />
@@ -815,7 +829,7 @@ export function AdminPartnerChallengesPage() {
                 <Eye size={15} aria-hidden />
                 {t('admin.preview.open')}
               </AdminButton>
-              {can('loyalty', 'create') && (
+              {can('partners', 'create') && (
                 <AdminButton
                   onClick={() => {
                     setEditing(null)
@@ -852,7 +866,7 @@ export function AdminPartnerChallengesPage() {
                     </span>
                   </span>
                   <span className="text-xs text-primary-text/55">{t('admin.challenges.stats', { awards: c.awards, paid: money(c.paid) })}</span>
-                  {can('loyalty', 'update') && (
+                  {can('partners', 'update') && (
                     <span className="flex items-center gap-1">
                       <AdminSwitch checked={c.isActive} onChange={() => void toggleActive(c)} label={<span className="sr-only">{t('admin.challenges.active')}</span>} />
                       <button
@@ -866,7 +880,7 @@ export function AdminPartnerChallengesPage() {
                       >
                         <Pencil size={14} aria-hidden />
                       </button>
-                      {can('loyalty', 'delete') && (
+                      {can('partners', 'delete') && (
                         <button
                           type="button"
                           onClick={() => void remove(c)}
@@ -946,7 +960,7 @@ export function AdminPartnerWithdrawalsPage() {
     }
   }
 
-  const canEdit = can('loyalty', 'update')
+  const canEdit = can('partnerPayouts', 'update')
   const columns: DataTableColumn<WithdrawalRequest>[] = [
     {
       id: 'partner',

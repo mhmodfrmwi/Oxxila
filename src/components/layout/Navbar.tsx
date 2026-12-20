@@ -6,6 +6,7 @@ import {
   ChevronRight,
   Compass,
   Heart,
+  Handshake,
   Home,
   LayoutDashboard,
   LayoutGrid,
@@ -29,12 +30,14 @@ import {
   HOME_PATH,
   LOGIN_PATH,
   MY_ACCOUNT_PATH,
+  PARTNERS_PATH,
   SHOP_PATH,
 } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
+import { usePartnerProgram } from '../../hooks/usePartnerProgram'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useUserAvatar } from '../../hooks/useUserAvatar'
 import { adminReturnPath } from '../../utils/adminReturn'
@@ -64,6 +67,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   [SHOP_PATH]: Compass,
   [CATEGORIES_PATH]: LayoutGrid,
   [DOCS_PATH]: BookOpen,
+  [PARTNERS_PATH]: Handshake,
 }
 
 interface DrawerItem {
@@ -94,6 +98,7 @@ export function Navbar() {
   const isAdmin = isAuthenticated && isAdminRole(user?.role)
   const { name, src, loading: avatarLoading } = useUserAvatar()
   const loyalty = useLoyaltySummary()
+  const applicationsOpen = Boolean(usePartnerProgram().program?.applicationsOpen)
   const { itemCount, openCartDrawer } = useCart()
   const { itemCount: wishlistCount } = useWishlist()
   const toast = useToast()
@@ -109,8 +114,9 @@ export function Navbar() {
       { labelKey: 'nav.shop', to: SHOP_PATH },
       { labelKey: 'nav.categories', to: CATEGORIES_PATH },
       { labelKey: 'nav.docs', to: DOCS_PATH },
+      ...(applicationsOpen ? [{ labelKey: 'hub:nav.join', to: PARTNERS_PATH }] : []),
     ],
-    [],
+    [applicationsOpen],
   )
 
   const drawerSections = useMemo(() => {

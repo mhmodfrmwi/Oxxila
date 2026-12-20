@@ -149,6 +149,8 @@ export interface PartnerSettings {
   partnerSelfCommission: boolean
   referralDiscountType: 'percentage' | 'fixed'
   referralDiscountValue: number
+  /** "Become a partner" is shown and accepts applications. */
+  applicationsOpen?: boolean
 }
 
 export interface AdminPartnerDetail extends Partial<PartnerOverview> {

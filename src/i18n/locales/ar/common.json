@@ -1602,9 +1602,21 @@
       "reportsCoupons": "الكوبونات",
       "reportsPoints": "النقاط",
       "reportsPartners": "الشركاء المعتمدين",
-      "partnersHub": "الشركاء المعتمدين",
-      "partners": "الشركاء والإعدادات",
+      "partnersHub": "الشركاء",
+      "partners": "كل الشركاء",
+      "partnerApplications": "طلبات الانضمام",
+      "pendingBadgeAria": "{{count}} مستني رد",
+      "partnerOverview": "نظرة عامة",
+      "partnerLevels": "المستويات",
+      "partnerView": "بيشوفوا إيه",
+      "partnerMessages": "الرسايل",
+      "partnerMoney": "الفلوس",
+      "partnerPaid": "اتحوّل",
+      "partnerSettings": "الإعدادات",
       "partnerChallenges": "التحديات",
+      "partnerRanking": "الترتيب دلوقتي",
+      "partnerRounds": "اللي فاتت",
+      "partnerManage": "إدارة التحديات",
       "partnerWithdrawals": "طلبات السحب",
       "settingsGeneral": "عام",
       "roles": "أدوار المشرفين",
@@ -1618,6 +1630,7 @@
         "catalog": "الكتالوج",
         "sales": "المبيعات",
         "marketing": "التسويق والولاء",
+        "partners": "برنامج الشركاء",
         "insights": "التحليلات",
         "content": "المحتوى",
         "admin": "الإدارة"
@@ -1893,7 +1906,10 @@
         "roles": "أدوار المسؤولين",
         "websiteContent": "محتوى الموقع",
         "promotions": "العروض",
-        "loyalty": "النقاط والمكافآت"
+        "loyalty": "النقاط والمكافآت",
+        "partners": "الشركاء",
+        "partnerContent": "محتوى الشركاء",
+        "partnerPayouts": "فلوس الشركاء"
       },
       "actions": {
         "create": "إنشاء",
@@ -1908,7 +1924,10 @@
         "activate": "تفعيل",
         "deactivate": "إلغاء التفعيل",
         "flag": "وضع علامة",
-        "unflag": "إزالة العلامة"
+        "unflag": "إزالة العلامة",
+        "approve": "قبول",
+        "reject": "رفض",
+        "schedule": "جدولة"
       },
       "resourceTypes": {
         "product": "منتج",
@@ -5011,8 +5030,8 @@
     "settingsHint": "الملف الشخصي والعناوين وكلمة المرور",
     "rewards": "النقاط والمكافآت",
     "rewardsHint": "كودك ونقاطك ومكافآتك",
-    "partner": "لوحة الشريك",
-    "partnerHint": "عمولتك وتحدياتك وطلبات السحب",
+    "partner": "لوحة الشركاء",
+    "partnerHint": "كودك وعمولتك",
     "partnerBadge": "شريك معتمد"
   },
   "settings": {

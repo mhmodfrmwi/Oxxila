@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { accountNavSections, isAccountNavActive } from '../../config/accountNav'
-import { ACCOUNT_PARTNER_PATH, ACCOUNT_REWARDS_PATH, HOME_PATH } from '../../config/routes'
+import { ACCOUNT_REWARDS_PATH, HOME_PATH, PARTNERS_APP_PATH } from '../../config/routes'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
@@ -69,7 +69,7 @@ export function AccountSidebar({
           <p className="truncate font-display text-lg font-semibold text-primary-text">{name}</p>
           {summary?.isPartner && (
             <Link
-              to={ACCOUNT_PARTNER_PATH}
+              to={PARTNERS_APP_PATH}
               className={cn(
                 'mt-1 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#2e2b55] to-[#7b65fb] px-2.5 py-0.5 text-xs font-semibold text-white',
                 focusRingClasses,

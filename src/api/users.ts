@@ -21,6 +21,7 @@ export interface UserProfile {
   role?: string
   adminRole?: ApiAdminRole | null
   storeCreditBalance?: number
+  mustChangePassword?: boolean
 }
 
 export interface UpdateProfilePayload {

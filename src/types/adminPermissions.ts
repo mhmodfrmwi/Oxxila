@@ -14,11 +14,21 @@ export const ADMIN_TAB_KEYS = [
   'returns',
   'promotions',
   'loyalty',
+  'partners',
+  'partnerContent',
+  'partnerPayouts',
   'faqs',
   'settings',
   'roles',
   'websiteContent',
 ] as const
+
+/** Tabs split out of another tab: a role saved before the split keeps the access it had (same rule as the API). */
+export const TAB_PARENT: Partial<Record<string, 'loyalty'>> = {
+  partners: 'loyalty',
+  partnerContent: 'loyalty',
+  partnerPayouts: 'loyalty',
+}
 
 export type AdminTabKey = (typeof ADMIN_TAB_KEYS)[number]
 

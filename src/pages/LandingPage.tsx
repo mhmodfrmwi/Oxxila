@@ -7,6 +7,7 @@ import { ContactSection } from '../components/landing/contact/ContactSection'
 import { HowItWorksSection } from '../components/landing/how-it-works/HowItWorksSection'
 import { HeroSection } from '../components/landing/HeroSection'
 import { SkinConcernSection } from '../components/landing/SkinConcernSection'
+import { PartnerBand } from '../components/partners/PartnerBand'
 import { Footer } from '../components/landing/footer/Footer'
 
 export function LandingPage() {
@@ -26,6 +27,7 @@ export function LandingPage() {
           />
           <BestSellerSection />
           <HowItWorksSection />
+          <PartnerBand />
           <ContactSection />
           <Footer />
         </div>

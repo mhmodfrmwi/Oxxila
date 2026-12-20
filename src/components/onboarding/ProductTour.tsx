@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type 
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { markRewardsTourSeen } from '../../api/loyalty'
-import { ACCOUNT_REWARDS_PATH } from '../../config/routes'
+import { ACCOUNT_REWARDS_PATH, PARTNERS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { cn } from '../../lib/cn'
@@ -73,11 +73,11 @@ export function ProductTour() {
   const autoStartedRef = useRef(false)
 
   const step = STEPS[index]
-  const onAdmin = pathname.startsWith('/admin')
+  const offStore = pathname.startsWith('/admin') || pathname.startsWith(PARTNERS_PATH)
 
   // Auto-start once for accounts that never saw it.
   useEffect(() => {
-    if (autoStartedRef.current || onAdmin || !isAuthenticated || !summary) return
+    if (autoStartedRef.current || offStore || !isAuthenticated || !summary) return
     if (summary.rewardsTourSeenAt) return
     autoStartedRef.current = true
     const timer = window.setTimeout(() => {
@@ -85,7 +85,7 @@ export function ProductTour() {
       setActive(true)
     }, 900)
     return () => window.clearTimeout(timer)
-  }, [isAuthenticated, onAdmin, summary])
+  }, [isAuthenticated, offStore, summary])
 
   useEffect(() => {
     function replay() {
@@ -104,9 +104,9 @@ export function ProductTour() {
 
   // Go to the step's page first.
   useEffect(() => {
-    if (!active || !step.route || pathname === step.route) return
+    if (!active || offStore || !step.route || pathname === step.route) return
     navigate(step.route)
-  }, [active, navigate, pathname, step.route])
+  }, [active, navigate, offStore, pathname, step.route])
 
   // Track the target's position (it may mount a moment after navigation).
   useLayoutEffect(() => {
@@ -189,7 +189,7 @@ export function ProductTour() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [active, finish, index])
 
-  if (!active || onAdmin) return null
+  if (!active || offStore) return null
 
   const isLast = index === STEPS.length - 1
   const { w: viewportW, h: viewportH } = viewport

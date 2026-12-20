@@ -52,7 +52,7 @@ export function CustomerPartnerSection({ customerId }: { customerId: string }) {
   const isAr = locale.startsWith('ar')
   const toast = useToast()
   const { can } = useAdminPermissions()
-  const canEdit = can('loyalty', 'update')
+  const canEdit = can('partners', 'update')
   const money = (v: number) => formatMoney(v, locale)
 
   const [data, setData] = useState<AdminPartnerDetail | null>(null)

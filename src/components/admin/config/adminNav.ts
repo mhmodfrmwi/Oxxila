@@ -1,5 +1,6 @@
 // src/components/admin/config/adminNav.ts
 import {
+  Activity,
   BadgeCheck,
   BarChart3,
   Boxes,
@@ -9,8 +10,11 @@ import {
   type LucideIcon,
   Percent,
   ShoppingBag,
+  SlidersHorizontal,
   Star,
+  Trophy,
   Users,
+  Wallet,
 } from 'lucide-react'
 import {
   ADMIN_ACTIVITY_LOG_PATH,
@@ -22,7 +26,16 @@ import {
   ADMIN_LOYALTY_PATH,
   ADMIN_LOYALTY_REWARDS_PATH,
   ADMIN_PARTNERS_PATH,
+  ADMIN_PARTNER_APPLICATIONS_PATH,
   ADMIN_PARTNER_CHALLENGES_PATH,
+  ADMIN_PARTNER_CHALLENGE_MANAGE_PATH,
+  ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH,
+  ADMIN_PARTNER_LEVELS_PATH,
+  ADMIN_PARTNER_LIST_PATH,
+  ADMIN_PARTNER_MESSAGES_PATH,
+  ADMIN_PARTNER_PAID_PATH,
+  ADMIN_PARTNER_RULES_PATH,
+  ADMIN_PARTNER_VIEW_PATH,
   ADMIN_PARTNER_WITHDRAWALS_PATH,
   ADMIN_REPORTS_PARTNERS_PATH,
   ADMIN_MARKETING_BANNERS_PATH,
@@ -54,7 +67,7 @@ import type { AdminPermissionsMap, AdminTabKey } from '../../../types/adminPermi
  * Group → item (icon, optional children) → sub-tab (leaf route).
  */
 
-export type AdminNavBadge = 'pendingReturns'
+export type AdminNavBadge = 'pendingReturns' | 'pendingApplications'
 
 export interface AdminNavLeaf {
   id: string
@@ -175,15 +188,56 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('loyaltyRewards', 'admin.nav.loyaltyRewards', ADMIN_LOYALTY_REWARDS_PATH, 'loyalty'),
         ],
       },
+    ],
+  },
+  {
+    id: 'partners',
+    labelKey: 'admin.nav.groups.partners',
+    items: [
+      {
+        id: 'partnerOverview',
+        labelKey: 'admin.nav.partnerOverview',
+        icon: Activity,
+        leaf: leaf('partnerOverview', 'admin.nav.partnerOverview', ADMIN_PARTNERS_PATH, 'partners', { end: true }),
+      },
       {
         id: 'partnersHub',
         labelKey: 'admin.nav.partnersHub',
         icon: BadgeCheck,
         children: [
-          leaf('partners', 'admin.nav.partners', ADMIN_PARTNERS_PATH, 'loyalty', { end: true }),
-          leaf('partnerChallenges', 'admin.nav.partnerChallenges', ADMIN_PARTNER_CHALLENGES_PATH, 'loyalty'),
-          leaf('partnerWithdrawals', 'admin.nav.partnerWithdrawals', ADMIN_PARTNER_WITHDRAWALS_PATH, 'loyalty'),
+          leaf('partners', 'admin.nav.partners', ADMIN_PARTNER_LIST_PATH, 'partners'),
+          leaf('partnerApplications', 'admin.nav.partnerApplications', ADMIN_PARTNER_APPLICATIONS_PATH, 'partners', {
+            badge: 'pendingApplications',
+          }),
+          leaf('partnerLevels', 'admin.nav.partnerLevels', ADMIN_PARTNER_LEVELS_PATH, 'partners'),
+          leaf('partnerView', 'admin.nav.partnerView', ADMIN_PARTNER_VIEW_PATH, 'partners'),
+          leaf('partnerMessages', 'admin.nav.partnerMessages', ADMIN_PARTNER_MESSAGES_PATH, 'partners'),
         ],
+      },
+      {
+        id: 'partnerChallenges',
+        labelKey: 'admin.nav.partnerChallenges',
+        icon: Trophy,
+        children: [
+          leaf('partnerRanking', 'admin.nav.partnerRanking', ADMIN_PARTNER_CHALLENGES_PATH, 'partners', { end: true }),
+          leaf('partnerRounds', 'admin.nav.partnerRounds', ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH, 'partners'),
+          leaf('partnerManage', 'admin.nav.partnerManage', ADMIN_PARTNER_CHALLENGE_MANAGE_PATH, 'partners'),
+        ],
+      },
+      {
+        id: 'partnerMoney',
+        labelKey: 'admin.nav.partnerMoney',
+        icon: Wallet,
+        children: [
+          leaf('partnerWithdrawals', 'admin.nav.partnerWithdrawals', ADMIN_PARTNER_WITHDRAWALS_PATH, 'partnerPayouts', { end: true }),
+          leaf('partnerPaid', 'admin.nav.partnerPaid', ADMIN_PARTNER_PAID_PATH, 'partnerPayouts'),
+        ],
+      },
+      {
+        id: 'partnerSettings',
+        labelKey: 'admin.nav.partnerSettings',
+        icon: SlidersHorizontal,
+        leaf: leaf('partnerRules', 'admin.nav.partnerSettings', ADMIN_PARTNER_RULES_PATH, 'partners'),
       },
     ],
   },

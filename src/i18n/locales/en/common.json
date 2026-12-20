@@ -1547,9 +1547,21 @@
       "reportsCoupons": "Coupons",
       "reportsPoints": "Points",
       "reportsPartners": "Certified partners",
-      "partnersHub": "Certified partners",
-      "partners": "Partners & settings",
+      "partnersHub": "Partners",
+      "partners": "All partners",
+      "partnerApplications": "Applications",
+      "pendingBadgeAria": "{{count}} waiting",
+      "partnerOverview": "Overview",
+      "partnerLevels": "Levels",
+      "partnerView": "What they see",
+      "partnerMessages": "Messages",
+      "partnerMoney": "Money",
+      "partnerPaid": "Paid",
+      "partnerSettings": "Settings",
       "partnerChallenges": "Challenges",
+      "partnerRanking": "Ranking now",
+      "partnerRounds": "Past rounds",
+      "partnerManage": "Manage",
       "partnerWithdrawals": "Withdrawals",
       "settingsGeneral": "General",
       "roles": "Admin roles",
@@ -1563,6 +1575,7 @@
         "catalog": "Catalog",
         "sales": "Sales",
         "marketing": "Marketing and loyalty",
+        "partners": "Partners programme",
         "insights": "Insights",
         "content": "Content",
         "admin": "Administration"
@@ -1822,7 +1835,10 @@
         "roles": "Admin Roles",
         "websiteContent": "Website Content",
         "promotions": "Promotions",
-        "loyalty": "Loyalty & Points"
+        "loyalty": "Loyalty & Points",
+        "partners": "Partners",
+        "partnerContent": "Partner content",
+        "partnerPayouts": "Partner payouts"
       },
       "actions": {
         "create": "Create",
@@ -1837,7 +1853,10 @@
         "activate": "Activate",
         "deactivate": "Deactivate",
         "flag": "Flag",
-        "unflag": "Unflag"
+        "unflag": "Unflag",
+        "approve": "Approve",
+        "reject": "Reject",
+        "schedule": "Schedule"
       },
       "resourceTypes": {
         "product": "Product",
@@ -4846,7 +4865,7 @@
     "rewards": "Points & rewards",
     "rewardsHint": "Your code, points and rewards",
     "partner": "Partner dashboard",
-    "partnerHint": "Commission, challenges and payouts",
+    "partnerHint": "Your code and commission",
     "partnerBadge": "Certified partner"
   },
   "settings": {

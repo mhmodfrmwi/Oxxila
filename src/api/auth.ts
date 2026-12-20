@@ -17,6 +17,8 @@ export interface AuthUser {
    */
   provisionalAvatar?: string
   storeCreditBalance?: number
+  /** Signed in with the temporary password from the partner email: must choose their own first. */
+  mustChangePassword?: boolean
 }
 
 export interface LoginPayload {
@@ -59,10 +61,20 @@ export function register(payload: RegisterPayload) {
   })
 }
 
-export function forgotPassword(email: string) {
+/** `portal: 'partners'` makes the emailed link open the partner page instead of the store one. */
+export function forgotPassword(email: string, portal?: 'partners') {
   return apiRequest('/auth/forgot-password', {
     method: 'POST',
-    body: { email },
+    body: { email, portal },
+  })
+}
+
+/** Replaces the temporary password from the partner email. Other sessions are signed out. */
+export function setFirstPassword(newPassword: string) {
+  return apiRequest<LoginResponse>('/auth/first-password', {
+    method: 'POST',
+    auth: true,
+    body: { newPassword },
   })
 }
 

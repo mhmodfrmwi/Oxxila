@@ -37,6 +37,7 @@ export function profileToAuthUser(
     provisionalAvatar: undefined,
     storeCreditBalance:
       profile.storeCreditBalance ?? previous?.storeCreditBalance ?? 0,
+    mustChangePassword: profile.mustChangePassword || undefined,
     adminRole:
       mapProfileAdminRole(profile.adminRole) ?? previous?.adminRole,
   }

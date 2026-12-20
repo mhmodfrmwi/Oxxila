@@ -27,7 +27,7 @@ export function AdminPermissionGate({ children }: AdminPermissionGateProps) {
     return children
   }
 
-  const fallback = firstAllowedAdminPath(permissions)
+  const fallback = firstAllowedAdminPath(permissions, pathname)
   if (fallback && fallback !== pathname) {
     return <Navigate to={fallback} replace />
   }

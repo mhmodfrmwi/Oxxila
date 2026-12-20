@@ -3,9 +3,9 @@ import type { LucideIcon } from 'lucide-react'
 import { BadgeCheck, Heart, Package, RotateCcw, Settings, Sparkles } from 'lucide-react'
 import {
   ACCOUNT_ORDERS_PATH,
-  ACCOUNT_PARTNER_PATH,
   ACCOUNT_REWARDS_PATH,
   MY_ACCOUNT_PATH,
+  PARTNERS_APP_PATH,
   RETURNS_HISTORY_PATH,
   RETURNS_PATH,
   TRACK_ORDER_PATH,
@@ -75,7 +75,7 @@ export const ACCOUNT_NAV_SECTIONS: readonly AccountNavSection[] = [
         id: 'partner',
         labelKey: 'accountNav.partner',
         hintKey: 'accountNav.partnerHint',
-        to: ACCOUNT_PARTNER_PATH,
+        to: PARTNERS_APP_PATH,
         icon: BadgeCheck,
         partnerOnly: true,
       },

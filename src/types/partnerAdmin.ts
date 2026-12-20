@@ -1,0 +1,368 @@
+// src/types/partnerAdmin.ts — phase 2 admin API (see docs/partners-hub/plans/phase2-api.md, B–F)
+
+export type OverviewPeriod = 'today' | '7d' | 'month' | '90d'
+export type PartnerTabKey = 'campaigns' | 'challenges' | 'pr' | 'deliveries' | 'levels'
+export type ViewTemplate = 'full' | 'sales'
+export type FeatureState = 'closed' | 'pilot' | 'all'
+
+export interface Tier {
+  key: string
+  nameAr: string
+  nameEn: string
+  minMonthlySales: number
+  commissionRate: number
+  customerDiscount: number
+}
+
+export interface Change {
+  current: number
+  previous: number
+  changePercent: number | null
+}
+
+export interface PartnerOverview {
+  period: OverviewPeriod
+  headline: {
+    sales: { amount: number; previous: number; changePercent: number | null }
+    orders: { count: number; previous: number; changePercent: number | null }
+    sellers: { sold: number; total: number; neverSold: number }
+    owed: { amount: number; requested: number } | null
+  }
+  series: { date: string; sales: number; orders: number }[]
+  previousSeries: { date: string; sales: number; orders: number }[]
+  waiting: {
+    applications: {
+      count: number
+      oldestAt: string | null
+      items: { name: string; createdAt: string; instagram?: string; governorate?: string }[]
+    }
+    withdrawals?: { count: number; amount: number; oldestAt: string | null; lateCount: number }
+  }
+  topPartners: { _id: string; name: string; code: string; tier?: { key: string; nameAr: string; nameEn: string } | string; sales: number; orders: number }[]
+  levels: { enabled: boolean; distribution: { key: string; nameAr: string; nameEn: string; count: number }[] }
+  money: boolean
+}
+
+export interface DirectoryRow {
+  _id: string
+  name: string
+  email: string
+  phone?: string
+  code: string
+  status: 'active' | 'suspended'
+  suspendReason?: string | null
+  since: string
+  tier: { key: string; nameAr: string; nameEn: string } | null
+  rate: number
+  customRate: number | null
+  monthSales: number
+  monthOrders: number
+  monthDelivered: number
+  lastOrderAt: string | null
+  view: ViewTemplate
+  hasOwnTabs: boolean
+  opened?: boolean
+  available?: number
+  onTheWay?: number
+  openWithdrawal?: number | null
+}
+
+export interface DirectoryData {
+  rows: DirectoryRow[]
+  counts: { active: number; suspended: number }
+  total: number
+  page: number
+  limit: number
+  pages: number
+  money: boolean
+}
+
+export interface LevelInfo {
+  enabled: boolean
+  tiers: Tier[]
+  current: (Tier & { index: number; since?: string | null }) | null
+  next: (Tier & { index: number; missing: number }) | null
+  progress: { from: number; to: number | null; value: number; percent: number }
+  monthSales: number
+  daysLeft: number
+  monthEnd: string
+  keptUntil: string | null
+  warning: null | { missing: number; deadline: string; from: Tier; to: Tier; rateAfter: number }
+  personalRate: number | null
+}
+
+export interface LedgerRow {
+  _id: string
+  type: 'order' | 'challenge' | 'bonus' | 'deduction' | 'withdrawal'
+  at: string
+  amount: number
+  state: string
+  note?: string | null
+  orderRef?: string | null
+  reference?: string | null
+}
+
+export interface PartnerBalance {
+  available: number
+  onTheWay: number
+  withdrawn: number
+  inWithdrawal: number
+  earned: number
+}
+
+export interface PartnerHub {
+  profile: {
+    _id: string
+    name: string
+    email: string
+    phone?: string
+    code: string
+    status: 'active' | 'suspended'
+    since: string
+    source: 'legacy' | 'application' | 'admin'
+    lastActiveAt?: string | null
+    opened?: boolean
+    invitedAt?: string | null
+    instagram?: string
+    facebook?: string
+    governorate?: string
+    bestContent?: string
+    approvedBy?: string | null
+    approvedAt?: string | null
+    notes?: string
+    locale?: string
+  }
+  suspension: null | { reason: string; at: string }
+  terms: { tier: string | null; commissionRate: number | null; discountValue: number | null; rate: number }
+  level: LevelInfo
+  sales: {
+    month: { key: string; placed: number; orders: number; delivered: number }
+    lifetime: { sales: number; orders: number; customers: number }
+    months: { month: string; sales: number }[]
+    challengeWins: number
+  }
+  orders: {
+    _id: string
+    orderId: string
+    orderRef: string
+    createdAt: string
+    deliveredAt?: string | null
+    customer: string
+    base: number
+    state: 'onway' | 'available' | 'cancelled'
+    rate?: number
+    boost?: number
+    commission?: number
+  }[]
+  view: { template: ViewTemplate; own: Partial<Record<PartnerTabKey, boolean>>; tabs: Record<PartnerTabKey, boolean> }
+  money: null | {
+    balance: PartnerBalance
+    minWithdrawal: number
+    ledger: LedgerRow[]
+    withdrawals: { _id: string; amount: number; status: string; reference?: string; adminNote?: string; createdAt: string; paidAt?: string }[]
+    payoutMethods: unknown[]
+  }
+}
+
+export type ImpactEntry = {
+  count: number
+  list: { _id: string; name: string; code: string; from: { tier: string; rate: number }; to: { tier: string; rate: number } }[]
+}
+
+export interface LevelsData {
+  enabled: boolean
+  defaultRate: number
+  referralDiscount: { type: string; value: number }
+  tiers: (Tier & { partners: number })[]
+  orphans: number
+}
+
+export interface LevelsPreview {
+  enabled: boolean
+  wasEnabled: boolean
+  partners: number
+  unchanged: number
+  up: ImpactEntry
+  down: ImpactEntry
+  rateRises: ImpactEntry
+  rateDrops: ImpactEntry
+  discountChanges: ImpactEntry
+  tiers: {
+    key: string
+    nameAr: string
+    nameEn: string
+    before: Omit<Tier, 'key' | 'nameAr' | 'nameEn'> | null
+    after: Omit<Tier, 'key' | 'nameAr' | 'nameEn'> | null
+    partners: number
+    rateRises: number
+    rateDrops: number
+  }[]
+  removed: { key: string; nameAr: string; nameEn: string }[]
+}
+
+export interface ViewSettings {
+  tabs: PartnerTabKey[]
+  features: Record<PartnerTabKey, FeatureState>
+  templates: Record<ViewTemplate, Record<PartnerTabKey, boolean>>
+  defaultView: ViewTemplate
+  counts: { full: number; sales: number; custom: number }
+  pilot: { _id: string; name: string; code: string }[]
+}
+
+export type MessageAudience =
+  | { type: 'all' }
+  | { type: 'tiers'; tiers: string[] }
+  | { type: 'ids'; ids: string[] }
+
+export interface SentMessage {
+  batch: string
+  title: string
+  body: string
+  sentAt: string
+  sentBy?: string | { name?: string } | null
+  recipients: number
+  read: number
+}
+
+export interface PartnerPreview {
+  readOnly: boolean
+  page: string
+  partner: { _id: string; name: string }
+  tabs: Record<string, boolean>
+  data: Record<string, unknown>
+}
+
+// ───────── Phase 3: challenges (admin) ─────────
+export type ChPeriod = 'day' | 'week' | 'month' | 'range'
+export type ChMetric = 'orders' | 'sales' | 'newCustomers'
+export type ChRewardType = 'cash' | 'boost' | 'points'
+export type ChStatus = 'running' | 'paused' | 'upcoming' | 'ended'
+export type ChPartnerStatus = 'reached' | 'close' | 'started' | 'notStarted'
+
+export interface ChLevel {
+  target: number
+  rewardType: ChRewardType
+  value: number
+}
+export interface ChRule {
+  ar: string
+  en: string
+}
+export interface ChStats {
+  eligible: number
+  joined: number
+  reached: number
+  close: number
+  notStarted: number
+}
+export interface ChRewards {
+  winners: number
+  awards: number
+  pending: number
+  confirmed: number
+  boosts: number
+  cash?: number
+  points?: number
+}
+export interface ChRoundInfo {
+  key: string
+  start: string
+  end: string
+  secondsLeft: number
+  upcoming: boolean
+  ended: boolean
+}
+export interface ChDef {
+  _id: string
+  nameAr: string
+  nameEn: string
+  descAr?: string
+  descEn?: string
+  rules?: ChRule[]
+  period: ChPeriod
+  metric: ChMetric
+  levels: ChLevel[]
+  audience: 'all' | 'some'
+  partners?: { _id: string; name: string; code: string }[]
+  startsAt?: string | null
+  endsAt?: string | null
+  isActive: boolean
+  sortOrder?: number
+  createdAt?: string
+  status?: ChStatus
+}
+export interface ChListItem extends ChDef {
+  status: ChStatus
+  round: ChRoundInfo
+  stats: ChStats
+  rewards: ChRewards
+  totals: { awards: number; paid?: number }
+  hiddenFor: number
+  maxCost?: number
+}
+export interface ChListData {
+  money: boolean
+  activePartners: number
+  challenges: ChListItem[]
+}
+export interface ChPayload {
+  nameAr: string
+  nameEn: string
+  descAr?: string
+  descEn?: string
+  rules?: ChRule[]
+  period: ChPeriod
+  metric: ChMetric
+  levels: ChLevel[]
+  audience: 'all' | 'some'
+  partners?: string[]
+  startsAt?: string
+  endsAt?: string
+  isActive?: boolean
+}
+export interface ChRankRow {
+  rank: number | null
+  partner: string
+  name: string
+  code: string
+  tier?: { key: string; nameAr: string; nameEn: string } | string | null
+  value: number
+  delivered: number
+  levelsReached: number
+  goal: number
+  percent: number
+  status: ChPartnerStatus
+  lastAt?: string | null
+}
+export interface ChRankingData {
+  money: boolean
+  period: ChPeriod
+  challenges: { _id: string; nameAr: string; nameEn: string; period: ChPeriod; isActive: boolean }[]
+  selected: ChDef | null
+  round: ChRoundInfo | null
+  stats: ChStats
+  top3: ChRankRow[]
+  rows: ChRankRow[]
+  rewards: ChRewards
+}
+export interface ChPastRound {
+  _id: string
+  challenge: { _id: string; nameAr: string; nameEn: string; period: ChPeriod; metric: ChMetric }
+  roundKey: string
+  start: string
+  end: string
+  stats: ChStats
+  first: { partner: string; name: string; code: string; value: number } | null
+  rewards: ChRewards
+}
+export interface ChRoundsData {
+  money: boolean
+  rows: ChPastRound[]
+  summary: { rounds: number; avgJoined: number; avgReached: number }
+  pagination: { page: number; limit: number; total: number; pages: number }
+}
+export interface ChRoundDetail extends ChPastRound {
+  money: boolean
+  levels: ChLevel[]
+  ranking: ChRankRow[]
+}

@@ -42,6 +42,23 @@ import {
   RETURNS_HISTORY_PATH,
   WISHLIST_PATH,
   ADMIN_PATH,
+  PARTNERS_ACCOUNT_PATH,
+  PARTNERS_APP_PATH,
+  PARTNERS_CAMPAIGNS_PATH,
+  PARTNERS_CHALLENGES_PATH,
+  PARTNERS_DELIVERIES_PATH,
+  PARTNERS_LEVELS_PATH,
+  PARTNERS_MONEY_PATH,
+  PARTNERS_PRODUCTS_PATH,
+  PARTNERS_APPLY_PATH,
+  PARTNERS_FORGOT_PATH,
+  PARTNERS_LOGIN_PATH,
+  PARTNERS_NEW_PASSWORD_PATH,
+  PARTNERS_NOTIFICATIONS_PATH,
+  PARTNERS_PATH,
+  PARTNERS_RESEND_PATH,
+  PARTNERS_RESET_PATH,
+  PARTNERS_WELCOME_PATH,
 } from './config/routes'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -166,6 +183,63 @@ const WishlistPage = lazy(() =>
     default: module.WishlistPage,
   })),
 )
+const ProgramPage = lazy(() =>
+  import('./pages/partners/ProgramPage').then((module) => ({ default: module.ProgramPage })),
+)
+const ApplyPage = lazy(() =>
+  import('./pages/partners/ApplyPage').then((module) => ({ default: module.ApplyPage })),
+)
+const PartnerLoginPage = lazy(() =>
+  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerLoginPage })),
+)
+const PartnerForgotPage = lazy(() =>
+  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerForgotPage })),
+)
+const PartnerResetPasswordPage = lazy(() =>
+  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerResetPasswordPage })),
+)
+const PartnerNewPasswordPage = lazy(() =>
+  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerNewPasswordPage })),
+)
+const PartnerResendPage = lazy(() =>
+  import('./pages/partners/PartnerAuthPages').then((module) => ({ default: module.PartnerResendPage })),
+)
+const PartnerWelcomePage = lazy(() =>
+  import('./pages/partners/PartnerAppPages').then((module) => ({ default: module.PartnerWelcomePage })),
+)
+const PartnerHomePage = lazy(() =>
+  import('./pages/partners/PartnerHomePage').then((module) => ({ default: module.PartnerHomePage })),
+)
+const PartnerMoneyPage = lazy(() =>
+  import('./pages/partners/PartnerMoneyPage').then((module) => ({ default: module.PartnerMoneyPage })),
+)
+const PartnerChallengesPage = lazy(() =>
+  import('./pages/partners/PartnerChallengesPage').then((module) => ({ default: module.PartnerChallengesPage })),
+)
+const PartnerChallengePage = lazy(() =>
+  import('./pages/partners/PartnerChallengePage').then((module) => ({ default: module.PartnerChallengePage })),
+)
+const PartnerLevelsPage = lazy(() =>
+  import('./pages/partners/PartnerLevelsPage').then((module) => ({ default: module.PartnerLevelsPage })),
+)
+const PartnerAccountPage = lazy(() =>
+  import('./pages/partners/PartnerAccountPage').then((module) => ({ default: module.PartnerAccountPage })),
+)
+const PartnerMessagePage = lazy(() =>
+  import('./pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerMessagePage })),
+)
+const PartnerSoonPage = lazy(() =>
+  import('./pages/partners/PartnerSoonPage').then((module) => ({ default: module.PartnerSoonPage })),
+)
+const PartnerNotificationsPage = lazy(() =>
+  import('./pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerNotificationsPage })),
+)
+const PartnerGuard = lazy(() =>
+  import('./components/partners/PartnerGuard').then((module) => ({ default: module.PartnerGuard })),
+)
+const DashShell = lazy(() =>
+  import('./components/partners/DashShell').then((module) => ({ default: module.DashShell })),
+)
 const AdminDashboardPage = lazy(() =>
   loadAdminDashboardPage().then((module) => ({
     default: module.AdminDashboardPage,
@@ -266,14 +340,44 @@ const AdminSettingsPage = lazy(() =>
     default: module.AdminSettingsPage,
   })),
 )
-const AdminPartnersPage = lazy(() =>
-  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersPage })),
+const AdminPartnerOverviewPage = lazy(() =>
+  import('./pages/admin/AdminPartnerOverviewPage').then((module) => ({ default: module.AdminPartnerOverviewPage })),
+)
+const AdminPartnerDirectoryPage = lazy(() =>
+  import('./pages/admin/AdminPartnerDirectoryPage').then((module) => ({ default: module.AdminPartnerDirectoryPage })),
+)
+const AdminPartnerPage = lazy(() =>
+  import('./pages/admin/AdminPartnerPage').then((module) => ({ default: module.AdminPartnerPage })),
+)
+const AdminPartnerLevelsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerLevelsPage').then((module) => ({ default: module.AdminPartnerLevelsPage })),
+)
+const AdminPartnerViewPage = lazy(() =>
+  import('./pages/admin/AdminPartnerViewPage').then((module) => ({ default: module.AdminPartnerViewPage })),
+)
+const AdminPartnerMessagesPage = lazy(() =>
+  import('./pages/admin/AdminPartnerMessagesPage').then((module) => ({ default: module.AdminPartnerMessagesPage })),
+)
+const AdminPartnerRulesPage = lazy(() =>
+  import('./pages/admin/AdminPartnerRulesPage').then((module) => ({ default: module.AdminPartnerRulesPage })),
+)
+const AdminPartnerMoneyPage = lazy(() =>
+  import('./pages/admin/AdminPartnerMoneyPage').then((module) => ({ default: module.AdminPartnerMoneyPage })),
+)
+const AdminPartnerApplicationsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerApplicationsPage').then((module) => ({ default: module.AdminPartnerApplicationsPage })),
 )
 const AdminPartnerChallengesPage = lazy(() =>
-  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnerChallengesPage })),
+  import('./pages/admin/AdminPartnerChallengesPage').then((module) => ({ default: module.AdminPartnerChallengesPage })),
 )
-const AdminPartnerWithdrawalsPage = lazy(() =>
-  import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnerWithdrawalsPage })),
+const AdminPartnerChallengesRoundsPage = lazy(() =>
+  import('./pages/admin/AdminPartnerChallengesRoundsPage').then((module) => ({ default: module.AdminPartnerChallengesRoundsPage })),
+)
+const AdminPartnerChallengesRoundPage = lazy(() =>
+  import('./pages/admin/AdminPartnerChallengesRoundPage').then((module) => ({ default: module.AdminPartnerChallengesRoundPage })),
+)
+const AdminPartnerChallengesManagePage = lazy(() =>
+  import('./pages/admin/AdminPartnerChallengesManagePage').then((module) => ({ default: module.AdminPartnerChallengesManagePage })),
 )
 const AdminPartnersReportPage = lazy(() =>
   import('./pages/admin/AdminPartnersPages').then((module) => ({ default: module.AdminPartnersReportPage })),
@@ -371,6 +475,31 @@ export default function App() {
         <Route path={RETURNS_HISTORY_PATH} element={<ReturnsHistoryPage />} />
         <Route path={WISHLIST_PATH} element={<WishlistPage />} />
 
+        <Route path={PARTNERS_PATH} element={<ProgramPage />} />
+        <Route path={PARTNERS_APPLY_PATH} element={<ApplyPage />} />
+        <Route path={PARTNERS_LOGIN_PATH} element={<PartnerLoginPage />} />
+        <Route path={PARTNERS_FORGOT_PATH} element={<PartnerForgotPage />} />
+        <Route path={`${PARTNERS_RESET_PATH}/:token`} element={<PartnerResetPasswordPage />} />
+        <Route path={PARTNERS_NEW_PASSWORD_PATH} element={<PartnerNewPasswordPage />} />
+        <Route path={PARTNERS_RESEND_PATH} element={<PartnerResendPage />} />
+        <Route element={<PartnerGuard />}>
+          <Route path={PARTNERS_WELCOME_PATH} element={<PartnerWelcomePage />} />
+          <Route element={<DashShell />}>
+            <Route path={PARTNERS_APP_PATH} element={<PartnerHomePage />} />
+            <Route path={PARTNERS_NOTIFICATIONS_PATH} element={<PartnerNotificationsPage />} />
+            <Route path={`${PARTNERS_NOTIFICATIONS_PATH}/:id`} element={<PartnerMessagePage />} />
+            <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
+            <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
+            <Route path={PARTNERS_ACCOUNT_PATH} element={<PartnerAccountPage />} />
+            <Route path={PARTNERS_CAMPAIGNS_PATH} element={<PartnerSoonPage tab="campaigns" />} />
+            <Route path={PARTNERS_CHALLENGES_PATH} element={<PartnerChallengesPage />} />
+            <Route path={`${PARTNERS_CHALLENGES_PATH}/:id`} element={<PartnerChallengePage />} />
+            <Route path={PARTNERS_DELIVERIES_PATH} element={<PartnerSoonPage tab="deliveries" />} />
+            <Route path={PARTNERS_PRODUCTS_PATH} element={<PartnerSoonPage tab="pr" />} />
+            <Route path={`${PARTNERS_APP_PATH}/*`} element={<Navigate to={PARTNERS_APP_PATH} replace />} />
+          </Route>
+        </Route>
+
         <Route
           path={ADMIN_PATH}
           element={
@@ -402,9 +531,20 @@ export default function App() {
           <Route path="promotions" element={<AdminPromotionsPage />} />
           <Route path="loyalty" element={<AdminLoyaltyPage />} />
           <Route path="loyalty/rewards" element={<AdminLoyaltyRewardsPage />} />
-          <Route path="partners" element={<AdminPartnersPage />} />
+          <Route path="partners" element={<AdminPartnerOverviewPage />} />
+          <Route path="partners/list" element={<AdminPartnerDirectoryPage />} />
+          <Route path="partners/list/:id" element={<AdminPartnerPage />} />
+          <Route path="partners/applications" element={<AdminPartnerApplicationsPage />} />
+          <Route path="partners/levels" element={<AdminPartnerLevelsPage />} />
+          <Route path="partners/view" element={<AdminPartnerViewPage />} />
+          <Route path="partners/messages" element={<AdminPartnerMessagesPage />} />
           <Route path="partners/challenges" element={<AdminPartnerChallengesPage />} />
-          <Route path="partners/withdrawals" element={<AdminPartnerWithdrawalsPage />} />
+          <Route path="partners/challenges/rounds" element={<AdminPartnerChallengesRoundsPage />} />
+          <Route path="partners/challenges/rounds/:id" element={<AdminPartnerChallengesRoundPage />} />
+          <Route path="partners/challenges/manage" element={<AdminPartnerChallengesManagePage />} />
+          <Route path="partners/withdrawals" element={<AdminPartnerMoneyPage mode="open" />} />
+          <Route path="partners/withdrawals/paid" element={<AdminPartnerMoneyPage mode="paid" />} />
+          <Route path="partners/rules" element={<AdminPartnerRulesPage />} />
           <Route path="marketing" element={<Navigate to="coupons" replace />} />
           <Route path="marketing/coupons" element={<AdminCouponsPage />} />
           <Route path="marketing/offers" element={<AdminOffersPage />} />

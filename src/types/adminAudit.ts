@@ -52,6 +52,9 @@ export const ADMIN_ACTIVITY_ACTIONS = [
   'deactivate',
   'flag',
   'unflag',
+  'approve',
+  'reject',
+  'schedule',
 ] as const
 
 export type AdminActivityAction = (typeof ADMIN_ACTIVITY_ACTIONS)[number]
