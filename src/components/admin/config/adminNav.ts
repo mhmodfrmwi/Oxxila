@@ -39,7 +39,6 @@ import {
   ADMIN_PARTNER_MESSAGES_PATH,
   ADMIN_PARTNER_PAID_PATH,
   ADMIN_PARTNER_PR_PATH,
-  ADMIN_PARTNER_PR_STOCK_PATH,
   ADMIN_PARTNER_CONTENT_PATH,
   ADMIN_PARTNER_DELIVERIES_PATH,
   ADMIN_PARTNER_UPLOADS_PATH,
@@ -241,10 +240,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         id: 'partnerPr',
         labelKey: 'admin.nav.partnerPr',
         icon: Gift,
-        children: [
-          leaf('partnerPrBatches', 'admin.nav.partnerPrBatches', ADMIN_PARTNER_PR_PATH, 'partners'),
-          leaf('partnerPrStock', 'admin.nav.partnerPrStock', ADMIN_PARTNER_PR_STOCK_PATH, 'partners'),
-        ],
+        leaf: leaf('partnerPr', 'admin.nav.partnerPr', ADMIN_PARTNER_PR_PATH, 'partners'),
       },
       {
         id: 'partnerContent',

@@ -1,7 +1,8 @@
 // src/routes/adminPartnerRoutes.tsx — the team's partner pages, under /admin.
 /* eslint-disable react-refresh/only-export-components -- a list of routes called from App, not a component to hot-reload */
 import { lazy } from 'react'
-import { Route } from 'react-router-dom'
+import { Navigate, Route } from 'react-router-dom'
+import { ADMIN_PARTNER_PR_PATH } from '../config/routes'
 
 const AdminPartnerOverviewPage = lazy(() =>
   import('../pages/admin/AdminPartnerOverviewPage').then((module) => ({ default: module.AdminPartnerOverviewPage })),
@@ -51,17 +52,14 @@ const AdminPartnerCampaignPage = lazy(() =>
 const AdminPartnerCampaignFormPage = lazy(() =>
   import('../pages/admin/AdminPartnerCampaignFormPage').then((module) => ({ default: module.AdminPartnerCampaignFormPage })),
 )
-const AdminPartnerPrBatchesPage = lazy(() =>
-  import('../pages/admin/AdminPartnerPrBatchesPage').then((module) => ({ default: module.AdminPartnerPrBatchesPage })),
+const AdminPartnerPrPage = lazy(() =>
+  import('../pages/admin/AdminPartnerPrPage').then((module) => ({ default: module.AdminPartnerPrPage })),
 )
 const AdminPartnerPrBatchPage = lazy(() =>
   import('../pages/admin/AdminPartnerPrBatchPage').then((module) => ({ default: module.AdminPartnerPrBatchPage })),
 )
 const AdminPartnerPrBatchFormPage = lazy(() =>
   import('../pages/admin/AdminPartnerPrBatchFormPage').then((module) => ({ default: module.AdminPartnerPrBatchFormPage })),
-)
-const AdminPartnerPrStockPage = lazy(() =>
-  import('../pages/admin/AdminPartnerPrStockPage').then((module) => ({ default: module.AdminPartnerPrStockPage })),
 )
 const AdminPartnerContentPage = lazy(() =>
   import('../pages/admin/AdminPartnerContentPage').then((module) => ({ default: module.AdminPartnerContentPage })),
@@ -105,9 +103,9 @@ export function adminPartnerRoutes() {
       <Route path="partners/campaigns/new" element={<AdminPartnerCampaignFormPage />} />
       <Route path="partners/campaigns/:id" element={<AdminPartnerCampaignPage />} />
       <Route path="partners/campaigns/:id/edit" element={<AdminPartnerCampaignFormPage />} />
-      <Route path="partners/pr" element={<AdminPartnerPrBatchesPage />} />
+      <Route path="partners/pr" element={<AdminPartnerPrPage />} />
       <Route path="partners/pr/new" element={<AdminPartnerPrBatchFormPage />} />
-      <Route path="partners/pr/stock" element={<AdminPartnerPrStockPage />} />
+      <Route path="partners/pr/stock" element={<Navigate to={ADMIN_PARTNER_PR_PATH} replace />} />
       <Route path="partners/pr/batches/:id" element={<AdminPartnerPrBatchPage />} />
       <Route path="partners/pr/batches/:id/edit" element={<AdminPartnerPrBatchFormPage />} />
       <Route path="partners/content" element={<AdminPartnerContentPage />} />

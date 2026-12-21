@@ -1,5 +1,5 @@
 // Pieces of the campaigns and products pages: cards, the address box, the timeline, product pickers.
-import { ArrowLeft, BellRing, CalendarClock, Check, Clapperboard, Gift, MapPin, Megaphone, Package, Send, ShoppingBag, Users, Zap } from 'lucide-react'
+import { ArrowLeft, BellRing, CalendarClock, Check, Clapperboard, Gift, Lightbulb, MapPin, Megaphone, Package, PackageCheck, Send, ShoppingBag, Sparkles, Users, Zap } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
@@ -54,6 +54,10 @@ function OfferLead({ kind }: { kind: OfferKind }) {
 
 /** One open campaign (or the open PR round, shown as a campaign) as a full-width row. */
 export function OpenCard({ card }: { card: WorkCard }) {
+  return card.type === 'batch' ? <FreeProductCard card={card} /> : <CampaignRow card={card} />
+}
+
+function CampaignRow({ card }: { card: WorkCard }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const chip = daysChip(t, card.daysLeft)
@@ -79,6 +83,49 @@ export function OpenCard({ card }: { card: WorkCard }) {
         {reward ? <Prize card={card} /> : <span />}
         <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} full kind={mine ? 'l' : 'p'}>
           {t(mine ? 'pWork.seeMine' : card.type === 'batch' ? 'pWork.sendIdea' : 'pWork.apply')}
+          {mine ? null : <ArrowLeft size={16} strokeWidth={2} aria-hidden className="pc-go" />}
+        </PLink>
+      </div>
+    </article>
+  )
+}
+
+/** «قدّم بفكرة»: a free PR product, with its own look so nobody takes it for a campaign. */
+export function FreeProductCard({ card }: { card: WorkCard }) {
+  const { t, i18n } = useTranslation('hub')
+  const lang = i18n.language
+  const mine = card.mine && card.mine.status !== 'invited'
+  const chip = daysChip(t, card.daysLeft)
+  const left = card.placesLeft ?? card.places
+  const shots = card.reward.bundle.filter((b) => b.image).slice(0, 4)
+  const names = card.reward.bundle.map((b) => b.name).join(t('listSep'))
+  const steps = [{ icon: Lightbulb, key: 'step1' }, { icon: Sparkles, key: 'step2' }, { icon: PackageCheck, key: 'step3' }] as const
+  return (
+    <article className="pc-free">
+      <div className="pc-free-top"><Gift size={16} strokeWidth={2} aria-hidden />{t('pWork.free.tag')}</div>
+      <div className="pc-free-body">
+        <div className={cn('pc-free-pics', `n${Math.max(1, shots.length)}`)} aria-label={names || undefined}>
+          {shots.length ? shots.map((b) => <span key={b.name}><img src={b.image!} alt="" loading="lazy" /></span>) : card.coverImage ? <span><img src={card.coverImage} alt="" loading="lazy" /></span> : <span className="bare"><Package size={44} strokeWidth={1.4} aria-hidden /></span>}
+        </div>
+        <div className="pc-free-main">
+          <h3>{workTitle(t, card, lang)}</h3>
+          <p>{t('pWork.free.line')}</p>
+          <ol className="pc-free-steps" aria-label={t('pWork.free.stepsAria')}>
+            {steps.map(({ icon: Icon, key }, i) => (
+              <li key={key}><span className="pc-free-n"><Icon size={15} strokeWidth={1.9} aria-hidden /></span><span><small>{i + 1}</small>{t(`pWork.free.${key}`)}</span></li>
+            ))}
+          </ol>
+          <div className="pc-facts">
+            {chip ? <span><CalendarClock size={15} strokeWidth={1.8} aria-hidden />{card.daysLeft !== null && card.daysLeft > 0 ? t('pWork.free.daysLeft', { count: card.daysLeft }) : chip}</span> : card.applyUntil ? <span><CalendarClock size={15} strokeWidth={1.8} aria-hidden />{t('pWork.applyUntil', { date: dayLabel(card.applyUntil, lang) })}</span> : null}
+            {left ? <span><Users size={15} strokeWidth={1.8} aria-hidden />{t('pWork.free.pieces', { count: left })}</span> : null}
+            {mine ? <Tag tone="ok">{t(`pWork.status.${card.mine!.status}`)}</Tag> : null}
+            {card.invite ? <Tag>{t('pWork.invited')}</Tag> : null}
+          </div>
+        </div>
+      </div>
+      <div className="pc-free-cta">
+        <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} full kind={mine ? 'l' : 'p'}>
+          {t(mine ? 'pWork.seeMine' : 'pWork.free.cta')}
           {mine ? null : <ArrowLeft size={16} strokeWidth={2} aria-hidden className="pc-go" />}
         </PLink>
       </div>

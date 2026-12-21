@@ -1,16 +1,17 @@
 // src/pages/admin/AdminPartnerCampaignsPage.tsx — campaigns: the live ones, or the finished ones.
-import { Megaphone, Plus } from 'lucide-react'
+import { Gift, Lightbulb, Megaphone, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { campaignAction, listCampaigns, type CampaignAction } from '../../api/partnerWork.admin'
+import { campaignAction, listBatches, listCampaigns, type CampaignAction } from '../../api/partnerWork.admin'
 import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
-import { CampaignStatePill, ConfirmDialog } from '../../components/admin/partners/work/shared'
+import { BatchStatePill, CampaignStatePill, ConfirmDialog } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
+import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { ADMIN_PARTNER_CAMPAIGN_NEW_PATH, adminCampaignEditPath, adminCampaignPath } from '../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGN_NEW_PATH, ADMIN_PARTNER_PR_NEW_PATH, adminBatchPath, adminCampaignEditPath, adminCampaignPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import type { CampaignListItem } from '../../types/partnerWorkAdmin'
 
@@ -18,11 +19,14 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
   const { t, pick, money, date, num } = useWork()
   const { can } = useAdminPermissions()
   const { data, error, loading, reload } = useApi((signal) => listCampaigns({ status: mode }, { signal }), [mode])
+  const { data: batchData } = useApi((signal) => listBatches({ signal }), [mode])
   const { busy, run } = useDo(reload)
+  const [chooser, setChooser] = useState(false)
   const [closing, setClosing] = useState<CampaignListItem | null>(null)
   const canUpdate = can('partners', 'update')
   const canCreate = can('partners', 'create')
   const rows = data?.rows ?? []
+  const batches = (batchData?.rows ?? []).filter((b) => (b.status === 'done') === (mode === 'done'))
 
   const act = (c: CampaignListItem, a: CampaignAction, ok: string) => run(`${c._id}:${a}`, () => campaignAction(c._id, a), t(ok))
 
@@ -66,23 +70,23 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
         subtitle={t(mode === 'active' ? 'work.campaigns.subtitle' : 'work.campaigns.doneSubtitle')}
         actions={
           mode === 'active' && canCreate ? (
-            <Link to={ADMIN_PARTNER_CAMPAIGN_NEW_PATH} className={adminButtonClasses()}>
+            <AdminButton onClick={() => setChooser(true)}>
               <Plus size={15} aria-hidden /> {t('work.campaigns.new')}
-            </Link>
+            </AdminButton>
           ) : undefined
         }
       />
 
       {!data && loading && <LoadingBlock />}
       {!data && error && <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}
-      {data && rows.length === 0 && (
+      {data && rows.length === 0 && batches.length === 0 && (
         <SectionCard>
           <EmptyState
             bare
             icon={<Megaphone size={22} aria-hidden />}
             title={t(mode === 'active' ? 'work.campaigns.empty' : 'work.campaigns.doneEmpty')}
             description={mode === 'active' ? t('work.campaigns.emptyHelp') : undefined}
-            action={mode === 'active' && canCreate ? <Link to={ADMIN_PARTNER_CAMPAIGN_NEW_PATH} className={adminButtonClasses()}>{t('work.campaigns.new')}</Link> : undefined}
+            action={mode === 'active' && canCreate ? <AdminButton onClick={() => setChooser(true)}>{t('work.campaigns.new')}</AdminButton> : undefined}
           />
         </SectionCard>
       )}
@@ -146,7 +150,52 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
             </div>
           </SectionCard>
         ))}
+        {batches.map((b) => (
+          <SectionCard key={`batch-${b._id}`}>
+            <div className="flex flex-wrap items-center gap-2">
+              <BatchStatePill status={b.status} />
+              <Pill tone="warning"><Gift size={12} aria-hidden /> {t('work.pitch.badge')}</Pill>
+              {b.status === 'closed' && b.counts.undecided > 0 && <Pill tone="warning">{t('work.card.undecided', { n: b.counts.undecided })}</Pill>}
+            </div>
+            <h2 className="text-base font-bold text-primary-text">{pick(b.titleAr, b.titleEn)}</h2>
+            {(b.products ?? []).length > 0 && (
+              <ul className="flex flex-wrap items-center gap-2" aria-label={t('work.pitch.products')}>
+                {(b.products ?? []).slice(0, 6).map((p) => (
+                  <li key={p._id} title={`${pick(p.nameAr, p.nameEn)} × ${p.units}`} className="relative size-11 overflow-hidden rounded-lg border border-primary-text/10 bg-primary-text/[0.04]">
+                    {p.image ? <img src={p.image} alt="" loading="lazy" className="size-full object-cover" /> : <Gift size={16} className="m-auto mt-3 text-primary-text/40" aria-hidden />}
+                    <span className="absolute bottom-0 end-0 rounded-ss bg-primary-text/70 px-1 text-[10px] leading-4 text-white">{p.units}</span>
+                  </li>
+                ))}
+                {(b.products ?? []).length > 6 && <li className="text-xs text-primary-text/55">+{(b.products ?? []).length - 6}</li>}
+              </ul>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-text/10 pt-3 text-sm text-primary-text/65">
+              <span>{t('work.pitch.counts', { requests: num(b.counts.requests), units: num(b.units) })}</span>
+              <span>{b.closesAt ? t('work.card.applyUntil', { d: date(b.closesAt) }) : t('work.card.notOpenedYet')}</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to={adminBatchPath(b._id)} className={adminButtonClasses({ variant: b.status === 'open' || b.status === 'closed' ? 'primary' : 'secondary' })}>
+                {t(b.status === 'open' || b.status === 'closed' ? 'work.pitch.pick' : 'work.card.view')}
+              </Link>
+            </div>
+          </SectionCard>
+        ))}
       </div>
+
+      <Dialog open={chooser} onClose={() => setChooser(false)} size="md" title={t('work.chooser.title')}>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {([
+            { to: ADMIN_PARTNER_CAMPAIGN_NEW_PATH, icon: Megaphone, key: 'campaign' },
+            { to: ADMIN_PARTNER_PR_NEW_PATH, icon: Lightbulb, key: 'pitch' },
+          ] as const).map((o) => (
+            <Link key={o.key} to={o.to} onClick={() => setChooser(false)} className="flex flex-col gap-2 rounded-2xl border border-primary-text/10 p-4 transition hover:border-accent hover:bg-accent/5">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-accent/10 text-accent"><o.icon size={20} aria-hidden /></span>
+              <span className="text-base font-bold text-primary-text">{t(`work.chooser.${o.key}`)}</span>
+              <span className="text-sm text-primary-text/65">{t(`work.chooser.${o.key}Help`)}</span>
+            </Link>
+          ))}
+        </div>
+      </Dialog>
 
       <ConfirmDialog
         open={closing !== null}

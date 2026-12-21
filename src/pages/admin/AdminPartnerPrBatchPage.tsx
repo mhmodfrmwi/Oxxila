@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPartnerPrBatchPage.tsx — one PR batch: state, distribution, latest requests, ideas review.
-import { Pencil, Send, UserPlus } from 'lucide-react'
+import { Check, Pencil, Send, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { batchAction, deleteBatch, getBatch, listBatches, sendBatchResults, type BatchAction } from '../../api/partnerWork.admin'
@@ -11,7 +11,7 @@ import { ageText, useDo, useWork } from '../../components/admin/partners/work/he
 import { BatchStatePill, ConfirmDialog, DatesStrip, PartnerCardPreview, StateStrip } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
-import { ADMIN_PARTNER_PR_PATH, adminBatchEditPath, adminBatchPath } from '../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminBatchEditPath, adminBatchPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 
 export function AdminPartnerPrBatchPage() {
@@ -94,11 +94,12 @@ export function AdminPartnerPrBatchPage() {
   return (
     <div className="pa flex flex-col gap-5">
       <AdminPageHeader
-        title={`${t('work.batches.name', { n: b.number })} · ${pick(b.titleAr, b.titleEn)}`}
+        title={`${t('work.pitch.name')}: ${pick(b.titleAr, b.titleEn)}`}
         subtitle={pick(b.descAr, b.descEn) || undefined}
+        crumbs={[{ label: t('work.campaigns.title'), to: ADMIN_PARTNER_CAMPAIGNS_PATH }]}
         actions={
           <>
-            <Link to={ADMIN_PARTNER_PR_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.batches.all')}</Link>
+            <Link to={ADMIN_PARTNER_CAMPAIGNS_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.pitch.backToCampaigns')}</Link>
             {canUpdate && b.status !== 'done' && (
               <Link to={adminBatchEditPath(b._id)} className={adminButtonClasses({ variant: 'secondary' })}><Pencil size={15} aria-hidden /> {t('work.batches.edit')}</Link>
             )}
@@ -114,6 +115,25 @@ export function AdminPartnerPrBatchPage() {
           <button type="button" className="ms-auto text-xs text-support-error hover:underline" onClick={() => setConfirm('delete')}>{t('work.actions.delete')}</button>
         )}
       </div>
+
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={t('work.pitch.stepsLabel')}>
+        {(['open', 'pick', 'send', 'ship'] as const).map((k, i) => {
+          const at = b.status === 'draft' ? -1 : b.status === 'open' ? 0 : b.status === 'closed' ? (b.counts.undecided > 0 ? 1 : 2) : b.status === 'sent' ? 3 : 4
+          const state = i < at ? 'done' : i === at ? 'now' : 'next'
+          return (
+            <li
+              key={k}
+              aria-current={state === 'now' ? 'step' : undefined}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${state === 'now' ? 'border-accent bg-accent/10 font-bold text-accent' : state === 'done' ? 'border-support-success/30 bg-support-success/5 text-support-success' : 'border-primary-text/10 text-primary-text/50'}`}
+            >
+              <span className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs ${state === 'now' ? 'bg-accent text-white' : state === 'done' ? 'bg-support-success text-white' : 'bg-primary-text/10'}`}>
+                {state === 'done' ? <Check size={13} aria-hidden /> : num(i + 1)}
+              </span>
+              {t(`work.pitch.step_${k}`)}
+            </li>
+          )
+        })}
+      </ol>
 
       {strip}
       {otherOpen && b.status !== 'open' && b.status !== 'draft' && (
@@ -192,6 +212,11 @@ export function AdminPartnerPrBatchPage() {
                   </div>
                 }
               >
+                {(b.status === 'open' || b.status === 'closed') && (
+                  <p className="rounded-xl bg-accent/10 px-3 py-2 text-sm font-medium text-accent">
+                    {t('work.pitch.leftToPick', { n: num(Math.max(0, totalUnits - b.counts.accepted)), total: num(totalUnits) })}
+                  </p>
+                )}
                 <BatchRequests batch={b} tick={tick} onChanged={reload} />
                 {(b.status === 'open' || b.status === 'closed') && (
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-text/10 pt-4">
@@ -231,7 +256,7 @@ export function AdminPartnerPrBatchPage() {
         onConfirm={() => {
           const k = confirm
           if (!k) return
-          if (k === 'delete') void run('delete', () => deleteBatch(b._id), t('work.toast.deleted')).then((ok) => ok && navigate(ADMIN_PARTNER_PR_PATH))
+          if (k === 'delete') void run('delete', () => deleteBatch(b._id), t('work.toast.deleted')).then((ok) => ok && navigate(ADMIN_PARTNER_CAMPAIGNS_PATH))
           else void act(k, k === 'close' ? 'work.toast.closed' : 'work.toast.finished').then(() => setConfirm(null))
         }}
       />

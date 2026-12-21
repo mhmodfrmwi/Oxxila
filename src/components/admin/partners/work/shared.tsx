@@ -1,7 +1,7 @@
 // Shared pieces for the admin phase-4 pages (campaigns, PR batches, stock).
 import { type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ADMIN_PARTNER_PR_STOCK_PATH } from '../../../../config/routes'
+import { ADMIN_PARTNER_PR_PATH } from '../../../../config/routes'
 import { cn } from '../../../../lib/cn'
 import type { BatchStatus, CampaignCard, CampaignStatus } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
@@ -124,7 +124,7 @@ export function StockWarn({ children }: { children: ReactNode }) {
   return (
     <p className="rounded-lg bg-support-warning/10 px-3 py-2 text-xs text-support-warning">
       {children}{' '}
-      <Link to={ADMIN_PARTNER_PR_STOCK_PATH} className="font-medium underline underline-offset-2">
+      <Link to={ADMIN_PARTNER_PR_PATH} className="font-medium underline underline-offset-2">
         {t('work.stock.link')}
       </Link>
     </p>

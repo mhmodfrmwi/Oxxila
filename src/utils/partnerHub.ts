@@ -79,8 +79,12 @@ export function initials(name: string) {
 }
 
 /** Applications store the Arabic name. */
-export const governorateName = (value: string, language: string) =>
-  language.startsWith('ar') ? value : (GOVERNORATES.find(([ar]) => ar === value)?.[1] ?? value)
+/** A governorate in the page language, whether it was saved in Arabic or in English (any case, e.g. «cairo»). */
+export const governorateName = (value: string, language: string) => {
+  const key = value.trim().toLowerCase()
+  const row = GOVERNORATES.find(([ar, en]) => ar === value.trim() || en.toLowerCase() === key)
+  return row ? (language.startsWith('ar') ? row[0] : row[1]) : value
+}
 
 /** The made-up address of a Facebook account that shared none; it cannot receive mail. */
 export const isPlaceholderEmail = (email: string | undefined) => !email || /@oauth\./i.test(email)

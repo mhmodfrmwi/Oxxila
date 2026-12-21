@@ -108,7 +108,7 @@ function Body({ d, mine, type, reload }: { d: WorkDetail; mine: WorkMine; type: 
         <section className="pp-card flex h-fit flex-col gap-3">
           <h2 className="pp-h2">{t('pWork.st.summary')}</h2>
           {product ? <div className="flex items-center gap-3"><Thumb src={product.image} /><div><div className="pp-m pp-s">{t('pWork.st.product')}</div><b className="font-semibold">{product.name}</b></div></div> : null}
-          <div><div className="pp-m pp-s">{t('pWork.st.campaign')}</div><b className="font-semibold">{type === 'batch' ? t('pWork.batch.titleShort') : cardTitle(d, lang)}</b></div>
+          <div><div className="pp-m pp-s">{t('pWork.st.campaign')}</div><b className="font-semibold">{type === 'batch' ? (d.title ? t('pWork.free.rowTitle', { title: d.title }) : t('pWork.free.short')) : cardTitle(d, lang)}</b></div>
           {mine.format ? <div><div className="pp-m pp-s">{t('pWork.st.format')}</div><b className="font-semibold">{t(`pWork.format.${mine.format}`)}</b></div> : null}
           {idea?.hook ? <div><div className="pp-m pp-s">{t('pWork.st.idea')}</div><blockquote className="pp-qt">«{idea.hook}»</blockquote></div> : null}
         </section>

@@ -6,7 +6,7 @@ import { useApi } from '../../components/admin/partners/hub/hooks'
 import { BatchForm } from '../../components/admin/partners/work/BatchForm'
 import { useWork } from '../../components/admin/partners/work/helpers'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
-import { ADMIN_PARTNER_PR_PATH, adminBatchPath } from '../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminBatchPath } from '../../config/routes'
 
 function EditLoader({ id }: { id: string }) {
   const { data, loading, reload } = useApi((signal) => getBatch(id, { signal }), [id])
@@ -22,7 +22,8 @@ export function AdminPartnerPrBatchFormPage() {
       <AdminPageHeader
         title={t(id ? 'work.batchForm.editTitle' : 'work.batchForm.newTitle')}
         subtitle={t('work.batchForm.subtitle')}
-        actions={<Link to={id ? adminBatchPath(id) : ADMIN_PARTNER_PR_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.form.cancelBack')}</Link>}
+        crumbs={[{ label: t('work.campaigns.title'), to: ADMIN_PARTNER_CAMPAIGNS_PATH }]}
+        actions={<Link to={id ? adminBatchPath(id) : ADMIN_PARTNER_CAMPAIGNS_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.form.cancelBack')}</Link>}
       />
       {id ? <EditLoader id={id} /> : <BatchForm key="new" batch={null} />}
     </div>

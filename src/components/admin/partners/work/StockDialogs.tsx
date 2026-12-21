@@ -1,8 +1,10 @@
-// PR stock dialogs: move units in or out, and send a gift to a partner.
-import { Trash2 } from 'lucide-react'
+// PR stock dialogs: move units in or out, and send products to partners.
+import { Flame, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { getPartnerDirectory } from '../../../../api/partnerAdmin'
 import { allocateStock, createGift } from '../../../../api/partnerWork.admin'
 import { useToast } from '../../../../context/ToastContext'
+import { cn } from '../../../../lib/cn'
 import type { ProductRef } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField, AdminNumberInput } from '../../ui/AdminField'
@@ -99,35 +101,64 @@ export function AllocateDialog({ open, product, onClose, onDone }: { open: boole
   )
 }
 
-/** One-off gift: partner, products, quantity and a personal message. */
-export function GiftDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
-  const { t, pick, err } = useWork()
+/** Send PR products to one or many partners, with no campaign. Each partner gets the same items. */
+export function SendDialog({ open, onClose, onDone, initialProduct }: { open: boolean; onClose: () => void; onDone: () => void; initialProduct?: ProductRef | null }) {
+  const { t, pick, err, num } = useWork()
   const toast = useToast()
-  const [partner, setPartner] = useState<PickedPartner[]>([])
+  const [partners, setPartners] = useState<PickedPartner[]>([])
   const [items, setItems] = useState<{ product: ProductRef; qty: string }[]>([])
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
+  const [topBusy, setTopBusy] = useState(false)
   const [tried, setTried] = useState(false)
 
   useEffect(() => {
     if (!open) return
-    setPartner([])
-    setItems([])
+    setPartners([])
+    setItems(initialProduct ? [{ product: initialProduct, qty: '1' }] : [])
     setMessage('')
     setTried(false)
-  }, [open])
+  }, [open, initialProduct])
 
+  const n = partners.length
+  const lines = items.map((i) => {
+    const qty = Number(i.qty)
+    const need = (Number.isInteger(qty) && qty >= 1 ? qty : 0) * n
+    const left = i.product.prLeft
+    return { ...i, need, short: left !== undefined && need > left }
+  })
+  const totalHeld = lines.reduce((sum, l) => sum + l.need, 0)
+  const firstShort = lines.find((l) => l.short)
   const errors = {
-    partner: partner.length === 0 ? t('work.gift.errPartner') : undefined,
-    items: items.length === 0 || items.some((i) => !(Number(i.qty) >= 1)) ? t('work.gift.errItems') : undefined,
+    partner: n === 0 ? t('work.send.errPartner') : undefined,
+    items: items.length === 0 || items.some((i) => !Number.isInteger(Number(i.qty)) || Number(i.qty) < 1) ? t('work.send.errItems') : undefined,
   }
+
+  async function addTop() {
+    setTopBusy(true)
+    try {
+      const r = await getPartnerDirectory({ status: 'active', q: '', sort: 'active', page: 1, limit: 5 })
+      const rows = (r.data?.rows ?? []).map((x) => ({ _id: x._id, name: x.name, code: x.code }))
+      const fresh = rows.filter((x) => !partners.some((p) => p._id === x._id))
+      if (rows.length === 0) toast.info(t('work.send.topNone'))
+      else {
+        setPartners([...partners, ...fresh])
+        toast.success(t('work.send.topAdded', { n: fresh.length }))
+      }
+    } catch (e) {
+      toast.error(t('common.failed'), err(e))
+    } finally {
+      setTopBusy(false)
+    }
+  }
+
   async function send() {
     setTried(true)
-    if (errors.partner || errors.items) return
+    if (errors.partner || errors.items || firstShort) return
     setBusy(true)
     try {
-      await createGift({ partner: partner[0]._id, items: items.map((i) => ({ product: i.product._id, qty: Number(i.qty) })), message: message.trim() })
-      toast.success(t('work.gift.done'))
+      const r = await createGift({ partners: partners.map((p) => p._id), items: items.map((i) => ({ product: i.product._id, qty: Number(i.qty) })), message: message.trim() })
+      toast.success(t('work.send.done', { n: r.data?.count ?? n }))
       onDone()
       onClose()
     } catch (e) {
@@ -142,29 +173,38 @@ export function GiftDialog({ open, onClose, onDone }: { open: boolean; onClose: 
       open={open}
       onClose={onClose}
       size="lg"
-      title={t('work.gift.title')}
-      description={t('work.gift.help')}
+      title={t('work.send.title')}
+      description={t('work.send.help')}
       footer={
         <>
           <AdminButton variant="secondary" onClick={onClose}>{t('common.cancel')}</AdminButton>
-          <AdminButton loading={busy} onClick={() => void send()}>{t('work.gift.send')}</AdminButton>
+          <AdminButton loading={busy} disabled={!!firstShort} onClick={() => void send()}>{t('work.send.submit', { n })}</AdminButton>
         </>
       }
     >
       <div className="flex flex-col gap-4">
-        <AdminField label={t('work.gift.partner')} error={tried ? errors.partner : undefined}>
-          {() => <PartnerPicker single value={partner} onChange={setPartner} />}
+        <AdminField label={t('work.send.partners')} error={tried ? errors.partner : undefined}>
+          {() => (
+            <div className="flex flex-col gap-2">
+              <PartnerPicker value={partners} onChange={setPartners} />
+              <div>
+                <AdminButton variant="secondary" size="sm" loading={topBusy} onClick={() => void addTop()}>
+                  <Flame size={14} aria-hidden /> + {t('work.send.topEngaged')}
+                </AdminButton>
+              </div>
+            </div>
+          )}
         </AdminField>
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-primary-text">{t('work.gift.products')}</span>
-          {items.map((i, k) => (
-            <div key={i.product._id} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-primary-text">{t('work.send.products')}</span>
+          {lines.map((l, k) => (
+            <div key={l.product._id} className="flex flex-wrap items-center gap-2">
               <span className="min-w-0 flex-1 truncate text-sm text-primary-text">
-                {pick(i.product.nameAr, i.product.nameEn)}
-                <span className="ms-2 text-xs text-primary-text/50">{t('work.product.prLeft', { n: i.product.prLeft ?? 0 })}</span>
+                {pick(l.product.nameAr, l.product.nameEn)}
+                <span className={cn('ms-2 text-xs', l.short ? 'text-support-error' : 'text-primary-text/50')}>{t('work.product.prLeft', { n: l.product.prLeft ?? 0 })}</span>
               </span>
-              <div className="w-32">
-                <AdminNumberInput aria-label={t('work.gift.qty')} min={1} value={i.qty} onValueChange={(v) => setItems(items.map((x, j) => (j === k ? { ...x, qty: v } : x)))} />
+              <div className="w-40">
+                <AdminNumberInput aria-label={t('work.send.qty')} min={1} value={l.qty} suffix={t('work.send.perPartner')} onValueChange={(v) => setItems(items.map((x, j) => (j === k ? { ...x, qty: v } : x)))} />
               </div>
               <AdminButton variant="ghost" size="sm" aria-label={t('common.remove')} onClick={() => setItems(items.filter((_, j) => j !== k))}>
                 <Trash2 size={15} aria-hidden />
@@ -173,6 +213,13 @@ export function GiftDialog({ open, onClose, onDone }: { open: boolean; onClose: 
           ))}
           <ProductPicker exclude={items.map((i) => i.product._id)} onPick={(p) => setItems([...items, { product: p, qty: '1' }])} />
           {tried && errors.items && <p className="text-xs text-support-error" role="alert">{errors.items}</p>}
+          {items.length > 0 && n > 0 && (
+            <p className={cn('text-sm font-medium', firstShort ? 'text-support-error' : 'text-primary-text/70')} role={firstShort ? 'alert' : undefined}>
+              {firstShort
+                ? t('work.send.short', { name: pick(firstShort.product.nameAr, firstShort.product.nameEn), need: num(firstShort.need), left: num(firstShort.product.prLeft ?? 0) })
+                : t('work.send.summary', { n: num(totalHeld) })}
+            </p>
+          )}
         </div>
         <AdminField label={t('work.gift.message')} help={t('work.gift.messageHelp')}>
           {({ id }) => <textarea id={id} className={textArea} maxLength={300} value={message} onChange={(e) => setMessage(e.target.value)} />}

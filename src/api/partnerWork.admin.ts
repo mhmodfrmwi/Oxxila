@@ -10,6 +10,7 @@ import type {
   CampaignListItem,
   CampaignPayload,
   GiftPayload,
+  GiftResult,
   GivenData,
   InvitePayload,
   InviteResult,
@@ -109,4 +110,4 @@ export const listGiven = (
     auth: true,
     signal: o?.signal,
   }).then(withPaging)
-export const createGift = (body: GiftPayload) => apiRequest<unknown>(`${S}/gifts`, { method: 'POST', auth: true, body })
+export const createGift = (body: GiftPayload) => apiRequest<GiftResult>(`${S}/gifts`, { method: 'POST', auth: true, body })

@@ -259,6 +259,7 @@ export interface BatchListItem {
   status: BatchStatus
   units: number
   counts: BatchCounts
+  products?: { _id: string; nameAr: string; nameEn?: string; image?: string | null; units: number }[]
   closesAt?: string | null
   resultAt?: string | null
   shipAt?: string | null
@@ -388,7 +389,13 @@ export interface GivenData {
   pagination?: { currentPage?: number; numberOfPages?: number; totalDocuments?: number }
 }
 export interface GiftPayload {
-  partner: string
+  /** One or many; the same items go to each. */
+  partners: string[]
   items: { product: string; qty: number }[]
   message: string
+}
+/** Answer of POST /partners/pr/gifts. */
+export interface GiftResult {
+  count: number
+  gifts: unknown[]
 }

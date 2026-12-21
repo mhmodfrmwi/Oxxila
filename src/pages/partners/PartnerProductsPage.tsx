@@ -65,7 +65,7 @@ function Group({ title, rows }: { title: string; rows: ProductRow[] }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const source = (r: ProductRow) =>
-    r.source.kind === 'gift' ? t('pWork.prod.fromGift') : t('pWork.prod.fromCampaign', { title: r.source.kind === 'batch' ? t('pWork.batch.titleShort') : r.source.title })
+    r.source.kind === 'gift' ? t('pWork.prod.fromGift') : r.source.kind === 'batch' ? (r.source.title ? t('pWork.prod.fromIdeaTitle', { title: r.source.title }) : t('pWork.prod.fromIdea')) : t('pWork.prod.fromCampaign', { title: r.source.title })
   const when = (r: ProductRow) =>
     r.status === 'delivered' ? (r.receivedAt ? t('pWork.prod.arrived', { date: dayLabel(r.receivedAt, lang) }) : '')
       : r.status === 'shipped' ? (r.expectedAt ? t('pWork.prod.expected', { date: dayLabel(r.expectedAt, lang) }) : t('pWork.prod.shippedOn', { date: dayLabel(r.shipAt, lang) }))

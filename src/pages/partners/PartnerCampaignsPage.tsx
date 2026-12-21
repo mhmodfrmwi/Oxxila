@@ -91,7 +91,7 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
           {kinds.length > 1 ? (
             <div className="pc-chips" role="group" aria-label={t('pWork.filterAria')}>
               <button type="button" className="pp-chip" aria-pressed={active === 'all'} onClick={() => setFilter('all')}>{t('pWork.filterAll')} <b className="ms-1.5">{cards.length}</b></button>
-              {kinds.map((k) => <button key={k} type="button" className="pp-chip" aria-pressed={active === k} onClick={() => setFilter(k)}>{t(`pWork.kind.${k}`)} <b className="ms-1.5">{counts.get(k)}</b></button>)}
+              {kinds.map((k) => <button key={k} type="button" className="pp-chip" aria-pressed={active === k} onClick={() => setFilter(k)}>{t(k === 'product' ? 'pWork.free.filter' : `pWork.kind.${k}`)} <b className="ms-1.5">{counts.get(k)}</b></button>)}
             </div>
           ) : null}
         </div>
@@ -158,7 +158,7 @@ function MineNow({ data }: { data: CampaignsPayload }) {
           const ref = r.ref ?? r._id
           const card = cards.find((c) => c._id === ref)
           const { keys, now, sales } = journey(r, card)
-          const title = r.type === 'batch' ? t('pWork.batch.titleShort') : cardTitle(r, lang)
+          const title = r.type === 'batch' ? (r.title ? t('pWork.free.rowTitle', { title: r.title }) : t('pWork.free.short')) : cardTitle(r, lang)
           const kindLine = t(`pWork.kind.${r.type === 'batch' ? 'product' : (card?.kind ?? 'content')}`)
           const when = nextText(t, r.next, lang)
           const reward = [r.reward.cash > 0 ? egp(t, r.reward.cash) : '', r.reward.product?.name ?? ''].filter(Boolean).join(' + ')
@@ -218,7 +218,7 @@ function MineTab({ rows, onSeeOpen }: { rows: MyWorkRow[]; onSeeOpen: () => void
   }
   const open = (r: MyWorkRow) => void navigate(workStatusPath(r.type, r.ref ?? r._id))
   const reward = (r: MyWorkRow) => [r.reward.cash > 0 ? egp(t, r.reward.cash) : '', r.reward.product?.name ?? ''].filter(Boolean).join(' + ')
-  const title = (r: MyWorkRow) => (r.type === 'batch' ? t('pWork.batch.titleShort') : cardTitle(r, lang))
+  const title = (r: MyWorkRow) => (r.type === 'batch' ? (r.title ? t('pWork.free.rowTitle', { title: r.title }) : t('pWork.free.short')) : cardTitle(r, lang))
   return (
     <Panel flat title={t('pWork.mineTitle')}>
       <div className="hidden lg:block">

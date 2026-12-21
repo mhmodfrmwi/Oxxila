@@ -31,9 +31,9 @@ export const cardDesc = (card: { desc: string; descAr?: string; descEn?: string 
 
 /** The batch is shown as a campaign with its own wording; its admin title is never shown. */
 export const workTitle = (t: TFunction<'hub'>, card: WorkCard, language: string) =>
-  card.type === 'batch' ? t('pWork.batch.title') : cardTitle(card, language)
+  card.type === 'batch' ? cardTitle(card, language) || t('pWork.batch.title') : cardTitle(card, language)
 export const workDesc = (t: TFunction<'hub'>, card: WorkCard, language: string) =>
-  card.type === 'batch' ? t('pWork.batch.text') : cardDesc(card, language)
+  card.type === 'batch' ? cardDesc(card, language) || t('pWork.batch.text') : cardDesc(card, language)
 
 /** "150 ج + الكلينزر" · "منتج تختاره من 3" */
 export function rewardLine(t: TFunction<'hub'>, card: Pick<WorkCard, 'type' | 'reward'>): string {

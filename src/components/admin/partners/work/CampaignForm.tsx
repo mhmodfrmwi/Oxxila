@@ -71,6 +71,16 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
       if (f.withBundle) {
         if (f.bundle.length === 0) e.bundle = t('work.form.errBundle')
         if (f.bundle.some((b) => !(Number(b.qty) >= 1))) e.bundle = t('work.form.errBundleQty')
+        else {
+          // When editing, what this campaign already holds is free to use again.
+          const held = (id: string) => {
+            if (!campaign) return 0
+            const line = (campaign.reward?.bundle ?? []).find((x) => (typeof x.product === 'string' ? x.product : x.product._id) === id)
+            return line ? line.qty * (campaign.places ?? 0) : 0
+          }
+          const short = f.bundle.find((b) => b.product.prLeft !== undefined && Number(b.qty) * places > b.product.prLeft + held(b.product._id))
+          if (short) e.bundle = t('work.form.errBundleStock', { name: pick(short.product.nameAr, short.product.nameEn) })
+        }
       }
       if (f.cash !== '' && !(Number(f.cash) >= 0)) e.cash = t('work.form.errCash')
       if (!f.withBundle && !(cash > 0) && canPayouts) e.cash = t('work.form.errNoReward')
@@ -80,7 +90,7 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
     if (f.audience === 'some' && f.partners.length === 0) e.partners = t('work.form.errPartners')
     if (f.audience === 'minTier' && !f.minTier) e.minTier = t('work.form.errMinTier')
     return e
-  }, [f, t, places, cash, campaign, boost, canPayouts])
+  }, [f, t, pick, places, cash, campaign, boost, canPayouts])
   // Opening needs the dates too.
   const openErrors = useMemo(() => {
     const e: Record<string, string> = {}

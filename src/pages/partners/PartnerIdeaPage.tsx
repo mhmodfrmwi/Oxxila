@@ -1,5 +1,5 @@
 // "قدّم بفكرتك": the request for a product, with the idea the team reads.
-import { Lock } from 'lucide-react'
+import { CalendarClock, Gift, Lock, Sparkles, Truck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -9,14 +9,14 @@ import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PLink, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { AddressBox, Area, Consent, LoadError, ProductPicker, Section } from '../../components/partners/workParts'
+import { AddressBox, Area, Consent, LoadError, ProductPicker, Section, Thumb } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
 import { cn } from '../../lib/cn'
 import type { PrAddressInfo, PrFormat, WorkDetail } from '../../types/partnerWork'
 import { dayLabel } from '../../utils/partnerDash'
-import { isGone, workError, workPath, workStatusPath } from '../../utils/partnerWork'
+import { isGone, productName, workError, workPath, workStatusPath } from '../../utils/partnerWork'
 
 const FORMATS: PrFormat[] = ['reel', 'post', 'stories3']
 const MIN = 8
@@ -95,6 +95,21 @@ function IdeaForm({ d }: { d: WorkDetail }) {
 
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="grid grid-cols-1 gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4">
+      <section className="pp-card pc-free-why lg:col-span-2" aria-labelledby="pc-why">
+        <h2 id="pc-why" className="pp-h2">{t('pWork.free.whyTitle')}</h2>
+        <p>{t('pWork.free.line')}</p>
+        {d.products.length ? (
+          <div className="pc-free-gal" aria-label={t('pWork.free.youGet')}>
+            {d.products.map((p) => <span key={p._id}><Thumb src={p.image} size={40} />{productName(p, i18n.language)}</span>)}
+          </div>
+        ) : null}
+        <dl>
+          <div><Sparkles size={17} strokeWidth={1.8} aria-hidden /><dd>{t('pWork.free.how')}</dd></div>
+          {d.resultAt ? <div><CalendarClock size={17} strokeWidth={1.8} aria-hidden /><dd>{t('pWork.free.resultOn', { date: dayLabel(d.resultAt, i18n.language) })}</dd></div> : null}
+          {d.shipAt ? <div><Truck size={17} strokeWidth={1.8} aria-hidden /><dd>{t('pWork.free.shipOn', { date: dayLabel(d.shipAt, i18n.language) })}</dd></div> : null}
+          <div><Gift size={17} strokeWidth={1.8} aria-hidden /><dd>{d.deliverDays ? t('pWork.free.then', { days: d.deliverDays }) : t('pWork.free.thenPlain')}</dd></div>
+        </dl>
+      </section>
       <div className="flex flex-col gap-3 lg:gap-4">
         <section className="pp-card flex flex-col gap-3.5">
           <Section title={t('pWork.idea.product')}>
