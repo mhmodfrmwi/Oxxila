@@ -68,7 +68,7 @@ function Body({ g, fallback }: { g: GiftDetail; fallback: PrAddressInfo | null }
     <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1.4fr_1fr] lg:gap-4">
       <section className="pp-card flex flex-col gap-4">
         <div className="flex items-center gap-3">
-          <span className="pp-ic on"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
+          <span className="pp-ic"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
           <div className="min-w-0">
             <div className="pp-m pp-s">{t('pWork.prod.giftLabel')}</div>
             <ItemsLine items={g.items} />

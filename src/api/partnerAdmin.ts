@@ -32,7 +32,7 @@ export const getPartnerOverview = (period: OverviewPeriod, o?: Opt) =>
 export interface DirectoryQuery {
   status: 'active' | 'suspended' | 'all'
   q: string
-  sort: 'sales' | 'name' | 'since' | 'level'
+  sort: 'sales' | 'name' | 'since' | 'level' | 'active'
   page: number
   limit?: number
 }

@@ -10,13 +10,13 @@ import { AdminButton } from '../../ui/AdminButton'
 import { AdminPagination } from '../../ui/AdminPagination'
 import { adminInputClass } from '../../ui/adminInputStyles'
 import { EmptyState } from '../../ui/EmptyState'
-import { ErrorBlock, PartnerLink, Pill, Segmented } from '../hub/kit'
+import { ErrorBlock, OwnPosts, PartnerLink, Pill, Segmented } from '../hub/kit'
 import { tierLabel } from '../hub/hooks'
 import { useWork } from './helpers'
 import { CommitmentText } from './shared'
 
 type Filter = 'all' | 'applied' | 'invited' | 'accepted'
-type Sort = 'sales' | 'tier' | 'date'
+type Sort = 'sales' | 'tier' | 'date' | 'active'
 
 export function CampaignEntries({
   campaign,
@@ -118,7 +118,7 @@ export function CampaignEntries({
             setPage(1)
           }}
           label={t('work.entries.sort')}
-          options={(['sales', 'tier', 'date'] as const).map((s) => ({ value: s, label: t(`work.entries.sort_${s}`) }))}
+          options={(['sales', 'active', 'tier', 'date'] as const).map((s) => ({ value: s, label: t(`work.entries.sort_${s}`) }))}
         />
       </div>
 
@@ -133,6 +133,7 @@ export function CampaignEntries({
                 <th className={th}>{t('work.entries.partner')}</th>
                 <th className={th}>{t('work.entries.followers')}</th>
                 <th className={th}>{t('work.entries.commitment')}</th>
+                <th className={th}>{t('ownPosts.label')}</th>
                 <th className={th}>{t('work.entries.note')}</th>
                 <th className={th}>{t(choosing ? 'work.entries.decision' : 'work.entries.state')}</th>
               </tr>
@@ -155,6 +156,7 @@ export function CampaignEntries({
                       <div className="text-xs text-primary-text/55">{r.partner.followers != null ? num(r.partner.followers) : '—'}</div>
                     </td>
                     <td className={td}><CommitmentText value={r.partner.commitment} /></td>
+                    <td className={td}><OwnPosts value={r.partner.ownPosts} compact /></td>
                     <td className={cn(td, 'max-w-[240px] text-primary-text/70')}>{r.pitch || '—'}</td>
                     <td className={td}>
                       {decidable ? (

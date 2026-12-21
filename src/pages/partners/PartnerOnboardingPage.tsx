@@ -135,8 +135,8 @@ function StepBody({ step, shell }: { step: StepId; shell: PartnerShell }) {
   if (step === 'earn') {
     return (
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <Figure tone="t-ok" value={`${shell.rate}%`} label={t('onb.earn.you')} />
-        <Figure tone="t-v" value={discountLabel(t, shell.discount)} label={t('onb.earn.buyer')} />
+        <Figure value={`${shell.rate}%`} label={t('onb.earn.you')} />
+        <Figure value={discountLabel(t, shell.discount)} label={t('onb.earn.buyer')} />
       </div>
     )
   }
@@ -161,10 +161,10 @@ function StepBody({ step, shell }: { step: StepId; shell: PartnerShell }) {
   )
 }
 
-function Figure({ tone, value, label }: { tone: string; value: string; label: string }) {
+function Figure({ value, label }: { value: string; label: string }) {
   return (
-    <div className={cn(tone, 'rounded-[22px] bg-[var(--t-bg)] px-5 py-4')}>
-      <b className="block text-[32px] leading-tight font-semibold text-[var(--t)]"><bdi>{value}</bdi></b>
+    <div className="rounded-[var(--pp-r2,14px)] bg-[var(--pp-tint)] px-5 py-4">
+      <b className="block text-[32px] leading-tight font-semibold text-[var(--pp-plum)]"><bdi>{value}</bdi></b>
       <span>{label}</span>
     </div>
   )
@@ -174,16 +174,16 @@ function MoneyStep({ shell }: { shell: PartnerShell }) {
   const { t } = useTranslation('hub')
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
-  const way: [LucideIcon, string, ReactNode][] = [
-    [ShoppingBag, 't-wa', t('onb.money.ordered')],
-    [Truck, 't-v', t('onb.money.delivered')],
-    [Banknote, 't-ok', t('onb.money.paid', { min: number(shell.minWithdrawal), days: shell.payoutDays })],
+  const way: [LucideIcon, ReactNode][] = [
+    [ShoppingBag, t('onb.money.ordered')],
+    [Truck, t('onb.money.delivered')],
+    [Banknote, t('onb.money.paid', { min: number(shell.minWithdrawal), days: shell.payoutDays })],
   ]
   return (
     <>
       <ol className="mt-5 flex flex-col">
-        {way.map(([Icon, tone, text], i) => (
-          <li key={tone} className={cn(tone, 'relative flex items-center gap-3.5', i < 2 && 'pb-4')}>
+        {way.map(([Icon, text], i) => (
+          <li key={i} className={cn('relative flex items-center gap-3.5', i < 2 && 'pb-4')}>
             {i < 2 ? <span aria-hidden className="absolute start-[18px] top-[38px] bottom-0 w-0.5 bg-[var(--pp-edge)]" /> : null}
             <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span><span>{text}</span>
           </li>

@@ -1,8 +1,7 @@
 // src/pages/admin/AdminPartnerPrBatchFormPage.tsx — new batch, or edit one.
 import { Link, useParams } from 'react-router-dom'
 import { getBatch } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { BatchForm } from '../../components/admin/partners/work/BatchForm'
 import { useWork } from '../../components/admin/partners/work/helpers'
@@ -19,7 +18,7 @@ export function AdminPartnerPrBatchFormPage() {
   const { id } = useParams()
   const { t } = useWork()
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t(id ? 'work.batchForm.editTitle' : 'work.batchForm.newTitle')}
         subtitle={t('work.batchForm.subtitle')}

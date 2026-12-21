@@ -2,8 +2,7 @@
 import { Inbox } from 'lucide-react'
 import { useState } from 'react'
 import { getReview } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { selectLikeClass, useApi } from '../../components/admin/partners/hub/hooks'
 import { useCT } from '../../components/admin/partners/content/helpers'
 import { ReviewCard } from '../../components/admin/partners/content/ContentView'
@@ -37,7 +36,7 @@ export function AdminPartnerContentPage() {
   const rows = data?.rows ?? []
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('content.review.title')}
         subtitle={status === 'queue' && data ? t('content.review.subtitle', { n: queueN }) : t('content.review.subtitleAll')}

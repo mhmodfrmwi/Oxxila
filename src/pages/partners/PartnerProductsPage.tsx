@@ -1,6 +1,5 @@
 // منتجاتي: gifts waiting for an address, what is on the way and what arrived.
 import { ChevronLeft, Gift } from 'lucide-react'
-import { Art } from '../../components/partners/art'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate } from 'react-router-dom'
 import { getMyProducts } from '../../api/partnerWork'
@@ -34,7 +33,7 @@ export function PartnerProductsPage() {
       ) : (
         <>
           {data.waiting.map((g) => (
-            <section key={g._id} className="pp-hd t-wa flex flex-wrap items-center gap-4 !py-4">
+            <section key={g._id} className="pp-strip flex flex-wrap items-center gap-4 !py-3">
               <span className="pp-ti !bg-[var(--pp-card)]"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
               <div className="min-w-[180px] flex-1">
                 <div className="pp-m pp-s">{t('pWork.prod.giftLabel')}</div>
@@ -50,8 +49,7 @@ export function PartnerProductsPage() {
           {data.received.length ? <Group title={t('pWork.prod.received')} rows={data.received} /> : null}
           </div>
           {shell.tabs.challenges ? (
-            <aside><section className="pp-card t-v flex flex-col items-center gap-2 text-center">
-              <Art name="box" size={84} />
+            <aside><section className="pp-card flex flex-col gap-2">
               <div className="mb-1"><b className="block font-semibold">{t('pWork.prod.moreTitle')}</b><span className="pp-m">{t('pWork.prod.moreText')}</span></div>
               <PLink kind="l" to={PARTNERS_CHALLENGES_PATH}>{t('dash.challenges')}</PLink>
             </section></aside>

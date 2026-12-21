@@ -3,11 +3,10 @@ import { Settings2, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getChallengeRanking } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { PeriodPill, RewardsFacts, StatsGrid, TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
 import { Podium, RankTable } from '../../components/admin/partners/challenges/RankTable'
-import { ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
@@ -53,7 +52,7 @@ export function AdminPartnerChallengesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('ch.ranking.title')}
         subtitle={t('ch.ranking.subtitle')}

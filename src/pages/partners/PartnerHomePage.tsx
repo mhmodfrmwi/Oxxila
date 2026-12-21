@@ -1,16 +1,15 @@
 // The partner's home: code, money on the way, the month, the level and the last orders.
-import { ArrowDownToLine, AtSign, Clock, Copy, Megaphone, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
+import { ArrowDownToLine, AtSign, Clock, Megaphone, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerHome } from '../../api/partnerDash'
 import { DashPage } from '../../components/partners/DashShell'
-import { Art } from '../../components/partners/art'
 import { MonthChart, Panel, Stat } from '../../components/partners/dashParts'
 import { LevelUpDialog } from '../../components/partners/home/LevelUpDialog'
-import { BalanceCard, Kpis, CodeTicket, LevelCard, RateCard, ChallengesCard, OrdersCard } from '../../components/partners/home/cards'
+import { BalanceCard, Kpis, CodeTicket, LevelCard, MonthTotal, MoneyHero, RateCard, ChallengesCard, OrdersCard, ShareKitCard } from '../../components/partners/home/cards'
 import { GiftBanner, TodoCard } from '../../components/partners/homeWork'
 import { usePartner } from '../../components/partners/partnerContext'
-import { PButton, PLink, Banner, Empty, IconRow, Skeleton, Ticket } from '../../components/partners/ui'
+import { PButton, PLink, Banner, Empty, IconRow, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
@@ -44,8 +43,8 @@ export function PartnerHomePage() {
 function HomeSkeleton() {
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4"><Skeleton className="h-56" /><Skeleton className="h-56" /></div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4"><Skeleton className="h-24" /><Skeleton className="h-24" /><Skeleton className="h-20 max-lg:col-span-2 lg:h-24" /></div>
+      <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr] lg:gap-4"><Skeleton className="h-48" /><Skeleton className="h-48" /></div>
+      <Skeleton className="h-24" />
       <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
     </>
   )
@@ -62,6 +61,7 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
 
   return (
     <>
+      {!suspended && data.todo?.length ? <TodoCard items={data.todo} /> : null}
       {data.flags.levelWarning && data.level.warning && showLevel ? (
         <Banner
           tone="wa"
@@ -84,28 +84,30 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
       ) : null}
 
       {!suspended && data.banner?.kind === 'gift' ? <GiftBanner banner={data.banner} /> : null}
-      {!suspended && data.todo?.length ? <TodoCard items={data.todo} /> : null}
 
       {suspended ? <SuspendedHome data={data} /> : data.flags.noSales ? (
         <FirstDay data={data} showChallenges={showChallenges} />
       ) : (
         <>
-          <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4">
-            <BalanceCard data={data} />
-            <CodeTicket data={data} onCopy={() => void copy()} onShare={() => void share()} />
+          {/* On desktop the code lives in the sidebar pass, so the balance takes the whole row. */}
+          <div className="grid gap-3 lg:gap-4">
+            <MoneyHero data={data} />
+            <div className="lg:hidden"><CodeTicket data={data} onCopy={() => void copy()} onShare={() => void share()} /></div>
           </div>
           <Kpis data={data} />
-          {/* Two separate columns, so a short card never stretches to match a long one. */}
-          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1.75fr_1fr] lg:items-start lg:gap-4">
+          {/* Two separate columns, so a short card never stretches to match a long one. On phones: level and
+              challenges first, then the chart and the orders, the share links last. */}
+          <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1.6fr_1fr] lg:items-start lg:gap-4">
             <div className="flex min-w-0 flex-col gap-3 max-lg:contents lg:gap-4">
-            <Panel className="max-lg:order-2" title={t('pHome.monthByMonth')} side={<span className="pp-m pp-s">{t('pHome.inEgp')}</span>}>
-              <MonthChart months={data.months} goal={nextGoal} goalLabel={data.level.next ? `${tierName(data.level.next, lang)} ${egp(t, data.level.next.minMonthlySales)}` : undefined} />
-            </Panel>
-            <div className="min-w-0 max-lg:order-3"><OrdersCard orders={data.recentOrders} /></div>
+              <Panel className="max-lg:order-2" title={t('pHome.monthByMonth')} side={<MonthTotal data={data} />}>
+                <MonthChart months={data.months} goal={nextGoal} goalLabel={data.level.next ? `${tierName(data.level.next, lang)} ${egp(t, data.level.next.minMonthlySales)}` : undefined} />
+              </Panel>
+              <div className="min-w-0 max-lg:order-3"><OrdersCard orders={data.recentOrders} /></div>
             </div>
-            <div className="flex min-w-0 flex-col gap-3 max-lg:order-1 lg:gap-4">
-              {showLevel ? <LevelCard data={data} /> : <RateCard data={data} />}
-              {showChallenges ? <ChallengesCard challenges={data.challenges} /> : null}
+            <div className="flex min-w-0 flex-col gap-3 max-lg:contents lg:gap-4">
+              <div className="min-w-0 max-lg:order-1">{showLevel ? <LevelCard data={data} /> : <RateCard data={data} />}</div>
+              {showChallenges ? <div className="min-w-0 max-lg:order-1"><ChallengesCard challenges={data.challenges} /></div> : null}
+              <div className="min-w-0 max-lg:order-4"><ShareKitCard data={data} /></div>
             </div>
           </div>
         </>
@@ -122,16 +124,8 @@ function FirstDay({ data, showChallenges }: { data: HomePayload; showChallenges:
   const discount = discountLabel(t, data.discount)
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1.6fr] lg:gap-4">
-        <section className="pp-card pp-bal flex flex-col justify-center gap-3 !p-5">
-          <Art name="spark" size={130} className="art" />
-          <span className="text-[15px] font-semibold">{t('dash.codeLive')}</span>
-          <Ticket code={data.code} size="s"><span>{t('dash.buyerGets', { discount })}</span></Ticket>
-          <div className="flex gap-2">
-            <PButton kind="w" icon={Share2} className="flex-1" onClick={() => void share()}>{t('dash.shareCode')}</PButton>
-            <PButton kind="w" icon={Copy} onClick={() => void copy()}>{t('dash.copy')}</PButton>
-          </div>
-        </section>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_1.4fr] lg:gap-4">
+        <CodeTicket data={data} onCopy={() => void copy()} onShare={() => void share()} />
         <section className="pp-card">
           <h2 className="pp-h2 mb-1">{t('dash.startHere')}</h2>
           <ul className="pp-lines">
@@ -165,8 +159,8 @@ function SuspendedHome({ data }: { data: HomePayload }) {
     <>
       <BalanceCard data={data} stopped />
       <div className="grid grid-cols-2 gap-3 lg:gap-4">
-        <Stat icon={Truck} tone="t-wa" label={t('pHome.onTheWay')} value={egp(t, data.balance.onTheWay)} note={t('pMoney.onwayNote')} />
-        <Stat icon={ArrowDownToLine} tone="t-ok" label={t('pMoney.withdrawnBefore')} value={egp(t, data.balance.withdrawn)} note={data.balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
+        <Stat icon={Truck} label={t('pHome.onTheWay')} value={egp(t, data.balance.onTheWay)} note={t('pMoney.onwayNote')} />
+        <Stat icon={ArrowDownToLine} label={t('pMoney.withdrawnBefore')} value={egp(t, data.balance.withdrawn)} note={data.balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
       </div>
       <OrdersCard orders={data.recentOrders} />
     </>

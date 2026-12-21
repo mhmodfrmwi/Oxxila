@@ -2,12 +2,10 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getChallengeList, getChallengeRounds } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { ExcelButton, PeriodPill } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { ErrorBlock, PartnerLink, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, DataTable, type DataTableColumn, ErrorBlock, PartnerLink, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
-import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { Select } from '../../components/admin/ui/Select'
 import { adminChallengeRoundPath } from '../../config/routes'
 import type { ChPastRound, ChPeriod } from '../../types/partnerAdmin'
@@ -98,7 +96,7 @@ export function AdminPartnerChallengesRoundsPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('ch.rounds.title')} subtitle={t('ch.rounds.subtitle')} />
 
       <div className="flex flex-wrap items-center gap-3">
@@ -134,6 +132,7 @@ export function AdminPartnerChallengesRoundsPage() {
         <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
       ) : (
         <DataTable<ChPastRound>
+          pageSize={0}
           aria-label={t('ch.rounds.title')}
           columns={columns}
           rows={data?.rows ?? []}

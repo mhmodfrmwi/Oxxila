@@ -10,7 +10,7 @@ import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminButton } from '../../ui/AdminButton'
 import { Dialog } from '../../ui/Dialog'
 import { adminInputClass } from '../../ui/adminInputStyles'
-import { Pill } from '../hub/kit'
+import { Pill, StatusBadge, type StatusTone } from '../hub/kit'
 import { textArea } from '../work/helpers'
 import { PartnerPicker } from '../work/pickers'
 import { sizeText, isVideo, useAuthBlob, useCT } from './helpers'
@@ -19,19 +19,19 @@ import { sizeText, isVideo, useAuthBlob, useCT } from './helpers'
 const findPartners = async (q: string) => ((await searchContentPartners(q)).data ?? []).map((x) => ({ _id: x._id, name: x.name, code: x.code ?? undefined }))
 
 type Tone = 'neutral' | 'accent' | 'warning' | 'danger' | 'success'
-const STATUS_TONE: Record<ContentStatus, Tone> = {
-  owner_unknown: 'warning',
-  awaiting_partner: 'neutral',
-  in_review: 'accent',
-  changes: 'warning',
-  approved: 'success',
+const STATUS_TONE: Record<ContentStatus, StatusTone> = {
+  owner_unknown: 'warn',
+  awaiting_partner: 'warn',
+  in_review: 'warn',
+  changes: 'warn',
+  approved: 'ok',
   rejected: 'danger',
   gone: 'danger',
 }
 
 export function StatusPill({ status }: { status: ContentStatus }) {
   const { t } = useCT()
-  return <Pill tone={STATUS_TONE[status]}>{t(`content.status.${status}`)}</Pill>
+  return <StatusBadge tone={STATUS_TONE[status]}>{t(`content.status.${status}`)}</StatusBadge>
 }
 
 const SOURCE_TONE: Record<ContentSource, Tone> = { partner_link: 'neutral', admin: 'neutral', meta_ig_tag: 'accent', meta_fb_mention: 'accent', meta_story: 'accent' }

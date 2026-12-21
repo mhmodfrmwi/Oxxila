@@ -3,8 +3,7 @@ import { AlertTriangle, ArrowRight, Download, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { downloadFolderZip, getFolder } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useCT } from '../../components/admin/partners/content/helpers'
 import { MissingPicker } from '../../components/admin/partners/content/MissingPicker'
@@ -50,7 +49,7 @@ export function AdminPartnerLibraryFolderPage() {
     }
   }
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       {back}
       <AdminPageHeader
         title={label}

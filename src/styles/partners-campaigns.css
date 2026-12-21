@@ -1,0 +1,81 @@
+@layer components {
+  /* Campaigns page: "what I'm in" journey cards, then the open offers as rows. */
+  .pp .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .pp .pc-h { font-size: 18px; line-height: 1.5; font-weight: 600; color: var(--pp-ink); }
+  .pp .pc-link { border: 0; background: none; padding: 0; color: var(--pp-link); font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .pp .pc-sec { display: flex; flex-direction: column; }
+  .pp .pc-titles { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+
+  /* Journey */
+  .pp .pc-journey { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @media (min-width: 768px) { .pp .pc-journey { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pp .pc-journey > :only-child { grid-column: 1 / -1; } }
+  .pp .pc-jc { display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; border-radius: var(--pp-r3); background: var(--pp-card); border: 1px solid var(--pp-line); box-shadow: var(--pp-shadow); min-width: 0; }
+  .pp .pc-jt { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .pp .pc-jt b { display: block; font-weight: 600; color: var(--pp-ink); }
+  .pp .pc-due { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 4px 10px; border-radius: 99px; background: var(--pp-wa-bg); color: var(--pp-wa); font-size: 12px; font-weight: 500; }
+  .pp .pc-due.ok { background: var(--pp-ok-bg); color: var(--pp-ok); }
+  .pp .pc-steps { display: flex; align-items: flex-start; margin: 0; padding: 0; list-style: none; }
+  .pp .pc-st { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; min-width: 0; font-size: 12px; line-height: 1.4; font-weight: 500; color: var(--pp-mute); text-align: center; }
+  .pp .pc-st i { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 99px; font-style: normal; font-size: 12px; font-weight: 600; background: var(--pp-tint); color: var(--pp-mute); box-shadow: inset 0 0 0 1px var(--pp-line); }
+  .pp .pc-st.done { color: var(--pp-body); }
+  .pp .pc-st.done i { background: var(--pp-ok-bg); color: var(--pp-ok); box-shadow: none; }
+  .pp .pc-st.now { color: var(--pp-ink); font-weight: 600; }
+  .pp .pc-st.now i { background: var(--pp-brand); color: #fff; box-shadow: 0 0 0 4px var(--pp-soft); }
+  .pp .pc-ln { flex: 1 1 0; min-width: 8px; height: 2px; margin: 11px 4px 0; border-radius: 2px; background: var(--pp-line); }
+  .pp .pc-ln.done { background: var(--pp-ok); opacity: .55; }
+  .pp .pc-jf { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--pp-line); font-size: 13px; color: var(--pp-mute); }
+  .pp .pc-jf b { color: var(--pp-ink); font-weight: 600; }
+
+  /* Filter chips */
+  .pp .pc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Offer rows */
+  .pp .pc-list { display: flex; flex-direction: column; gap: 12px; }
+  .pp .pc-offer { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--pp-r3); background: var(--pp-card); border: 1px solid var(--pp-line); box-shadow: var(--pp-shadow); }
+  @media (min-width: 768px) { .pp .pc-offer { grid-template-columns: 132px minmax(0, 1fr) 210px; } }
+  .pp .pc-ov { position: relative; display: flex; align-items: center; justify-content: center; min-height: 64px; color: var(--pp-link); background: var(--pp-tint); }
+  @media (min-width: 768px) { .pp .pc-ov { min-height: 0; border-inline-end: 1px solid var(--pp-line); } }
+  .pp .pc-ov.k-content { background: linear-gradient(160deg, #f3efff, #e8e2ff); color: #5a3fd6; }
+  .pp .pc-ov.k-sales { background: linear-gradient(160deg, #f1f6ff, #e1eaff); color: #2f5bd3; }
+  .pp .pc-ov.k-product { background: linear-gradient(160deg, #fff6f3, #ffe8e1); color: #c2573f; }
+  .pp .pc-ov.k-boost { background: linear-gradient(160deg, #fffaee, #fff0d2); color: #a9741a; }
+  [data-theme='dark'] .pp .pc-ov.k-content { background: linear-gradient(160deg, #262048, #2a2450); color: #b3a4ff; }
+  [data-theme='dark'] .pp .pc-ov.k-sales { background: linear-gradient(160deg, #1c2540, #1f2b4d); color: #8fb0ff; }
+  [data-theme='dark'] .pp .pc-ov.k-product { background: linear-gradient(160deg, #35231f, #3d2823); color: #ff9f86; }
+  [data-theme='dark'] .pp .pc-ov.k-boost { background: linear-gradient(160deg, #332a17, #3a2f18); color: #f0c26a; }
+  .pp .pc-kt { position: absolute; top: 10px; inset-inline-start: 10px; padding: 3px 10px; border-radius: 99px; background: var(--pp-card); color: var(--pp-body); font-size: 12px; font-weight: 500; }
+  @media (max-width: 767px) { .pp .pc-kt { position: static; } .pp .pc-ov { gap: 10px; justify-content: space-between; padding: 12px 16px; flex-direction: row-reverse; } .pp .pc-ov svg { width: 26px; height: 26px; } }
+  .pp .pc-oc { min-width: 0; padding: 16px 20px; }
+  .pp .pc-oc h3 { font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--pp-ink); }
+  .pp .pc-oc p { margin-top: 2px; font-size: 14px; color: var(--pp-mute); }
+  .pp .pc-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 12px; font-size: 13px; color: var(--pp-body); }
+  .pp .pc-facts > span { display: inline-flex; align-items: center; gap: 6px; }
+  .pp .pc-facts svg { color: var(--pp-mute); flex: none; }
+  .pp .pc-og { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 16px 18px; border-top: 1px solid var(--pp-line); background: var(--pp-tint); }
+  @media (min-width: 768px) { .pp .pc-og { border-top: 0; border-inline-start: 1px solid var(--pp-line); } }
+  /* The reward: the reason to apply, so it gets the colour. */
+  .pp .pc-og.hot { background: linear-gradient(165deg, #f7f4ff 0%, #ebe4ff 100%); }
+  [data-theme='dark'] .pp .pc-og.hot { background: linear-gradient(165deg, #231d42 0%, #2b2354 100%); }
+  @media (min-width: 768px) { .pp .pc-offer { grid-template-columns: 132px minmax(0, 1fr) 236px; } }
+  .pp .pc-prize { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+  .pp .pc-prize-l { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--pp-link); letter-spacing: .01em; }
+  .pp .pc-cash { font-size: 26px; line-height: 1.15; font-weight: 700; color: var(--pp-ink); font-variant-numeric: tabular-nums; }
+  .pp .pc-og.hot .pc-cash { color: var(--pp-brand); }
+  [data-theme='dark'] .pp .pc-og.hot .pc-cash { color: #c9bdff; }
+  .pp .pc-cash.sm { font-size: 16px; line-height: 1.45; }
+  .pp .pc-gift { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; padding: 6px 10px 6px 6px; border-radius: 12px; background: var(--pp-card); box-shadow: 0 1px 2px rgb(40 20 120 / .06), inset 0 0 0 1px var(--pp-line); }
+  .pp .pc-gift-i { display: flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; overflow: hidden; border-radius: 9px; background: var(--pp-soft); color: var(--pp-link); }
+  .pp .pc-gift-i img { width: 100%; height: 100%; object-fit: cover; }
+  .pp .pc-gift-t { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+  .pp .pc-gift-t small { font-size: 11px; font-weight: 600; color: var(--pp-ok); }
+  .pp .pc-gift-t > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12.5px; font-weight: 500; color: var(--pp-ink); }
+  .pp .pc-og .pp-b { gap: 8px; }
+  [dir='ltr'] .pp .pc-go { transform: scaleX(-1); }
+  .pp .pc-rw { font-size: 13px; color: var(--pp-mute); }
+  .pp .pc-rw b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--pp-ink); }
+
+  /* Closed: a quiet row */
+  .pp .pc-closed { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-radius: var(--pp-r2); border: 1px dashed var(--pp-line); color: var(--pp-body); }
+  .pp .pc-ci { flex: none; color: var(--pp-mute); }
+  .pp .pc-quiet { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+}

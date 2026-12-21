@@ -10,7 +10,7 @@ import { AdminPagination } from '../../ui/AdminPagination'
 import { adminInputClass } from '../../ui/adminInputStyles'
 import { EmptyState } from '../../ui/EmptyState'
 import { Select } from '../../ui/Select'
-import { ErrorBlock, PartnerLink, Pill } from '../hub/kit'
+import { ErrorBlock, OwnPosts, PartnerLink, Pill } from '../hub/kit'
 import { tierLabel } from '../hub/hooks'
 import { useWork } from './helpers'
 import { CommitmentText } from './shared'
@@ -99,6 +99,7 @@ export function BatchRequests({ batch, tick, onChanged }: { batch: BatchFull; ti
                   </span>
                 </span>
                 <span className="text-xs text-primary-text/55">{t('work.requests.commitment')}: <CommitmentText value={r.partner.commitment} /></span>
+                <span className="flex items-center gap-1.5 text-xs text-primary-text/55">{t('ownPosts.label')}: <OwnPosts value={r.partner.ownPosts} compact /></span>
                 {r.challengeWins != null && <span className="text-xs text-primary-text/55">{t('work.requests.challengeWins', { n: r.challengeWins })}</span>}
                 {r.source === 'moved' && <Pill tone="accent">{t('work.requests.moved', { n: r.movedFrom?.number ?? '' })}</Pill>}
                 {r.source === 'invited' && <Pill tone="accent">{t('work.entries.invitedTag')}</Pill>}

@@ -2,11 +2,10 @@
 import { ArrowRight } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { getChallengeRound } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { ExcelButton, PeriodPill, RewardsFacts, StatsGrid } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
 import { RankTable, TopThree } from '../../components/admin/partners/challenges/RankTable'
-import { ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH } from '../../config/routes'
@@ -23,7 +22,7 @@ export function AdminPartnerChallengesRoundPage() {
   const metric = d.challenge.metric
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <Link to={ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH} className="inline-flex items-center gap-1.5 self-start text-sm text-primary-text/60 hover:text-accent">
         <ArrowRight size={14} className="ltr:rotate-180" aria-hidden />
         {t('ch.rounds.back')}

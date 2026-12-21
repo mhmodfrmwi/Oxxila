@@ -128,7 +128,7 @@ function Details({ application, onEdit }: { application: Application; onEdit?: (
           <button
             type="button"
             onClick={onEdit}
-            className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-card px-4 py-2.5 text-sm font-semibold text-primary-text transition-colors hover:border-accent/60"
+            className="inline-flex items-center gap-2 rounded-[var(--pp-r2,14px)] border border-border-subtle bg-card px-4 py-2.5 text-sm font-semibold text-primary-text transition-colors hover:border-accent/60"
           >
             <PenLine size={15} aria-hidden />
             {t('track.edit')}

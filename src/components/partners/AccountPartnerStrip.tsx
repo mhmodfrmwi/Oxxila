@@ -28,7 +28,7 @@ export function AccountPartnerStrip() {
   const Icon = view.icon
 
   return (
-    <section role="status" className="pp pp-bn mb-5 !rounded-3xl sm:mb-6">
+    <section role="status" className="pp pp-bn mb-5 !rounded-[var(--pp-r2,14px)] sm:mb-6">
       <span className="pp-ic"><Icon size={21} strokeWidth={1.7} aria-hidden /></span>
       <div className="min-w-0 flex-[1_1_220px]">
         <b className="block font-semibold">{view.title}</b>

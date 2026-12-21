@@ -1,5 +1,9 @@
 {
   "common": {
+    "storeAccount": "Store account",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "crumbRoot": "Partners programme",
+    "empty": "No data yet",
     "cancel": "Cancel",
     "save": "Save",
     "saved": "Saved",
@@ -109,7 +113,8 @@
       "sales": "Top sales this month",
       "name": "Name",
       "since": "Newest first",
-      "level": "Level"
+      "level": "Level",
+      "active": "Most engaged"
     },
     "col": {
       "partner": "Partner",
@@ -932,7 +937,8 @@
         "expired": "Invite expired",
         "cancelled": "Cancelled",
         "done": "Finished"
-      }
+      },
+      "sort_active": "Most engaged"
     },
     "footer": {
       "chosen": "You chose {{n}} of {{places}} places",
@@ -1748,5 +1754,15 @@
       "NOT_FOUND": "Not found.",
       "NOTHING_TO_SEND": "This campaign has no product to resend"
     }
+  },
+  "ownPosts": {
+    "label": "Own posts",
+    "hint": "Posts or stories about Oxxila made without a campaign and approved, in the last 90 days. Partners who post a lot get priority for the next campaigns.",
+    "none": "None",
+    "active": "Engaged",
+    "count_one": "1 post in 90 days",
+    "count_other": "{{count}} posts in 90 days",
+    "short_one": "1 post",
+    "short_other": "{{count}} posts"
   }
 }

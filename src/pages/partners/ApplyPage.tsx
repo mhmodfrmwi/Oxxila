@@ -18,6 +18,6 @@ export function ApplyPage() {
 
 function VisitorContent() {
   const { program } = usePartnerProgram()
-  if (!program) return <div className="pp-wrap pt-4 pb-12 lg:pt-8"><div className="pp-sk h-[600px] !rounded-[44px]" /></div>
+  if (!program) return <div className="pp-wrap pt-4 pb-12 lg:pt-8"><div className="pp-sk h-[600px] !rounded-[var(--pp-r3,20px)]" /></div>
   return program.applicationsOpen ? <AccountFirstView /> : <NoticeView kind="closed" />
 }

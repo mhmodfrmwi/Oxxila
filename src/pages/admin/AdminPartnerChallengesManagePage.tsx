@@ -2,11 +2,10 @@
 import { CalendarDays, CalendarRange, EyeOff, Gift, Loader2, PartyPopper, Pencil, Plus, Sun, Trash2, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { deleteChallenge, getChallengeList, pauseChallenge } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { ChallengeModal } from '../../components/admin/partners/challenges/ChallengeModal'
 import { TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { ErrorBlock, IconTile, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, IconTile, LoadingBlock, SectionCard, StatusBadge, type StatusTone } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useDateFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminSwitch } from '../../components/admin/ui/AdminSwitch'
@@ -19,7 +18,7 @@ import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import type { ChListItem, ChStatus } from '../../types/partnerAdmin'
 
-const STATUS_TONE: Record<ChStatus, 'success' | 'warning' | 'neutral' | 'accent'> = { running: 'success', paused: 'warning', upcoming: 'accent', ended: 'neutral' }
+const STATUS_TONE: Record<ChStatus, StatusTone> = { running: 'ok', paused: 'warn', upcoming: 'info', ended: 'neutral' }
 
 /** Same colours the partner sees: day amber, week violet, month green, event rose. */
 const LOOK = {
@@ -123,7 +122,7 @@ export function AdminPartnerChallengesManagePage() {
           {c.hiddenFor > 0 && <span className="mt-0.5 flex items-center gap-1.5"><EyeOff size={12} aria-hidden />{t('ch.manage.hiddenFor', { count: c.hiddenFor })}</span>}
         </p>
         <div className="mt-auto flex items-center gap-1.5 border-t border-primary-text/10 pt-3">
-          <Pill tone={STATUS_TONE[c.status]}>{t(`ch.status.${c.status}`)}</Pill>
+          <StatusBadge tone={STATUS_TONE[c.status]}>{t(`ch.status.${c.status}`)}</StatusBadge>
           <span className="flex-1" />
           {canUpdate && <AdminButton variant="secondary" size="sm" onClick={() => setEditing(c)}><Pencil size={13} aria-hidden /> {t('ch.manage.edit')}</AdminButton>}
           {canDelete && (
@@ -137,7 +136,7 @@ export function AdminPartnerChallengesManagePage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('ch.manage.title')}
         subtitle={t('ch.manage.subtitle', { running: num(running), total: num(list.length), partners: num(data.activePartners) })}

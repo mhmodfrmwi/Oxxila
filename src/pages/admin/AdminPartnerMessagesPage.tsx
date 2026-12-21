@@ -3,8 +3,7 @@ import { Loader2, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { getLevels, getPartnerDirectory, listMessages, previewMessage, sendMessage } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { errMsg, tierLabel, useApi, useDateFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminField } from '../../components/admin/ui/AdminField'
@@ -103,7 +102,7 @@ export function AdminPartnerMessagesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('messages.title')} subtitle={t('messages.subtitle')} />
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <SectionCard title={t('messages.new')}>

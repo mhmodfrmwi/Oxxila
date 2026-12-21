@@ -3,8 +3,7 @@ import { ArrowRight, ExternalLink, Sparkles, Trash2, Upload } from 'lucide-react
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { aiRead, deleteContent, getContent, getContentSettings, markGone, noFileNeeded, updateContent } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, Fact, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, Fact, LoadingBlock, Pill, SectionCard, StatusBadge } from '../../components/admin/partners/hub/kit'
 import { selectLikeClass, useApi } from '../../components/admin/partners/hub/hooks'
 import { ContentActions, TaskLine, WhoLine } from '../../components/admin/partners/content/ContentView'
 import { useAct, useCT } from '../../components/admin/partners/content/helpers'
@@ -44,7 +43,7 @@ export function AdminPartnerContentItemPage() {
   const fileState = c.file.state
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       {back}
       <AdminPageHeader
         title={`${t(`content.format.${c.format}`)} · ${c.partner?.name ?? t('content.ownerUnknown')}`}
@@ -87,8 +86,8 @@ export function AdminPartnerContentItemPage() {
               <SourcePill source={c.source} />
               <Pill>{t(`content.platform.${c.platform}`)}</Pill>
               {c.format === 'story' && c.status !== 'approved' && <Countdown hours={c.hoursLeft} />}
-              {c.late && <Pill tone="warning">{t('content.late')}</Pill>}
-              {c.ai.status !== 'off' && <Pill tone={c.ai.status === 'failed' ? 'danger' : 'neutral'}>{t(`content.ai.${c.ai.status}`)}</Pill>}
+              {c.late && <StatusBadge tone="danger">{t('content.late')}</StatusBadge>}
+              {c.ai.status !== 'off' && <StatusBadge tone={c.ai.status === 'failed' ? 'danger' : 'neutral'}>{t(`content.ai.${c.ai.status}`)}</StatusBadge>}
             </div>
             <dl className="grid gap-4 sm:grid-cols-2">
               <Fact label={t('content.item.owner')}><WhoLine card={c} /></Fact>

@@ -3,8 +3,7 @@ import { Boxes, Gift, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPrStock, listGiven } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useWork } from '../../components/admin/partners/work/helpers'
 import { AllocateDialog, GiftDialog } from '../../components/admin/partners/work/StockDialogs'
@@ -88,7 +87,7 @@ export function AdminPartnerPrStockPage() {
   const pages = Math.max(given?.pagination?.numberOfPages ?? 1, 1)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('work.stock.title')}
         subtitle={t('work.stock.subtitle')}

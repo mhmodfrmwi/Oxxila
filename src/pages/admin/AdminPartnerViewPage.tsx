@@ -2,8 +2,7 @@
 import { Loader2, Search, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { bulkViewChange, getPartnerDirectory, getViewSettings, saveViewSettings, type BulkBody } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { TAB_KEYS, errMsg, useApi, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
@@ -108,7 +107,7 @@ export function AdminPartnerViewPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('view.title')}
         subtitle={t('view.subtitle')}

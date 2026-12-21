@@ -6,26 +6,26 @@ import { AdminButton } from '../../ui/AdminButton'
 import { AdminField } from '../../ui/AdminField'
 import { adminInputClass } from '../../ui/adminInputStyles'
 import { Dialog } from '../../ui/Dialog'
-import { Pill } from '../hub/kit'
+import { StatusBadge, type StatusTone } from '../hub/kit'
 import { textArea } from '../work/helpers'
 import { MediaThumb } from './parts'
 import { useCT } from './helpers'
 
-const TONE: Record<DeliveryState, 'neutral' | 'accent' | 'warning' | 'danger' | 'success'> = {
+const TONE: Record<DeliveryState, StatusTone> = {
   waiting_product: 'neutral',
-  due: 'accent',
-  in_review: 'accent',
-  changes: 'warning',
-  done: 'success',
+  due: 'info',
+  in_review: 'warn',
+  changes: 'warn',
+  done: 'ok',
   late: 'danger',
   missed: 'danger',
-  paused: 'warning',
+  paused: 'warn',
   quit: 'danger',
   cancelled: 'neutral',
 }
 export function DeliveryStatePill({ state }: { state: DeliveryState }) {
   const { t } = useCT()
-  return <Pill tone={TONE[state]}>{t(`content.dstate.${state}`)}</Pill>
+  return <StatusBadge tone={TONE[state]}>{t(`content.dstate.${state}`)}</StatusBadge>
 }
 
 export function CheckChip({ ok, label }: { ok: boolean | null; label: string }) {

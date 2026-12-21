@@ -3,8 +3,7 @@ import { Check, ChevronRight, Lock, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
 import { getPartnerChallenge } from '../../api/partnerDash'
-import { Art } from '../../components/partners/art'
-import { METRIC_ICON, periodArt, periodTone } from '../../components/partners/challengeLook'
+import { METRIC_ICON } from '../../components/partners/challengeLook'
 import { Progress, RewardIcon, StateTag, TimeLine } from '../../components/partners/challengeParts'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -56,12 +55,12 @@ function Body({ c }: { c: ChallengeDetail }) {
   return (
     <>
       {!c.open ? <Banner tone="wa" icon={Lock} title={t('pChal.closed')} /> : null}
-      <section className={cn('pp-hd grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:p-6', periodTone(c.period))}>
+      <section className="pp-hd grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:p-6">
         <div className="min-w-0">
           <div className="flex items-start gap-3">
             <span className="pp-ti !bg-[var(--pp-card)]"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-x-3 text-[13px] font-semibold text-[var(--t)]">
+              <div className="flex flex-wrap items-center gap-x-3 text-[13px] font-semibold text-[var(--pp-link)]">
                 <span>{t(`pChal.period.${c.period}`)}</span>
                 {c.open ? <TimeLine c={c} /> : null}
                 {c.exclusive ? <span>{t('pChal.exclusive')}</span> : null}
@@ -77,10 +76,9 @@ function Body({ c }: { c: ChallengeDetail }) {
           <div className="mt-2.5"><Progress c={c} label={t('pChal.mine')} /></div>
           {c.delivered > 0 ? <p className="pp-s mt-2 text-[var(--pp-body)]">{t('pChal.deliveredOf', { n: num(c.delivered) })}</p> : null}
         </div>
-        <div className="relative overflow-hidden rounded-[16px] bg-[var(--pp-card)] p-4">
-          <Art name={periodArt(c.period)} size={92} className="absolute end-2 top-2 text-[var(--t-fill)] opacity-80" />
+        <div className="rounded-[var(--pp-r2,14px)] bg-[var(--pp-tint)] p-4">
           <div className="pp-m pp-s">{t('pChal.reward')}</div>
-          <div className="text-[26px] leading-[1.3] font-semibold text-[var(--pp-ok)]"><bdi>{rewardText(t, step.rewardType, step.value)}</bdi></div>
+          <div className="text-[26px] leading-[1.3] font-semibold text-[var(--pp-plum)]"><bdi>{rewardText(t, step.rewardType, step.value)}</bdi></div>
           <div className="pp-m pp-s">{t('pChal.onTop')}</div>
           <dl className="mt-3 flex flex-wrap gap-x-5 text-[13px]">
             <div><dt className="pp-m inline">{t('pChal.goal')}: </dt><dd className="inline font-semibold">{challengeUnit(t, c.metric, c.goal)}</dd></div>
@@ -91,7 +89,7 @@ function Body({ c }: { c: ChallengeDetail }) {
       </section>
       <div className="pp-side">
         <div>
-          <Panel title={t(c.levels.length === 1 ? 'pChal.goalAndReward' : 'pChal.ladder')} className={periodTone(c.period)}>
+          <Panel title={t(c.levels.length === 1 ? 'pChal.goalAndReward' : 'pChal.ladder')}>
             <ol className={line ? 'pp-lad' : 'pp-lines'}>
               {c.levels.map((l, i) => (
                 <li key={l.target} className={cn('pp-step', l.reached && 'done', !l.reached && i === c.levelsReached && 'now')}>
@@ -100,7 +98,7 @@ function Body({ c }: { c: ChallengeDetail }) {
                     <b className="block font-semibold">{challengeUnit(t, c.metric, l.target)}</b>
                     {l.award ? <span className="pp-m pp-s block">{l.award === 'pending' ? t('pChal.reachedPending') : t('pChal.reachedConfirmed')}</span> : null}
                   </span>
-                  <span className="pp-pill t-ok"><RewardIcon type={l.rewardType} size={15} /><bdi>{rewardText(t, l.rewardType, l.value)}</bdi></span>
+                  <span className="pp-pill"><RewardIcon type={l.rewardType} size={15} /><bdi>{rewardText(t, l.rewardType, l.value)}</bdi></span>
                 </li>
               ))}
             </ol>
@@ -111,7 +109,7 @@ function Body({ c }: { c: ChallengeDetail }) {
               <ul className="pp-lines">
                 {c.history.map((h) => (
                   <li key={h._id} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
-                    <span className="pp-ti t-ok"><RewardIcon type={h.rewardType} size={18} /></span>
+                    <span className="pp-ti"><RewardIcon type={h.rewardType} size={18} /></span>
                     <span className="min-w-0 flex-1">
                       <b className="block font-semibold"><bdi>{rewardText(t, h.rewardType, h.value)}</bdi></b>
                       <span className="pp-m pp-s">{[...new Set([dayLabel(h.periodStart, lang), ...(h.periodEnd ? [lastDayLabel(h.periodEnd, lang)] : [])])].join(' → ')}</span>
@@ -143,7 +141,7 @@ function Body({ c }: { c: ChallengeDetail }) {
 function RankingCard({ r, metric }: { r: ChallengeRanking; metric: string }) {
   const { t } = useTranslation('hub')
   const row = (x: RankRow) => (
-    <li key={`${x.rank}-${x.name}`} className={cn('flex items-center gap-3 py-2.5', x.me && '-mx-2 rounded-xl bg-[var(--pp-soft)] px-2')}>
+    <li key={`${x.rank}-${x.name}`} className={cn('flex items-center gap-3 py-2.5', x.me && '-mx-2 rounded-[var(--pp-r2,14px)] bg-[var(--pp-soft)] px-2')}>
       <span className="pp-step-n !size-8">{x.rank}</span>
       <span className="min-w-0 flex-1 truncate font-semibold">{x.me ? t('pChal.rankYou') : x.name}</span>
       <b><bdi>{challengeUnit(t, metric, x.value)}</bdi></b>

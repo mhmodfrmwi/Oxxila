@@ -16,7 +16,7 @@ const TYPE_ICONS: Record<PayoutType, LucideIcon> = { wallet: Smartphone, instapa
 
 function Kv({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <div className="rounded-[14px] bg-[var(--pp-tint)] px-4 py-1.5">
+    <div className="rounded-[var(--pp-r2,14px)] bg-[var(--pp-tint)] px-4 py-1.5">
       {rows.map(([label, value]) => <div key={label} className="pp-kv"><span className="pp-m">{label}</span><span>{value}</span></div>)}
     </div>
   )
@@ -126,7 +126,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
   return (
     <PDialog title={heading} lead={when} onClose={onClose} footer={<PButton className="flex-1" onClick={onClose}>{t('pMoney.ok')}</PButton>}>
       <Kv rows={[
-        [t('pMoney.amount'), <span key="a" className={row.amount >= 0 ? 'text-[var(--pp-ok)]' : ''} dir="ltr">{row.amount >= 0 ? '+' : '−'}{egp(t, Math.abs(row.amount))}</span>],
+        [t('pMoney.amount'), <span key="a" className={row.amount >= 0 ? 'text-[var(--pp-ok)]' : ''}>{t('money', { amount: `\u2066${row.amount >= 0 ? '+' : '−'}${num(Math.abs(row.amount))}\u2069` })}</span>],
         ...(row.note ? [[t('pMoney.note'), row.note] as [string, ReactNode]] : []),
         ...(row.challenge ? [[t('pMoney.challenge'), isArabic(lang) ? row.challenge.nameAr : row.challenge.nameEn] as [string, ReactNode]] : []),
       ]} />

@@ -70,7 +70,7 @@ export function ProgramPage() {
           </div>
         </div>
         <div className="relative h-[380px] lg:h-[560px] lg:flex-1">
-          <Photo name="serum" alt={t('program.photoAlt')} className="!absolute inset-0 !rounded-[38px] lg:!rounded-[52px]">
+          <Photo name="serum" alt={t('program.photoAlt')} className="!absolute inset-0 !rounded-[var(--pp-r3,20px)] lg:!rounded-[var(--pp-r3,20px)]">
             {canApply ? (
               <span className="pp-notch">
                 <Link to={PARTNERS_APPLY_PATH} className="pp-fab pp-plain" aria-label={t('band.apply')}>
@@ -88,12 +88,12 @@ export function ProgramPage() {
         </div>
       </section>
 
-      <section className="pp-wrap rounded-[36px] bg-[var(--pp-card)] py-11 lg:rounded-[56px] lg:py-[84px]">
+      <section className="pp-wrap rounded-[var(--pp-r3,20px)] bg-[var(--pp-card)] py-11 lg:rounded-[var(--pp-r3,20px)] lg:py-[84px]">
         <h2 className="pp-h2 mb-6 lg:mb-11">{t('program.stepsTitle')}</h2>
         <ol className="grid gap-7 lg:grid-cols-3 lg:gap-12">
           {STEPS.map(({ id, icon: Icon }, i) => (
             <li key={id} className="flex gap-4 lg:flex-col">
-              <span className="pp-ic big max-lg:!size-[54px] max-lg:!rounded-[20px]">
+              <span className="pp-ic big max-lg:!size-[54px] max-lg:!rounded-[var(--pp-r3,20px)]">
                 <Icon size={28} strokeWidth={1.5} aria-hidden />
               </span>
               <div>
@@ -147,7 +147,7 @@ function Calculator({ tiers }: { tiers: PartnerTier[] }) {
   const sales = orders * AVERAGE_ORDER
   return (
     <section className="pp-wrap">
-      <div className="flex flex-col gap-6 rounded-[34px] bg-[var(--pp-soft)] px-[22px] py-8 lg:flex-row lg:items-center lg:gap-16 lg:rounded-[48px] lg:p-16">
+      <div className="flex flex-col gap-6 rounded-[var(--pp-r3,20px)] bg-[var(--pp-soft)] px-[22px] py-8 lg:flex-row lg:items-center lg:gap-16 lg:rounded-[var(--pp-r3,20px)] lg:p-16">
         <div className="flex flex-col gap-5 lg:flex-[1.2]">
           <h2 className="pp-h2 lg:!text-[34px]">{t('program.calc.title')}</h2>
           <label className="flex flex-col gap-3.5">

@@ -1,16 +1,16 @@
 // The phase 4 parts of the partner home: the gift banner and «مستني منك».
-import { ChevronLeft, CircleHelp, Clapperboard, Gift, MailOpen, MapPin, MessageSquareWarning } from 'lucide-react'
+import { CalendarClock, ChevronLeft, CircleHelp, Clapperboard, Gift, MailOpen, MapPin, MessageSquareWarning } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
 import { useNow } from '../../hooks/useNow'
 import type { HomeBanner, TodoItem } from '../../types/partnerWork'
 import { dayLabel, daysTo } from '../../utils/partnerDash'
 import { giftPath } from '../../utils/partnerWork'
-import { PARTNERS_CAMPAIGNS_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_PRODUCTS_PATH, partnerTaskPath } from '../../config/routes'
+import { PARTNERS_ADD_CONTENT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_PRODUCTS_PATH, partnerTaskPath } from '../../config/routes'
+import { cn } from '../../lib/cn'
 import { AddressDialog } from './AddressDialog'
-import { Panel } from './dashParts'
-import { Banner, PLink } from './ui'
+import { Banner, PButton, PLink } from './ui'
+import '../../styles/partners-work.css'
 
 export function GiftBanner({ banner }: { banner: HomeBanner }) {
   const { t } = useTranslation('hub')
@@ -34,6 +34,13 @@ function todoPath(x: TodoItem) {
   }
 }
 
+/** «سلّم» opens the add form with this task already chosen. */
+function deliverPath(x: TodoItem) {
+  if (!x.type) return PARTNERS_DELIVERIES_PATH
+  const story = x.formats?.length === 1 && x.formats[0] === 'story'
+  return `${PARTNERS_ADD_CONTENT_PATH}?type=${story ? 'story' : 'post'}&kind=${x.type}&item=${x.ref}`
+}
+
 export function TodoCard({ items }: { items: TodoItem[] }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
@@ -42,39 +49,57 @@ export function TodoCard({ items }: { items: TodoItem[] }) {
   const [done, setDone] = useState(false)
   const rows = items.filter((x) => !(done && x.kind === 'address'))
   if (rows.length === 0) return null
-  const sub = (x: TodoItem) => {
-    const parts = [t(x.kind === 'deliver' || x.kind === 'confirm_content' || x.kind === 'changes' ? `deliv.todo.${x.kind}` : `pWork.todo.${x.kind}`)]
-    if (x.until) {
-      const left = daysTo(x.until, now)
-      parts.push(t(x.kind === 'invite' ? 'pWork.invite.reserved' : 'pWork.until', { date: dayLabel(x.until, lang) }), left <= 0 ? t('pWork.lastDay') : t('pWork.daysLeft', { count: left }))
-    }
-    return parts.join(' · ')
+  const task = (x: TodoItem) => (x.kind === 'deliver' || x.kind === 'changes') && Boolean(x.need)
+  const heading = (x: TodoItem) => {
+    if (task(x)) return t(x.kind === 'deliver' ? 'pWork.todoDeliver' : 'pWork.todoChanges', { need: x.need })
+    return x.kind === 'confirm_content' && FORMATS.has(x.title) ? t(`deliv.format.${x.title}`) : x.title
   }
-  const body = (x: TodoItem) => {
-    const Icon = ICONS[x.kind]
+  const sub = (x: TodoItem) => t(x.kind === 'deliver' || x.kind === 'confirm_content' || x.kind === 'changes' ? `deliv.todo.${x.kind}` : `pWork.todo.${x.kind}`)
+  const when = (x: TodoItem) => {
+    if (!x.until) return null
+    const left = daysTo(x.until, now)
+    const text = x.kind === 'invite'
+      ? t('pWork.invite.reserved', { date: dayLabel(x.until, lang) })
+      : left <= 7 ? (left <= 0 ? t('pWork.lastDay') : t('pWork.daysLeft', { count: left })) : t('pWork.dueBy', { date: dayLabel(x.until, lang) })
     return (
-      <>
-        <span className="pp-ti t-wa"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>
-        <span className="min-w-0 flex-1"><b className="block truncate font-semibold">{x.kind === 'confirm_content' && FORMATS.has(x.title) ? t(`deliv.format.${x.title}`) : x.title}</b><span className="pp-m pp-s">{sub(x)}</span></span>
-        <ChevronLeft size={16} aria-hidden className="pp-m flex-none ltr:-scale-x-100" />
-      </>
+      <span className={cn('pw-due', left <= 3 && 'warn')}>
+        <CalendarClock size={13} aria-hidden />{text}
+      </span>
+    )
+  }
+  const action = (x: TodoItem) => t(x.kind === 'deliver' ? 'pWork.deliverNow' : x.kind === 'changes' ? 'pWork.fixNow' : 'pWork.openIt')
+  const row = (x: TodoItem) => {
+    const Icon = ICONS[x.kind]
+    const subLine = task(x) ? [x.title, x.product].filter(Boolean).join(' · ') : sub(x)
+    return (
+      <div className="pw-it">
+        <span className={cn('pw-thumb', x.kind)}><Icon size={20} strokeWidth={1.7} aria-hidden /></span>
+        <div className="pw-it-t">
+          <b>{heading(x)}</b>
+          <span>{subLine}</span>
+        </div>
+        <div className="pw-it-a">
+          {when(x)}
+          {x.kind === 'address' ? (
+            <PButton size="sm" onClick={() => setEditing(true)}>{action(x)}</PButton>
+          ) : (
+            <PLink size="sm" kind={x.kind === 'deliver' || x.kind === 'changes' ? 'p' : 'l'} to={x.kind === 'deliver' ? deliverPath(x) : todoPath(x)}>{action(x)}</PLink>
+          )}
+        </div>
+      </div>
     )
   }
   return (
-    <Panel className="!pb-2.5" title={t('pWork.todo.title')} side={<span className="pp-tag wa">{rows.length}</span>}>
-      <ul className={rows.length > 1 ? 'grid gap-x-8 lg:grid-cols-2' : undefined}>
-        {rows.map((x) => (
-          <li key={`${x.kind}-${x.ref}`}>
-            {x.kind === 'address' ? (
-              <button type="button" className="flex w-full items-center gap-3 py-2.5 text-start" onClick={() => setEditing(true)}>{body(x)}</button>
-            ) : (
-              <Link to={todoPath(x)} className="pp-plain flex items-center gap-3 py-2.5 no-underline">{body(x)}</Link>
-            )}
-          </li>
-        ))}
+    <section className="pw-wait" aria-label={t('pWork.todo.title')}>
+      <div className="pw-wait-h">
+        <h2>{t('pWork.todo.title')}</h2>
+        <span className="pw-cnt">{rows.length}</span>
+        <PLink kind="g" size="sm" to={PARTNERS_DELIVERIES_PATH} className="ms-auto">{t('pHome.allWork')}<ChevronLeft size={15} aria-hidden className="ltr:-scale-x-100" /></PLink>
+      </div>
+      <ul>
+        {rows.map((x) => <li key={`${x.kind}-${x.ref}`}>{row(x)}</li>)}
       </ul>
       {editing ? <AddressDialog onClose={() => setEditing(false)} onSaved={() => { setEditing(false); setDone(true) }} /> : null}
-    </Panel>
+    </section>
   )
 }
-

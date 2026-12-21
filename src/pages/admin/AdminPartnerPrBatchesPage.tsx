@@ -3,8 +3,7 @@ import { PackageOpen, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { batchAction, listBatches } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
 import { BatchStatePill, ConfirmDialog, StateStrip } from '../../components/admin/partners/work/shared'
@@ -46,7 +45,7 @@ export function AdminPartnerPrBatchesPage() {
     b.status === 'closed' ? 'work.batches.review' : b.status === 'sent' ? 'work.batches.follow' : b.status === 'draft' ? 'work.card.continue' : 'work.batches.openBtn'
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('work.batches.title')}
         subtitle={t('work.batches.subtitle')}

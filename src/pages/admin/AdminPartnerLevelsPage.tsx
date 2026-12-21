@@ -2,9 +2,8 @@
 import { CalendarCheck, Loader2, Percent, Plus, RotateCcw, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getLevels, previewLevels, saveLevels } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { LevelsImpact } from '../../components/admin/partners/hub/LevelsImpact'
-import { ErrorBlock, IconTile, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, IconTile, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
@@ -162,7 +161,7 @@ export function AdminPartnerLevelsPage() {
   )
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('levels.title')}
         subtitle={t('levels.subtitle')}

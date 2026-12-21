@@ -32,12 +32,6 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   challengeWon: Trophy,
 }
 
-/** Green for money and good news, amber for what needs an answer, rose for what stopped. */
-const OK = new Set<PartnerNoticeType>(['accepted', 'levelUp', 'reactivated', 'withdrawalPaid', 'campaignPaid', 'campaignResult', 'batchResult'])
-const WAIT = new Set<PartnerNoticeType>(['levelWarn', 'addressNeeded', 'giftSent', 'challengeWon', 'productShipped'])
-const BAD = new Set<PartnerNoticeType>(['levelDown', 'suspended', 'withdrawalRejected'])
-const toneOf = (n: PartnerNotice) => (OK.has(n.type) ? 't-ok' : WAIT.has(n.type) ? 't-wa' : BAD.has(n.type) ? 't-ro' : 't-v')
-
 export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: (notice: PartnerNotice) => void }) {
   const { t, i18n } = useTranslation('hub')
   const words = useNoticeText()
@@ -46,7 +40,7 @@ export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: 
   const label = notice.type === 'adjustment' && (notice.params.amount ?? 0) < 0 ? t('pNews.adjustment.minusTitle', { amount: egp(t, Math.abs(notice.params.amount ?? 0)) }) : title
   return (
     <Link to={noticePath(notice)} onClick={() => onOpen?.(notice)} className={cn('pp-plain flex items-start gap-3 px-[18px] py-3 no-underline', !notice.read && 'bg-[var(--pp-tint)]')}>
-      <span className={cn('pp-ti', toneOf(notice))}><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
+      <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
       <span className="min-w-0 flex-1">
         <b className={cn('block', notice.read ? 'font-medium' : 'font-semibold')}>{label}</b>
         {text ? <span className="pp-m pp-s block [overflow-wrap:anywhere]">{text}</span> : null}

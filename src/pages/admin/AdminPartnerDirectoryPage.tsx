@@ -3,15 +3,13 @@ import { Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getPartnerDirectory } from '../../api/partnerAdmin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { AddPartnerDrawer } from '../../components/admin/partners/AddPartnerDrawer'
-import { CommitmentBar, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, CommitmentBar, DataTable, OwnPosts, type DataTableColumn, PartnerLink, Pill, SectionCard, StatusBadge } from '../../components/admin/partners/hub/kit'
 import { tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
 import { AdminTabs } from '../../components/admin/ui/AdminTabs'
-import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { Select } from '../../components/admin/ui/Select'
 import { adminPartnerPath } from '../../config/routes'
@@ -62,7 +60,7 @@ export function AdminPartnerDirectoryPage() {
           <span className="flex min-w-0 flex-col items-start">
             <span className="flex max-w-full flex-wrap items-center gap-1.5">
               <PartnerLink id={r._id} name={r.name} className="truncate" />
-              {r.status === 'suspended' && <Pill tone="danger">{t('status.suspended')}</Pill>}
+              {r.status === 'suspended' && <StatusBadge tone="danger">{t('status.suspended')}</StatusBadge>}
               {r.hasOwnTabs && <Pill>{t('directory.ownTabs')}</Pill>}
             </span>
             <span dir="ltr" className="font-mono text-xs font-semibold text-accent">{r.code}</span>
@@ -109,6 +107,7 @@ export function AdminPartnerDirectoryPage() {
         ] as DataTableColumn<DirectoryRow>[])
       : []),
     { id: 'commitment', header: t('directory.col.commitment'), cell: (r) => <CommitmentBar value={r.commitment} /> },
+    { id: 'ownPosts', header: t('ownPosts.label'), cell: (r) => <OwnPosts value={r.ownPosts} compact /> },
     { id: 'last', header: t('directory.col.lastOrder'), cell: (r) => <span className="text-sm text-primary-text/70">{r.lastOrderAt ? date(r.lastOrderAt) : '—'}</span> },
     {
       id: 'open',
@@ -119,7 +118,7 @@ export function AdminPartnerDirectoryPage() {
   ]
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('directory.title')}
         subtitle={t('directory.subtitle')}
@@ -168,12 +167,14 @@ export function AdminPartnerDirectoryPage() {
                 setSort(v as Sort)
                 setPage(1)
               }}
-              options={(['sales', 'name', 'since', 'level'] as const).map((s) => ({ value: s, label: t(`directory.sorts.${s}`) }))}
+              options={(['sales', 'active', 'name', 'since', 'level'] as const).map((s) => ({ value: s, label: t(`directory.sorts.${s}`) }))}
             />
             </div>
           </div>
         </div>
         <DataTable
+          flat
+          pageSize={0}
           columns={columns}
           rows={data?.rows ?? []}
           getRowId={(r) => r._id}

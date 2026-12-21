@@ -32,11 +32,11 @@ export function StateCard({ icon: Icon, tone = 'accent', title, children, classN
   className?: string
 }) {
   return (
-    <section className={cn('rounded-3xl border border-border-subtle bg-card px-5 py-8 text-center sm:px-10 sm:py-10', className)}>
+    <section className={cn('rounded-[var(--pp-r3,20px)] border border-border-subtle bg-card px-5 py-8 text-center sm:px-10 sm:py-10', className)}>
       <span className={cn('mx-auto flex size-16 items-center justify-center rounded-full', TONE[tone])}>
         <Icon size={28} strokeWidth={1.8} aria-hidden />
       </span>
-      <h2 className="mt-4 text-xl font-bold text-primary-text">{title}</h2>
+      <h2 className="mt-4 text-xl font-semibold text-primary-text">{title}</h2>
       {children}
     </section>
   )
@@ -54,8 +54,8 @@ export function Pill({ icon: Icon, tone, children }: { icon: LucideIcon; tone: T
 /** A soft box inside the page: the form sections, the application details. */
 export function Box({ title, hint, children, className }: { title: string; hint?: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('min-w-0 rounded-3xl border border-border-subtle bg-card p-5 shadow-[0_1px_2px_rgba(30,20,80,0.04)] sm:p-6', className)}>
-      <h2 className="text-base font-bold text-primary-text">{title}</h2>
+    <section className={cn('min-w-0 rounded-[var(--pp-r3,20px)] border border-border-subtle bg-card p-5 shadow-[0_1px_2px_rgba(30,20,80,0.04)] sm:p-6', className)}>
+      <h2 className="text-base font-semibold text-primary-text">{title}</h2>
       {hint ? <p className="mt-0.5 text-[13px] text-secondary-text">{hint}</p> : null}
       <div className={hint ? 'mt-4' : 'mt-3'}>{children}</div>
     </section>
@@ -67,7 +67,7 @@ export function Notice({ tone = 'ok', children }: { tone?: 'ok' | 'bad'; childre
     <p
       role={tone === 'bad' ? 'alert' : 'status'}
       className={cn(
-        'rounded-2xl px-4 py-3 text-sm font-medium',
+        'rounded-[var(--pp-r3,20px)] px-4 py-3 text-sm font-medium',
         tone === 'ok' ? 'bg-support-success/12 text-support-success' : 'bg-support-error/10 text-support-error',
       )}
     >

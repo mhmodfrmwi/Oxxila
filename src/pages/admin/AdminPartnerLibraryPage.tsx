@@ -3,8 +3,7 @@ import { Folder, FolderOpen, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getLibrary } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useCT } from '../../components/admin/partners/content/helpers'
 import { MissingPicker } from '../../components/admin/partners/content/MissingPicker'
@@ -25,7 +24,7 @@ export function AdminPartnerLibraryPage() {
   const { data, loading, error, reload } = useApi((signal) => getLibrary(by, { signal }), [by])
   const folders = data?.folders ?? []
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('content.library.title')}
         subtitle={data ? t('content.library.subtitle', { files: num(data.totals.files), missing: num(data.totals.missing) }) : t('content.library.subtitleLoading')}

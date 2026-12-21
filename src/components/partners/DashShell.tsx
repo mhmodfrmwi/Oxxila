@@ -1,5 +1,5 @@
 // Frame of the partner dashboard: sidebar with the code, top bar with notifications and the account menu.
-import { ArrowRight, Ban, Bell, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, MessageCircle, Package, Share2, Store, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Ban, Bell, ChevronDown, CircleUserRound, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, MessageCircle, Moon, Package, Share2, Store, Sun, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -10,10 +10,11 @@ import {
   PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
 } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
+import { useTheme } from '../../context/ThemeContext'
 import { usePartnerNotices } from '../../hooks/usePartnerNotices'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { cn } from '../../lib/cn'
-import { initials } from '../../utils/partnerHub'
+import { TierIcon } from './dashParts'
 import { NoticeRow } from './notices'
 import { usePartner } from './partnerContext'
 import { PartnersLogo } from './PartnersLogo'
@@ -49,10 +50,9 @@ const SHELL_REFRESH_MS = 20_000
 
 export function DashShell() {
   const { t } = useTranslation('hub')
-  const { update, shell: { suspended } } = usePartner()
+  const { update } = usePartner()
   const { pathname } = useLocation()
   // The home page has the code on a ticket of its own.
-  const onHome = pathname.replace(/\/$/, '') === PARTNERS_APP_PATH
   const nav = useNav()
 
   // The bell and the menu badges (campaigns to answer, gifts waiting) follow what the partner just did. They are read
@@ -83,13 +83,13 @@ export function DashShell() {
   }, [pathname, update])
 
   const link = ({ to, icon: Icon, label, badge }: NavItem) => (
-    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><span className="pp-nv-i"><Icon size={17} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg ms-auto" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
+    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><span className="pp-nv-i"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
   )
   return (
     <div className="pp pp-ds">
       <aside className="pp-sb">
         <div className="pp-sbi">
-          <div className="px-2 pb-5"><PartnersLogo to={HOME_PATH} /></div>
+          <div className="px-2 pb-6"><PartnersLogo to={HOME_PATH} /></div>
           <nav aria-label={t('dash.aria')} className="flex flex-col gap-0.5">
             {link(nav.home)}
             {nav.work.length ? <div className="pp-nvh">{t('dash.workHeading')}</div> : null}
@@ -97,11 +97,15 @@ export function DashShell() {
             <div className="pp-nvh">{t('dash.accountHeading')}</div>
             {nav.side.map(link)}
           </nav>
-          {onHome && !suspended ? null : <CodeCard />}
+          <div className="mt-auto flex flex-col gap-2.5 pt-4">
+            <CodeCard />
+            <HelpCard />
+          </div>
         </div>
       </aside>
       <div className="pp-mn">
-        {onHome ? <div className="px-4 pt-3.5 lg:hidden"><PartnersLogo to={HOME_PATH} size="sm" /></div> : null}
+        {/* Phone and tablet: the sidebar is hidden, so the logo sits centred on top of every page. */}
+        <div className="flex justify-center px-4 pt-4 lg:hidden"><PartnersLogo to={HOME_PATH} size="sm" /></div>
         <Outlet />
         <nav className="pp-btm" aria-label={t('dash.aria')}>
           {nav.phone.map(({ to, icon: Icon, label, badge }) => (
@@ -116,36 +120,53 @@ export function DashShell() {
   )
 }
 
+/** The code at the bottom of the sidebar, as a small dark pass. */
 function CodeCard() {
   const { t } = useTranslation('hub')
   const { shell } = usePartner()
   const { copy, share } = usePartnerShare(shell.code, shell.discount)
+  const off = shell.suspended
   return (
-    <div className={cn('pp-mtk mt-auto', shell.suspended && 'grayscale')}>
-      <div>
-        <div>
-          <div className="pp-m text-xs">{t(shell.suspended ? 'dash.codeOff' : 'yourCode')}</div>
-          <bdi dir="ltr" className="block text-[19px] leading-tight font-semibold tracking-[.04em] text-[var(--pp-plum)]">{shell.code}</bdi>
-        </div>
-        <img src={mark} alt="" className="size-7 object-contain" />
-      </div>
-      <div>
-        {shell.suspended ? (
-          <span className="pp-m py-2 text-xs">{t('dash.codeOffText')}</span>
-        ) : (
-          <>
-            <PButton kind="w" size="sm" icon={Copy} onClick={() => void copy()}>{t('dash.copy')}</PButton>
-            <PButton kind="w" size="sm" icon={Share2} onClick={() => void share()}>{t('dash.shareIt')}</PButton>
-          </>
-        )}
+    <div className={cn('pp-pass', off && 'off')}>
+      <img src={mark} alt="" className="brightness-0 invert" />
+      <div className="lb"><span>{t(off ? 'dash.codeOff' : 'yourCode')}</span></div>
+      <div className="code"><bdi dir="ltr">{shell.code}</bdi></div>
+      <div className="ds">{off ? t('dash.codeOffText') : t('dash.passText')}</div>
+      {off ? null : (
+        <>
+          <div className="cut" aria-hidden><i /></div>
+          <div className="acts">
+            <button type="button" className="a1" onClick={() => void share()}><Share2 size={15} strokeWidth={1.9} aria-hidden />{t('dash.shareIt')}</button>
+            <button type="button" className="a2" onClick={() => void copy()}><Copy size={15} strokeWidth={1.9} aria-hidden />{t('dash.copy')}</button>
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Bottom of the sidebar: one tap to the team. */
+function HelpCard() {
+  const { t } = useTranslation('hub')
+  return (
+    <div className="flex items-center gap-2.5 rounded-[var(--pp-r2)] p-2.5">
+      <span className="pp-ib"><MessageCircle size={17} strokeWidth={1.8} aria-hidden /></span>
+      <div className="min-w-0 flex-1 leading-tight">
+        <b className="block text-[13px] font-semibold">{t('dash.needHelp')}</b>
+        <WhatsAppLink className="text-xs font-semibold">{t('help.whatsappShort')}</WhatsAppLink>
       </div>
     </div>
   )
 }
 
+/** The first letter of the name, for the round avatar. */
+function firstLetter(name: string) {
+  return (name.trim()[0] ?? '').toUpperCase()
+}
+
 /** One dashboard page: its title, the shared top bar, then the content. */
 export function DashPage({ title, sub, back, act, children }: { title: string; sub?: string; back?: string; act?: ReactNode; children: ReactNode }) {
-  const { t, i18n } = useTranslation('hub')
+  const { t } = useTranslation('hub')
   const { shell } = usePartner()
   const { pathname } = useLocation()
   const [open, setOpen] = useState<'' | 'bell' | 'menu'>('')
@@ -174,7 +195,6 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
     }
   }, [open])
 
-  const tierName = shell.tier ? (i18n.language.startsWith('ar') ? shell.tier.nameAr : shell.tier.nameEn) : ''
   return (
     <>
       <header ref={barRef} className="pp-tp">
@@ -187,6 +207,7 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
         </div>
         <div className="flex flex-none items-center gap-2.5">
           {act ? <div className="hidden lg:block">{act}</div> : null}
+          <div className="pp-tools">
           <ThemeButton className="max-lg:hidden" />
           <Link to={HOME_PATH} className="pp-ib" title={t('dash.store')} aria-label={t('dash.store')}><Store size={18} strokeWidth={1.7} aria-hidden /></Link>
           <button
@@ -199,20 +220,17 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
             <Bell size={18} strokeWidth={1.7} aria-hidden />
             {shell.unread ? <span className="pp-dot" /> : null}
           </button>
+          <span className="pp-tsep max-lg:hidden" aria-hidden />
+          </div>
           <button
             type="button"
-            className="flex items-center gap-2 text-start"
+            className="pp-me"
             aria-expanded={open === 'menu'}
             aria-label={t('dash.account')}
             onClick={() => setOpen(open === 'menu' ? '' : 'menu')}
           >
-            <span className="pp-av" aria-hidden>{initials(shell.name)}</span>
-            <span className="hidden leading-snug lg:block">
-              <span className="block font-semibold">{shell.name}</span>
-              <span className="pp-m text-xs">
-                {shell.suspended ? t('dash.suspendedTitle') : [tierName, t('dash.rate', { rate: shell.rate })].filter(Boolean).join(' · ')}
-              </span>
-            </span>
+            <span className="pp-av" aria-hidden>{firstLetter(shell.name)}</span>
+            <ChevronDown size={15} strokeWidth={2} aria-hidden className="hidden lg:block" />
           </button>
         </div>
         {open === 'bell' ? <BellPanel /> : null}
@@ -264,25 +282,63 @@ function AccountMenu() {
   const { logout } = useAuth()
   const navigate = useNavigate()
   const { shell } = usePartner()
-  const other = i18n.language.startsWith('ar') ? 'en' : 'ar'
+  const { theme, toggleTheme } = useTheme()
+  const ar = i18n.language.startsWith('ar')
+  const tierName = shell.tier ? (ar ? shell.tier.nameAr : shell.tier.nameEn) : ''
   async function leave() {
     // Signed out on this device whatever the API answers.
     await logout().catch(() => {})
     navigate(HOME_PATH, { replace: true })
   }
+  const go = (to: string, Icon: LucideIcon, label: string) => (
+    <Link to={to} className="pp-row pp-plain"><Icon size={17} strokeWidth={1.8} aria-hidden className="pp-m" />{label}</Link>
+  )
   return (
-    <section className="pp-pop menu py-1.5" aria-label={t('dash.account')}>
-      <div className="border-b border-[var(--pp-line)] px-[18px] pt-1.5 pb-2.5">
-        <b className="block font-semibold">{shell.name}</b>
-        <span className="pp-m pp-s block [overflow-wrap:anywhere]"><bdi dir="ltr">{shell.email}</bdi></span>
+    <section className="pp-pop menu" aria-label={t('dash.account')}>
+      <div className="flex items-center gap-3 px-4 pt-4 pb-3.5">
+        <span className="pp-av !size-11 !text-base" aria-hidden>{firstLetter(shell.name)}</span>
+        <div className="min-w-0 flex-1 leading-snug">
+          <b className="block truncate font-semibold">{shell.name}</b>
+          <span className="pp-m block truncate text-[13px]"><bdi dir="ltr">{shell.email}</bdi></span>
+        </div>
       </div>
-      <Link to={PARTNERS_ACCOUNT_PATH} className="pp-row pp-plain"><UserRound size={18} strokeWidth={1.7} aria-hidden />{t('dash.partnerAccount')}</Link>
-      <Link to={MY_ACCOUNT_PATH} className="pp-row pp-plain"><Store size={18} strokeWidth={1.7} aria-hidden />{t('dash.storeAccount')}</Link>
-      <button type="button" lang={other} className="pp-row" onClick={() => void i18n.changeLanguage(other)}>
-        <Languages size={18} strokeWidth={1.7} aria-hidden />{other === 'ar' ? 'العربية' : 'English'}
-      </button>
-      <ThemeButton row />
-      <button type="button" className="pp-row" onClick={() => void leave()}><LogOut size={18} strokeWidth={1.7} aria-hidden className="rtl:-scale-x-100" />{t('dash.logout')}</button>
+      {shell.suspended ? null : (
+        <Link to={PARTNERS_LEVELS_PATH} className="pp-plain mx-2 mb-2 flex items-center gap-2.5 rounded-[var(--pp-r2)] bg-[var(--pp-tint)] px-3 py-2.5 no-underline hover:bg-[var(--pp-soft)]">
+          {shell.tier ? <TierIcon tierKey={shell.tier.key} size={32} /> : null}
+          <span className="min-w-0 flex-1 leading-snug">
+            <b className="block text-[14px] font-semibold">{tierName || t('dash.levels')}</b>
+            <span className="pp-m text-[13px]">{t('dash.rate', { rate: shell.rate })}</span>
+          </span>
+          <span className="text-[13px] font-semibold text-[var(--pp-link)]">{t('dash.seeLevels')}</span>
+        </Link>
+      )}
+      <div className="pp-mgrp">
+        {go(PARTNERS_ACCOUNT_PATH, UserRound, t('dash.partnerAccount'))}
+        {go(PARTNERS_MONEY_PATH, Wallet, t('dash.money'))}
+        {go(MY_ACCOUNT_PATH, CircleUserRound, t('dash.storeAccount'))}
+        {go(HOME_PATH, Store, t('dash.backToStore'))}
+      </div>
+      <div className="pp-mgrp">
+        <div className="pp-mtog">
+          <span><Languages size={17} strokeWidth={1.8} aria-hidden className="pp-m" />{t('dash.language')}</span>
+          <span className="pp-msw" role="group" aria-label={t('dash.language')}>
+            <button type="button" lang="ar" aria-pressed={ar} onClick={() => void i18n.changeLanguage('ar')}>عربي</button>
+            <button type="button" lang="en" aria-pressed={!ar} onClick={() => void i18n.changeLanguage('en')}>EN</button>
+          </span>
+        </div>
+        <div className="pp-mtog">
+          <span>{theme === 'dark' ? <Moon size={17} strokeWidth={1.8} aria-hidden className="pp-m" /> : <Sun size={17} strokeWidth={1.8} aria-hidden className="pp-m" />}{t('dash.theme')}</span>
+          <span className="pp-msw" role="group" aria-label={t('dash.theme')}>
+            <button type="button" aria-pressed={theme !== 'dark'} aria-label={t('dash.themeLight')} title={t('dash.themeLight')} onClick={() => { if (theme === 'dark') toggleTheme() }}><Sun size={15} strokeWidth={1.9} aria-hidden /></button>
+            <button type="button" aria-pressed={theme === 'dark'} aria-label={t('dash.themeDark')} title={t('dash.themeDark')} onClick={() => { if (theme !== 'dark') toggleTheme() }}><Moon size={15} strokeWidth={1.9} aria-hidden /></button>
+          </span>
+        </div>
+      </div>
+      <div className="pp-mgrp">
+        <button type="button" className="pp-row !text-[var(--pp-no)]" onClick={() => void leave()}>
+          <LogOut size={17} strokeWidth={1.8} aria-hidden className="rtl:-scale-x-100" />{t('dash.logout')}
+        </button>
+      </div>
     </section>
   )
 }

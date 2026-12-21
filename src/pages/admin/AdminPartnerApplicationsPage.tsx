@@ -7,37 +7,32 @@ import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { listPartnerApplications } from '../../api/partnerHub'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
+import { AdminPageHeader } from '../../components/admin/partners/hub/kit'
 import { AddPartnerDrawer } from '../../components/admin/partners/AddPartnerDrawer'
 import { ApplicationCard } from '../../components/admin/partners/ApplicationCard'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
-import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
 import { AdminSwitch } from '../../components/admin/ui/AdminSwitch'
 import { AdminTabs } from '../../components/admin/ui/AdminTabs'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { GlassCard } from '../../components/admin/ui/GlassCard'
 import { Skeleton } from '../../components/admin/ui/Skeleton'
-import { focusRingClasses } from '../../components/ui/interactionStyles'
 import { useToast } from '../../context/ToastContext'
 import { refreshPendingApplications } from '../../hooks/useAdminNavBadges'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
-import { cn } from '../../lib/cn'
 import { isAbortError } from '../../lib/isAbortError'
 import { clearCached } from '../../lib/requestCache'
 import type { PartnerApplicationRow, PartnerApplicationStatus } from '../../types/partnerHub'
-import { formatAgo, governorateName, hubError, initials } from '../../utils/partnerHub'
+import { hubError } from '../../utils/partnerHub'
 
 const STATUSES = ['pending', 'approved', 'rejected'] as const
 
 type Counts = Partial<Record<PartnerApplicationStatus, number>>
 
 export function AdminPartnerApplicationsPage() {
-  const { t, i18n } = useTranslation('hub')
+  const { t } = useTranslation('hub')
   const { can } = useAdminPermissions()
   const [status, setStatus] = useState<PartnerApplicationStatus>('pending')
   const [loaded, setLoaded] = useState<{ status: PartnerApplicationStatus; rows: PartnerApplicationRow[]; error: string } | null>(null)
   const [counts, setCounts] = useState<Counts>({})
-  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   // Came from a customer's drawer: the new-partner form opens on their account.
   const prefill = (useLocation().state as { addPartner?: string } | null)?.addPartner
@@ -63,10 +58,9 @@ export function AdminPartnerApplicationsPage() {
   }, [])
 
   const ready = loaded?.status === status ? loaded : null
-  const selected = ready?.rows.find((row) => row._id === selectedId) ?? ready?.rows[0] ?? null
 
   return (
-    <>
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('admin.applications.title')}
         subtitle={t('admin.applications.subtitle')}
@@ -89,44 +83,23 @@ export function AdminPartnerApplicationsPage() {
         items={STATUSES.map((value) => ({ value, label: t(`admin.applications.${value}`), count: counts[value] ?? 0 }))}
       />
       {!ready ? (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" role="status" aria-label={t('loading')}>
-          <Skeleton className="h-64 rounded-[var(--admin-radius-lg)]" />
-          <Skeleton className="h-96 rounded-[var(--admin-radius-lg)]" />
+        <div className="flex flex-col gap-3.5" role="status" aria-label={t('loading')}>
+          <Skeleton className="h-44 rounded-[var(--admin-radius-lg)]" />
+          <Skeleton className="h-44 rounded-[var(--admin-radius-lg)]" />
         </div>
       ) : ready.error ? (
         <EmptyState title={ready.error} action={<AdminButton variant="secondary" onClick={reload}>{t('retry')}</AdminButton>} />
-      ) : !selected ? (
+      ) : ready.rows.length === 0 ? (
         <EmptyState icon={<Inbox size={28} />} title={t(`admin.applications.empty.${status}`)} description={status === 'pending' ? t('admin.applications.emptyText') : undefined} />
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <GlassCard strong padding="none" className="max-h-[32rem] overflow-y-auto p-2" role="group" aria-label={t('admin.applications.listAria')}>
-            {ready.rows.map((row) => (
-              <button
-                key={row._id}
-                type="button"
-                aria-pressed={row._id === selected._id}
-                onClick={() => setSelectedId(row._id)}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-xl p-3 text-start transition-colors',
-                  focusRingClasses,
-                  row._id === selected._id ? 'bg-accent/10' : 'hover:bg-primary-text/[0.04]',
-                )}
-              >
-                <AdminInitialsAvatar size="md" initials={initials(row.name)} />
-                <span className="min-w-0">
-                  <b className="block truncate text-sm font-semibold text-primary-text">{row.name}</b>
-                  <span className="block truncate text-xs text-secondary-text">
-                    {governorateName(row.governorate, i18n.language)} · {formatAgo(row.createdAt, i18n.language)}
-                  </span>
-                </span>
-              </button>
-            ))}
-          </GlassCard>
-          <ApplicationCard key={selected._id} row={selected} canEdit={can('partners', 'update')} onDone={reload} />
+        <div className="flex flex-col gap-3.5" role="group" aria-label={t('admin.applications.listAria')}>
+          {ready.rows.map((row) => (
+            <ApplicationCard key={row._id} row={row} canEdit={can('partners', 'update')} onDone={reload} />
+          ))}
         </div>
       )}
       <AddPartnerDrawer open={adding} initialQuery={prefill} onClose={() => setAdding(false)} onAdded={reload} />
-    </>
+    </div>
   )
 }
 

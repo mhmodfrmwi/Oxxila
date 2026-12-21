@@ -50,7 +50,7 @@ export function LevelUpDialog({ data, onSeen }: { data: HomePayload; onSeen: () 
 
 function LevelBox({ label, name, rate, on }: { label: string; name: string; rate: number; on?: boolean }) {
   return (
-    <div className={`flex-1 rounded-[14px] p-3 text-center ${on ? 'bg-[var(--pp-tint2)]' : 'bg-[var(--pp-tint)]'}`}>
+    <div className={`flex-1 rounded-[var(--pp-r2,14px)] p-3 text-center ${on ? 'bg-[var(--pp-tint2)]' : 'bg-[var(--pp-tint)]'}`}>
       <div className="pp-m text-xs">{label}</div>
       <div className="text-base font-semibold">{name}</div>
       <div className={`text-[22px] font-semibold ${on ? 'text-[var(--pp-link)]' : 'text-[var(--pp-mute)]'}`} dir="ltr">{rate}%</div>

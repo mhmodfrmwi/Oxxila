@@ -1,9 +1,8 @@
 // Levels: where the partner stands, what is next, and every tier.
-import { Award, Check, Crown, Gem, Sprout, TrendingDown, type LucideIcon } from 'lucide-react'
+import { Check, TrendingDown } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerLevels } from '../../api/partnerDash'
-import { Art } from '../../components/partners/art'
-import { Panel } from '../../components/partners/dashParts'
+import { Panel, TierIcon } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
 import { Banner, Empty, PButton, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -38,12 +37,14 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
         </Banner>
       ) : null}
       <section className="pp-card pp-bal !p-5 lg:!p-6">
-        <Art name="levels" size={150} className="art mid" />
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
+          <div className="flex items-center gap-4">
+          <TierIcon tierKey={current?.key} index={Math.max(at, 0)} size={64} className="!bg-white shadow-lg" />
           <div>
             <div className="text-[13.5px] text-white/90">{t('pLevels.you')}</div>
             <div className="pp-bal-v">{tierName(current, lang)} · <bdi dir="ltr">{data.rate.total}%</bdi></div>
             <div className="text-[13px] text-white/90">{next ? t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) }) : t('pHome.topLevel')}</div>
+          </div>
           </div>
           <div className="text-[13px] text-white/90 lg:text-end">
             <div>{t('pLevels.monthSales')}</div>
@@ -72,30 +73,21 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
   )
 }
 
-/** Each step has its own icon and colour, lowest to highest. */
-const TIER_LOOK: [LucideIcon, string][] = [[Sprout, 't-ok'], [Award, 't-gr'], [Crown, 't-wa'], [Gem, 't-v']]
-
 function TierCard({ tier, index, reached, you, up }: { tier: LevelTier; index: number; reached: boolean; you: boolean; up: boolean }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
-  const [Icon, tone] = TIER_LOOK[Math.min(index, TIER_LOOK.length - 1)]
   return (
-    <section className={cn('pp-cc', tone, you && 'shadow-[inset_0_0_0_2px_var(--t-fill)]')} aria-current={you ? 'true' : undefined}>
-      <div className="flex items-center gap-2.5 bg-[var(--t-bg)] px-3.5 py-3 lg:px-4">
-        <span className="pp-ti !bg-[var(--pp-card)]"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>
-        <h2 className="pp-h2 min-w-0 flex-1 truncate">{tierName(tier, lang)}</h2>
-        {reached ? <Check size={18} strokeWidth={2.6} aria-hidden className="flex-none text-[var(--t)]" /> : null}
-        {you || up ? <span className="pp-tag !bg-[var(--pp-card)] !text-[var(--t)] max-lg:hidden">{t(you ? 'pLevels.you' : 'pLevels.next')}</span> : null}
-      </div>
-      <div className="px-3.5 pt-3 pb-4 lg:px-4">
-        {you || up ? <span className="pp-s font-semibold text-[var(--t)] lg:hidden">{t(you ? 'pLevels.you' : 'pLevels.next')}</span> : null}
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-[30px] leading-tight font-semibold" dir="ltr">{tier.commissionRate}%</span>
-          <span className="pp-m">{t('pLevels.commission')}</span>
-        </div>
-        <div className="pp-m pp-s">{index === 0 ? t('pLevels.fromFirst') : t('pLevels.fromAmount', { amount: egp(t, tier.minMonthlySales) })}</div>
-        <p className="pp-m pp-s mt-3 border-t border-[var(--pp-line)] pt-3">{t('pLevels.buyerGets', { discount: tier.customerDiscount })}</p>
-      </div>
+    <section
+      className={cn('pp-card relative flex flex-col items-center gap-1 !pt-6 text-center', you && '!border-[var(--pp-brand)] shadow-[0_0_0_1px_var(--pp-brand),0_14px_30px_-18px_rgb(108_85_242/0.6)]', reached && 'opacity-80')}
+      aria-current={you ? 'true' : undefined}
+    >
+      {reached ? <span className="absolute top-3 start-3 flex size-6 items-center justify-center rounded-full bg-[var(--pp-ok-bg)] text-[var(--pp-ok)]" title={t('pLevels.passed')}><Check size={14} strokeWidth={2.8} aria-hidden /></span> : null}
+      {up ? <span className="pp-tag absolute top-3 end-3 !px-2 !py-0.5 !text-[12px]">{t('pLevels.next')}</span> : null}
+      <TierIcon tierKey={tier.key} index={index} size={56} />
+      <h2 className="mt-1.5 text-[16px] font-semibold">{tierName(tier, lang)}{you ? <span className="text-[var(--pp-link)]"> · {t('pLevels.youHere')}</span> : null}</h2>
+      <div className="text-[30px] leading-tight font-semibold" dir="ltr">{tier.commissionRate}%</div>
+      <div className="pp-m pp-s">{index === 0 ? t('pLevels.fromFirst') : t('pLevels.fromAmountMonth', { amount: egp(t, tier.minMonthlySales) })}</div>
+      <p className="pp-m pp-s mt-2.5 w-full border-t border-[var(--pp-line)] pt-2.5">{t('pLevels.buyerGets', { discount: tier.customerDiscount })}</p>
     </section>
   )
 }

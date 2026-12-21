@@ -3,8 +3,7 @@ import { CheckCircle2, ExternalLink, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getUploads, noFileNeeded } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { hoursLeftOf, useAct, useCT } from '../../components/admin/partners/content/helpers'
 import { Countdown, UploadDialog } from '../../components/admin/partners/content/parts'
@@ -56,7 +55,7 @@ export function AdminPartnerUploadsPage() {
       <Row key={r.content._id} r={r} canUpdate={canUpdate} busy={busy === r.content._id} onUpload={() => setTarget(r)} onNotNeeded={() => void run(r.content._id, () => noFileNeeded(r.content._id), t('content.toast.saved'))} />
     ))
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('content.uploads.title')} subtitle={open ? t('content.uploads.subtitle', { n: open }) : t('content.uploads.subtitleNone')} />
 
       {open === 0 && todayDone === 0 && <SectionCard><EmptyState bare icon={<CheckCircle2 size={22} aria-hidden />} title={t('content.uploads.empty')} description={t('content.uploads.emptyHelp')} /></SectionCard>}

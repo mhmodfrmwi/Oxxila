@@ -2,13 +2,10 @@
 import { AlarmClock, Banknote, Check, Copy, Loader2, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { approveWithdrawal, listWithdrawals, payWithdrawal, rejectWithdrawal } from '../../api/partners'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, PartnerLink, Pill, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, DataTable, KpiCard, type DataTableColumn, ErrorBlock, PartnerLink, SectionCard, Segmented, StatusBadge } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
-import { StatCard } from '../../components/admin/ui/StatCard'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
-import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { useToast } from '../../context/ToastContext'
@@ -122,7 +119,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           cell: (r) => (
             <span className="flex flex-col items-start gap-1">
               <span className="text-sm text-primary-text/80">{r.dueAt ? date(r.dueAt) : '—'}</span>
-              {(r.lateDays ?? 0) > 0 ? <Pill tone="danger">{t('money.late', { count: r.lateDays })}</Pill> : <Pill tone="neutral">{t(`status.${r.status}`)}</Pill>}
+              {(r.lateDays ?? 0) > 0 ? <StatusBadge tone="danger">{t('money.late', { count: r.lateDays })}</StatusBadge> : <StatusBadge tone="warn">{t(`status.${r.status}`)}</StatusBadge>}
             </span>
           ),
         }
@@ -131,7 +128,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
           header: t('money.col.result'),
           cell: (r) => (
             <span className="flex flex-col items-start gap-1 text-xs">
-              <Pill tone={r.status === 'paid' ? 'success' : 'danger'}>{t(`status.${r.status}`)}</Pill>
+              <StatusBadge tone={r.status === 'paid' ? 'ok' : 'danger'}>{t(`status.${r.status}`)}</StatusBadge>
               {r.reference && <span dir="ltr" className="font-mono text-primary-text/70">#{r.reference}</span>}
               {r.adminNote && <span className="text-primary-text/70">{r.adminNote}</span>}
               <span className="text-primary-text/70">{date(r.paidAt ?? r.rejectedAt ?? r.createdAt)}</span>
@@ -158,7 +155,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
   const valid = pay ? text.trim().length >= 2 : text.trim().length >= 2
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={mode === 'open' ? t('money.title') : t('money.paidTitle')}
         subtitle={
@@ -169,17 +166,17 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
         actions={mode === 'paid' ? <Segmented value={closed} onChange={setClosed} label={t('money.paidTitle')} options={[{ value: 'paid', label: t('status.paid') }, { value: 'rejected', label: t('status.rejected') }]} /> : undefined}
       />
       {mode === 'open' && rows.length > 0 && (
-        <div className="grid grid-cols-3 gap-3 xl:gap-4">
-          <StatCard strong icon={<Wallet size={16} />} label={t('money.statCount')} value={num(rows.length)} />
-          <StatCard strong icon={<Banknote size={16} />} label={t('money.statTotal')} value={money(total)} />
-          <StatCard strong icon={<AlarmClock size={16} />} label={t('money.statLate')} value={<span className={late > 0 ? 'text-support-error' : undefined}>{num(late)}</span>} />
+        <div className="grid grid-cols-3 gap-3.5">
+          <KpiCard icon={<Wallet size={16} />} label={t('money.statCount')} value={num(rows.length)} />
+          <KpiCard icon={<Banknote size={16} />} label={t('money.statTotal')} value={money(total)} />
+          <KpiCard icon={<AlarmClock size={16} />} label={t('money.statLate')} value={<span className={late > 0 ? 'text-support-error' : undefined}>{num(late)}</span>} />
         </div>
       )}
       <SectionCard>
         {error && !data ? (
           <ErrorBlock onRetry={reload} />
         ) : (
-          <DataTable columns={columns} rows={rows} getRowId={(r) => r._id} loading={loading && !data} emptyTitle={mode === 'open' ? t('money.empty') : t('money.paidEmpty')} minWidth="860px" />
+          <DataTable flat columns={columns} rows={rows} getRowId={(r) => r._id} loading={loading && !data} emptyTitle={mode === 'open' ? t('money.empty') : t('money.paidEmpty')} minWidth="860px" />
         )}
       </SectionCard>
 

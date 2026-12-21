@@ -1,0 +1,143 @@
+/*
+ * Partner programme (admin) — scoped polish. Every rule lives under `.pa`, the class the partner admin pages put
+ * on their root, so the rest of the admin is untouched and admin light/dark keep working through its variables.
+ * Spec: docs/partners-hub/design-system-v3 (admin column).
+ */
+.pa {
+  /* secondary text: #5b5768 on the light background (6.4:1); dark keeps a light grey with > 4.5:1 */
+  --pa-mute: #b4b2c8;
+  --pa-radius-card: 16px;
+  --pa-radius-ctl: 10px;
+  --pa-tint: color-mix(in srgb, var(--primary-text) 5%, transparent);
+  --pa-line: color-mix(in srgb, var(--primary-text) 9%, transparent);
+}
+.admin-shell[data-admin-theme='light'] .pa {
+  --pa-mute: #5b5768;
+}
+
+/* ----- darker secondary text, smallest text 12.5px ----- */
+.pa [class^='text-primary-text/']:not(:hover),
+.pa [class*=' text-primary-text/']:not(:hover),
+.pa .text-secondary-text,
+.pa .admin-label,
+.pa .admin-page-subtitle {
+  color: var(--pa-mute);
+}
+.pa .text-xs,
+.pa [class*='text-[0.6875rem]'],
+.pa [class*='text-[11px]'],
+.pa [class*='text-[10px]'],
+.pa .admin-label {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.pa .admin-page-subtitle {
+  font-size: 13.5px;
+}
+
+/* ----- radii: cards 16, controls 10, pills 99 ----- */
+.pa .admin-glass,
+.pa .admin-glass-strong {
+  border-radius: var(--pa-radius-card);
+}
+.pa input:not([type='checkbox']):not([type='radio']),
+.pa select,
+.pa textarea {
+  border-radius: var(--pa-radius-ctl);
+}
+
+/* the radius steps Tailwind already put in the markup: big boxes 16, everything else that is boxy 10 */
+.pa .rounded-2xl {
+  border-radius: var(--pa-radius-card);
+}
+.pa .rounded-xl,
+.pa .rounded-lg {
+  border-radius: var(--pa-radius-ctl);
+}
+
+/* a card that sits inside a card loses its own frame */
+.pa .pa-flat {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: 0;
+}
+
+/* ----- tables: tinted header strip, thin row lines ----- */
+.pa table thead tr {
+  background: transparent;
+  border: 0;
+}
+.pa table thead th {
+  background: var(--pa-tint);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--pa-mute);
+}
+.pa table thead th:first-child {
+  border-start-start-radius: var(--pa-radius-ctl);
+  border-end-start-radius: var(--pa-radius-ctl);
+}
+.pa table thead th:last-child {
+  border-start-end-radius: var(--pa-radius-ctl);
+  border-end-end-radius: var(--pa-radius-ctl);
+}
+.pa table tbody tr {
+  border-top: 1px solid var(--pa-line);
+  border-bottom: 0;
+  background: transparent;
+}
+.pa table tbody tr:first-child {
+  border-top: 0;
+}
+.pa .pa-mono {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 13px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ----- daily bars ----- */
+.pa .pa-bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 160px;
+  border-bottom: 1px solid var(--pa-line);
+}
+.pa .pa-bars > i {
+  flex: 1 1 0;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 4px 4px 1px 1px;
+  position: relative;
+  background: var(--accent);
+  opacity: 0.9;
+}
+.pa .pa-bars > i.pa-zero {
+  background: var(--pa-line);
+  opacity: 1;
+}
+.pa .pa-bars > i:hover {
+  opacity: 1;
+}
+.pa .pa-peak {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ----- the partner page has one row of tabs: hide the section row in the top bar ----- */
+body:has(.pa-single-page) .admin-shell header > nav.admin-table-scroll {
+  display: none;
+}

@@ -3,8 +3,7 @@ import { Megaphone, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { campaignAction, listCampaigns, type CampaignAction } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
 import { CampaignStatePill, ConfirmDialog } from '../../components/admin/partners/work/shared'
@@ -61,7 +60,7 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t(mode === 'active' ? 'work.campaigns.title' : 'work.campaigns.doneTitle')}
         subtitle={t(mode === 'active' ? 'work.campaigns.subtitle' : 'work.campaigns.doneSubtitle')}

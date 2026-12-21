@@ -7,28 +7,28 @@ import type { BatchStatus, CampaignCard, CampaignStatus } from '../../../../type
 import { AdminButton } from '../../ui/AdminButton'
 import { Dialog } from '../../ui/Dialog'
 import { usePT } from '../hub/hooks'
-import { Pill } from '../hub/kit'
+import { Pill, StatusBadge, type StatusTone } from '../hub/kit'
 import { useWork } from './helpers'
 
-const CAMPAIGN_TONE: Record<CampaignStatus, 'success' | 'warning' | 'neutral' | 'accent' | 'danger'> = {
+const CAMPAIGN_TONE: Record<CampaignStatus, StatusTone> = {
   draft: 'neutral',
-  open: 'success',
-  closed: 'warning',
-  running: 'accent',
-  done: 'neutral',
+  open: 'info',
+  closed: 'warn',
+  running: 'info',
+  done: 'ok',
   cancelled: 'danger',
 }
 
 export function CampaignStatePill({ status }: { status: CampaignStatus }) {
   const { t } = usePT()
-  return <Pill tone={CAMPAIGN_TONE[status]}>{t(`work.campaignState.${status}`)}</Pill>
+  return <StatusBadge tone={CAMPAIGN_TONE[status]}>{t(`work.campaignState.${status}`)}</StatusBadge>
 }
 
-const BATCH_TONE: Record<BatchStatus, 'success' | 'warning' | 'neutral' | 'accent'> = { draft: 'neutral', open: 'success', closed: 'warning', sent: 'accent', done: 'neutral' }
+const BATCH_TONE: Record<BatchStatus, StatusTone> = { draft: 'neutral', open: 'info', closed: 'warn', sent: 'warn', done: 'ok' }
 
 export function BatchStatePill({ status }: { status: BatchStatus }) {
   const { t } = usePT()
-  return <Pill tone={BATCH_TONE[status]}>{t(`work.batchState.${status}`)}</Pill>
+  return <StatusBadge tone={BATCH_TONE[status]}>{t(`work.batchState.${status}`)}</StatusBadge>
 }
 
 /** Row of "label · value" facts used for the dates strip. */

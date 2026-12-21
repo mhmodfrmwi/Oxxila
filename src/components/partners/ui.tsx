@@ -9,8 +9,8 @@ import mark from '../../assets/oxxila-logo-mark.svg'
 import { useWhatsAppSupport } from '../../hooks/useWhatsAppSupport'
 import { cn } from '../../lib/cn'
 
-/** p solid · l tinted · w white · g text only */
-type Kind = 'p' | 'l' | 'w' | 'g'
+/** p solid · l tinted · w white · o outline · g text only */
+type Kind = 'p' | 'l' | 'w' | 'o' | 'g'
 type Size = 'lg' | 'md' | 'sm'
 
 const buttonClass = (kind: Kind, size: Size, full?: boolean, className?: string) =>
@@ -216,10 +216,10 @@ export function Banner({ tone = 'v', icon: Icon, title, children, actions }: {
 }) {
   return (
     <section role="status" className={cn('pp-bn', tone !== 'v' && tone)}>
-      <Icon size={22} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
+      <Icon size={20} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
       <div className="min-w-0 flex-[1_1_220px]">
         <div className="text-[15px] font-semibold">{title}</div>
-        {children ? <div className="text-[var(--pp-body)]">{children}</div> : null}
+        {children ? <div className="pp-s text-[var(--pp-body)]">{children}</div> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </section>
@@ -279,7 +279,7 @@ export function PDialog({ title, lead, onClose, children, footer, wide }: {
       <section ref={box} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} className={cn('pp-dg', wide && 'wide')}>
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 id={id} className="text-[19px] leading-[1.45] font-semibold">{title}</h2>
+            <h2 id={id} className="text-[17px] leading-[1.45] font-semibold">{title}</h2>
             {lead ? <p className="pp-m">{lead}</p> : null}
           </div>
           <button type="button" className="pp-ib !size-9" aria-label={t('close')} onClick={onClose}><X size={17} strokeWidth={1.8} aria-hidden /></button>

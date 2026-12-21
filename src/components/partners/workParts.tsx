@@ -1,13 +1,11 @@
 // Pieces of the campaigns and products pages: cards, the address box, the timeline, product pickers.
-import { BellRing, CalendarClock, Check, Gift, MapPin, Megaphone, Package, Send, Users, Zap } from 'lucide-react'
+import { ArrowLeft, BellRing, CalendarClock, Check, Clapperboard, Gift, MapPin, Megaphone, Package, Send, ShoppingBag, Users, Zap } from 'lucide-react'
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import type { PrAddressInfo, ProductItem, TimelineStep, WorkCard, WorkProduct } from '../../types/partnerWork'
-import { dayLabel } from '../../utils/partnerDash'
-import { cardTitle, daysChip, productName, rewardLine, workDesc, workPath, workStatusPath, workTitle } from '../../utils/partnerWork'
-import { Art, type ArtName } from './art'
-import type { Tone } from './dashParts'
+import { dayLabel, egp } from '../../utils/partnerDash'
+import { cardTitle, daysChip, hasBundle, productName, rewardLine, workDesc, workPath, workStatusPath, workTitle } from '../../utils/partnerWork'
 import { PButton, PLink, Tag } from './ui'
 
 export const LoadError = ({ onRetry }: { onRetry: () => void }) => {
@@ -26,48 +24,92 @@ export function Thumb({ src, size = 48 }: { src?: string | null; size?: number }
 
 // ── Cards ──
 
-const WORK_LOOK: Record<string, [ArtName, Tone]> = { content: ['reel', 't-v'], sales: ['bag', 't-wa'], boost: ['spark', 't-ok'], product: ['box', 't-ro'] }
-const workLook = (card: WorkCard) => (card.type === 'batch' ? WORK_LOOK.product : WORK_LOOK[card.kind] ?? WORK_LOOK.content)
-
 /** The top of a work card: the campaign's photo, or a picture of what the work is. */
 export function WorkTop({ card, big, children }: { card: WorkCard; big?: boolean; children?: ReactNode }) {
   const { t } = useTranslation('hub')
-  const [art, tone] = workLook(card)
   return (
-    <div className={cn('pp-wt', tone, big && 'big')}>
-      {card.coverImage ? <img src={card.coverImage} alt="" loading="lazy" /> : <Art name={art} size={92} className="art" />}
-      <span className="pp-pill !bg-[var(--pp-card)] text-[12px]">{t(`pWork.kind.${card.type === 'batch' ? 'product' : card.kind}`)}</span>
+    <div className={cn('pp-wt', !card.coverImage && 'bare', big && 'big')}>
+      {card.coverImage ? <img src={card.coverImage} alt="" loading="lazy" /> : null}
+      <span className="pp-pill !bg-[var(--pp-card)] text-[13px]">{t(`pWork.kind.${card.type === 'batch' ? 'product' : card.kind}`)}</span>
       <span className="flex flex-wrap gap-1.5">{children}</span>
     </div>
   )
 }
 
-/** One open campaign (or the open PR round, shown as a campaign). */
-export function OpenCard({ card, wide }: { card: WorkCard; wide?: boolean }) {
+export type OfferKind = 'content' | 'sales' | 'product' | 'boost'
+const offerKind = (card: Pick<WorkCard, 'type' | 'kind'>): OfferKind => (card.type === 'batch' ? 'product' : card.kind)
+const KIND_ICON = { content: Clapperboard, sales: ShoppingBag, product: Gift, boost: Zap } as const
+
+/** The start block of an offer row: the kind and a gently tinted icon. */
+function OfferLead({ kind }: { kind: OfferKind }) {
+  const { t } = useTranslation('hub')
+  const Icon = KIND_ICON[kind]
+  return (
+    <div className={cn('pc-ov', `k-${kind}`)}>
+      <span className="pc-kt">{t(`pWork.kind.${kind}`)}</span>
+      <Icon size={34} strokeWidth={1.5} aria-hidden />
+    </div>
+  )
+}
+
+/** One open campaign (or the open PR round, shown as a campaign) as a full-width row. */
+export function OpenCard({ card }: { card: WorkCard }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const chip = daysChip(t, card.daysLeft)
   const reward = rewardLine(t, card)
   const mine = card.mine && card.mine.status !== 'invited'
+  const left = card.placesLeft ?? card.places
+  const kind = offerKind(card)
   return (
-    <article className={cn('pp-cc h-full', wide && 'wide pp-lone')}>
-      <WorkTop card={card}>
-        {chip ? <Tag tone="wa"><CalendarClock size={13} strokeWidth={1.8} aria-hidden />{chip}</Tag> : null}
-        {mine ? <Tag tone="ok">{t(`pWork.status.${card.mine!.status}`)}</Tag> : null}
-        {card.invite ? <Tag>{t('pWork.invited')}</Tag> : null}
-      </WorkTop>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-      <div className="min-w-0">
-        <h3 className="text-[16px] leading-[1.5] font-semibold">{workTitle(t, card, lang)}</h3>
-        <p className="pp-m line-clamp-2">{workDesc(t, card, lang)}</p>
+    <article className="pc-offer">
+      <OfferLead kind={kind} />
+      <div className="pc-oc">
+        <h3>{workTitle(t, card, lang)}</h3>
+        <p className="line-clamp-2">{workDesc(t, card, lang)}</p>
+        <div className="pc-facts">
+          {left ? <span><Users size={15} strokeWidth={1.8} aria-hidden />{t('pWork.placesLeft', { count: left })}</span> : null}
+          {card.applyUntil ? <span><CalendarClock size={15} strokeWidth={1.8} aria-hidden />{chip && (card.daysLeft ?? 9) <= 5 ? chip : t('pWork.applyUntil', { date: dayLabel(card.applyUntil, lang) })}</span> : chip ? <span><CalendarClock size={15} strokeWidth={1.8} aria-hidden />{chip}</span> : null}
+          {hasBundle(card) ? <span><Package size={15} strokeWidth={1.8} aria-hidden />{t('pWork.shipsProduct')}</span> : null}
+          {mine ? <Tag tone="ok">{t(`pWork.status.${card.mine!.status}`)}</Tag> : null}
+          {card.invite ? <Tag>{t('pWork.invited')}</Tag> : null}
+        </div>
       </div>
-      <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-[13.5px]">
-        {reward ? <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--pp-ok)]"><Gift size={15} strokeWidth={1.8} aria-hidden /><bdi>{reward}</bdi></span> : null}
-        {card.places ? <span className="pp-m inline-flex items-center gap-1.5"><Users size={15} strokeWidth={1.8} aria-hidden />{t('pWork.places', { count: card.places })}</span> : null}
-      </div>
-      <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} full kind={mine ? 'l' : 'p'}>{t(mine ? 'pWork.seeMine' : 'pWork.detailsApply')}</PLink>
+      <div className={cn('pc-og', !mine && 'hot')}>
+        {reward ? <Prize card={card} /> : <span />}
+        <PLink to={mine ? workStatusPath(card.type, card._id) : workPath(card.type, card._id)} full kind={mine ? 'l' : 'p'}>
+          {t(mine ? 'pWork.seeMine' : card.type === 'batch' ? 'pWork.sendIdea' : 'pWork.apply')}
+          {mine ? null : <ArrowLeft size={16} strokeWidth={2} aria-hidden className="pc-go" />}
+        </PLink>
       </div>
     </article>
+  )
+}
+
+/** What the partner gets, made to be seen: the cash big, the product as a gift with its picture. */
+function Prize({ card }: { card: WorkCard }) {
+  const { t } = useTranslation('hub')
+  const { cash, bundle, productChoice } = card.reward
+  const first = bundle[0]
+  const more = bundle.length - 1
+  return (
+    <div className="pc-prize">
+      <span className="pc-prize-l"><Gift size={14} strokeWidth={2} aria-hidden />{t('pWork.rewardLabel')}</span>
+      {card.type === 'batch' ? (
+        <b className="pc-cash sm">{t('pWork.rewardChoice', { count: productChoice || 3 })}</b>
+      ) : cash > 0 ? (
+        <b className="pc-cash"><bdi>{egp(t, cash)}</bdi></b>
+      ) : null}
+      {card.type !== 'batch' && first ? (
+        <span className="pc-gift" title={bundle.map((b) => b.name).join(t('listSep'))}>
+          <span className="pc-gift-i">{first.image ? <img src={first.image} alt="" loading="lazy" /> : <Package size={16} strokeWidth={1.8} aria-hidden />}</span>
+          <span className="pc-gift-t">
+            <small>{t(cash > 0 ? 'pWork.plusGift' : 'pWork.giftForYou')}</small>
+            <span dir="auto">{first.qty > 1 ? `${first.name} × ${first.qty}` : first.name}{more > 0 ? ` ${t('pWork.andMore', { count: more })}` : ''}</span>
+          </span>
+        </span>
+      ) : null}
+    </div>
   )
 }
 
@@ -76,20 +118,19 @@ export function BoostCard({ card, onShare }: { card: WorkCard; onShare: () => vo
   const { t, i18n } = useTranslation('hub')
   const b = card.boost
   return (
-    <article className="pp-cc h-full">
-      <WorkTop card={card}>
-        <Tag tone="ok"><Zap size={13} strokeWidth={1.8} aria-hidden />{t('pWork.boost.live')}</Tag>
-        {b ? <Tag tone="wa">{t('pWork.boost.extra', { rate: b.extraRate })}</Tag> : null}
-      </WorkTop>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-      <div className="min-w-0">
-        <h3 className="text-[16px] leading-[1.5] font-semibold">{cardTitle(card, i18n.language)}</h3>
-        {b ? (
-          <p className="pp-m">{t('pWork.boost.text', { products: b.products.map((p) => p.name).join(t('listSep')), rate: b.rate, base: b.baseRate })}</p>
-        ) : null}
+    <article className="pc-offer">
+      <OfferLead kind="boost" />
+      <div className="pc-oc">
+        <h3>{cardTitle(card, i18n.language)}</h3>
+        {b ? <p className="line-clamp-2">{t('pWork.boost.text', { products: b.products.map((p) => p.name).join(t('listSep')), rate: b.rate, base: b.baseRate })}</p> : null}
+        <div className="pc-facts">
+          <span><Zap size={15} strokeWidth={1.8} aria-hidden />{t('pWork.boost.live')}</span>
+          <span><Check size={15} strokeWidth={1.8} aria-hidden />{t('pWork.boostNoApply')}</span>
+        </div>
       </div>
-      <p className="pp-m pp-s mt-auto">{t('pWork.boost.note')}</p>
-      <PButton kind="l" icon={Send} onClick={onShare}>{t('dash.shareCode')}</PButton>
+      <div className="pc-og">
+        {b ? <div className="pc-rw">{t('pWork.rewardLabel')}<b>{t('pWork.boostExtra', { rate: b.extraRate })}</b></div> : <span />}
+        <PButton kind="l" icon={Send} full onClick={onShare}>{t('dash.shareCode')}</PButton>
       </div>
     </article>
   )
@@ -100,11 +141,11 @@ export function ClosedCard({ card, remind, busy, onRemind }: { card: WorkCard; r
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   return (
-    <article className="pp-card flex flex-wrap items-center gap-3">
-      <span className="pp-ti t-gr"><BellRing size={18} strokeWidth={1.8} aria-hidden /></span>
-      <div className="min-w-[160px] flex-1">
-        <h3 className="text-[15px] leading-[1.5] font-semibold">{workTitle(t, card, lang)}</h3>
-        <p className="pp-m pp-s">{t('pWork.closed.label')}</p>
+    <article className="pc-closed">
+      <BellRing size={18} strokeWidth={1.8} aria-hidden className="pc-ci" />
+      <div className="min-w-0 flex-1">
+        <b className="block truncate font-semibold">{workTitle(t, card, lang)}</b>
+        <span className="pp-m pp-s">{t('pWork.closed.label')}</span>
       </div>
       <RemindButton on={remind} busy={busy} type={card.type} onClick={onRemind} />
     </article>

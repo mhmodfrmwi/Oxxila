@@ -87,14 +87,14 @@ function Summary() {
   const { shell } = usePartner()
   const { copy } = usePartnerShare(shell.code, shell.discount)
   return (
-    <section className="pp-hd t-v flex flex-wrap items-center gap-x-4 gap-y-3 !py-4">
-      <span className="pp-av !size-14 !bg-[var(--pp-card)] !text-lg" aria-hidden>{initials(shell.name)}</span>
+    <section className="pp-hd flex flex-wrap items-center gap-x-4 gap-y-3 !py-4">
+      <span className="pp-av !size-14 !text-lg" aria-hidden>{initials(shell.name)}</span>
       <div className="min-w-0 flex-[1_1_180px]">
-        <b className="block truncate text-[18px] font-semibold">{shell.name}</b>
+        <b className="block truncate text-[17px] font-semibold">{shell.name}</b>
         <span className="text-[var(--pp-body)]">{shell.suspended ? t('dash.suspendedTitle') : [shell.tier ? tierName(shell.tier, i18n.language) : '', t('dash.rate', { rate: shell.rate })].filter(Boolean).join(' · ')}</span>
       </div>
       {shell.suspended ? null : (
-        <button type="button" className="flex items-center gap-3 rounded-2xl border border-dashed border-[var(--pp-dash)] bg-[var(--pp-card)] px-4 py-2 text-start" onClick={() => void copy()}>
+        <button type="button" className="flex items-center gap-3 rounded-[var(--pp-r3,20px)] border border-dashed border-[var(--pp-dash)] bg-[var(--pp-card)] px-4 py-2 text-start" onClick={() => void copy()}>
           <span><span className="pp-m block text-xs">{t('yourCode')}</span><bdi dir="ltr" className="text-[18px] leading-tight font-semibold tracking-[.04em] text-[var(--pp-plum)]">{shell.code}</bdi></span>
           <Copy size={17} strokeWidth={1.8} role="img" aria-label={t('dash.copy')} className="text-[var(--pp-link)]" />
         </button>

@@ -1,8 +1,7 @@
 // src/pages/admin/AdminPartnerCampaignFormPage.tsx — new campaign, or edit one.
 import { Link, useParams } from 'react-router-dom'
 import { getCampaign } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useWork } from '../../components/admin/partners/work/helpers'
 import { CampaignForm } from '../../components/admin/partners/work/CampaignForm'
@@ -19,7 +18,7 @@ export function AdminPartnerCampaignFormPage() {
   const { id } = useParams()
   const { t } = useWork()
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t(id ? 'work.form.editTitle' : 'work.form.newTitle')}
         subtitle={t('work.form.subtitle')}

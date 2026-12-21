@@ -3,9 +3,8 @@ import { Pencil, Send, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams, useNavigate } from 'react-router-dom'
 import { batchAction, deleteBatch, getBatch, listBatches, sendBatchResults, type BatchAction } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { useApi } from '../../components/admin/partners/hub/hooks'
-import { ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
 import { BatchRequests } from '../../components/admin/partners/work/BatchRequests'
 import { InviteDialog, SendResultsDialog } from '../../components/admin/partners/work/dialogs'
 import { ageText, useDo, useWork } from '../../components/admin/partners/work/helpers'
@@ -93,7 +92,7 @@ export function AdminPartnerPrBatchPage() {
   })()
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={`${t('work.batches.name', { n: b.number })} · ${pick(b.titleAr, b.titleEn)}`}
         subtitle={pick(b.descAr, b.descEn) || undefined}

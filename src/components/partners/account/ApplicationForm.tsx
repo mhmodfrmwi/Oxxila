@@ -27,7 +27,7 @@ const INTEREST_ICON: Record<ApplicationInterest, LucideIcon> = {
 }
 
 const inputClass =
-  'h-12 w-full rounded-xl border border-transparent bg-input px-4 text-[15px] text-primary-text outline-none transition-colors placeholder:text-placeholder-text focus:border-accent aria-[invalid=true]:border-support-error'
+  'h-12 w-full rounded-[var(--pp-r2,14px)] border border-transparent bg-input px-4 text-[15px] text-primary-text outline-none transition-colors placeholder:text-placeholder-text focus:border-accent aria-[invalid=true]:border-support-error'
 
 export function ApplicationForm({ user, initial, editing = false, onDone, onCancel }: {
   user: AuthUser
@@ -130,7 +130,7 @@ export function ApplicationForm({ user, initial, editing = false, onDone, onCanc
                 aria-pressed={on}
                 onClick={() => choose(id)}
                 className={cn(
-                  'flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-center text-[13.5px] font-medium leading-snug transition-colors',
+                  'flex min-h-12 items-center justify-center gap-2 rounded-[var(--pp-r3,20px)] border px-3 py-2.5 text-center text-[13.5px] font-medium leading-snug transition-colors',
                   on ? 'border-accent bg-accent/12 font-semibold text-accent' : 'border-transparent bg-input text-primary-text hover:border-accent/40',
                 )}
               >
@@ -211,7 +211,7 @@ export function ApplicationForm({ user, initial, editing = false, onDone, onCanc
       </Box>
 
       {accountEmail ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-accent/10 px-4 py-3 text-xs text-primary-text">
+        <p className="flex items-center gap-2 rounded-[var(--pp-r3,20px)] bg-accent/10 px-4 py-3 text-xs text-primary-text">
           <TicketPercent size={16} className="shrink-0 text-accent" aria-hidden />
           {t('track.note')}
         </p>
@@ -242,13 +242,13 @@ export function ApplicationForm({ user, initial, editing = false, onDone, onCanc
         <button
           type="submit"
           disabled={sending}
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-button-primary px-7 text-sm font-semibold text-on-emphasis transition-colors hover:bg-button-primary-hover disabled:opacity-60 max-sm:w-full"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-[var(--pp-r2,14px)] bg-button-primary px-7 text-sm font-semibold text-on-emphasis transition-colors hover:bg-button-primary-hover disabled:opacity-60 max-sm:w-full"
         >
           {sending ? <Loader2 size={17} className="animate-spin" aria-hidden /> : editing ? <Sparkles size={17} aria-hidden /> : <Send size={17} aria-hidden className="rtl:-scale-x-100" />}
           {editing ? t('track.save') : t('apply.send')}
         </button>
         {onCancel ? (
-          <button type="button" onClick={onCancel} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-border-subtle bg-card px-6 text-sm font-semibold text-primary-text hover:border-accent/50 max-sm:w-full">
+          <button type="button" onClick={onCancel} className="inline-flex min-h-12 items-center justify-center rounded-[var(--pp-r2,14px)] border border-border-subtle bg-card px-6 text-sm font-semibold text-primary-text hover:border-accent/50 max-sm:w-full">
             {t('track.cancel')}
           </button>
         ) : null}

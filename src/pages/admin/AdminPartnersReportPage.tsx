@@ -4,18 +4,14 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { downloadPartnersExcel, getPartnersReport } from '../../api/partners'
-import { RevenueBarChart } from '../../components/admin/dashboard/charts/RevenueBarChart'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
+import { AdminPageHeader, DailyBars, DataTable, KpiCard, StatusBadge, type DataTableColumn, type StatusTone } from '../../components/admin/partners/hub/kit'
 import { RankedBarList } from '../../components/admin/reports/RankedBarList'
 import { ReportsFilterCard } from '../../components/admin/reports/ReportsFilterCard'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
-import { DataTable, type DataTableColumn } from '../../components/admin/ui/DataTable'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
 import { Skeleton } from '../../components/admin/ui/Skeleton'
-import { StatCard } from '../../components/admin/ui/StatCard'
-import { StatusBadge, type StatusBadgeTone } from '../../components/admin/ui/StatusBadge'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
 import { ADMIN_PARTNER_WITHDRAWALS_PATH, ADMIN_REPORTS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
@@ -26,7 +22,7 @@ import { customerInitials } from '../../utils/adminOrdersFormat'
 import { formatMoney } from '../../utils/formatProductPrice'
 
 const cardClass = 'flex flex-col gap-4 rounded-[var(--admin-radius-2xl)]'
-const W_TONE: Record<WithdrawalStatus, StatusBadgeTone> = { pending: 'warning', approved: 'info', paid: 'success', rejected: 'danger' }
+const W_TONE: Record<WithdrawalStatus, StatusTone> = { pending: 'warn', approved: 'info', paid: 'ok', rejected: 'danger' }
 
 export function AdminPartnersReportPage() {
   const { t, i18n } = useTranslation('partner')
@@ -121,7 +117,7 @@ export function AdminPartnersReportPage() {
   ]
 
   return (
-    <>
+    <div className="pa">
       <Link to={ADMIN_REPORTS_PATH} className={cn('mb-3 inline-flex items-center gap-2 rounded-lg text-sm text-secondary-text hover:text-primary-text', focusRingClasses)}>
         <ArrowLeft size={15} aria-hidden className="rtl:-scale-x-100" />
         {tc('admin.reports.index.back')}
@@ -153,10 +149,10 @@ export function AdminPartnersReportPage() {
         ) : (
           <>
             <div className="grid gap-[var(--admin-content-gap-tight)] sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard strong icon={kpiIcon(ShoppingBag)} label={t('admin.report.kpi.sales')} value={report.loading ? '…' : money(data?.totals.sales ?? 0)} hint={data ? t('admin.report.kpi.share', { value: data.totals.share }) : undefined} />
-              <StatCard strong icon={kpiIcon(Receipt)} label={t('admin.report.kpi.orders')} value={report.loading ? '…' : String(data?.totals.orders ?? 0)} hint={data ? t('admin.report.kpi.partners', { count: data.totals.partners }) : undefined} />
-              <StatCard strong icon={kpiIcon(Wallet)} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} hint={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges) }) : undefined} />
-              <StatCard strong icon={kpiIcon(ArrowDownToLine)} label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
+              <KpiCard icon={<ShoppingBag size={16} />} label={t('admin.report.kpi.sales')} value={report.loading ? '…' : money(data?.totals.sales ?? 0)} note={data ? t('admin.report.kpi.share', { value: data.totals.share }) : undefined} />
+              <KpiCard icon={<Receipt size={16} />} label={t('admin.report.kpi.orders')} value={report.loading ? '…' : String(data?.totals.orders ?? 0)} note={data ? t('admin.report.kpi.partners', { count: data.totals.partners }) : undefined} />
+              <KpiCard icon={<Wallet size={16} />} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} note={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges) }) : undefined} />
+              <KpiCard icon={<ArrowDownToLine size={16} />} label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
             </div>
 
             {data && data.totals.orders === 0 && !report.loading ? (
@@ -193,10 +189,9 @@ export function AdminPartnersReportPage() {
                   {report.loading || !data ? (
                     <Skeleton className="h-64 rounded-2xl" />
                   ) : (
-                    <RevenueBarChart
-                      points={data.series.map((p) => ({ date: p.date, revenue: p.sales, orders: p.orders }))}
-                      metric={metric}
-                      maxBars={31}
+                    <DailyBars
+                      points={data.series.map((p) => ({ date: p.date, value: metric === 'revenue' ? p.sales : p.orders }))}
+                      format={metric === 'revenue' ? money : (n) => new Intl.NumberFormat('en-US').format(n)}
                     />
                   )}
                 </GlassCard>
@@ -277,11 +272,11 @@ export function AdminPartnersReportPage() {
 
             <GlassCard strong className={cardClass}>
               <h2 className="text-base font-bold text-primary-text">{t('admin.report.ranking')}</h2>
-              <DataTable columns={columns} rows={ranking} getRowId={(r) => r._id} loading={report.loading} emptyTitle={t('admin.partners.empty')} minWidth="980px" />
+              <DataTable flat columns={columns} rows={ranking} getRowId={(r) => r._id} loading={report.loading} emptyTitle={t('admin.partners.empty')} minWidth="980px" />
             </GlassCard>
           </>
         )}
       </div>
-    </>
+    </div>
   )
 }

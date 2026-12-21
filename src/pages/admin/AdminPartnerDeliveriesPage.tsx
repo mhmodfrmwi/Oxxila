@@ -3,8 +3,7 @@ import { ArrowRight, ClipboardList, PackageCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { answerProblem, extendTask, getDeliveries, getDeliveryTasks, getProblems, missedTask, remindTask } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard, Segmented, StatusBadge } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { CheckChip, DeliveryStatePill, ExtendDialog, ProblemDialog, ProblemInfoBox } from '../../components/admin/partners/content/DeliveryParts'
 import { useAct, useCT } from '../../components/admin/partners/content/helpers'
@@ -64,7 +63,7 @@ function TasksList() {
   const problems = useApi((signal) => getProblems('open', { signal }), [])
   const rows = tasks.data ?? []
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('content.deliv.title')} subtitle={t('content.deliv.subtitle')} />
       <ProblemsList rows={problems.data ?? []} canUpdate={can('partnerContent', 'update')} onChanged={() => { problems.reload(); tasks.reload() }} />
       {!tasks.data && tasks.loading && <LoadingBlock />}
@@ -82,9 +81,9 @@ function TasksList() {
                   <p className="text-xs text-primary-text/55">{t(`content.deliv.kind_${r.kind}`)}{r.dueAt ? ` · ${t('content.deliv.lastDue', { d: date(r.dueAt) })}` : ''}</p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
-                  <Pill tone={r.counts.review ? 'accent' : 'neutral'}>{t('content.deliv.g_review')} {r.counts.review}</Pill>
+                  <Pill tone={r.counts.review ? 'warning' : 'neutral'}>{t('content.deliv.g_review')} {r.counts.review}</Pill>
                   <Pill tone={r.counts.done ? 'success' : 'neutral'}>{t('content.deliv.g_done')} {r.counts.done}</Pill>
-                  <Pill tone={r.counts.missing ? 'warning' : 'neutral'}>{t('content.deliv.g_missing')} {r.counts.missing}</Pill>
+                  <Pill tone={r.counts.missing ? 'danger' : 'neutral'}>{t('content.deliv.g_missing')} {r.counts.missing}</Pill>
                   <Pill>{t('content.deliv.g_notJoined')} {r.counts.notJoined}</Pill>
                 </div>
                 <Link to={adminDeliveriesPath(r.kind, r.ref)} className={adminButtonClasses({ variant: 'secondary', size: 'sm' })}>{t('content.deliv.open')}</Link>
@@ -180,7 +179,7 @@ function DeliveryTable({ rows, kind, canUpdate, onChanged }: { rows: DeliveryRow
                   {r.delivery.deliverBy && !['done', 'quit', 'cancelled'].includes(r.delivery.state) && <span className="text-xs text-primary-text/55">{t('content.deliv.by', { d: date(r.delivery.deliverBy) })}</span>}
                   {r.delivery.extension && <span className="text-xs text-primary-text/55">{t('content.deliv.extended', { n: r.delivery.extension.days })}</span>}
                   {r.delivery.quit && <span className="max-w-[200px] text-xs text-support-error">{r.delivery.quit.reason}</span>}
-                  {r.delivery.problem?.state === 'open' && <Pill tone="danger">{t('content.problem.open')}</Pill>}
+                  {r.delivery.problem?.state === 'open' && <StatusBadge tone="danger">{t('content.problem.open')}</StatusBadge>}
                 </div>
               </td>
               <td className={td}>
@@ -243,7 +242,7 @@ function Detail({ kind, refId }: { kind: TaskKind; refId: string }) {
   const g = d.groups
   const group: Group = picked ?? GROUPS.find((k) => g[k].length > 0) ?? 'review'
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       {back}
       <AdminPageHeader title={d.head.label} subtitle={t('content.deliv.headSub', { kind: t(`content.deliv.kind_${kind}`) })} />
       <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-2xl border border-primary-text/10 bg-primary-text/[0.025] p-4 sm:grid-cols-4">

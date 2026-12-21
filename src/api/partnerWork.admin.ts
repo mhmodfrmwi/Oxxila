@@ -54,7 +54,7 @@ export const campaignAction = (id: string, action: CampaignAction) =>
 export const cloneCampaign = (id: string) => apiRequest<CampaignFull>(`${C}/${enc(id)}/clone`, { method: 'POST', auth: true })
 export const listCampaignEntries = (
   id: string,
-  p: { status?: string; sort?: 'sales' | 'tier' | 'date'; page?: number; limit?: number },
+  p: { status?: string; sort?: 'sales' | 'tier' | 'date' | 'active'; page?: number; limit?: number },
   o?: Opt,
 ) =>
   apiRequest<CampaignEntriesData>(`${C}/${enc(id)}/entries${qs({ status: p.status, sort: p.sort, page: p.page, limit: p.limit ?? 50 })}`, {

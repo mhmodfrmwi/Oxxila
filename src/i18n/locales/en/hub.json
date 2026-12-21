@@ -1,7 +1,7 @@
 {
   "loading": "Loading",
   "yourCode": "Your code",
-  "money": "EGP {{amount}}",
+  "money": "{{amount}} EGP",
   "retry": "Try again",
   "loadFailed": "The page didn't load. Check your connection and try again.",
   "backToStore": "Back to the store",
@@ -241,6 +241,15 @@
     "weak": "Use 8 characters or more, with a number."
   },
   "dash": {
+    "menuMine": "Partnership",
+    "menuStore": "Store",
+    "menuSettings": "Settings",
+    "backToStore": "Back to the store",
+    "language": "Language",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light",
+    "needHelp": "Need help?",
     "aria": "Partner dashboard",
     "home": "Home",
     "notifications": "Notifications",
@@ -252,6 +261,8 @@
     "logout": "Sign out",
     "codeOff": "Your code is off",
     "codeOffText": "Orders don't count for it",
+    "passText": "Buyers get a discount, you get a commission.",
+    "seeLevels": "Levels",
     "copy": "Copy",
     "shareIt": "Share",
     "shareCode": "Share the code",
@@ -516,6 +527,29 @@
   "close": "Close",
   "listSep": ", ",
   "pHome": {
+    "ordersTitle": "Orders with your code in {{month}}",
+    "oAll": "Orders with your code",
+    "oAllNote": "{{live}} active, worth {{amount}}",
+    "oDone": "Delivered",
+    "oDoneNote": "{{amount}} commission is yours",
+    "oWay": "On the way",
+    "oWayNote": "{{amount}} commission once delivered",
+    "oOff": "Cancelled or returned",
+    "oOffNote": "No commission",
+    "monthDelivered": "Delivered sales in {{month}}",
+    "withdrawnTotal": "Withdrawn",
+    "earnedTotal": "Earned so far",
+    "avgOrder": "Average order",
+    "avgOrderNote": "From {{month}} orders",
+    "rateNote": "On every order with your code",
+    "rateBoost": "{{boost}}% of it is a boost until {{date}}",
+    "vsLast": "vs last month",
+    "shareKit": "Spread your code",
+    "shareKitText": "Send it to friends or post it on your accounts.",
+    "viaWhatsapp": "WhatsApp",
+    "viaFacebook": "Facebook",
+    "viaTelegram": "Telegram",
+    "copyMessage": "Copy the message",
     "warnTitle": "Your level may drop after {{date}}",
     "warnText": "You need {{missing}} more in sales before {{date}} to stay {{tier}}. If not, your commission becomes {{rate}}%.",
     "personalTitle": "A special rate for you: {{rate}}% instead of {{base}}%",
@@ -571,7 +605,8 @@
     "upPerk2": "Your level is safe until {{date}}",
     "upOld": "Earlier orders stay at their own rate.",
     "upOk": "Got it",
-    "upAll": "All levels"
+    "upAll": "All levels",
+    "allWork": "All work"
   },
   "pMoney": {
     "sub": "Your balance, and where every pound came from.",
@@ -707,9 +742,16 @@
     "addedTitle": "Payout method saved",
     "addedText": "You can withdraw with it right away.",
     "change": "Change",
-    "journey": "How a commission moves"
+    "journey": "How a commission moves",
+    "kindOrder": "Order commission",
+    "today": "Today, {{date}}",
+    "yesterday": "Yesterday, {{date}}",
+    "range": "{{from}}–{{to}} of {{total}}"
   },
   "pLevels": {
+    "youHere": "you're here",
+    "passed": "Passed",
+    "fromAmountMonth": "From {{amount}} / month",
     "sub": "The more your monthly sales grow, the more your commission grows.",
     "offTitle": "Levels are off for now",
     "offText": "Your commission is fixed for the moment, and we'll tell you about any change.",
@@ -1018,9 +1060,59 @@
     "winHow": "How to win",
     "winStep1": "Share your code with your followers.",
     "winStep2": "Every order with it brings you closer.",
-    "winStep3": "Reach the goal and the reward is yours."
+    "winStep3": "Reach the goal and the reward is yours.",
+    "legendCash": "Cash added to your balance",
+    "legendPoints": "Store points in your balance",
+    "legendBoost": "Higher commission for a while",
+    "g": {
+      "day": {
+        "badge": "Day",
+        "title": "Today",
+        "sub": "Resets every day at midnight"
+      },
+      "week": {
+        "badge": "Week",
+        "title": "This week",
+        "sub": "Saturday to Friday"
+      },
+      "month": {
+        "badge": "Month",
+        "title": "This month",
+        "sub": "Resets on the 1st of each month"
+      },
+      "range": {
+        "badge": "Event",
+        "title": "Contests",
+        "sub": "They have a set start and end"
+      }
+    },
+    "when": {
+      "day": "today",
+      "week": "this week",
+      "month": "this month",
+      "range": "in the contest"
+    },
+    "goalOrders_one": "Get <0>{{count}}</0> order with your code {{when}}",
+    "goalOrders_other": "Get <0>{{count}}</0> orders with your code {{when}}",
+    "goalCustomers_one": "Bring <0>{{count}}</0> new customer {{when}}",
+    "goalCustomers_other": "Bring <0>{{count}}</0> new customers {{when}}",
+    "goalSales": "Sell <0>{{amount}}</0> EGP {{when}}",
+    "nameLine": "{{name}} · {{progress}}",
+    "stage": "Stage {{n}} of {{total}}",
+    "missingNext": "{{what}} to the next stage",
+    "prizeFirst": "When you reach {{what}}",
+    "prizeNext": "Next stage · you've won {{won}}",
+    "prizeAll": "You won every stage"
   },
   "pWork": {
+    "todoDeliver": "Deliver {{need}}",
+    "todoChanges": "Fix {{need}}",
+    "fromCampaign": "Campaign",
+    "fromBatch": "PR package",
+    "deliverNow": "Deliver",
+    "fixNow": "Fix",
+    "openIt": "Open",
+    "dueBy": "By {{date}}",
     "sub": "Apply, and we answer on a set date.",
     "tabOpen": "Open",
     "tabMine": "My campaigns",
@@ -1167,7 +1259,7 @@
     "until": "until {{date}}",
     "fromReceipt": "{{days}} days from receipt",
     "shipFree": "{{date}}, on us",
-    "apply": "Apply to the campaign",
+    "apply": "Apply",
     "applyNote": "Applying doesn't mean you're in. The answer comes on {{date}}.",
     "confirmTitle": "Apply to “{{title}}”?",
     "confirmLead": "The answer comes on {{date}}, here and by email.",
@@ -1362,11 +1454,63 @@
     "howTitle": "How it works",
     "how1": "Apply for what suits you.",
     "how2": "If accepted, we send the product and you start.",
-    "how3": "Finish the task and your reward is added."
+    "how3": "Finish the task and your reward is added.",
+    "nowTitle": "What you're in now",
+    "nowCount_one": "1 campaign",
+    "nowCount_other": "{{count}} campaigns",
+    "availTitle": "Available to you",
+    "howLink": "How do campaigns work?",
+    "filterAll": "All",
+    "filterAria": "Campaign type",
+    "rewardLabel": "You get",
+    "rewardLabelNow": "Reward",
+    "sendIdea": "Send your idea",
+    "details": "Details",
+    "deliverContent": "Deliver content",
+    "placesLeft_one": "1 spot left",
+    "placesLeft_other": "{{count}} spots left",
+    "applyUntil": "Apply until {{date}}",
+    "shipsProduct": "We ship you the product",
+    "boostExtra": "{{rate}}% extra commission",
+    "boostNoApply": "No application needed",
+    "step": {
+      "applied": "Applied",
+      "answer": "Answer",
+      "accepted": "Accepted",
+      "product": "Product arrived",
+      "deliver": "Deliver",
+      "sell": "Sell",
+      "paid": "Paid"
+    },
+    "stepsAria": "Campaign steps",
+    "stepNow": "Current step",
+    "plusGift": "+ a gift for you",
+    "giftForYou": "A gift for you",
+    "andMore": "+{{count}} more"
   },
   "deliv": {
+    "card": {
+      "needTitle": "You owe: {{need}}",
+      "for": "For",
+      "product": "Product",
+      "deadline": "Deadline"
+    },
+    "platform": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "facebook": "Facebook",
+      "other": "Link"
+    },
+    "freeTag": "Own content",
+    "fileSent": "File sent",
+    "deliveredHead": "Content · For · Date · State",
+    "ownTitle": "Made content on your own?",
+    "ownText": "If you posted about our products outside a campaign, send it here so the team sees it. It moves you up for the next campaigns and counts in content challenges.",
+    "ownPost": "Post, reel or video",
+    "ownStory": "Story",
+    "ownHint": "On Instagram, TikTok or Facebook",
     "sub": "What is asked of you, and everything you delivered.",
-    "addBtn": "Add a post",
+    "addBtn": "Send content",
     "title": "My deliveries",
     "taskTitle": "Task",
     "optional": "(optional)",
@@ -1424,6 +1568,7 @@
       "story": "Story"
     },
     "cta": {
+      "deliverNow": "Deliver now",
       "deliver": "Continue",
       "fix": "Fix and resend",
       "details": "Details"
@@ -1530,9 +1675,20 @@
       "quit": "I want to withdraw"
     },
     "add": {
-      "postTitle": "Add a post",
-      "storyTitle": "Add a story",
-      "postSub": "For posts in a group, or posts without a mention.",
+      "taskHint": "Pick the task this content is for, or own content.",
+      "freeTitle": "Own content",
+      "freeSub": "Not for a campaign. You made it about our products.",
+      "where": "Where did you post it?",
+      "linkStep": "Content link",
+      "shotStep": "Screenshot with the numbers",
+      "storyStep": "The story and a screenshot",
+      "optional": "optional",
+      "video": "video",
+      "summary": "You're sending a {{what}} on {{where}} · For: {{task}}",
+      "submit": "Send the content",
+      "postTitle": "Send content",
+      "storyTitle": "Send a story",
+      "postSub": "Pick what it is for, then add the link and a screenshot with the numbers.",
       "storySub": "A story vanishes after 24 hours, so send it before.",
       "kindAria": "Kind of content",
       "link": "Post link",
@@ -1630,7 +1786,24 @@
       "confirm_content": "Confirm this is your post",
       "changes": "Changes needed"
     },
-    "prodLink": "Delivery: {{state}}"
+    "prodLink": "Delivery: {{state}}",
+    "daysUnit_one": "day",
+    "daysUnit_other": "days",
+    "exactly": "What exactly is asked",
+    "ownLabel": "Your own",
+    "addbarTitle": "Posted something about Oxxila on your own?",
+    "addbarText": "Send it here. Every approved post moves you up for the next campaigns, and if it tags or mentions us we get it automatically.",
+    "filter": {
+      "aria": "Filter what you delivered",
+      "all": "All",
+      "review": "In review",
+      "approved": "Accepted",
+      "changes": "Needs changes"
+    },
+    "stepOf": "Step {{n}} of {{total}}:",
+    "allDone": "All steps done",
+    "adWord": "Marked as ad",
+    "copied": "Copied"
   },
   "theme": {
     "dark": "Dark mode",

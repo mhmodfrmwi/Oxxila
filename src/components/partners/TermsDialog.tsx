@@ -17,7 +17,7 @@ export function TermsDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       onClick={(event) => event.target === event.currentTarget && onClose()}
       aria-label={t('terms.title')}
-      className="m-auto w-[min(520px,calc(100vw-32px))] rounded-[28px] bg-[var(--pp-card)] p-0 text-[var(--pp-ink)] backdrop:bg-[rgba(38,26,84,.42)]"
+      className="m-auto w-[min(520px,calc(100vw-32px))] rounded-[var(--pp-r3,20px)] bg-[var(--pp-card)] p-0 text-[var(--pp-ink)] backdrop:bg-[rgba(38,26,84,.42)]"
     >
       <div className="p-7">
         <h2 className="pp-h3 !text-[22px]">{t('terms.title')}</h2>

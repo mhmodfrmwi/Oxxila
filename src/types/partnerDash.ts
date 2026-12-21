@@ -124,7 +124,9 @@ export interface HomePayload {
   balance: PartnerBalance
   minWithdrawal: number
   payoutDays: number
-  month: { key: string; start: string; end: string; sales: number; placedSales: number; orders: number; previousSales: number; changePercent: number | null }
+  month: { key: string; start: string; end: string; sales: number; placedSales: number; orders: number; previousSales: number; changePercent: number | null
+    /** This month's orders with the code, by what happened to them. */
+    byState?: Record<'onway' | 'available' | 'cancelled', { count: number; commission: number }> }
   months: { month: string; sales: number }[]
   level: LevelStatus
   levelUp: LevelUp | null

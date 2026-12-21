@@ -1,5 +1,9 @@
 {
   "common": {
+    "storeAccount": "حساب المتجر",
+    "range": "{{from}}–{{to}} من {{total}}",
+    "crumbRoot": "برنامج الشركاء",
+    "empty": "لسه مفيش بيانات",
     "cancel": "إلغاء",
     "save": "احفظ",
     "saved": "اتحفظ",
@@ -11,7 +15,7 @@
     "show": "شوف",
     "hide": "أخفي",
     "remove": "شيل",
-    "egp": "ج",
+    "egp": "ج.م",
     "days": "يوم",
     "noCompare": "مفيش فترة قبلها للمقارنة",
     "all": "الكل",
@@ -109,7 +113,8 @@
       "sales": "الأعلى مبيعاً الشهر ده",
       "name": "الاسم",
       "since": "الأحدث انضماماً",
-      "level": "المستوى"
+      "level": "المستوى",
+      "active": "الأكتر تفاعل"
     },
     "col": {
       "partner": "الشريك",
@@ -229,7 +234,7 @@
     "adjustKind": "نوع الحركة",
     "adjustAdd": "إضافة (مكافأة)",
     "adjustDeduct": "خصم",
-    "adjustAmount": "المبلغ (ج)",
+    "adjustAmount": "المبلغ (ج.م)",
     "adjustNote": "السبب",
     "adjustNoteHelp": "إجباري، وبيظهر للشريك.",
     "adjustAddConfirm": "أضف {{amount}}",
@@ -506,7 +511,7 @@
       "pointsShort": "نقطة"
     },
     "reward": {
-      "cash": "{{value}} ج",
+      "cash": "{{value}} ج.م",
       "boost": "زيادة {{value}}% عمولة",
       "points": "{{value}} نقطة"
     },
@@ -808,7 +813,7 @@
     "need": {
       "content": "محتوى · {{types}} × {{count}}",
       "sales_orders": "مبيعات · {{target}} طلب في {{days}} يوم",
-      "sales_sales": "مبيعات · {{target}} ج في {{days}} يوم",
+      "sales_sales": "مبيعات · {{target}} ج.م في {{days}} يوم",
       "boost": "زيادة {{n}}% على عمولة منتجات معينة"
     },
     "close": {
@@ -878,7 +883,7 @@
     "summary": {
       "content": "{{places}} مكان: {{types}} فيه تاج {{tag}}، ولكل شريك {{reward}}.",
       "sales_orders": "{{places}} مكان: {{target}} طلب بالكود في {{days}} يوم، ولكل شريك {{reward}}.",
-      "sales_sales": "{{places}} مكان: مبيعات {{target}} ج بالكود في {{days}} يوم، ولكل شريك {{reward}}.",
+      "sales_sales": "{{places}} مكان: مبيعات {{target}} ج.م بالكود في {{days}} يوم، ولكل شريك {{reward}}.",
       "boost": "عمولة زيادة {{n}}% على المنتجات المختارة طول مدة الحملة."
     },
     "boost": {
@@ -932,7 +937,8 @@
         "expired": "الدعوة خلصت",
         "cancelled": "اتلغى",
         "done": "خلص"
-      }
+      },
+      "sort_active": "الأكتر تفاعل"
     },
     "footer": {
       "chosen": "اخترت {{n}} من {{places}} مكان",
@@ -1075,7 +1081,7 @@
       "cashOnlyHelp": "من غير شحن.",
       "cashAndBundle": "فلوس وباكج منتجات",
       "cashAndBundleHelp": "الباكج بيتشحن للمقبولين.",
-      "cash": "لكل شريك (ج)",
+      "cash": "لكل شريك (ج.م)",
       "places": "عدد الأماكن",
       "placesUnit": "مكان",
       "bundle": "الباكج",
@@ -1103,7 +1109,7 @@
       "boostProducts": "المنتجات (من 1 لـ 10)",
       "extraRate": "الزيادة",
       "extraRateHelp": "نسبة بتتضاف على نسبة العمولة العادية (من 1 لـ 30).",
-      "budget": "سقف الزيادة (ج)",
+      "budget": "سقف الزيادة (ج.م)",
       "budgetHelp": "سيبها فاضية لو مفيش سقف. الحملة بتخلص لما السقف يخلص.",
       "saveDraft": "احفظها مسودة",
       "openNow": "افتح التقديم",
@@ -1748,5 +1754,23 @@
       "NOT_FOUND": "مش موجود.",
       "NOTHING_TO_SEND": "مفيش منتج في الحملة دي نبعته تاني"
     }
+  },
+  "ownPosts": {
+    "label": "بوستات من نفسه",
+    "hint": "بوستات أو ستوريز نزّلها عن أوكزيلا من غير حملة، واتقبلت، في آخر 90 يوم. اللي بينزل كتير بياخد أولوية في الحملات الجاية.",
+    "none": "مفيش",
+    "active": "متفاعل",
+    "count_zero": "مفيش",
+    "count_one": "بوست واحد في 90 يوم",
+    "count_two": "بوستين في 90 يوم",
+    "count_few": "{{count}} بوستات في 90 يوم",
+    "count_many": "{{count}} بوست في 90 يوم",
+    "count_other": "{{count}} بوست في 90 يوم",
+    "short_zero": "مفيش",
+    "short_one": "بوست واحد",
+    "short_two": "بوستين",
+    "short_few": "{{count}} بوستات",
+    "short_many": "{{count}} بوست",
+    "short_other": "{{count}} بوست"
   }
 }

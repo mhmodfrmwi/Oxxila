@@ -29,6 +29,8 @@ export interface PartnerRef {
   followers?: number | null
   /** Phase 4: always null. */
   commitment?: { done: number; total: number } | null
+  /** Posts on their own (no campaign) the team approved in the last 90 days. */
+  ownPosts?: number
 }
 
 export interface Bilingual {

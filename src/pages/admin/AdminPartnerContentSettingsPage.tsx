@@ -2,8 +2,7 @@
 import { CheckCircle2, Plug, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getContentSettings, metaSync, metaTest, saveContentSettings } from '../../api/partnerContent.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useAct, useCT } from '../../components/admin/partners/content/helpers'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
@@ -100,7 +99,7 @@ export function AdminPartnerContentSettingsPage() {
   )
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('content.settings.title')}
         subtitle={t('content.settings.subtitle')}

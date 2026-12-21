@@ -37,16 +37,16 @@ function PartnerProgramContent() {
     return (
       <div className="flex min-h-72 flex-col items-center justify-center gap-4 text-center">
         <p className="text-primary-text">{t('loadFailed')}</p>
-        <button type="button" className="rounded-xl border border-border-subtle px-5 py-2.5 text-sm font-semibold" onClick={() => window.location.reload()}>{t('retry')}</button>
+        <button type="button" className="rounded-[var(--pp-r2,14px)] border border-border-subtle px-5 py-2.5 text-sm font-semibold" onClick={() => window.location.reload()}>{t('retry')}</button>
       </div>
     )
   }
   if (!program || loading || !user) {
     return (
       <div role="status" aria-label={t('loading')} className="flex flex-col gap-4">
-        <div className="h-9 w-56 animate-pulse rounded-xl bg-surface-muted" />
-        <div className="h-72 animate-pulse rounded-3xl bg-surface-muted" />
-        <div className="h-52 animate-pulse rounded-3xl bg-surface-muted" />
+        <div className="h-9 w-56 animate-pulse rounded-[var(--pp-r2,14px)] bg-surface-muted" />
+        <div className="h-72 animate-pulse rounded-[var(--pp-r3,20px)] bg-surface-muted" />
+        <div className="h-52 animate-pulse rounded-[var(--pp-r3,20px)] bg-surface-muted" />
       </div>
     )
   }
@@ -72,7 +72,7 @@ function PartnerProgramContent() {
     body = (
       <StateCard icon={Pause} tone="muted" title={t('suspended.title')}>
         <p className="mx-auto mt-2 max-w-md text-sm leading-7 text-secondary-text">{t('suspended.text')}</p>
-        <WhatsAppLink className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#25d366] px-5 py-2.5 text-sm font-semibold text-white">
+        <WhatsAppLink className="mt-5 inline-flex items-center gap-2 rounded-[var(--pp-r2,14px)] bg-[#25d366] px-5 py-2.5 text-sm font-semibold text-white">
           <WhatsAppIcon size={16} />
           {t('track.contact')}
         </WhatsAppLink>
@@ -96,7 +96,7 @@ function PartnerProgramContent() {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h1 className="text-2xl font-bold text-primary-text sm:text-[28px]">{lead === 'edit' ? t('track.edit') : t('track.title')}</h1>
+        <h1 className="text-2xl font-semibold text-primary-text sm:text-[28px]">{lead === 'edit' ? t('track.edit') : t('track.title')}</h1>
         <p className="mt-1 text-sm text-secondary-text">{t(`track.lead.${lead}`)}</p>
       </header>
       {done ? <Notice>{t(done === 'sent' ? 'track.sent' : 'track.saved')}</Notice> : null}

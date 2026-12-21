@@ -267,6 +267,10 @@ export interface TodoItem {
   /** For `deliver` and `changes`: campaign or batch task. */
   type?: 'campaign' | 'batch'
   until?: string | null
+  /** For `deliver` and `changes`: what is owed ("ريل واحد"), its formats, and the product. `title` is the campaign. */
+  need?: string
+  formats?: ('reel' | 'post' | 'story')[]
+  product?: string | null
 }
 
 export interface HomeBanner {

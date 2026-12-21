@@ -1,14 +1,10 @@
 // src/pages/admin/AdminPartnerOverviewPage.tsx — partners programme: the numbers and what waits for the team.
-import { Banknote, ChevronLeft, CircleCheck, Clapperboard, PackageX, ShoppingBag, Store, TrendingUp, Upload, UserPlus, type LucideIcon } from 'lucide-react'
+import { Banknote, CircleCheck, Clapperboard, PackageX, ShoppingBag, Store, TrendingUp, Upload, UserPlus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPartnerOverview } from '../../api/partnerAdmin'
-import { RevenueAreaChart } from '../../components/admin/dashboard/charts/RevenueAreaChart'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { Delta, ErrorBlock, IconTile, LoadingBlock, PartnerLink, SectionCard, Segmented, type TileTone } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ChartCard, DataTable, Delta, ErrorBlock, KpiCard, LoadingBlock, PartnerLink, SectionCard, Segmented, TaskList, TaskRow, type DataTableColumn } from '../../components/admin/partners/hub/kit'
 import { tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
-import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { StatCard } from '../../components/admin/ui/StatCard'
 import {
   ADMIN_PARTNER_APPLICATIONS_PATH,
   ADMIN_PARTNER_CONTENT_PATH,
@@ -25,25 +21,9 @@ import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { cn } from '../../lib/cn'
 import { governorateName } from '../../utils/partnerHub'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
-import type { OverviewPeriod } from '../../types/partnerAdmin'
+import type { OverviewPeriod, PartnerOverview } from '../../types/partnerAdmin'
 
 const PERIODS: OverviewPeriod[] = ['today', '7d', 'month', '90d']
-
-function WaitRow({ to, icon: Icon, title, hint, tone = 'accent' }: { to: string; icon: LucideIcon; title: string; hint?: string; tone?: TileTone }) {
-  return (
-    <Link
-      to={to}
-      className={cn('flex items-center gap-3 rounded-xl border border-primary-text/10 p-2.5 transition-colors hover:border-accent/40 hover:bg-accent/5', focusRingClasses)}
-    >
-      <IconTile tone={tone}><Icon size={17} /></IconTile>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-semibold text-primary-text">{title}</span>
-        {hint && <span className={cn('text-xs', tone === 'danger' ? 'text-support-error' : 'text-primary-text/70')}>{hint}</span>}
-      </span>
-      <ChevronLeft size={16} aria-hidden className="shrink-0 text-primary-text/40 ltr:rotate-180" />
-    </Link>
-  )
-}
 
 /** Phase 5: «ربط Meta وقف». */
 function MetaAlert({ content }: { content: ContentOverview }) {
@@ -73,18 +53,25 @@ export function AdminPartnerOverviewPage() {
 
   const w = data?.waiting
   const content = can('partnerContent', 'read') ? (data as unknown as { content?: ContentOverview } | null)?.content : undefined
-  const work: { to: string; icon: LucideIcon; title: string; tone?: TileTone }[] = content
+  const work: { to: string; icon: LucideIcon; title: string; late?: boolean }[] = content
     ? [
         { to: ADMIN_PARTNER_CONTENT_PATH, icon: Clapperboard, n: content.review, label: t('content.overview.review') },
         { to: ADMIN_PARTNER_UPLOADS_PATH, icon: Upload, n: content.uploads, label: t('content.overview.uploads') },
-        { to: ADMIN_PARTNER_DELIVERIES_PATH, icon: PackageX, n: content.problems, label: t('content.overview.problems'), tone: 'danger' as const },
+        { to: ADMIN_PARTNER_DELIVERIES_PATH, icon: PackageX, n: content.problems, label: t('content.overview.problems'), late: true },
       ].filter((x) => x.n > 0).map(({ n, label, ...x }) => ({ ...x, title: `${label}: ${num(n)}` }))
     : []
+  const topCols: DataTableColumn<PartnerOverview['topPartners'][number]>[] = [
+    { id: 'rank', header: '#', className: 'w-10 tabular-nums text-secondary-text', cell: (p) => num(data ? data.topPartners.indexOf(p) + 1 : 0) },
+    { id: 'name', header: t('directory.col.partner'), cell: (p) => <PartnerLink id={p._id} name={p.name} className="truncate" /> },
+    { id: 'code', header: t('directory.col.code'), cell: (p) => <span className="pa-mono">{p.code}</span> },
+    { id: 'orders', header: t('overview.orders'), className: 'tabular-nums', cell: (p) => num(p.orders) },
+    { id: 'sales', header: t('overview.sales'), className: 'tabular-nums font-semibold', cell: (p) => money(p.sales) },
+  ]
   const maxLevel = Math.max(1, ...(data?.levels.distribution.map((d) => d.count) ?? [1]))
   const periodLabel = t(`overview.compareLabel.${period}`)
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('overview.title')}
         subtitle={t('overview.subtitle')}
@@ -105,89 +92,81 @@ export function AdminPartnerOverviewPage() {
       ) : (
         <div className={cn('flex flex-col gap-5 transition-opacity', loading && 'opacity-60')}>
           {content && <MetaAlert content={content} />}
-          <div className={cn('grid gap-4 sm:grid-cols-2', data.headline.owed ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
-            <StatCard
-              strong
+          <div className={cn('grid gap-3.5 sm:grid-cols-2', data.headline.owed ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
+            <KpiCard
               icon={<TrendingUp size={16} />}
               label={t('overview.sales')}
               value={money(data.headline.sales.amount)}
-              trend={<Delta percent={data.headline.sales.changePercent} suffix={periodLabel} />}
+              note={<Delta percent={data.headline.sales.changePercent} suffix={periodLabel} />}
             />
-            <StatCard
-              strong
+            <KpiCard
               icon={<ShoppingBag size={16} />}
               label={t('overview.orders')}
               value={num(data.headline.orders.count)}
-              trend={<Delta percent={data.headline.orders.changePercent} suffix={periodLabel} />}
+              note={<Delta percent={data.headline.orders.changePercent} suffix={periodLabel} />}
             />
-            <StatCard
-              strong
+            <KpiCard
               icon={<Store size={16} />}
               label={t('overview.sellers')}
               value={`${num(data.headline.sellers.sold)} ${t('overview.of')} ${num(data.headline.sellers.total)}`}
-              hint={t('overview.neverSold', { count: data.headline.sellers.neverSold })}
+              note={t('overview.neverSold', { count: data.headline.sellers.neverSold })}
             />
             {data.headline.owed && (
-              <StatCard
-                strong
+              <KpiCard
                 icon={<Banknote size={16} />}
                 label={t('overview.owed')}
                 value={money(data.headline.owed.amount)}
-                hint={t('overview.owedRequested', { amount: money(data.headline.owed.requested) })}
+                note={t('overview.owedRequested', { amount: money(data.headline.owed.requested) })}
               />
             )}
           </div>
 
-          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <SectionCard
-              title={t('overview.chart')}
-              subtitle={t('overview.chartHint', { previous: money(data.headline.sales.previous), label: periodLabel })}
-            >
-              {data.series.some((p) => p.sales > 0 || p.orders > 0) ? (
-                <RevenueAreaChart points={data.series.map((p) => ({ date: p.date, revenue: p.sales, orders: p.orders }))} metric="revenue" />
-              ) : (
-                <EmptyState title={t('overview.noSales')} />
-              )}
-            </SectionCard>
-
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
             <SectionCard title={t('overview.waiting')} subtitle={t('overview.waitingHint')}>
-              <div className="flex flex-col gap-2.5">
+              <TaskList>
                 {w && w.applications.count > 0 ? (
-                  <WaitRow
+                  <TaskRow
                     to={ADMIN_PARTNER_APPLICATIONS_PATH}
-                    icon={UserPlus}
+                    icon={<UserPlus size={17} />}
                     title={t('overview.applications', { count: w.applications.count })}
-                    hint={w.applications.oldestAt ? t('overview.oldest', { date: date(w.applications.oldestAt) }) : undefined}
+                    sub={w.applications.oldestAt ? t('overview.oldest', { date: date(w.applications.oldestAt) }) : undefined}
                   />
                 ) : null}
                 {w?.withdrawals && w.withdrawals.count > 0 ? (
-                  <WaitRow
+                  <TaskRow
                     to={ADMIN_PARTNER_WITHDRAWALS_PATH}
-                    icon={Banknote}
+                    icon={<Banknote size={17} />}
                     title={t('overview.withdrawals', { count: w.withdrawals.count, amount: money(w.withdrawals.amount) })}
-                    hint={w.withdrawals.lateCount > 0 ? t('overview.late', { count: w.withdrawals.lateCount }) : undefined}
-                    tone={w.withdrawals.lateCount > 0 ? 'danger' : 'success'}
+                    sub={w.withdrawals.lateCount > 0 ? t('overview.late', { count: w.withdrawals.lateCount }) : undefined}
+                    late={w.withdrawals.lateCount > 0}
                   />
                 ) : null}
-                {work.map((x) => <WaitRow key={x.to} {...x} />)}
-                {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0))) && !work.length && (
-                  <p className="flex items-center gap-2 rounded-xl bg-support-success/10 px-4 py-3 text-sm text-support-success"><CircleCheck size={16} aria-hidden />{t('overview.allClear')}</p>
-                )}
-                {w && w.applications.items.length > 0 && (
-                  <ul className="mt-1 flex flex-col gap-1.5 border-t border-primary-text/10 pt-3 text-xs text-primary-text/70">
-                    {w.applications.items.map((a, i) => (
-                      <li key={i} className="flex justify-between gap-2">
-                        <span className="truncate font-medium text-primary-text">{a.name}</span>
-                        <span className="shrink-0 text-primary-text/70">{[a.governorate ? governorateName(a.governorate, lang) : '', date(a.createdAt)].filter(Boolean).join(' · ')}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+                {work.map((x) => <TaskRow key={x.to} to={x.to} icon={<x.icon size={17} />} title={x.title} late={x.late} />)}
+              </TaskList>
+              {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0))) && !work.length && (
+                <p className="flex items-center gap-2 rounded-xl bg-support-success/10 px-4 py-3 text-sm text-support-success"><CircleCheck size={16} aria-hidden />{t('overview.allClear')}</p>
+              )}
+              {w && w.applications.items.length > 0 && (
+                <ul className="flex flex-col gap-1.5 border-t border-primary-text/10 pt-3 text-xs text-primary-text/70">
+                  {w.applications.items.map((a, i) => (
+                    <li key={i} className="flex justify-between gap-2">
+                      <span className="truncate font-medium text-primary-text">{a.name}</span>
+                      <span className="shrink-0 text-primary-text/70">{[a.governorate ? governorateName(a.governorate, lang) : '', date(a.createdAt)].filter(Boolean).join(' · ')}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </SectionCard>
+
+            <ChartCard
+              title={t('overview.chart')}
+              subtitle={t('overview.chartHint', { previous: money(data.headline.sales.previous), label: periodLabel })}
+              points={data.series.map((p) => ({ date: p.date, value: p.sales }))}
+              empty={t('overview.noSales')}
+            />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <SectionCard
               title={t('overview.top')}
               actions={
@@ -197,25 +176,9 @@ export function AdminPartnerOverviewPage() {
               }
             >
               {data.topPartners.length === 0 ? (
-                <EmptyState title={t('overview.noTop')} />
+                <p className="rounded-xl bg-primary-text/[0.04] px-4 py-6 text-center text-sm text-secondary-text">{t('overview.noTop')}</p>
               ) : (
-                <ol className="flex flex-col divide-y divide-primary-text/10">
-                  {data.topPartners.map((p, i) => (
-                    <li key={p._id} className="flex items-center gap-3 py-2.5">
-                      <span className="w-5 text-center text-xs tabular-nums text-primary-text/40">{num(i + 1)}</span>
-                      <span className="flex min-w-0 flex-1 flex-col">
-                        <PartnerLink id={p._id} name={p.name} className="truncate text-sm" />
-                        <span className="text-xs text-primary-text/70">
-                          <span dir="ltr">{p.code}</span> · {tierLabel(p.tier as never, lang)}
-                        </span>
-                      </span>
-                      <span className="flex flex-col items-end text-end">
-                        <span className="text-sm font-semibold tabular-nums text-primary-text">{money(p.sales)}</span>
-                        <span className="text-xs text-primary-text/70">{t('overview.ordersCount', { count: p.orders })}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
+                <DataTable flat columns={topCols} rows={data.topPartners} getRowId={(p) => p._id} minWidth="420px" />
               )}
             </SectionCard>
 

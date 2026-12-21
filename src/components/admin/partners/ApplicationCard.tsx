@@ -14,6 +14,8 @@ import { AdminButton } from '../ui/AdminButton'
 import { AdminField } from '../ui/AdminField'
 import { AdminInitialsAvatar } from '../ui/AdminInitialsAvatar'
 import { Dialog } from '../ui/Dialog'
+import { usePT } from './hub/hooks'
+import { StatusBadge } from './hub/kit'
 import { GlassCard } from '../ui/GlassCard'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
 import { adminInputClass } from '../ui/adminInputStyles'
@@ -23,6 +25,7 @@ import { emptyTerms, termsErrors, termsPayload, termsRate, type TermsForm } from
 
 export function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicationRow; canEdit: boolean; onDone: () => void }) {
   const { t, i18n } = useTranslation('hub')
+  const { t: tp } = usePT()
   const toast = useToast()
   const { program } = usePartnerProgram()
   const [terms, setTerms] = useState<TermsForm>(() => emptyTerms(row.suggestedCode))
@@ -75,68 +78,95 @@ export function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicat
     )
   }
   const whatsapp = whatsappLinkForPhone(row.whatsapp)
-  const facts: [string, ReactNode][] = [
+  const none = <span className="text-secondary-text">{t('admin.applications.none')}</span>
+  // One row of quick facts, then the answers the applicant wrote.
+  const quick: [string, ReactNode][] = [
+    [t('apply.followers'), row.followers ? t(`apply.followersOptions.${row.followers}`) : none],
+    [t('admin.applications.governorate'), [governorateName(row.governorate, i18n.language), row.area].filter(Boolean).join(' · ') || none],
+    [t('admin.applications.contentType'), row.contentType || none],
+    [tp('common.storeAccount'), who],
+  ]
+  const answers: [string, ReactNode][] = [
     [t('admin.applications.best'), link(row.bestContent, t('admin.applications.openLink'))],
     [t('admin.applications.instagram'), link(row.instagram, t('admin.applications.openProfile'), 'https://www.instagram.com/')],
     [t('admin.applications.facebook'), link(row.facebook, t('admin.applications.openProfile'), 'https://www.facebook.com/')],
+    ...(row.tiktok ? [[t('apply.tiktok'), link(row.tiktok, t('admin.applications.openProfile'), 'https://www.tiktok.com/@')] as [string, ReactNode]] : []),
     [t('admin.applications.whatsapp'), <bdi key="w" dir="ltr">{row.whatsapp}</bdi>],
     [t('admin.applications.email'), <bdi key="e" dir="ltr" className="[overflow-wrap:anywhere]">{row.email}</bdi>],
-    [t('admin.applications.governorate'), [governorateName(row.governorate, i18n.language), row.area].filter(Boolean).join(' · ')],
     ...(row.interests?.length ? [[t('admin.applications.interests'), row.interests.map((x) => t(`apply.interests.${x}`)).join(' · ')] as [string, ReactNode]] : []),
-    ...(row.tiktok ? [[t('apply.tiktok'), link(row.tiktok, t('admin.applications.openProfile'), 'https://www.tiktok.com/@')] as [string, ReactNode]] : []),
-    ...(row.followers ? [[t('apply.followers'), t(`apply.followersOptions.${row.followers}`)] as [string, ReactNode]] : []),
-    ...(row.contentType ? [[t('admin.applications.contentType'), row.contentType] as [string, ReactNode]] : []),
     ...(row.ideas ? [[t('admin.applications.ideas'), <span key="i" className="whitespace-pre-line [overflow-wrap:anywhere]">{row.ideas}</span>] as [string, ReactNode]] : []),
-    [t('admin.applications.applied'), day(row.createdAt)],
   ]
 
   return (
-    <GlassCard strong className="flex min-w-0 flex-col gap-5">
-      <div className="flex items-center gap-3.5">
-        <AdminInitialsAvatar size="md" initials={initials(row.name)} className="!size-13 !text-base" />
-        <div className="min-w-0">
-          <h2 className="text-lg font-bold text-primary-text">{row.name}</h2>
-          <p className="text-sm text-secondary-text">{who}</p>
-        </div>
-      </div>
-
-      <dl className="divide-y divide-primary-text/8 overflow-hidden rounded-xl border border-primary-text/8">
-        {facts.map(([label, value]) => (
-          <div key={label} className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-baseline gap-3 px-4 py-3 text-sm sm:grid-cols-[11rem_minmax(0,1fr)]">
-            <dt className="font-medium text-secondary-text">{label}</dt>
-            <dd className="text-primary-text">{value}</dd>
+    <GlassCard strong padding="none" className="pa flex min-w-0 flex-col gap-4 p-5">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex items-center gap-3.5">
+            <AdminInitialsAvatar size="md" initials={initials(row.name)} />
+            <div className="min-w-0">
+              <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-primary-text">
+                {row.name}
+                {row.status !== 'pending' && <StatusBadge tone={row.status === 'approved' ? 'ok' : 'danger'}>{t(`admin.applications.${row.status}`)}</StatusBadge>}
+              </h2>
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary-text">
+                {row.instagram && <span className="min-w-0">{link(row.instagram, row.instagram, 'https://www.instagram.com/')}</span>}
+                {row.tiktok && <span className="min-w-0">{link(row.tiktok, row.tiktok, 'https://www.tiktok.com/@')}</span>}
+                <span>{t('admin.applications.applied')}: {day(row.createdAt)}</span>
+              </p>
+            </div>
           </div>
-        ))}
-      </dl>
+
+          <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            {quick.map(([label, value]) => (
+              <div key={label} className="min-w-0 rounded-[10px] bg-primary-text/[0.045] px-3 py-2">
+                <dt className="text-xs text-secondary-text">{label}</dt>
+                <dd className="break-words text-sm font-semibold text-primary-text">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {answers.map(([label, value]) => (
+              <div key={label} className="min-w-0 border-s-2 border-primary-text/10 ps-3 text-sm">
+                <dt className="text-xs text-secondary-text">{label}</dt>
+                <dd className="text-primary-text">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        {row.status === 'pending' && canEdit ? (
+          <div className="flex w-full flex-col gap-2 lg:w-52">
+            <div className="rounded-[10px] bg-primary-text/[0.045] px-3 py-2.5 text-xs text-primary-text">
+              <p className="font-medium">
+                {tiers.length > 1 && tier ? `${arabic ? tier.nameAr : tier.nameEn} · ` : null}
+                {program ? t('admin.applications.rate', { rate: termsRate(terms, program) }) : null}
+              </p>
+              <p className="mt-0.5">
+                {t('admin.applications.code')}{' '}
+                {terms.code ? <bdi dir="ltr" className="font-bold tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
+              </p>
+              <AdminButton variant="ghost" size="sm" className="mt-1.5 -ms-2" aria-expanded={editing} onClick={() => setEditing(!editing)}>{t('admin.applications.change')}</AdminButton>
+            </div>
+            <AdminButton size="lg" disabled={busy || !account} onClick={approve}>
+              {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
+              {t('admin.applications.approve')}
+            </AdminButton>
+            <AdminButton size="lg" variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.reject')}</AdminButton>
+            {whatsapp ? <WhatsApp href={whatsapp} label={t('admin.applications.whatsapp')} /> : null}
+          </div>
+        ) : null}
+      </div>
 
       {row.status === 'pending' ? (
         canEdit ? (
           <>
-            <div className="rounded-xl bg-primary-text/[0.04] px-4 py-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                <p className="text-primary-text">
-                  {tiers.length > 1 && tier ? `${arabic ? tier.nameAr : tier.nameEn} · ` : null}
-                  {program ? `${t('admin.applications.rate', { rate: termsRate(terms, program) })} · ` : null}
-                  {t('admin.applications.code')}{' '}
-                  {terms.code ? <bdi dir="ltr" className="font-bold tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
-                </p>
-                <AdminButton variant="secondary" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>{t('admin.applications.change')}</AdminButton>
+            {editing ? (
+              <div className="rounded-xl bg-primary-text/[0.04] px-4 py-4">
+                <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
               </div>
-              {editing ? (
-                <div className="mt-4 border-t border-primary-text/10 pt-4">
-                  <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
-                </div>
-              ) : null}
-            </div>
+            ) : null}
             {account ? null : <NoStoreAccount email={row.email} />}
-            <div className="flex flex-wrap gap-2">
-              <AdminButton size="lg" disabled={busy || !account} onClick={approve}>
-                {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
-                {t('admin.applications.approve')}
-              </AdminButton>
-              <AdminButton size="lg" variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.reject')}</AdminButton>
-              {whatsapp ? <WhatsApp href={whatsapp} label={t('admin.applications.whatsapp')} /> : null}
-            </div>
           </>
         ) : null
       ) : (

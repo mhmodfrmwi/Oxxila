@@ -3,9 +3,8 @@ import { Copy, Pencil, Send, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { campaignAction, cloneCampaign, deleteCampaign, getCampaign, sendCampaignResults, type CampaignAction } from '../../api/partnerWork.admin'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { useApi } from '../../components/admin/partners/hub/hooks'
-import { ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { CampaignEntries } from '../../components/admin/partners/work/CampaignEntries'
 import { InviteDialog, SendResultsDialog } from '../../components/admin/partners/work/dialogs'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
@@ -104,7 +103,7 @@ export function AdminPartnerCampaignPage() {
       : t(`work.summary.sales_${c.sales?.metric ?? 'orders'}`, { places: c.places ?? 0, target: num(c.sales?.target ?? 0), days: c.sales?.days ?? 0, reward: rewardText || '—' })
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={pick(c.titleAr, c.titleEn)}
         subtitle={summary}

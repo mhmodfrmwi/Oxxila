@@ -1,15 +1,18 @@
 // Pieces of the deliveries pages: state tags, steps, task cards, the file picker, «هو ده؟», send again.
-import { CalendarClock, Camera, Check, CircleDashed, CircleHelp, Clapperboard, ExternalLink, ImagePlus, X } from 'lucide-react'
+import { AtSign, CalendarClock, Check, CircleHelp, ExternalLink, ImagePlus, Link2, ListChecks, Megaphone, Package, Play, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { confirmMyContent, getMyDeliveries, resubmitMyContent } from '../../../api/partnerDeliveries'
-import { partnerTaskPath } from '../../../config/routes'
+import { PARTNERS_ADD_CONTENT_PATH, partnerTaskPath } from '../../../config/routes'
 import { useToast } from '../../../context/ToastContext'
 import { cn } from '../../../lib/cn'
 import type { ContentStatus, DeliveryState, MyContent, TaskCard, TaskStep } from '../../../types/partnerDeliveries'
+import { FacebookIcon, InstagramIcon, TikTokIcon } from '../account/parts'
+import '../../../styles/partners-work.css'
 import { Thumb } from '../workParts'
 import { Field, Meter, PButton, PDialog, PLink, SoftIcon, Tag } from '../ui'
-import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, leftText, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
+import { num } from '../../../utils/partnerDash'
+import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
 
 export const StateTag = ({ state }: { state: DeliveryState }) => {
   const { t } = useTranslation('hub')
@@ -55,49 +58,179 @@ export function Steps({ steps, deliverBy }: { steps: TaskStep[]; deliverBy: stri
 
 // ── Cards and rows ──
 
+/** The glyph of where the content was posted, on a neutral tile. */
+const PLATFORM: Record<MyContent['platform'], [string, ReactNode]> = {
+  instagram: ['bg-[var(--pp-tint)] text-[var(--pp-body)]', <InstagramIcon size={18} />],
+  tiktok: ['bg-[var(--pp-tint)] text-[var(--pp-body)]', <TikTokIcon size={17} />],
+  facebook: ['bg-[var(--pp-tint)] text-[var(--pp-body)]', <FacebookIcon size={18} />],
+  other: ['bg-[var(--pp-tint)] text-[var(--pp-body)]', <Link2 size={18} aria-hidden />],
+}
+
+export function PlatformIcon({ platform, className }: { platform: MyContent['platform']; className?: string }) {
+  const [look, glyph] = PLATFORM[platform] ?? PLATFORM.other
+  return <span className={cn('flex size-10 flex-none items-center justify-center rounded-[var(--pp-r1,10px)]', look, className)}>{glyph}</span>
+}
+
+/** The four steps of a task as a thin bar: what is behind you, what you are on, what is left. */
+function TaskBar({ steps }: { steps: TaskStep[] }) {
+  const { t } = useTranslation('hub')
+  const finished = (s: TaskStep) => s.done || (s.key === 'review' && s.state === 'approved')
+  const at = steps.findIndex((s) => !finished(s))
+  const now = at === -1 ? null : steps[at]
+  const label = (s: TaskStep) => (finished(s) ? t(`deliv.step.${s.key}Done`) : s.key === 'review' && s.state === 'changes' ? t('deliv.step.reviewChanges') : t(`deliv.step.${s.key}`))
+  return (
+    <div className="pw-track">
+      <div className="pw-track-t">
+        {now ? <><span className="pp-m">{t('deliv.stepOf', { n: at + 1, total: steps.length })}</span><b>{label(now)}</b></> : <b>{t('deliv.allDone')}</b>}
+      </div>
+      <ol aria-label={t('deliv.step.aria')}>
+        {steps.map((s, i) => (
+          <li key={s.key} className={cn(finished(s) && 'done', i === at && 'now')} aria-current={i === at ? 'step' : undefined} title={label(s)}>
+            <span className="sr-only">{label(s)}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+/** The big number of days left (or the state, when there is no clock). */
+export function DaysLeft({ d }: { d: TaskCard['delivery'] }) {
+  const { t } = useTranslation('hub')
+  const open = d.state === 'due' || d.state === 'late' || d.state === 'changes'
+  if (!open || d.daysLeft === null) return <span className="pw-cd none"><StateTag state={d.state} /></span>
+  const late = d.state === 'late' || d.daysLeft < 0
+  const tone = late ? 'no' : d.daysLeft <= 7 ? 'wa' : 'far'
+  return (
+    <span className={cn('pw-cd', tone)}>
+      <b>{late ? '!' : num(d.daysLeft)}</b>
+      <span>{late ? t('deliv.lateTag') : d.daysLeft === 0 ? t('pWork.lastDay') : t('deliv.daysUnit', { count: d.daysLeft })}</span>
+    </span>
+  )
+}
+
 export function TaskCardView({ card }: { card: TaskCard }) {
   const { t, i18n } = useTranslation('hub')
   const d = card.delivery
-  const left = d.state === 'due' || d.state === 'late' || d.state === 'changes' ? leftText(t, d) : ''
-  const cta = d.state === 'due' || d.state === 'late' ? 'deliv.cta.deliver' : d.state === 'changes' ? 'deliv.cta.fix' : 'deliv.cta.details'
+  const open = d.state === 'due' || d.state === 'late' || d.state === 'changes'
+  const cta = d.state === 'due' || d.state === 'late' ? 'deliv.cta.deliverNow' : d.state === 'changes' ? 'deliv.cta.fix' : 'deliv.cta.details'
+  const story = card.required.anyOf.length === 1 && card.required.anyOf[0] === 'story'
+  const detailsTo = partnerTaskPath(card.kind, card.item)
+  const to = d.state === 'due' || d.state === 'late' ? `${PARTNERS_ADD_CONTENT_PATH}?type=${story ? 'story' : 'post'}&kind=${card.kind}&item=${card.item}` : detailsTo
   return (
-    <article className="pp-card pp-wc flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <StateTag state={d.state} />
-        {left ? <Tag tone={d.state === 'late' ? 'no' : 'wa'}><CalendarClock size={13} strokeWidth={1.8} aria-hidden />{left}</Tag> : null}
+    <article className="pw-task">
+      <span className="pw-prod">
+        {card.product?.image ? <img src={card.product.image} alt="" loading="lazy" /> : <Package size={34} strokeWidth={1.5} aria-hidden />}
+      </span>
+      <div className="pw-task-b">
+        <div className="pw-task-tag">
+          <Tag>{t(card.kind === 'batch' ? 'pWork.fromBatch' : 'pWork.fromCampaign')}</Tag>
+          <span className="pp-m">{card.title}</span>
+          {card.waiting ? <Tag tone="wa"><CircleHelp size={13} aria-hidden />{t('deliv.confirm.chip')}</Tag> : null}
+        </div>
+        <h3>{card.required.text}</h3>
+        {card.product ? <span className="pp-m pw-task-p">{card.product.name}</span> : null}
+        <div className="pw-brief">
+          {card.tag ? <span><AtSign size={14} strokeWidth={1.9} aria-hidden /><bdi dir="ltr">{card.tag.replace(/^@/, '')}</bdi></span> : null}
+          {card.adLabel ? <span><Megaphone size={14} strokeWidth={1.9} aria-hidden />{t('deliv.adWord')}</span> : null}
+          {d.deliverBy && open ? <span><CalendarClock size={14} strokeWidth={1.9} aria-hidden />{t('deliv.step.until', { date: cairoDay(d.deliverBy, i18n.language) })}</span> : null}
+        </div>
+        <TaskBar steps={card.steps} />
       </div>
-      <div className="flex items-center gap-3">
-        <Thumb src={card.product?.image} size={52} />
-        <div className="min-w-0">
-          <h3 className="text-[16px] leading-[1.5] font-semibold">{card.required.text}</h3>
-          <p className="pp-m truncate">{[card.title, card.product?.name].filter(Boolean).join(' · ')}</p>
+      <div className="pw-task-a">
+        <DaysLeft d={d} />
+        <div className="pw-task-btns">
+          <PLink to={to} kind={open ? 'p' : 'l'}>{t(cta)}</PLink>
+          {to !== detailsTo ? <PLink to={detailsTo} kind="l" icon={ListChecks}>{t('deliv.exactly')}</PLink> : null}
         </div>
       </div>
-      <p className="pp-m pp-s">
-        {d.deliverBy ? t('deliv.deadline', { date: cairoDay(d.deliverBy, i18n.language) }) : t(d.state === 'waiting_product' ? 'deliv.waitProduct' : 'deliv.noDeadline')}
-      </p>
-      {card.waiting ? <p className="pp-tag wa w-fit"><CircleHelp size={13} aria-hidden />{t('deliv.confirm.chip')}</p> : null}
-      <PLink to={partnerTaskPath(card.kind, card.item)} full kind={d.state === 'due' || d.state === 'late' || d.state === 'changes' ? 'p' : 'l'} className="mt-auto">{t(cta)}</PLink>
     </article>
   )
 }
 
-/** One delivered content: what, for which task, when, and where it stands. */
+type Bucket = 'review' | 'approved' | 'changes'
+const bucketOf = (status: ContentStatus): Bucket | null =>
+  status === 'approved' ? 'approved' : status === 'changes' ? 'changes' : status === 'in_review' || status === 'owner_unknown' || status === 'awaiting_partner' ? 'review' : null
+
+const BUCKETS: Bucket[] = ['review', 'approved', 'changes']
+
+const GLYPH: Record<MyContent['platform'], ReactNode> = {
+  instagram: <InstagramIcon size={14} />,
+  tiktok: <TikTokIcon size={14} />,
+  facebook: <FacebookIcon size={14} />,
+  other: <Link2 size={14} aria-hidden />,
+}
+
+function PostCard({ c }: { c: MyContent }) {
+  const { t, i18n } = useTranslation('hub')
+  const free = c.task.kind === 'none'
+  const video = c.format === 'reel' || (c.platform === 'tiktok' && c.format !== 'story')
+  const title = `${contentLabel(t, c.format)} · ${free || !c.task.label ? t('deliv.ownLabel') : c.task.label}`
+  const body = (
+    <>
+      <span className={cn('pw-img', c.platform)}>
+        {c.screenshot?.url ? <img src={c.screenshot.url} alt="" loading="lazy" /> : null}
+        <span className="pw-pf">{GLYPH[c.platform] ?? GLYPH.other}</span>
+        {video ? <span className="pw-play"><Play size={18} fill="currentColor" aria-hidden /></span> : null}
+      </span>
+      <span className="pw-meta">
+        <b>{title}</b>
+        <span className="pw-meta-r"><span>{cairoDay(c.postedAt ?? c.createdAt, i18n.language)}</span><ContentTag status={c.status} /></span>
+      </span>
+    </>
+  )
+  return c.url
+    ? <a href={c.url} target="_blank" rel="noopener noreferrer" className="pw-post">{body}</a>
+    : <div className="pw-post">{body}</div>
+}
+
+/** Everything the partner delivered, as a gallery with a filter by where it stands. */
+export function DeliveredGallery({ items }: { items: MyContent[] }) {
+  const { t } = useTranslation('hub')
+  const [filter, setFilter] = useState<'all' | Bucket>('all')
+  const counts = BUCKETS.map((b) => [b, items.filter((c) => bucketOf(c.status) === b).length] as const).filter(([, n]) => n > 0)
+  const active = filter === 'all' || counts.some(([b]) => b === filter) ? filter : 'all'
+  const shown = active === 'all' ? items : items.filter((c) => bucketOf(c.status) === active)
+  const label = (b: 'all' | Bucket) => t(`deliv.filter.${b}`)
+  return (
+    <section className="pw-card" aria-label={t('deliv.deliveredTitle')}>
+      <div className="pw-card-h">
+        <h2>{t('deliv.deliveredTitle')}</h2>
+        {items.length > 0 && counts.length > 0 ? (
+          <div className="pp-seg2 max-w-full overflow-x-auto" role="group" aria-label={t('deliv.filter.aria')}>
+            <button type="button" aria-pressed={active === 'all'} onClick={() => setFilter('all')}>{label('all')} <bdi>{items.length}</bdi></button>
+            {counts.map(([b, n]) => <button key={b} type="button" aria-pressed={active === b} onClick={() => setFilter(b)}>{label(b)} <bdi>{n}</bdi></button>)}
+          </div>
+        ) : null}
+      </div>
+      {items.length ? (
+        <div className="pw-gal">{shown.map((c) => <PostCard key={c._id} c={c} />)}</div>
+      ) : (
+        <p className="pp-m px-5 pb-5">{t('deliv.deliveredEmpty')}</p>
+      )}
+    </section>
+  )
+}
+
+/** One delivered content: where and what, which task it was for, when, and where it stands. */
 export function ContentRow({ c, action }: { c: MyContent; action?: ReactNode }) {
   const { t, i18n } = useTranslation('hub')
-  const Icon = c.format === 'reel' ? Clapperboard : c.format === 'story' ? CircleDashed : Camera
-  const sub = [c.task.label || t('deliv.free'), cairoDay(c.postedAt ?? c.createdAt, i18n.language)].filter(Boolean).join(' · ')
+  const free = c.task.kind === 'none'
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
-      <span className={cn('pp-ti', c.format === 'story' ? 't-wa' : 't-v')}><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
-      <span className="min-w-0 flex-1">
-        <b className="block truncate font-semibold">
-          {contentLabel(t, c.format)}
-          {c.url ? <a href={c.url} target="_blank" rel="noopener noreferrer" className="pp-m ms-2 inline-flex items-center gap-1 text-[13px] font-normal"><ExternalLink size={13} aria-hidden /><bdi dir="ltr">{urlHost(c.url)}</bdi></a> : null}
-        </b>
-        <span className="pp-m pp-s">{sub}</span>
+    <li className="grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5 py-3 lg:grid-cols-[auto_minmax(0,1.3fr)_minmax(0,1.2fr)_110px_auto]">
+      <PlatformIcon platform={c.platform} />
+      <span className="min-w-0">
+        <b className="block truncate font-semibold">{contentLabel(t, c.format)} · {t(`deliv.platform.${c.platform}`)}</b>
+        {c.url ? (
+          <a href={c.url} target="_blank" rel="noopener noreferrer" className="pp-m inline-flex max-w-full items-center gap-1 text-[12.5px]"><ExternalLink size={12} aria-hidden className="flex-none" /><bdi dir="ltr" className="truncate">{urlHost(c.url)}</bdi></a>
+        ) : <span className="pp-m text-[12.5px]">{t('deliv.fileSent')}</span>}
       </span>
-      <span className="flex flex-none items-center gap-2">{c.late ? <Tag tone="gr">{t('deliv.lateTag')}</Tag> : null}<ContentTag status={c.status} />{action}</span>
+      <span className="col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 text-[13px] lg:col-start-auto lg:row-start-auto">
+        <span className={cn('pp-tag flex-none !px-2 !py-0.5 !text-[12px]', free && 'gr')}>{free ? t('deliv.freeTag') : t(c.task.kind === 'batch' ? 'pWork.fromBatch' : 'pWork.fromCampaign')}</span>
+        {free ? null : <span className="truncate font-semibold">{c.task.label}</span>}
+      </span>
+      <span className="pp-m max-lg:hidden text-[13px]">{cairoDay(c.postedAt ?? c.createdAt, i18n.language)}</span>
+      <span className="col-start-3 row-span-2 row-start-1 flex flex-col items-end gap-1.5 lg:col-start-auto lg:row-span-1 lg:row-start-auto lg:flex-row lg:items-center">{c.late ? <Tag tone="gr">{t('deliv.lateTag')}</Tag> : null}<ContentTag status={c.status} />{action}</span>
     </li>
   )
 }
@@ -147,8 +280,8 @@ export function FilePick({ label, hint, kind, accept, file, onPick, error, optio
       {hint ? <span className="pp-m pp-s font-normal">{hint}</span> : null}
       <input ref={input} id={id} type="file" accept={accept} className="sr-only" onChange={(e) => { take(e.target.files?.[0]); e.target.value = '' }} />
       {file ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-[var(--pp-line)] bg-[var(--pp-card)] p-3">
-          {preview ? <img src={preview} alt="" className="size-14 flex-none rounded-xl object-cover" /> : <SoftIcon icon={ImagePlus} on size={56} />}
+        <div className="flex items-center gap-3 rounded-[var(--pp-r2,14px)] border border-[var(--pp-line)] bg-[var(--pp-card)] p-3">
+          {preview ? <img src={preview} alt="" className="size-14 flex-none rounded-[var(--pp-r2,14px)] object-cover" /> : <SoftIcon icon={ImagePlus} on size={56} />}
           <span className="min-w-0 flex-1"><b className="block truncate font-semibold" dir="ltr">{file.name}</b><span className="pp-m pp-s"><bdi dir="ltr">{fileSize(file.size)}</bdi></span></span>
           <PButton kind="g" size="sm" onClick={() => input.current?.click()}>{t('deliv.change')}</PButton>
           <button type="button" className="pp-ib !size-9" aria-label={t('deliv.remove')} onClick={() => onPick(null)}><X size={16} aria-hidden /></button>
@@ -160,7 +293,7 @@ export function FilePick({ label, hint, kind, accept, file, onPick, error, optio
           onDragOver={(e) => { e.preventDefault(); setOver(true) }}
           onDragLeave={() => setOver(false)}
           onDrop={drop}
-          className={cn('flex w-full flex-col items-center gap-1 rounded-2xl border-2 border-dashed border-[var(--pp-dash)] bg-[var(--pp-tint)] px-4 text-center', big ? 'py-9' : 'py-6', over && 'bg-[var(--pp-soft)]')}
+          className={cn('flex w-full flex-col items-center gap-1 rounded-[var(--pp-r3,20px)] border-2 border-dashed border-[var(--pp-dash)] bg-[var(--pp-tint)] px-4 text-center', big ? 'py-9' : 'py-6', over && 'bg-[var(--pp-soft)]')}
         >
           <ImagePlus size={24} strokeWidth={1.6} aria-hidden className="text-[var(--pp-link)]" />
           <b className="font-semibold">{t('deliv.drop')}</b>

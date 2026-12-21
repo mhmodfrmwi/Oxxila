@@ -6,7 +6,7 @@ import { useToast } from '../../../../context/ToastContext'
 import { cn } from '../../../../lib/cn'
 import type { ChPartnerStatus, ChPeriod, ChRewards, ChRoundInfo, ChStats } from '../../../../types/partnerAdmin'
 import { AdminButton } from '../../ui/AdminButton'
-import { Pill } from '../hub/kit'
+import { Pill, StatusBadge, type StatusTone } from '../hub/kit'
 import { errMsg, useNumFmt, usePT } from '../hub/hooks'
 import { useChLabels } from './labels'
 
@@ -17,10 +17,10 @@ export function PeriodPill({ period }: { period: ChPeriod }) {
 
 export function PartnerStatePill({ status, levelsReached, levels }: { status: ChPartnerStatus; levelsReached: number; levels?: number }) {
   const { t } = usePT()
-  const tone = { reached: 'success', close: 'warning', started: 'accent', notStarted: 'neutral' }[status] as 'success' | 'warning' | 'accent' | 'neutral'
+  const tone = { reached: 'ok', close: 'warn', started: 'info', notStarted: 'neutral' }[status] as StatusTone
   const label =
     status === 'reached' && levels && levels > 1 ? t('ch.state.reachedOf', { n: levelsReached, total: levels }) : t(`ch.state.${status}`)
-  return <Pill tone={tone}>{label}</Pill>
+  return <StatusBadge tone={tone}>{label}</StatusBadge>
 }
 
 /** Time left, counted down in the browser from the seconds the server sent. */

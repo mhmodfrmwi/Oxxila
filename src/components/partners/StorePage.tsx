@@ -26,8 +26,8 @@ export function PhotoSplit({ photo, position, art, children, tallPhone = false }
 }) {
   return (
     <div className="pp-wrap flex flex-col-reverse gap-5 pt-4 pb-12 lg:flex-row lg:gap-7 lg:pt-8 lg:pb-20">
-      <section className="pp-card flex flex-col justify-center lg:flex-[1.25] lg:!rounded-[44px] lg:!px-14 lg:!py-[52px]">{children}</section>
-      <Photo name={photo} position={position} className={tallPhone ? 'hidden lg:block lg:flex-1 lg:!rounded-[44px]' : 'h-[230px] lg:h-auto lg:min-h-[600px] lg:flex-1 lg:!rounded-[44px]'}>
+      <section className="pp-card flex flex-col justify-center lg:flex-[1.25] lg:!rounded-[var(--pp-r3,20px)] lg:!px-14 lg:!py-[52px]">{children}</section>
+      <Photo name={photo} position={position} className={tallPhone ? 'hidden lg:block lg:flex-1 lg:!rounded-[var(--pp-r3,20px)]' : 'h-[230px] lg:h-auto lg:min-h-[600px] lg:flex-1 lg:!rounded-[var(--pp-r3,20px)]'}>
         {art ? <div className="absolute inset-x-9 bottom-9 hidden lg:block">{art}</div> : null}
       </Photo>
     </div>

@@ -87,6 +87,8 @@ export interface DirectoryRow {
   onTheWay?: number
   openWithdrawal?: number | null
   commitment?: Commitment | null
+  /** Posts on their own (no campaign) the team approved in the last 90 days. */
+  ownPosts?: number
 }
 
 export interface DirectoryData {
@@ -162,6 +164,7 @@ export interface PartnerHub {
   }
   suspension: null | { reason: string; at: string }
   commitment?: Commitment | null
+  ownPosts?: number
   /** The last 20 deliveries; null without the content permission. */
   tasks?: PartnerTask[] | null
   terms: { tier: string | null; commissionRate: number | null; discountValue: number | null; rate: number }

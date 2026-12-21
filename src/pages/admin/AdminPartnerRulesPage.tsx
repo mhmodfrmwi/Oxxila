@@ -2,8 +2,7 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
-import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
-import { ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
@@ -91,7 +90,7 @@ export function AdminPartnerRulesPage() {
   )
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="pa flex flex-col gap-5">
       <AdminPageHeader
         title={t('rules.title')}
         subtitle={t('rules.subtitle')}
