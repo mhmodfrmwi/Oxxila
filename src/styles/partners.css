@@ -309,10 +309,36 @@
   .pp-pass .acts .a2:hover { background: rgb(255 255 255 / .2); }
   .pp-pass.off { background: linear-gradient(160deg, #5d5a6e, #3e3b4c); }
   .pp-mn { flex: 1; min-width: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+  /* Slim top bar: back (and where you are) at the start, the logo in the middle on phones, the tools at the end. */
   .pp-tp {
-    position: sticky; top: 0; z-index: 20; width: 100%; max-width: 1336px; margin-inline: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px;
-    background: color-mix(in srgb, var(--pp-bg) 84%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    position: sticky; top: 0; z-index: 20; width: 100%; max-width: 1336px; margin-inline: auto;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px;
+    background: color-mix(in srgb, var(--pp-bg) 86%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--pp-line);
   }
+  .pp-tp-s { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .pp-tp-logo { display: flex; justify-content: center; }
+  .pp-tbar { grid-column: 3; justify-self: end; display: flex; flex: none; align-items: center; gap: 10px; }
+  .pp-crumb { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: none; padding: 3px; padding-inline-end: 12px; border-radius: 99px; color: var(--pp-body); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .15s, color .15s; }
+  .pp-crumb:hover { background: var(--pp-card); color: var(--pp-ink); box-shadow: 0 0 0 1px var(--pp-line); }
+  .pp-crumb-i { display: flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 99px; background: var(--pp-card); color: var(--pp-ink); box-shadow: 0 0 0 1px var(--pp-line), var(--pp-shadow); }
+  .pp-crumb-now { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; }
+  .pp-crumb-now .sep { color: var(--pp-edge); }
+  .pp-crumb-now .cur { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--pp-mute); }
+
+  /* Page head: the title in the content, with one quiet line or a few chips under it. */
+  .pp-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; padding: 18px 2px 4px; }
+  .pp-head-t { min-width: 0; flex: 1 1 320px; }
+  .pp-head h1 { font-size: 22px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; color: var(--pp-ink); }
+  .pp-head-s { margin-top: 6px; font-size: 14px; color: var(--pp-mute); }
+  .pp-head-a { flex: none; }
+  .pp-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pp-chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 30px; padding: 3px 12px 3px 10px; border-radius: 99px; background: var(--pp-card); box-shadow: inset 0 0 0 1px var(--pp-line); font-size: 13px; font-weight: 500; color: var(--pp-body); }
+  .pp-chip > svg { flex: none; color: var(--pp-link); }
+  .pp-chip > img { flex: none; width: 24px; height: 24px; margin-inline-start: -6px; border-radius: 99px; object-fit: cover; background: var(--pp-tint); }
+  .pp-chip > span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+  @media (max-width: 1023px) { .pp-head-a { display: none; } }
+
   /* Top bar tools: plain icon buttons, a thin divider, then the avatar. */
   .pp-tools { display: flex; align-items: center; gap: 2px; }
   .pp-tools .pp-ib { width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--pp-body); transition: background-color .15s, color .15s; }
@@ -321,7 +347,6 @@
   .pp-me { display: flex; align-items: center; gap: 6px; padding: 3px; padding-inline-end: 8px; border: 1px solid var(--pp-line); border-radius: 99px; background: var(--pp-card); text-align: start; color: var(--pp-mute); transition: border-color .15s, box-shadow .15s; }
   .pp-me:hover, .pp-me[aria-expanded='true'] { border-color: var(--pp-edge); box-shadow: var(--pp-shadow); }
   .pp-me .pp-av, .pp-pop .pp-av { color: #fff; background: linear-gradient(135deg, #8f7bff, #5a3fd6); box-shadow: 0 0 0 2px var(--pp-card), 0 0 0 3.5px var(--pp-tint2); font-size: 14px; }
-  .pp-tp h1 { font-size: 21px; line-height: 1.3; font-weight: 600; }
   .pp-bd { flex: 1; width: 100%; max-width: 1336px; margin-inline: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px 14px 24px; }
   .pp-av { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 36px; height: 36px; border-radius: 99px; background: var(--pp-soft); color: var(--pp-link); font-size: 13px; font-weight: 600; }
   .pp-pop { position: absolute; top: calc(100% - 4px); inset-inline: 12px; background: var(--pp-card); border-radius: var(--pp-r3); box-shadow: 0 24px 64px rgb(60 35 140 / 0.24); overflow: hidden; }
@@ -352,8 +377,10 @@
   @media (min-width: 1024px) {
     .pp-sb { display: block; }
     .pp-btm { display: none; }
-    .pp-tp { padding: 16px 28px; }
-    .pp-tp h1 { font-size: 24px; }
+    .pp-tp { grid-template-columns: minmax(0, 1fr) auto; min-height: 68px; padding: 10px 28px; }
+    .pp-tbar { grid-column: 2; }
+    .pp-head { padding: 26px 2px 6px; }
+    .pp-head h1 { font-size: 27px; }
     .pp-bd { padding: 4px 28px 40px; gap: 16px; }
     .pp-pop { inset-inline: auto 28px; width: 372px; }
     .pp-pop.menu { width: 304px; }

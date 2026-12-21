@@ -104,8 +104,6 @@ export function DashShell() {
         </div>
       </aside>
       <div className="pp-mn">
-        {/* Phone and tablet: the sidebar is hidden, so the logo sits centred on top of every page. */}
-        <div className="flex justify-center px-4 pt-4 lg:hidden"><PartnersLogo to={HOME_PATH} size="sm" /></div>
         <Outlet />
         <nav className="pp-btm" aria-label={t('dash.aria')}>
           {nav.phone.map(({ to, icon: Icon, label, badge }) => (
@@ -164,9 +162,33 @@ function firstLetter(name: string) {
   return (name.trim()[0] ?? '').toUpperCase()
 }
 
-/** One dashboard page: its title, the shared top bar, then the content. */
-export function DashPage({ title, sub, back, act, children }: { title: string; sub?: string; back?: string; act?: ReactNode; children: ReactNode }) {
+/** Where a back link goes, in words: the section it returns to. */
+const SECTIONS: [string, string][] = [
+  [PARTNERS_NOTIFICATIONS_PATH, 'dash.notifications'],
+  [PARTNERS_CAMPAIGNS_PATH, 'dash.campaigns'],
+  [PARTNERS_CHALLENGES_PATH, 'dash.challenges'],
+  [PARTNERS_DELIVERIES_PATH, 'dash.deliveries'],
+  [PARTNERS_PRODUCTS_PATH, 'dash.products'],
+  [PARTNERS_MONEY_PATH, 'dash.money'],
+  [PARTNERS_LEVELS_PATH, 'dash.levels'],
+  [PARTNERS_ACCOUNT_PATH, 'dash.account'],
+]
+
+/** A small detail under a page title: an icon or a product picture, then a short text (cut with … when long). */
+export function MetaChip({ icon: Icon, img, children }: { icon?: LucideIcon; img?: string | null; children: ReactNode }) {
+  return (
+    <span className="pp-chip">
+      {img ? <img src={img} alt="" /> : Icon ? <Icon size={14} strokeWidth={1.9} aria-hidden /> : null}
+      <span dir="auto">{children}</span>
+    </span>
+  )
+}
+
+/** One dashboard page: the slim top bar (back, logo on phones, tools), then the page title and its content. */
+export function DashPage({ title, sub, meta, back, crumb, act, children }: { title: string; sub?: string; meta?: ReactNode; back?: string; crumb?: string; act?: ReactNode; children: ReactNode }) {
   const { t } = useTranslation('hub')
+  const section = back ? SECTIONS.find(([path]) => back.split('?')[0].startsWith(path))?.[1] : undefined
+  const backLabel = crumb ?? (section ? t(section) : t('dash.back'))
   const { shell } = usePartner()
   const { pathname } = useLocation()
   const [open, setOpen] = useState<'' | 'bell' | 'menu'>('')
@@ -198,18 +220,20 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
   return (
     <>
       <header ref={barRef} className="pp-tp">
-        <div className="flex min-w-0 items-center gap-3">
-          {back ? <Link to={back} className="pp-ib" aria-label={t('dash.back')}><ArrowRight size={18} strokeWidth={1.7} aria-hidden className="ltr:-scale-x-100" /></Link> : null}
-          <div className="min-w-0">
-            <h1>{title}</h1>
-            {sub ? <p className="pp-m pp-s">{sub}</p> : null}
-          </div>
+        <div className="pp-tp-s">
+          {back ? (
+            <Link to={back} className="pp-crumb" aria-label={`${t('dash.back')}: ${backLabel}`}>
+              <span className="pp-crumb-i"><ArrowRight size={17} strokeWidth={1.9} aria-hidden className="ltr:-scale-x-100" /></span>
+              <span className="pp-crumb-t max-lg:hidden">{backLabel}</span>
+            </Link>
+          ) : null}
+          {back ? <span className="pp-crumb-now max-lg:hidden" aria-hidden><span className="sep">/</span><span className="cur">{title}</span></span> : null}
         </div>
-        <div className="flex flex-none items-center gap-2.5">
-          {act ? <div className="hidden lg:block">{act}</div> : null}
+        <div className="pp-tp-logo lg:hidden"><PartnersLogo to={HOME_PATH} size="sm" /></div>
+        <div className="pp-tbar">
           <div className="pp-tools">
           <ThemeButton className="max-lg:hidden" />
-          <Link to={HOME_PATH} className="pp-ib" title={t('dash.store')} aria-label={t('dash.store')}><Store size={18} strokeWidth={1.7} aria-hidden /></Link>
+          <Link to={HOME_PATH} className="pp-ib max-lg:hidden" title={t('dash.store')} aria-label={t('dash.store')}><Store size={18} strokeWidth={1.7} aria-hidden /></Link>
           <button
             type="button"
             className="pp-ib"
@@ -249,7 +273,13 @@ export function DashPage({ title, sub, back, act, children }: { title: string; s
             <WhatsAppLink className="pp-b w"><MessageCircle size={18} strokeWidth={1.7} aria-hidden />{t('help.whatsappShort')}</WhatsAppLink>
           </section>
         ) : null}
-        {act ? <div className="lg:hidden">{act}</div> : null}
+        <div className="pp-head">
+          <div className="pp-head-t">
+            <h1>{title}</h1>
+            {meta ? <div className="pp-meta">{meta}</div> : sub ? <p className="pp-head-s">{sub}</p> : null}
+          </div>
+          {act ? <div className="pp-head-a">{act}</div> : null}
+        </div>
         {children}
       </main>
     </>

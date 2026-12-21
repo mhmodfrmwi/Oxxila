@@ -1,0 +1,133 @@
+/*
+ * Partner dashboard, one task (design v5): a dark brand banner with the state, the action, the clock and the
+ * four steps; under it «إزاي تسلّم» as a numbered checklist, the idea, and on the side what was sent and help.
+ */
+@layer components {
+  /* ── The banner ── */
+  .pp .pt-hero {
+    position: relative; overflow: hidden; border-radius: 22px; color: #fff;
+    background: radial-gradient(120% 160% at 0% 0%, #4c38bd 0%, #33257f 48%, #241a5c 100%);
+    box-shadow: 0 18px 40px -18px rgb(46 30 140 / .55);
+  }
+  .pp .pt-hero.late { background: radial-gradient(120% 160% at 0% 0%, #7a3049 0%, #4f2147 50%, #2b1a45 100%); }
+  .pp .pt-hero.ok { background: radial-gradient(120% 160% at 0% 0%, #1f7a5a 0%, #1b5a52 50%, #173b44 100%); }
+  .pp .pt-hero.off { background: linear-gradient(160deg, #5d5a6e, #3e3b4c); }
+  .pp .pt-hero-mark { position: absolute; inset-inline-end: -40px; bottom: -60px; width: 300px; opacity: .07; filter: brightness(0) invert(1); pointer-events: none; }
+  .pp .pt-hero-top { position: relative; display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 22px; align-items: center; padding: 26px 28px 22px; }
+  .pp .pt-hero-img { display: flex; align-items: center; justify-content: center; width: 116px; height: 116px; overflow: hidden; border-radius: 20px; background: #fff; color: #5a3fd6; box-shadow: 0 10px 24px -10px rgb(0 0 0 / .45); }
+  .pp .pt-hero-img img { width: 100%; height: 100%; object-fit: cover; }
+  .pp .pt-hero-b { min-width: 0; }
+  .pp .pt-kick { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; background: rgb(255 255 255 / .12); font-size: 12.5px; font-weight: 500; color: rgb(255 255 255 / .86); }
+  .pp .pt-hero h2 { margin-top: 10px; font-size: 24px; line-height: 1.35; font-weight: 600; color: #fff; }
+  .pp .pt-hero p { margin-top: 4px; font-size: 14.5px; color: rgb(255 255 255 / .78); }
+  .pp .pt-small { font-size: 13px !important; color: rgb(255 255 255 / .7) !important; }
+  .pp .pt-hint { display: flex; align-items: center; gap: 6px; margin-top: 12px !important; }
+  .pp .pt-hint svg { flex: none; }
+  .pp .pt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .pp .pt-b1, .pp .pt-b2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding-inline: 20px; border: 0; border-radius: 12px; font-size: 14.5px; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color .15s, transform .15s; }
+  .pp .pt-b1 { background: #fff; color: #2e2170; box-shadow: 0 6px 16px -8px rgb(0 0 0 / .5); }
+  .pp .pt-b1:hover { background: #f0ecff; }
+  .pp .pt-b2 { background: rgb(255 255 255 / .12); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .2); }
+  .pp .pt-b2:hover { background: rgb(255 255 255 / .2); }
+
+  /* The clock */
+  .pp .pt-clock { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 132px; padding: 16px 18px; border-radius: 18px; background: rgb(255 255 255 / .1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); text-align: center; }
+  .pp .pt-clock b { font-size: 44px; line-height: 1; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  .pp .pt-clock > span { margin-top: 6px; font-size: 13px; font-weight: 600; color: #fff; }
+  .pp .pt-clock small { margin-top: 4px; font-size: 12px; color: rgb(255 255 255 / .66); }
+
+  /* The four steps on the banner */
+  .pp .pt-journey { position: relative; display: flex; margin: 0; padding: 16px 28px 20px; list-style: none; background: rgb(0 0 0 / .16); border-top: 1px solid rgb(255 255 255 / .1); }
+  .pp .pt-journey li { position: relative; display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+  .pp .pt-journey li:not(:last-child)::after { content: ''; flex: 1; height: 2px; min-width: 12px; margin-inline: 4px 10px; border-radius: 2px; background: rgb(255 255 255 / .18); }
+  .pp .pt-journey li.done:not(:last-child)::after { background: rgb(255 255 255 / .7); }
+  .pp .pt-journey .n { display: flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 99px; font-size: 12.5px; font-weight: 700; background: rgb(255 255 255 / .12); color: rgb(255 255 255 / .7); }
+  .pp .pt-journey li.done .n { background: #fff; color: #2e2170; }
+  .pp .pt-journey li.now .n { background: #fff; color: #2e2170; box-shadow: 0 0 0 4px rgb(255 255 255 / .22); }
+  .pp .pt-journey .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  .pp .pt-journey .t b { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .62); white-space: nowrap; }
+  .pp .pt-journey li.done .t b, .pp .pt-journey li.now .t b { color: #fff; }
+  .pp .pt-journey .t small { font-size: 11.5px; color: rgb(255 255 255 / .55); white-space: nowrap; }
+
+  /* Notes under the banner */
+  .pp .pt-note { display: flex; align-items: flex-start; gap: 12px; padding: 14px 18px; border-radius: var(--pp-r2); background: var(--pp-soft); color: var(--pp-ink); }
+  .pp .pt-note > svg { flex: none; margin-top: 2px; color: var(--pp-link); }
+  .pp .pt-note.wa { background: var(--pp-wa-bg); }
+  .pp .pt-note.wa > svg { color: var(--pp-wa); }
+  .pp .pt-note b { font-weight: 600; }
+
+  /* ── Body ── */
+  .pp .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 1024px) { .pp .pt-grid { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); } }
+  .pp .pt-main, .pp .pt-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .pp .pt-card { padding: 22px 24px; border-radius: var(--pp-r3); background: var(--pp-card); border: 1px solid var(--pp-line); box-shadow: var(--pp-shadow); min-width: 0; }
+  .pp .pt-h { margin-bottom: 14px; font-size: 17px; line-height: 1.4; font-weight: 600; color: var(--pp-ink); }
+
+  /* «إزاي تسلّم»: numbered checklist joined by a thin line */
+  .pp .pt-how { position: relative; display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+  .pp .pt-how li { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+  .pp .pt-how li + li { border-top: 1px dashed var(--pp-line); }
+  .pp .pt-how-n { display: flex; align-items: center; justify-content: center; flex: none; width: 26px; height: 26px; border-radius: 99px; background: var(--pp-brand); color: #fff; font-size: 12.5px; font-weight: 700; }
+  .pp .pt-how-i { display: flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: 12px; background: var(--pp-soft); color: var(--pp-link); }
+  .pp .pt-how-t { display: flex; flex-direction: column; min-width: 0; flex: 1; font-size: 15px; font-weight: 500; color: var(--pp-ink); line-height: 1.5; }
+  .pp .pt-how-t small { font-size: 12.5px; font-weight: 400; color: var(--pp-mute); }
+  .pp .pt-how-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pp .pt-tag { display: inline-flex; align-items: center; gap: 0; overflow: hidden; padding: 0; border: 0; border-radius: 10px; background: var(--pp-tint); box-shadow: inset 0 0 0 1px var(--pp-edge); cursor: pointer; font-size: 14px; font-weight: 600; color: var(--pp-ink); }
+  .pp .pt-tag > bdi { padding: 6px 12px; }
+  .pp .pt-tag-a { display: inline-flex; align-items: center; gap: 4px; align-self: stretch; padding-inline: 10px; background: var(--pp-brand); color: #fff; font-size: 12px; }
+  .pp .pt-tag:hover .pt-tag-a { background: color-mix(in srgb, var(--pp-brand) 85%, #000); }
+  .pp .pt-tag.ok .pt-tag-a { background: var(--pp-ok); }
+
+  /* The idea */
+  .pp .pt-goal { display: flex; gap: 12px; margin: 0 0 16px; padding: 14px 16px; border-inline-start: 3px solid var(--pp-brand); border-radius: 4px 12px 12px 4px; background: var(--pp-tint); }
+  [dir='rtl'] .pp .pt-goal { border-radius: 12px 4px 4px 12px; }
+  .pp .pt-goal > svg { flex: none; margin-top: 3px; color: var(--pp-link); }
+  .pp .pt-goal small { display: block; font-size: 12px; font-weight: 600; color: var(--pp-link); }
+  .pp .pt-goal p { margin-top: 2px; font-size: 15px; font-weight: 500; color: var(--pp-ink); }
+  .pp .pt-dd { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px; }
+  .pp .pt-dd h3 { font-size: 13.5px; font-weight: 600; }
+  .pp .pt-dd h3.yes, .pp .pt-dd svg.yes { color: var(--pp-ok); }
+  .pp .pt-dd h3.no, .pp .pt-dd svg.no { color: var(--pp-no); }
+  .pp .pt-dd ul { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .pp .pt-dd li { display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; color: var(--pp-ink); }
+  .pp .pt-dd li svg { flex: none; margin-top: 4px; }
+  .pp .pt-ideas { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--pp-line); }
+  .pp .pt-ideas h3 { font-size: 13.5px; font-weight: 600; color: var(--pp-ink); }
+  .pp .pt-ideas p { margin-top: 4px; color: var(--pp-body); }
+
+  /* Side */
+  .pp .pt-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 8px 4px; text-align: center; font-size: 13.5px; color: var(--pp-mute); }
+  .pp .pt-empty > span { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 99px; background: var(--pp-tint); color: var(--pp-mute); }
+  .pp .pt-need { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .pp .pt-need a { display: flex; align-items: center; gap: 10px; min-height: 46px; padding-inline: 14px; border-radius: 12px; background: var(--pp-tint); color: var(--pp-ink); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color .15s; }
+  .pp .pt-need a:hover { background: var(--pp-soft); }
+  .pp .pt-need a svg:first-child { color: var(--pp-link); }
+  .pp .pt-need a.quit, .pp .pt-need a.quit svg:first-child { color: var(--pp-no); }
+  .pp .pt-need .go { margin-inline-start: auto; color: var(--pp-mute); }
+  [dir='ltr'] .pp .pt-need .go { transform: scaleX(-1); }
+
+  /* ── Phone and tablet ── */
+  @media (max-width: 1023px) {
+    .pp .pt-hero-top { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 18px; align-items: start; }
+    .pp .pt-hero-img { width: 76px; height: 76px; border-radius: 16px; }
+    .pp .pt-hero h2 { font-size: 19px; margin-top: 8px; }
+    .pp .pt-hero p { font-size: 14px; }
+    .pp .pt-hero-img { grid-row: span 2; }
+    .pp .pt-hero-b { display: contents; }
+    .pp .pt-hero-b > * { grid-column: 1 / -1; }
+    .pp .pt-hero-b > .pt-kick { grid-column: 2; align-self: end; justify-self: start; }
+    .pp .pt-hero-b > h2 { grid-column: 2; align-self: start; margin-top: 0 !important; }
+    .pp .pt-hero-top { row-gap: 8px; }
+    .pp .pt-hero p { margin-top: 0; }
+    .pp .pt-acts { margin-top: 4px; }
+    .pp .pt-acts > * { flex: 1 1 140px; }
+    .pp .pt-clock { grid-column: 1 / -1; grid-row: auto; flex-direction: row; flex-wrap: wrap; justify-content: flex-start; gap: 4px 10px; min-width: 0; padding: 10px 14px; border-radius: 14px; text-align: start; }
+    .pp .pt-clock b { font-size: 26px; }
+    .pp .pt-clock > span { margin-top: 0; }
+    .pp .pt-clock small { margin-top: 0; margin-inline-start: auto; }
+    .pp .pt-journey { padding: 14px 18px 16px; overflow-x: auto; scrollbar-width: none; }
+    .pp .pt-journey li { flex: none; }
+    .pp .pt-journey li:not(:last-child)::after { width: 18px; flex: none; }
+    .pp .pt-card { padding: 18px; }
+  }
+}

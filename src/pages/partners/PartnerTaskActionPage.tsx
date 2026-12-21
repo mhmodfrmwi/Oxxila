@@ -1,5 +1,5 @@
 // The three small forms of a task: more time (extend), a problem with the product, and quitting after receipt.
-import { Lock, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, CalendarClock, Info, Lock, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -30,7 +30,7 @@ export function PartnerTaskActionPage({ action = 'extend' }: { action?: Action }
   const back = partnerTaskPath(kind, item)
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t(`deliv.${action}.title`)} sub={data ? [data.title, data.product?.name].filter(Boolean).join(' · ') : undefined} back={back}>
+    <DashPage title={t(`deliv.${action}.title`)} crumb={data?.title} back={back}>
       {gone ? (
         <Empty icon={Lock} title={t('deliv.goneTitle')} text={t('deliv.goneText')}><PLink kind="l" to={PARTNERS_DELIVERIES_PATH}>{t('deliv.backToList')}</PLink></Empty>
       ) : failed && !data ? (
@@ -97,15 +97,25 @@ function Extend({ card, kind }: { card: TaskCard; kind: TaskKind }) {
   }
   return (
     <Frame card={card} onSubmit={(e) => void send(e)}>
-      <p className="pp-m">{t('deliv.extend.once')}</p>
-      <dl className="grid grid-cols-2 gap-3">
-        <div className="pp-kv !block"><dt className="pp-m">{t('deliv.extend.now')}</dt><dd className="text-[17px] font-semibold">{cairoDay(d.deliverBy, i18n.language)}</dd></div>
-        <div className="pp-kv !block"><dt className="pp-m">{t('deliv.extend.new')}</dt><dd className="text-[17px] font-semibold text-[var(--pp-ok)]">{cairoDay(next, i18n.language)}</dd></div>
-      </dl>
+      <div className="pw-swap">
+        <div className="pw-date">
+          <span className="pw-date-i"><CalendarClock size={18} strokeWidth={1.8} aria-hidden /></span>
+          <small>{t('deliv.extend.now')}</small>
+          <b>{cairoDay(d.deliverBy, i18n.language)}</b>
+        </div>
+        <span className="pw-swap-a" aria-hidden><ArrowLeft size={18} strokeWidth={2} /></span>
+        <div className="pw-date new">
+          <span className="pw-date-i"><CalendarCheck size={18} strokeWidth={1.8} aria-hidden /></span>
+          <small>{t('deliv.extend.new')}</small>
+          <b>{cairoDay(next, i18n.language)}</b>
+          <span className="pw-plus">{t('deliv.extend.plus', { count: d.extendDays })}</span>
+        </div>
+      </div>
+      <p className="pw-note"><Info size={15} strokeWidth={1.9} aria-hidden />{t('deliv.extend.once')}</p>
       <Area label={`${t('deliv.extend.reason')} ${t('deliv.optional')}`} placeholder={t('deliv.extend.placeholder')} value={reason} onChange={setReason} max={300} />
-      <p className="pp-m pp-s">{t('deliv.extend.safe', { date: cairoDay(next, i18n.language) })}</p>
+      <p className="pw-note ok"><ShieldCheck size={15} strokeWidth={1.9} aria-hidden />{t('deliv.extend.safe', { date: cairoDay(next, i18n.language) })}</p>
       {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
-      <div className="flex flex-wrap gap-2">
+      <div className="pw-form-acts">
         <PButton type="submit" size="lg" loading={busy}>{t('deliv.extend.send', { count: d.extendDays })}</PButton>
         <PLink kind="l" size="lg" to={back}>{t('deliv.cancel')}</PLink>
       </div>

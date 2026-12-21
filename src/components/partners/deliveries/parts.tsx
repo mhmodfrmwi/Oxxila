@@ -462,6 +462,6 @@ export function ResubmitDialog({ content, onClose, onDone }: { content: MyConten
 export const ProductMini = ({ card }: { card: TaskCard }) => (
   <div className="flex items-center gap-3">
     <Thumb src={card.product?.image} />
-    <div className="min-w-0"><b className="block truncate font-semibold">{card.product?.name ?? card.title}</b><span className="pp-m pp-s">{card.title}</span></div>
+    <div className="min-w-0"><b dir="auto" className="block truncate text-start font-semibold">{card.product?.name ?? card.title}</b><span className="pp-m pp-s">{card.title}</span></div>
   </div>
 )

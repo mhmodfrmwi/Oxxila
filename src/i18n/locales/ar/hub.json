@@ -1762,7 +1762,13 @@
       "placeholder": "مثلاً: مسافر أو عيّان",
       "safe": "التزامك مش هيتأثر لو سلّمت قبل {{date}}.",
       "send": "زوّد {{count}} أيام",
-      "done": "اتزوّد الميعاد."
+      "done": "اتزوّد الميعاد.",
+      "plus_one": "+ يوم",
+      "plus_two": "+ يومين",
+      "plus_few": "+{{count}} أيام",
+      "plus_many": "+{{count}} يوم",
+      "plus_other": "+{{count}} يوم",
+      "plus_zero": "+{{count}} يوم"
     },
     "problem": {
       "title": "مشكلة في المنتج",
@@ -1850,7 +1856,24 @@
     "stepOf": "الخطوة {{n}} من {{total}}:",
     "allDone": "خلصت كل الخطوات",
     "adWord": "مكتوب «إعلان»",
-    "copied": "اتنسخ"
+    "copied": "اتنسخ",
+    "how": {
+      "title": "إزاي تسلّم",
+      "shoot": "صوّر {{what}} عن المنتج",
+      "tag": "اعمل تاج لـ",
+      "ad": "اكتب كلمة «إعلان» في البوست",
+      "public": "خلّي حسابك عام لحد ما نراجع",
+      "post": "نزّله قبل {{date}}، وحط اللينك هنا",
+      "postNoDate": "نزّله، وحط اللينك هنا",
+      "idea": "الفكرة"
+    },
+    "lastDate": "آخر ميعاد {{date}}",
+    "daysLeftUnit_zero": "يوم فاضل",
+    "daysLeftUnit_one": "يوم فاضل",
+    "daysLeftUnit_two": "يومين فاضلين",
+    "daysLeftUnit_few": "أيام فاضلة",
+    "daysLeftUnit_many": "يوم فاضل",
+    "daysLeftUnit_other": "يوم فاضل"
   },
   "theme": {
     "dark": "الوضع الغامق",

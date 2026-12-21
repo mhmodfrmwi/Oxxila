@@ -1719,7 +1719,9 @@
       "placeholder": "For example: travelling or sick",
       "safe": "Your commitment is not affected if you deliver before {{date}}.",
       "send": "Add {{count}} days",
-      "done": "Deadline extended."
+      "done": "Deadline extended.",
+      "plus_one": "+1 day",
+      "plus_other": "+{{count}} days"
     },
     "problem": {
       "title": "Problem with the product",
@@ -1803,7 +1805,20 @@
     "stepOf": "Step {{n}} of {{total}}:",
     "allDone": "All steps done",
     "adWord": "Marked as ad",
-    "copied": "Copied"
+    "copied": "Copied",
+    "how": {
+      "title": "How to deliver",
+      "shoot": "Film {{what}} about the product",
+      "tag": "Tag",
+      "ad": "Write «Ad» in the post",
+      "public": "Keep your account public until we review",
+      "post": "Post it before {{date}}, then add the link here",
+      "postNoDate": "Post it, then add the link here",
+      "idea": "The idea"
+    },
+    "lastDate": "Due {{date}}",
+    "daysLeftUnit_one": "day left",
+    "daysLeftUnit_other": "days left"
   },
   "theme": {
     "dark": "Dark mode",
