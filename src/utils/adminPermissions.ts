@@ -39,7 +39,7 @@ export function normalizePermissions(input?: Partial<AdminPermissionsMap>): Admi
 
   for (const key of ADMIN_TAB_KEYS) {
     const parent = TAB_PARENT[key]
-    const row = src[key] ?? (parent ? src[parent] : undefined)
+    const row = src[key] ?? (parent ? src[parent] ?? src[TAB_PARENT[parent] as AdminTabKey] : undefined)
     out[key] = {
       create: Boolean(row?.create),
       read: Boolean(row?.read),

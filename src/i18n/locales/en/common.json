@@ -1592,7 +1592,13 @@
       "partnerDeliveries": "Deliveries",
       "partnerUploads": "Upload tasks",
       "partnerLibrary": "Folders",
-      "partnerContentSettings": "Meta and AI"
+      "partnerContentSettings": "Meta and AI",
+      "partnerKnowledge": "Knowledge center",
+      "knowledgeBrowse": "Browse",
+      "knowledgeFaqs": "Questions",
+      "knowledgeGuides": "Product guides",
+      "knowledgeMedia": "Picture library",
+      "knowledgeTemplates": "Ready texts"
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -1850,7 +1856,8 @@
         "loyalty": "Loyalty & Points",
         "partners": "Partners",
         "partnerContent": "Partner content",
-        "partnerPayouts": "Partner payouts"
+        "partnerPayouts": "Partner payouts",
+        "knowledge": "Knowledge center"
       },
       "actions": {
         "create": "Create",

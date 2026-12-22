@@ -300,7 +300,8 @@
     "markAll": "Mark all as read",
     "partnerAccount": "My partner account",
     "store": "Store",
-    "messages": "Team messages"
+    "messages": "Team messages",
+    "knowledge": "Knowledge center"
   },
   "track": {
     "title": "Partner programme",
@@ -1986,5 +1987,109 @@
     "emptyText": "Anything the team sends you will be here.",
     "banner": "📌 {{title}} · from the Oxxila team",
     "read": "Read →"
+  },
+  "know": {
+    "sub": "Everything you need to know about the products, plus photos and texts ready for you.",
+    "homeCard": "Products, answers, photos and ready texts",
+    "heroTitle": "What do you want to know?",
+    "heroText": "Type a word or part of a question and we will find the closest answers.",
+    "placeholder": "Search a question or product",
+    "clear": "Clear search",
+    "try": "Try:",
+    "examples": [
+      "Safe in pregnancy?",
+      "Reapply sunscreen",
+      "Oily skin",
+      "Withdraw my money"
+    ],
+    "show": "Show",
+    "tab": {
+      "all": "All",
+      "products": "Products",
+      "faqs": "Questions",
+      "media": "Photos",
+      "templates": "Ready texts"
+    },
+    "productsTitle": "Know your products",
+    "faqsTitle": "Most asked questions",
+    "templatesTitle": "Copy and post",
+    "mediaTitle": "Photos to download",
+    "seeAll": "See all ({{count}})",
+    "sections": "Question sections",
+    "allSections": "All sections",
+    "section": {
+      "products": "Products",
+      "usage": "How to use",
+      "safety": "Ingredients and safety",
+      "orders": "Orders, shipping and returns",
+      "partnership": "Partnership and money",
+      "content": "Filming and content"
+    },
+    "byProduct": "By product",
+    "allProducts": "All products",
+    "brand": "Oxxila",
+    "kind": "Kind of text",
+    "format": {
+      "post": "Text",
+      "reel": "Reel",
+      "story": "Story",
+      "idea": "Idea"
+    },
+    "formats": {
+      "post": "Texts",
+      "reel": "Reels",
+      "story": "Stories",
+      "idea": "Ideas"
+    },
+    "copyText": "Copy",
+    "textCopied": "Text copied",
+    "textCopiedCode": "Text copied with your code in it",
+    "copyAnswer": "Copy answer",
+    "answerCopied": "Answer copied",
+    "copyFailed": "Copying did not work. Select the text and copy it yourself.",
+    "readAll": "Read all",
+    "less": "Close",
+    "openPicture": "Open and download: {{name}}",
+    "pickSize": "Pick a size",
+    "size": {
+      "original": "Original",
+      "portrait": "Post 4:5",
+      "square": "Square 1:1",
+      "story": "Story and reel 9:16"
+    },
+    "sizeFor": {
+      "original": "As uploaded",
+      "portrait": "For Instagram",
+      "square": "For Facebook and WhatsApp",
+      "story": "For Instagram and TikTok"
+    },
+    "download": "Download photo",
+    "teamOnly": "Team only",
+    "ptab": {
+      "know": "About",
+      "ingredients": "Ingredients",
+      "faqs": "Questions",
+      "media": "Photos",
+      "templates": "Ready texts"
+    },
+    "forWho": "Who is it for?",
+    "notFor": "Who is it not for?",
+    "howTo": "How is it used?",
+    "routine": "Place in the routine:",
+    "cautions": "Take care",
+    "talk": "When you talk about it",
+    "say": "Say",
+    "dontSay": "Do not say",
+    "fullList": "Full ingredient list",
+    "noneTitle": "Nothing found for \"{{query}}\"",
+    "noneText": "Try a simpler word, like the product or ingredient name, or ask the team.",
+    "askTeam": "Ask the team on WhatsApp",
+    "notIt": "Not what you were looking for?",
+    "noneHere": "Nothing here yet",
+    "emptyTitle": "The center is being prepared",
+    "emptyText": "As soon as the team adds content you will find it here.",
+    "goneTitle": "This product is not available now",
+    "goneText": "It may be off sale or renamed.",
+    "openProduct": "Product guide"
   }
 }

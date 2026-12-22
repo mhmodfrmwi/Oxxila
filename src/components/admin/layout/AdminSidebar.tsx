@@ -51,33 +51,34 @@ function CountBadge({ count, compact = false }: { count: number; compact?: boole
 
 function SubLink({
   leaf,
+  active,
   badgeCount,
   onNavigate,
 }: {
   leaf: AdminNavLeaf
+  /** Only the closest match: a page under «browse» must not light «browse» and its own tab together. */
+  active: boolean
   badgeCount: number
   onNavigate?: () => void
 }) {
   const { t } = useTranslation()
   return (
-    <NavLink
+    <Link
       to={leaf.to}
-      end={leaf.end}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        cn(
-          'admin-nav-sub flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
-          focusRingClasses,
-          isActive
-            ? 'is-active bg-[var(--admin-nav-active-bg)] font-medium text-accent'
-            : 'text-secondary-text hover:bg-[var(--admin-nav-hover-bg)] hover:text-primary-text',
-        )
-      }
+      aria-current={active ? 'page' : undefined}
+      className={cn(
+        'admin-nav-sub flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors',
+        focusRingClasses,
+        active
+          ? 'is-active bg-[var(--admin-nav-active-bg)] font-medium text-accent'
+          : 'text-secondary-text hover:bg-[var(--admin-nav-hover-bg)] hover:text-primary-text',
+      )}
     >
       <span className="admin-nav-sub-dot size-1.5 shrink-0 rounded-full" aria-hidden />
       <span className="min-w-0 truncate">{t(leaf.labelKey)}</span>
       <CountBadge count={badgeCount} />
-    </NavLink>
+    </Link>
   )
 }
 
@@ -234,7 +235,7 @@ export function AdminSidebar({
                         </p>
                         {hasChildren
                           ? leaves.map((l) => (
-                              <SubLink key={l.id} leaf={l} badgeCount={badgeFor(l.badge)} onNavigate={onNavigate} />
+                              <SubLink key={l.id} leaf={l} active={l.id === active?.leaf.id} badgeCount={badgeFor(l.badge)} onNavigate={onNavigate} />
                             ))
                           : null}
                       </div>
@@ -291,7 +292,7 @@ export function AdminSidebar({
                     <div className="overflow-hidden">
                       <div className="ms-6 mt-0.5 mb-1 flex flex-col gap-0.5 border-s border-[var(--admin-nav-sub-line)] ps-2.5">
                         {leaves.map((l) => (
-                          <SubLink key={l.id} leaf={l} badgeCount={badgeFor(l.badge)} onNavigate={onNavigate} />
+                          <SubLink key={l.id} leaf={l} active={l.id === active?.leaf.id} badgeCount={badgeFor(l.badge)} onNavigate={onNavigate} />
                         ))}
                       </div>
                     </div>

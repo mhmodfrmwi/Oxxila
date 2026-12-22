@@ -1647,7 +1647,13 @@
       "partnerDeliveries": "التسليمات",
       "partnerUploads": "مهام الرفع",
       "partnerLibrary": "الفولدرات",
-      "partnerContentSettings": "Meta والـ AI"
+      "partnerContentSettings": "Meta والـ AI",
+      "partnerKnowledge": "مركز المعرفة",
+      "knowledgeBrowse": "تصفّح",
+      "knowledgeFaqs": "الأسئلة",
+      "knowledgeGuides": "دليل المنتجات",
+      "knowledgeMedia": "مكتبة الصور",
+      "knowledgeTemplates": "النماذج"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",
@@ -1921,7 +1927,8 @@
         "loyalty": "النقاط والمكافآت",
         "partners": "الشركاء",
         "partnerContent": "محتوى الشركاء",
-        "partnerPayouts": "فلوس الشركاء"
+        "partnerPayouts": "فلوس الشركاء",
+        "knowledge": "مركز المعرفة"
       },
       "actions": {
         "create": "إنشاء",

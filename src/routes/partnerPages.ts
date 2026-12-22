@@ -10,10 +10,11 @@ export const loadChallengesPage = () => import('../pages/partners/PartnerChallen
 export const loadDeliveriesPage = () => import('../pages/partners/PartnerDeliveriesPage')
 export const loadProductsPage = () => import('../pages/partners/PartnerProductsPage')
 export const loadLevelsPage = () => import('../pages/partners/PartnerLevelsPage')
+export const loadKnowledgePages = () => import('../pages/partners/PartnerKnowledgePages')
 export const loadAccountPage = () => import('../pages/partners/PartnerAccountPage')
 export const loadMessagesPages = () => import('../pages/partners/PartnerMessagesPages')
 
-const OTHER_PAGES = [loadHomePage, loadCampaignsPage, loadMoneyPage, loadDeliveriesPage, loadProductsPage, loadChallengesPage, loadLevelsPage, loadMessagesPages, loadAccountPage]
+const OTHER_PAGES = [loadHomePage, loadCampaignsPage, loadMoneyPage, loadDeliveriesPage, loadProductsPage, loadChallengesPage, loadLevelsPage, loadMessagesPages, loadKnowledgePages, loadAccountPage]
 const WARM_AFTER_MS = 2000
 
 /** Opened straight on the dashboard: the gate, the frame and the home page come together, not one after another. */

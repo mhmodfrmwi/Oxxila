@@ -48,7 +48,9 @@
     button:disabled { cursor: default; opacity: 0.6; }
   }
   /* Same theme as the store. Tickets stay paper white in both. */
-  [data-theme='dark'] .pp {
+  /* Inside the admin (.kn-admin) it follows the admin's own theme. */
+  [data-theme='dark'] .pp:not(.kn-admin),
+  [data-admin-theme='dark'] .pp.kn-admin {
     --pp-bg: #13111d;
     --pp-ink: #efedf8;
     --pp-body: #cfcbe4;

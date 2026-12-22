@@ -10,6 +10,7 @@ import {
   PARTNERS_CAMPAIGNS_PATH,
   PARTNERS_CHALLENGES_PATH,
   PARTNERS_DELIVERIES_PATH,
+  PARTNERS_KNOWLEDGE_PATH,
   PARTNERS_LEVELS_PATH,
   PARTNERS_MESSAGES_PATH,
   PARTNERS_MONEY_PATH,
@@ -18,7 +19,7 @@ import {
   PARTNERS_PATH,
   PARTNERS_PRODUCTS_PATH,
 } from '../config/routes'
-import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadMessagesPages, startPartnerApp } from './partnerPages'
+import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadKnowledgePages, loadMessagesPages, startPartnerApp } from './partnerPages'
 
 if (typeof window !== 'undefined') startPartnerApp(window.location.pathname)
 
@@ -48,6 +49,12 @@ const PartnerLevelsPage = lazy(() =>
 )
 const PartnerAccountPage = lazy(() =>
   loadAccountPage().then((module) => ({ default: module.PartnerAccountPage })),
+)
+const PartnerKnowledgePage = lazy(() =>
+  loadKnowledgePages().then((module) => ({ default: module.PartnerKnowledgePage })),
+)
+const PartnerKnowledgeProductPage = lazy(() =>
+  loadKnowledgePages().then((module) => ({ default: module.PartnerKnowledgeProductPage })),
 )
 const PartnerMessagesPage = lazy(() =>
   loadMessagesPages().then((module) => ({ default: module.PartnerMessagesPage })),
@@ -124,6 +131,8 @@ export function partnerRoutes() {
           <Route path={`${PARTNERS_MESSAGES_PATH}/:id`} element={<PartnerTeamMessagePage />} />
           <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
           <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
+          <Route path={PARTNERS_KNOWLEDGE_PATH} element={<PartnerKnowledgePage />} />
+          <Route path={`${PARTNERS_KNOWLEDGE_PATH}/products/:slug`} element={<PartnerKnowledgeProductPage />} />
           <Route path={PARTNERS_ACCOUNT_PATH} element={<PartnerAccountPage />} />
           <Route path={PARTNERS_CAMPAIGNS_PATH} element={<PartnerCampaignsPage />} />
           <Route path={`${PARTNERS_CAMPAIGNS_PATH}/c/:id`} element={<PartnerWorkPage type="campaign" />} />

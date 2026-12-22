@@ -1,5 +1,5 @@
 // Account: contact details, language, emails, how to get paid, password.
-import { AtSign, Check, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, AtSign, Check, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -11,7 +11,7 @@ import { TermsDialog } from '../../components/partners/TermsDialog'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
@@ -72,6 +72,7 @@ export function PartnerAccountPage() {
       {data && !shell.suspended ? (
         <section className="pp-card lg:hidden">
           <ul className="pp-lines">
+            <ShortcutLine to={PARTNERS_KNOWLEDGE_PATH} icon={BookOpen} title={t('dash.knowledge')} />
             {shell.tabs.pr ? <ShortcutLine to={PARTNERS_PRODUCTS_PATH} icon={Package} title={t('dash.products')} /> : null}
             {shell.tabs.levels ? <ShortcutLine to={PARTNERS_LEVELS_PATH} icon={Layers} title={t('dash.levels')} /> : null}
           </ul>

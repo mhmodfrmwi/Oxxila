@@ -1,5 +1,5 @@
 // The partner's home: code, money on the way, the month, the level and the last orders.
-import { ArrowDownToLine, AtSign, Clock, Megaphone, Pin, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
+import { ArrowDownToLine, AtSign, BookOpen, ChevronLeft, Clock, Megaphone, Pin, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerHome } from '../../api/partnerDash'
@@ -10,9 +10,9 @@ import { BalanceCard, Kpis, CodeTicket, LevelCard, MonthTotal, MoneyHero, RateCa
 import { Link } from 'react-router-dom'
 import { GiftBanner, TodoCard } from '../../components/partners/homeWork'
 import { usePartner } from '../../components/partners/partnerContext'
-import { PButton, PLink, Banner, Empty, IconRow, Skeleton } from '../../components/partners/ui'
+import { PButton, PLink, Banner, Empty, IconRow, Skeleton, SoftIcon } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_MESSAGES_PATH } from '../../config/routes'
+import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_MESSAGES_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import type { HomePayload } from '../../types/partnerDash'
 import { dayLabel, egp, num, tierName } from '../../utils/partnerDash'
@@ -106,6 +106,7 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
             <div className="lg:hidden"><CodeTicket data={data} onCopy={() => void copy()} onShare={() => void share()} /></div>
           </div>
           <Kpis data={data} />
+          <KnowledgeCard />
           {/* Two separate columns, so a short card never stretches to match a long one. On phones: level and
               challenges first, then the chart and the orders, the share links last. */}
           <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[1.6fr_1fr] lg:items-start lg:gap-4">
@@ -126,6 +127,18 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
 
       {data.levelUp ? <LevelUpDialog data={data} onSeen={onSeen} /> : null}
     </>
+  )
+}
+
+/** On phones the bottom bar has no room for the knowledge center, so it is one tap from here. */
+function KnowledgeCard() {
+  const { t } = useTranslation('hub')
+  return (
+    <Link to={PARTNERS_KNOWLEDGE_PATH} className="pp-card pp-plain flex items-center gap-3 no-underline lg:hidden">
+      <SoftIcon icon={BookOpen} on size={42} />
+      <span className="min-w-0 flex-1"><b className="block font-semibold">{t('dash.knowledge')}</b><span className="pp-m pp-s">{t('know.homeCard')}</span></span>
+      <ChevronLeft size={17} aria-hidden className="pp-m ltr:-scale-x-100" />
+    </Link>
   )
 }
 
@@ -156,6 +169,7 @@ function FirstDay({ data, showChallenges }: { data: HomePayload; showChallenges:
           </ul>
         </section>
       </div>
+      <KnowledgeCard />
       <div className={showChallenges ? 'grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4' : undefined}>
         <Empty art="bag" title={t('dash.emptyOrders')} text={t('dash.emptyOrdersText')} />
         {showChallenges ? <ChallengesCard challenges={data.challenges} /> : null}

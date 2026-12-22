@@ -82,6 +82,24 @@ const AdminPartnerLibraryFolderPage = lazy(() =>
 const AdminPartnerContentSettingsPage = lazy(() =>
   import('../pages/admin/AdminPartnerContentSettingsPage').then((module) => ({ default: module.AdminPartnerContentSettingsPage })),
 )
+const AdminPartnerKnowledgePage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgePage').then((module) => ({ default: module.AdminPartnerKnowledgePage })),
+)
+const AdminPartnerKnowledgeProductPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgePage').then((module) => ({ default: module.AdminPartnerKnowledgeProductPage })),
+)
+const AdminPartnerKnowledgeEntriesPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeEntriesPage').then((module) => ({ default: module.AdminPartnerKnowledgeEntriesPage })),
+)
+const AdminPartnerKnowledgeGuidesPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeGuidesPage').then((module) => ({ default: module.AdminPartnerKnowledgeGuidesPage })),
+)
+const AdminPartnerKnowledgeGuidePage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeGuidePage').then((module) => ({ default: module.AdminPartnerKnowledgeGuidePage })),
+)
+const AdminPartnerKnowledgeMediaPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeMediaPage').then((module) => ({ default: module.AdminPartnerKnowledgeMediaPage })),
+)
 
 /** Placed inside the admin layout route. */
 export function adminPartnerRoutes() {
@@ -116,6 +134,13 @@ export function adminPartnerRoutes() {
       <Route path="partners/content/library" element={<AdminPartnerLibraryPage />} />
       <Route path="partners/content/library/:by/:key" element={<AdminPartnerLibraryFolderPage />} />
       <Route path="partners/content/settings" element={<AdminPartnerContentSettingsPage />} />
+      <Route path="partners/knowledge" element={<AdminPartnerKnowledgePage />} />
+      <Route path="partners/knowledge/products/:slug" element={<AdminPartnerKnowledgeProductPage />} />
+      <Route path="partners/knowledge/faqs" element={<AdminPartnerKnowledgeEntriesPage key="faq" kind="faq" />} />
+      <Route path="partners/knowledge/templates" element={<AdminPartnerKnowledgeEntriesPage key="template" kind="template" />} />
+      <Route path="partners/knowledge/guides" element={<AdminPartnerKnowledgeGuidesPage />} />
+      <Route path="partners/knowledge/guides/:id" element={<AdminPartnerKnowledgeGuidePage />} />
+      <Route path="partners/knowledge/media" element={<AdminPartnerKnowledgeMediaPage />} />
       <Route path="partners/withdrawals" element={<AdminPartnerMoneyPage mode="open" />} />
       <Route path="partners/withdrawals/paid" element={<AdminPartnerMoneyPage mode="paid" />} />
       <Route path="partners/rules" element={<AdminPartnerRulesPage />} />
