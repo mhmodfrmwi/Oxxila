@@ -325,7 +325,8 @@
     "copyCode": "Copy the code {{code}}",
     "partnerOf": "{{tier}} partner",
     "partner": "Oxxila partner",
-    "homeSub": "Your money, orders and level in one place"
+    "homeSub": "Your money, orders and level in one place",
+    "points": "My points"
   },
   "track": {
     "title": "Partner programme",
@@ -2380,6 +2381,24 @@
         "title": "My account",
         "text": "Your details and how you get paid."
       }
+    },
+    "points": {
+      "balance": {
+        "title": "Your points",
+        "text": "Your store points, and the nearest reward you can take."
+      },
+      "rewards": {
+        "title": "Swap them here",
+        "text": "A discount, free shipping or a product, without going to the store."
+      },
+      "history": {
+        "title": "Points history",
+        "text": "Every point that came in or was spent."
+      },
+      "about": {
+        "title": "My points",
+        "text": "Your points add up here, to swap for rewards."
+      }
     }
   },
   "help2": {
@@ -2388,5 +2407,53 @@
     "part": "What is this? {{name}}",
     "more": "See it with pictures"
   },
-  "egp": "EGP"
+  "egp": "EGP",
+  "pPoints": {
+    "sub": "Your store points, swapped for rewards right here",
+    "yours": "Your points",
+    "pending": "Waiting for delivery",
+    "lifetime": "Earned in total",
+    "apart": "Points are separate from your commission money.",
+    "nearest": "Your nearest reward",
+    "canTake": "You can take it now",
+    "takeNow": "Take now: {{name}}",
+    "swap": "Swap points",
+    "swapTitle": "Swap your points for a reward",
+    "noRewards": "No rewards right now.",
+    "partnersOnly": "Partners only",
+    "soldOut": "Out of stock",
+    "readyTitle": "Rewards ready to use",
+    "readySub": "Enter the code in your bag when you order",
+    "until": "Until {{date}}",
+    "askTitle": "Swap your points?",
+    "willPay": "You pay",
+    "willStay": "You keep",
+    "valid": "Valid for",
+    "minOrder": "Minimum order",
+    "askYes": "Yes, swap",
+    "askNo": "No, go back",
+    "failed": "We could not swap the points. Try again.",
+    "doneTitle": "Your reward is ready",
+    "doneText": "Use the code on your store order until {{date}}. You can always find it here.",
+    "toStore": "Go to the store",
+    "later": "Later",
+    "earnTitle": "Where points come from",
+    "fromChallenges": "Challenges that pay points",
+    "fromOrders": "Every order you buy for yourself",
+    "fromSelf": "An order with your own code",
+    "seeChallenges": "See the challenges",
+    "historyTitle": "Points history",
+    "historyEmpty": "Nothing has moved on your points yet.",
+    "pendingTag": "Waiting",
+    "reversedTag": "Cancelled",
+    "chip": "Points",
+    "count_one": "{{n}} point",
+    "count_other": "{{n}} points",
+    "word_one": "point",
+    "word_other": "points",
+    "missing_one": "{{n}} point to go",
+    "missing_other": "{{n}} points to go",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
+  }
 }

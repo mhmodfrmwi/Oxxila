@@ -10,6 +10,7 @@ export type PointsKind =
   | 'signup_bonus'
   | 'redeem'
   | 'admin_adjust'
+  | 'partner_challenge'
   | 'reversal'
 export type PointsStatus = 'pending' | 'confirmed' | 'reversed'
 

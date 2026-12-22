@@ -10,6 +10,8 @@
   .pp-ds .ph-take { min-height: 48px; margin-top: 14px; padding-inline: 26px; font-size: 15.5px; box-shadow: 0 10px 24px -10px rgb(70 45 190 / .6); }
   .ph-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; font-size: 13.5px; }
   .ph-chips li { padding: 5px 13px; border-radius: 99px; background: color-mix(in srgb, var(--pp-card) 62%, transparent); }
+  .ph-chips .go { padding: 0; background: var(--pp-card); }
+  .ph-chips .go a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 13px; color: var(--pp-link); text-decoration: none; }
   .ph-chips b { font-weight: 700; }
 
   /* The code as a membership card */

@@ -2,7 +2,7 @@
 import { CalendarClock, Check, ChevronLeft, Gift, Trophy, Zap, type LucideIcon } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { ACCOUNT_REWARDS_PATH } from '../../config/routes'
+import { PARTNERS_POINTS_PATH } from '../../config/routes'
 import { cn } from '../../lib/cn'
 import type { ChallengeItem, ChallengePeriod, ChallengeState, ChallengeWin, RewardType } from '../../types/partnerDash'
 import { challengeName, challengeUnit, challengePath, dayLabel, egp, lastDayLabel, num, rewardText, timeLeft } from '../../utils/partnerDash'
@@ -101,7 +101,7 @@ export function WinDialog({ win, onClose, onSee }: { win: { count: number; lates
         <div className="pp-win-v"><bdi>{reward}</bdi></div>
         {w.levelCount > 1 ? <Tag>{t('pChal.levelOf', { n: w.level + 1, total: w.levelCount })}</Tag> : null}
       </div>
-      <p className="mt-3.5 flex items-start gap-2"><Check size={18} strokeWidth={2.4} aria-hidden className="pp-okc mt-1 shrink-0" /><span>{note}{w.rewardType === 'points' ? <> <Link to={ACCOUNT_REWARDS_PATH} className="font-semibold text-[var(--pp-link)] underline underline-offset-4">{t('pChal.pointsUse')}</Link></> : null}</span></p>
+      <p className="mt-3.5 flex items-start gap-2"><Check size={18} strokeWidth={2.4} aria-hidden className="pp-okc mt-1 shrink-0" /><span>{note}{w.rewardType === 'points' ? <> <Link to={PARTNERS_POINTS_PATH} className="font-semibold text-[var(--pp-link)] underline underline-offset-4">{t('pChal.pointsUse')}</Link></> : null}</span></p>
       {win.count > 1 ? <p className="pp-m mt-2">{t('pChal.winMore', { count: win.count - 1 })}</p> : null}
           </PDialog>
   )

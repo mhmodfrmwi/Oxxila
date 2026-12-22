@@ -73,6 +73,8 @@ export const PARTNERS_APP_PATH = `${PARTNERS_PATH}/app`
 export const PARTNERS_NOTIFICATIONS_PATH = `${PARTNERS_APP_PATH}/notifications`
 export const PARTNERS_MESSAGES_PATH = `${PARTNERS_APP_PATH}/messages`
 export const PARTNERS_MONEY_PATH = `${PARTNERS_APP_PATH}/money`
+/** The partner's store points, swapped for rewards without leaving the dashboard. */
+export const PARTNERS_POINTS_PATH = `${PARTNERS_APP_PATH}/points`
 export const PARTNERS_LEVELS_PATH = `${PARTNERS_APP_PATH}/levels`
 export const PARTNERS_KNOWLEDGE_PATH = `${PARTNERS_APP_PATH}/knowledge`
 /** One system's «how it works» guide, or one step in it. */

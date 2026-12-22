@@ -1,0 +1,21 @@
+/* The partner's store points, in the same calm lilac as the home page. */
+@layer components {
+  .pt-top { display: grid; gap: 20px; align-items: center; padding: 22px 18px 18px; color: var(--pp-plum); }
+  .pt-next { padding: 18px; border-radius: 22px; background: var(--pp-card); color: var(--pp-ink); box-shadow: 0 22px 48px -26px rgb(60 35 150 / .4); }
+  .pt-pic { display: flex; align-items: center; justify-content: center; flex: none; width: 52px; height: 52px; border-radius: 15px; background: var(--pp-soft); color: var(--pp-link); object-fit: cover; }
+  .pt-bar { height: 7px; margin: 10px 0 8px; overflow: hidden; border-radius: 99px; background: var(--pp-tint2); }
+  .pt-bar > span { display: block; height: 100%; border-radius: 99px; background: var(--pp-brand); }
+  .pt-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pp-ds .pt-tile { display: flex; flex-direction: column; padding: 18px; }
+  .pt-tile .pt-bar { margin-bottom: 14px; }
+  .pt-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px; border: 1.5px dashed var(--pp-dash); border-radius: var(--pp-r2); background: var(--pp-tint); }
+  .pt-code { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding-inline: 16px; border-radius: 99px; background: var(--pp-soft); color: var(--pp-plum); font-weight: 600; letter-spacing: .06em; transition: background-color .15s; }
+  .pt-code:hover { background: var(--pp-tint2); }
+  .pt-sum > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--pp-line); }
+  .pt-sum > div:first-child { border-top: 0; }
+  .pt-sum dt { color: var(--pp-mute); }
+  .pt-sum dd { font-weight: 600; }
+  @media (min-width: 640px) { .pt-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 768px) { .pt-top:not(.alone) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 28px; } }
+  @media (min-width: 1100px) { .pt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+}

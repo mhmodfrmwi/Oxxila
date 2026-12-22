@@ -4575,7 +4575,8 @@
         "signup_bonus": "Signup bonus",
         "redeem": "Reward claimed",
         "admin_adjust": "Manual adjustment",
-        "reversal": "Order cancelled / returned"
+        "reversal": "Order cancelled / returned",
+        "partner_challenge": "Partner challenge prize"
       },
       "status": {
         "pending": "pending delivery",
@@ -5043,7 +5044,8 @@
       "signup_bonus": "Welcome bonus",
       "redeem": "Reward claimed",
       "admin_adjust": "Adjustment by Oxxila",
-      "reversal": "Order cancelled or returned"
+      "reversal": "Order cancelled or returned",
+      "partner_challenge": "Partner challenge prize"
     },
     "page": {
       "title": "Points & rewards",

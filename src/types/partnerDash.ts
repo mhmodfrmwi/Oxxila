@@ -116,6 +116,8 @@ export interface Suspension {
 }
 
 export interface HomePayload {
+  /** Store points, swapped for rewards on the points page. */
+  points?: number
   unreadMessages?: number
   importantMessage?: { _id: string; title: string } | null
   state: 'active' | 'suspended'

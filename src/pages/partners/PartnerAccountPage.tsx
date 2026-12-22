@@ -1,5 +1,5 @@
 // Account: contact details, language, emails, how to get paid, password.
-import { BookOpen, AtSign, Check, Clapperboard, Compass, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, AtSign, Check, Clapperboard, Compass, Copy, FileText, Gift, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
@@ -13,7 +13,7 @@ import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_APP_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_POINTS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
@@ -77,6 +77,7 @@ export function PartnerAccountPage() {
             <ShortcutLine to={PARTNERS_KNOWLEDGE_PATH} icon={BookOpen} title={t('dash.knowledge')} />
             {shell.tabs.deliveries || shell.counts?.deliveries ? <ShortcutLine to={PARTNERS_DELIVERIES_PATH} icon={Clapperboard} title={t('dash.deliveries')} /> : null}
             {shell.tabs.pr || shell.tabs.campaigns || shell.counts?.products ? <ShortcutLine to={PARTNERS_PRODUCTS_PATH} icon={Package} title={t('dash.products')} /> : null}
+            <ShortcutLine to={PARTNERS_POINTS_PATH} icon={Gift} title={t('dash.points')} />
             {shell.tabs.levels ? <ShortcutLine to={PARTNERS_LEVELS_PATH} icon={Layers} title={t('dash.levels')} /> : null}
           </ul>
         </section>

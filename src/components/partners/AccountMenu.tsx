@@ -1,8 +1,8 @@
 // The menu behind the avatar: who you are and your level, then your pages, then the device's settings.
-import { CircleUserRound, Languages, LogOut, Mail, Moon, Store, Sun, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { CircleUserRound, Gift, Languages, LogOut, Mail, Moon, Store, Sun, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
-import { HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH } from '../../config/routes'
+import { HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH, PARTNERS_POINTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
 import { firstLetter, tierName } from '../../utils/partnerDash'
@@ -49,6 +49,7 @@ export function AccountMenu() {
       <div className="pp-mgrp">
         {row(PARTNERS_ACCOUNT_PATH, UserRound, t('dash.partnerAccount'))}
         {row(PARTNERS_MONEY_PATH, Wallet, t('dash.money'))}
+        {row(PARTNERS_POINTS_PATH, Gift, t('dash.points'))}
         {row(PARTNERS_MESSAGES_PATH, Mail, t('dash.messages'), shell.unreadMessages)}
       </div>
       <div className="pp-mgrp">

@@ -1,8 +1,9 @@
 // The top of the partner home: the money that can be taken out now, and the code as a membership card.
-import { ArrowDownToLine, Copy, QrCode, Share2 } from 'lucide-react'
+import { ArrowDownToLine, Copy, Gift, QrCode, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PARTNERS_MONEY_PATH } from '../../../config/routes'
+import { Link } from 'react-router-dom'
+import { PARTNERS_MONEY_PATH, PARTNERS_POINTS_PATH } from '../../../config/routes'
 import { usePartnerShare } from '../../../hooks/usePartnerShare'
 import type { HomePayload } from '../../../types/partnerDash'
 import { num, tierName } from '../../../utils/partnerDash'
@@ -34,6 +35,7 @@ export function HomeHero({ data }: { data: HomePayload }) {
           <li>{t('pHome.onTheWay')} <b>{num(balance.onTheWay)}</b></li>
           {balance.inWithdrawal ? <li>{t('pHome.inWithdrawal')} <b>{num(balance.inWithdrawal)}</b></li> : null}
           <li>{t('pHome.withdrawnTotal')} <b>{num(balance.withdrawn)}</b></li>
+          {data.points !== undefined ? <li className="go"><Link to={PARTNERS_POINTS_PATH} className="pp-plain"><Gift size={14} strokeWidth={1.9} aria-hidden />{t('pPoints.chip')} <b>{num(data.points)}</b></Link></li> : null}
         </ul>
       </div>
       {stopped ? null : <CodeCard data={data} />}

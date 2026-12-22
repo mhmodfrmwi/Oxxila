@@ -13,7 +13,7 @@ import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import '../../styles/partners-challenges.css'
 import { useLoad } from '../../components/partners/useLoad'
-import { ACCOUNT_REWARDS_PATH, PARTNERS_APP_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_POINTS_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { ApiError } from '../../lib/api'
 import type { ChallengeWin, ChallengesPayload } from '../../types/partnerDash'
@@ -117,7 +117,7 @@ function Won({ total }: { total: number }) {
             <div className="pp-kpis c4 !shadow-none">
               <div><div className="pp-m pp-s">{t('pChal.total.count')}</div><div className="pp-num">{num(data.totals.count)}</div></div>
               <div><div className="pp-m pp-s">{t('pChal.total.cashPaid')}</div><div className="pp-num">{egp(t, data.totals.cashPaid)}</div>{data.totals.cashPending ? <div className="pp-m pp-s">{`${t('pChal.total.cashPending')}: ${egp(t, data.totals.cashPending)}`}</div> : null}</div>
-              <div><div className="pp-m pp-s">{t('pChal.total.points')}</div><div className="pp-num">{num(data.totals.points)}</div>{data.totals.points ? <Link to={ACCOUNT_REWARDS_PATH} className="pp-s font-semibold text-[var(--pp-link)] underline underline-offset-4">{t('pChal.pointsUse')}</Link> : null}</div>
+              <div><div className="pp-m pp-s">{t('pChal.total.points')}</div><div className="pp-num">{num(data.totals.points)}</div>{data.totals.points ? <Link to={PARTNERS_POINTS_PATH} className="pp-s font-semibold text-[var(--pp-link)] underline underline-offset-4">{t('pChal.pointsUse')}</Link> : null}</div>
               <div><div className="pp-m pp-s">{t('pChal.total.boosts')}</div><div className="pp-num">{num(data.totals.boosts)}</div></div>
             </div>
           </div>

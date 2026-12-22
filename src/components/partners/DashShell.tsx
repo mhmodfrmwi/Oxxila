@@ -1,12 +1,12 @@
 // Frame of the partner dashboard: sidebar with the code, top bar with notifications and the account menu.
-import { ArrowRight, Ban, Bell, BookOpen, ChevronDown, Clapperboard, Copy, House, Layers, Megaphone, Mail, MessageCircle, Package, PanelRightClose, PanelRightOpen, Share2, Store, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Ban, Bell, BookOpen, ChevronDown, Clapperboard, Copy, Gift, House, Layers, Megaphone, Mail, MessageCircle, Package, PanelRightClose, PanelRightOpen, Share2, Store, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState, type FocusEvent, type MouseEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH,
-  PARTNERS_DELIVERIES_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
+  PARTNERS_DELIVERIES_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_POINTS_PATH, PARTNERS_PRODUCTS_PATH,
 } from '../../config/routes'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { usePartnerNotices } from '../../hooks/usePartnerNotices'
@@ -47,10 +47,11 @@ function useNav() {
   ].filter((x): x is NavItem => Boolean(x))
   const home: NavItem = { to: PARTNERS_APP_PATH, icon: House, label: 'home' }
   const money: NavItem = { to: PARTNERS_MONEY_PATH, icon: Wallet, label: 'money' }
+  const points: NavItem = { to: PARTNERS_POINTS_PATH, icon: Gift, label: 'points' }
   const levels: NavItem[] = tabs.levels && !suspended ? [{ to: PARTNERS_LEVELS_PATH, icon: Layers, label: 'levels' }] : []
   const messages: NavItem = { to: PARTNERS_MESSAGES_PATH, icon: Mail, label: 'messages', badge: shell.unreadMessages }
   const account: NavItem = { to: PARTNERS_ACCOUNT_PATH, icon: UserRound, label: 'account' }
-  return { work, side: [messages, money, ...levels, account], phone: [home, ...work.filter((x) => x.to !== PARTNERS_KNOWLEDGE_PATH).slice(0, 2), money, account], home }
+  return { work, side: [messages, money, points, ...levels, account], phone: [home, ...work.filter((x) => x.to !== PARTNERS_KNOWLEDGE_PATH).slice(0, 2), money, account], home }
 }
 
 const SHELL_REFRESH_MS = 20_000
@@ -186,6 +187,7 @@ const SECTIONS: [string, string][] = [
   [PARTNERS_DELIVERIES_PATH, 'dash.deliveries'],
   [PARTNERS_PRODUCTS_PATH, 'dash.products'],
   [PARTNERS_MONEY_PATH, 'dash.money'],
+  [PARTNERS_POINTS_PATH, 'dash.points'],
   [PARTNERS_LEVELS_PATH, 'dash.levels'],
   [PARTNERS_KNOWLEDGE_PATH, 'dash.knowledge'],
   [PARTNERS_ACCOUNT_PATH, 'dash.account'],

@@ -2,11 +2,11 @@
 // list, a menu item phones have no room for) is left out when the tour starts.
 import {
   PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH,
-  PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_PRODUCTS_PATH,
+  PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_POINTS_PATH, PARTNERS_PRODUCTS_PATH,
 } from '../../../config/routes'
 
 /** Same ids as the backend's constants/partnerTours.js. */
-export const TOUR_IDS = ['main', 'campaigns', 'challenges', 'deliveries', 'products', 'knowledge', 'money', 'levels', 'account'] as const
+export const TOUR_IDS = ['main', 'campaigns', 'challenges', 'deliveries', 'products', 'knowledge', 'money', 'points', 'levels', 'account'] as const
 export type TourId = (typeof TOUR_IDS)[number]
 
 export interface TourStep {
@@ -39,6 +39,7 @@ export const TOURS: Record<TourId, readonly TourStep[]> = {
   products: [part('products', 'waiting'), part('products', 'list')],
   knowledge: [part('knowledge', 'search'), part('knowledge', 'tabs')],
   money: [part('money', 'balance'), part('money', 'moves'), part('money', 'method')],
+  points: [part('points', 'balance'), part('points', 'rewards'), part('points', 'history')],
   levels: [part('levels', 'now'), part('levels', 'all'), part('levels', 'how')],
   account: [part('account', 'details'), part('account', 'payout'), part('account', 'emails'), part('account', 'more')],
 }
@@ -54,6 +55,7 @@ export const PAGE_TOURS: Record<string, TourId> = {
   [PARTNERS_PRODUCTS_PATH]: 'products',
   [PARTNERS_KNOWLEDGE_PATH]: 'knowledge',
   [PARTNERS_MONEY_PATH]: 'money',
+  [PARTNERS_POINTS_PATH]: 'points',
   [PARTNERS_LEVELS_PATH]: 'levels',
   [PARTNERS_ACCOUNT_PATH]: 'account',
 }

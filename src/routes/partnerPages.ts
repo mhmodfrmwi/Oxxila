@@ -5,6 +5,7 @@ export const loadGuard = () => import('../components/partners/PartnerGuard')
 export const loadShell = () => import('../components/partners/DashShell')
 export const loadHomePage = () => import('../pages/partners/PartnerHomePage')
 export const loadMoneyPage = () => import('../pages/partners/PartnerMoneyPage')
+export const loadPointsPage = () => import('../pages/partners/PartnerPointsPage')
 export const loadCampaignsPage = () => import('../pages/partners/PartnerCampaignsPage')
 export const loadChallengesPage = () => import('../pages/partners/PartnerChallengesPage')
 export const loadDeliveriesPage = () => import('../pages/partners/PartnerDeliveriesPage')
@@ -14,7 +15,7 @@ export const loadKnowledgePages = () => import('../pages/partners/PartnerKnowled
 export const loadAccountPage = () => import('../pages/partners/PartnerAccountPage')
 export const loadMessagesPages = () => import('../pages/partners/PartnerMessagesPages')
 
-const OTHER_PAGES = [loadHomePage, loadCampaignsPage, loadMoneyPage, loadDeliveriesPage, loadProductsPage, loadChallengesPage, loadLevelsPage, loadMessagesPages, loadKnowledgePages, loadAccountPage]
+const OTHER_PAGES = [loadHomePage, loadCampaignsPage, loadMoneyPage, loadPointsPage, loadDeliveriesPage, loadProductsPage, loadChallengesPage, loadLevelsPage, loadMessagesPages, loadKnowledgePages, loadAccountPage]
 const WARM_AFTER_MS = 2000
 
 /** Opened straight on the dashboard: the gate, the frame and the home page come together, not one after another. */

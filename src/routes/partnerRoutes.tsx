@@ -17,9 +17,10 @@ import {
   PARTNERS_NOTIFICATIONS_PATH,
   PARTNERS_ONBOARDING_PATH,
   PARTNERS_PATH,
+  PARTNERS_POINTS_PATH,
   PARTNERS_PRODUCTS_PATH,
 } from '../config/routes'
-import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadKnowledgePages, loadMessagesPages, startPartnerApp } from './partnerPages'
+import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadPointsPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadKnowledgePages, loadMessagesPages, startPartnerApp } from './partnerPages'
 
 if (typeof window !== 'undefined') startPartnerApp(window.location.pathname)
 
@@ -37,6 +38,9 @@ const PartnerHomePage = lazy(() =>
 )
 const PartnerMoneyPage = lazy(() =>
   loadMoneyPage().then((module) => ({ default: module.PartnerMoneyPage })),
+)
+const PartnerPointsPage = lazy(() =>
+  loadPointsPage().then((module) => ({ default: module.PartnerPointsPage })),
 )
 const PartnerChallengesPage = lazy(() =>
   loadChallengesPage().then((module) => ({ default: module.PartnerChallengesPage })),
@@ -133,6 +137,7 @@ export function partnerRoutes() {
           <Route path={PARTNERS_MESSAGES_PATH} element={<PartnerMessagesPage />} />
           <Route path={`${PARTNERS_MESSAGES_PATH}/:id`} element={<PartnerTeamMessagePage />} />
           <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
+          <Route path={PARTNERS_POINTS_PATH} element={<PartnerPointsPage />} />
           <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
           <Route path={PARTNERS_KNOWLEDGE_PATH} element={<PartnerKnowledgePage />} />
           <Route path={`${PARTNERS_KNOWLEDGE_PATH}/how/:topic`} element={<PartnerKnowledgeHowPage />} />
