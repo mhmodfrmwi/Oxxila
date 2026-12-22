@@ -528,9 +528,8 @@
       "fullText": "Campaigns, products and challenges",
       "sales": "Sales only",
       "salesText": "The code and the money",
-      "ownRate": "A rate of their own",
-      "ownRateText": "If their level later pays more, they get the higher one.",
-      "ownRateBad": "Enter a number from 1 to 100."
+      "ownRateBad": "Write the rate first.",
+      "plan": "How their rate is worked out"
     },
     "add": {
       "open": "New partner",
@@ -668,7 +667,9 @@
     "upOld": "Earlier orders stay at their own rate.",
     "upOk": "Got it",
     "upAll": "All levels",
-    "allWork": "All work"
+    "allWork": "All work",
+    "bonusText": "That's your level's rate plus an extra {{bonus}}% for you, and it stays with you on every level.",
+    "warnTextSame": "You need {{missing}} more in sales before {{date}} to stay {{tier}}."
   },
   "pMoney": {
     "sub": "Your balance, and where every pound came from.",
@@ -831,7 +832,9 @@
     "commission": "commission",
     "fromFirst": "From the first order",
     "fromAmount": "From {{amount}} a month",
-    "buyerGets": "Anyone who buys with your code gets {{discount}}% off"
+    "buyerGets": "Anyone who buys with your code gets {{discount}}% off",
+    "bonus": "You get an extra {{bonus}}% on every level; it's included in the numbers below.",
+    "fixed": "Your rate is fixed at {{rate}}% on every level."
   },
   "pAcc": {
     "since": "With us since {{date}}",

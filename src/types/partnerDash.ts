@@ -25,7 +25,10 @@ export interface PartnerRate {
   boostUntil: string | null
   total: number
   levelRate: number | null
-  personal: number | null
+  /** The rate without a deal of their own. */
+  normal: number
+  plan: 'level' | 'bonus' | 'fixed' | null
+  bonus: number
   source: 'level' | 'personal' | 'default'
 }
 
@@ -56,7 +59,7 @@ export interface LevelStatus {
   monthEnd: string
   keptUntil: string | null
   warning: LevelWarning | null
-  personalRate: number | null
+  plan: { mode: 'level' | 'bonus' | 'fixed' | null; bonus: number | null; rate: number | null }
 }
 
 export interface LevelsPayload extends LevelStatus {

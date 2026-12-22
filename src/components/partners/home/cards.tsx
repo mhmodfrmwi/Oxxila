@@ -138,7 +138,7 @@ export function LevelCard({ data }: { data: HomePayload }) {
       <div className="my-2.5"><Meter percent={level.progress?.percent ?? 100} label={t('pHome.yourLevel')} /></div>
       {next ? <p>{t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) })}</p> : <p>{t('pHome.topLevel')}</p>}
       <div className="pp-m pp-s">
-        {next ? t('pHome.rateWillBe', { rate: next.commissionRate }) : null}
+        {next && next.commissionRate !== cur.commissionRate ? t('pHome.rateWillBe', { rate: next.commissionRate }) : null}
         {!next && level.keptUntil ? t('pHome.keptUntil', { date: dayLabel(level.keptUntil, lang) }) : null}
       </div>
       {next && level.keptUntil ? <div className="pp-m pp-s">{t('pHome.keptUntil', { date: dayLabel(level.keptUntil, lang) })}</div> : null}

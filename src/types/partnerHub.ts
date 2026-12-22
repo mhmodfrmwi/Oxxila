@@ -187,6 +187,8 @@ export interface PartnerApplicationRow {
 /** What the team decides for a partner when letting them in. */
 export interface PartnerTerms {
   tier?: string
+  rateMode?: 'level' | 'bonus' | 'fixed'
+  rateBonus?: number
   commissionRate?: number
   code?: string
   view?: 'full' | 'sales'

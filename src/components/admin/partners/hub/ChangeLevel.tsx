@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { getLevels, updatePartnerTerms } from '../../../../api/partnerAdmin'
 import { useToast } from '../../../../context/ToastContext'
+import type { PartnerHub } from '../../../../types/partnerAdmin'
+import { planRate } from '../../../../utils/ratePlan'
 import { AdminButton } from '../../ui/AdminButton'
 import { Dialog } from '../../ui/Dialog'
 import { Select } from '../../ui/Select'
@@ -13,11 +15,14 @@ export function ChangeLevel({
   partnerId,
   currentKey,
   levelsOn,
+  terms,
   onDone,
 }: {
   partnerId: string
   currentKey?: string
   levelsOn: boolean
+  /** Their own terms, so the dialog says what THEY will get on the new level. */
+  terms: PartnerHub['terms']
   onDone: () => void
 }) {
   const { t, i18n } = usePT()
@@ -76,7 +81,7 @@ export function ChangeLevel({
           </>
         }
       >
-        {chosen && <p className="text-sm text-primary-text/80">{t('partner.changeLevelRate', { rate: chosen.commissionRate, discount: chosen.customerDiscount })}</p>}
+        {chosen && <p className="text-sm text-primary-text/80">{t('partner.changeLevelRate', { rate: planRate(terms, chosen.commissionRate), discount: terms.discountValue ?? chosen.customerDiscount })}</p>}
       </Dialog>, document.body)}
     </div>
   )

@@ -79,7 +79,7 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
           title={t('pHome.warnTitle', { date: dayLabel(data.level.warning.deadline, lang) })}
           actions={<PButton kind="w" icon={Share2} onClick={() => void share()}>{t('dash.shareCode')}</PButton>}
         >
-          {t('pHome.warnText', {
+          {t(data.level.warning.rateAfter < data.rate.base ? 'pHome.warnText' : 'pHome.warnTextSame', {
             missing: egp(t, data.level.warning.missing),
             date: dayLabel(data.level.warning.deadline, lang),
             rate: data.level.warning.rateAfter,
@@ -88,8 +88,8 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
         </Banner>
       ) : null}
       {data.flags.personalRate && !suspended ? (
-        <Banner tone="ok" icon={Percent} title={t('pHome.personalTitle', { rate: data.rate.total, base: data.rate.levelRate ?? data.rate.base })}>
-          {t('pHome.personalText')}
+        <Banner tone="ok" icon={Percent} title={t('pHome.personalTitle', { rate: data.rate.base, base: data.rate.normal })}>
+          {t(data.rate.plan === 'bonus' && data.level.enabled ? 'pHome.bonusText' : 'pHome.personalText', { bonus: data.rate.bonus })}
         </Banner>
       ) : null}
 

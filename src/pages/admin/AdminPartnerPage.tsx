@@ -274,7 +274,7 @@ export function AdminPartnerPage() {
                   )}
                 </div>
               )}
-              {canUpdate && <ChangeLevel partnerId={id} currentKey={hub.terms.tier ?? hub.level.current?.key} levelsOn={hub.level.enabled} onDone={reload} />}
+              {canUpdate && <ChangeLevel partnerId={id} currentKey={hub.terms.tier ?? hub.level.current?.key} levelsOn={hub.level.enabled} terms={hub.terms} onDone={reload} />}
             </SectionCard>
             <SectionCard title={t('partner.lifetime')}>
               <div className="grid grid-cols-2 gap-3">
@@ -316,7 +316,7 @@ export function AdminPartnerPage() {
               {p.ideas && <Fact label={h('admin.applications.ideas')}><span className="whitespace-pre-line">{p.ideas}</span></Fact>}
             </div>
           </SectionCard>
-          <PartnerTerms hub={hub} partnerId={id} canEdit={canUpdate && !suspended} onDone={reload} />
+          <PartnerTerms key={JSON.stringify([hub.terms, hub.profile.notes])} hub={hub} partnerId={id} canEdit={canUpdate && !suspended} onDone={reload} />
         </div>
       )}
 

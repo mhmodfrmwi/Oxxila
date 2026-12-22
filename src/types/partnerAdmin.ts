@@ -1,4 +1,5 @@
 // src/types/partnerAdmin.ts — phase 2 admin API (see docs/partners-hub/plans/phase2-api.md, B–F)
+import type { RatePlan } from '../utils/ratePlan'
 import type { DeliveryState } from './partnerDeliveries'
 
 export type OverviewPeriod = 'today' | '7d' | 'month' | '90d'
@@ -109,9 +110,15 @@ export interface DirectoryData {
   money: boolean
 }
 
+/** A level as one partner has it: `commissionRate` and `customerDiscount` are theirs, the `level*` pair is the level's own. */
+export interface OwnTier extends Tier {
+  levelRate: number
+  levelDiscount: number
+}
+
 export interface LevelInfo {
   enabled: boolean
-  tiers: Tier[]
+  tiers: OwnTier[]
   current: (Tier & { index: number; since?: string | null }) | null
   next: (Tier & { index: number; missing: number }) | null
   progress: { from: number; to: number | null; value: number; percent: number }
@@ -120,7 +127,6 @@ export interface LevelInfo {
   monthEnd: string
   keptUntil: string | null
   warning: null | { missing: number; deadline: string; from: Tier; to: Tier; rateAfter: number }
-  personalRate: number | null
 }
 
 export interface LedgerRow {
@@ -175,7 +181,8 @@ export interface PartnerHub {
   ownPosts?: number
   /** The last 20 deliveries; null without the content permission. */
   tasks?: PartnerTask[] | null
-  terms: { tier: string | null; commissionRate: number | null; discountValue: number | null; rate: number }
+  /** `normalRate`: what they would get with no deal of their own. */
+  terms: RatePlan & { tier: string | null; discountValue: number | null; rate: number; normalRate: number }
   level: LevelInfo
   sales: {
     month: { key: string; placed: number; orders: number; delivered: number }

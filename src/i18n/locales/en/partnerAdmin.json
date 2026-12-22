@@ -240,15 +240,10 @@
       "notes": "Notes",
       "level": "Level",
       "rateNow": "Commission now",
-      "personalRate": "Personal rate",
       "discount": "Customer discount"
     },
     "neverOpened": "Has not opened it yet",
     "terms": "Terms",
-    "termsHint": "The commission is the higher of the level rate and the personal rate.",
-    "none": "None",
-    "byLevel": "By level",
-    "setPersonal": "Personal rate for this partner",
     "viewTitle": "What they see on their dashboard",
     "viewHint": "Pick a template, then change single tabs if needed.",
     "template": "Partner template",
@@ -305,8 +300,6 @@
       "batch": "Pitch an idea"
     },
     "badPercent": "Enter a number from 0 to 100",
-    "setDiscount": "Own discount for their code",
-    "termsHelp": "Leave empty to follow the level. Changes apply to new orders, and a higher level rate wins.",
     "challengesSeen": "Challenges they see"
   },
   "preview": {
@@ -366,7 +359,7 @@
       "r1": "Reaches the number: moves up at once, new rate from the next order.",
       "r2": "Keeps the level until the end of the following month.",
       "r3": "Misses it: drops one level, warned a week before.",
-      "r4": "With a personal rate: gets the higher of the two."
+      "r4": "With an extra or a fixed rate: it applies as written on their page."
     },
     "errName": "Every level needs an Arabic and an English name.",
     "errNumber": "Numbers must be valid and not negative.",
@@ -564,7 +557,7 @@
     "reapplyDays": "Can re-apply after a rejection",
     "reapplyDaysHelp": "In days. 0 means right away.",
     "partnerCommissionRate": "Base commission",
-    "partnerCommissionRateHelp": "For anyone without a level or personal rate.",
+    "partnerCommissionRateHelp": "For partners with no level and no deal of their own.",
     "self": "Commission on the partner's own orders",
     "selfHelp": "When off, a partner earns nothing using their own code.",
     "discountNote": "Customer discount with the base code: {{value}}. It follows the level."
@@ -1948,5 +1941,39 @@
     "count_other": "{{count}} posts in 90 days",
     "short_one": "1 post",
     "short_other": "{{count}} posts"
+  },
+  "ratePlan": {
+    "title": "How their rate is worked out",
+    "hint": "Pick one way. The table shows what they get on every level before you save.",
+    "level": "By level",
+    "levelText": "The normal way: they get the rate of the level they are on.",
+    "bonus": "Extra over the level",
+    "bonusText": "The level's rate plus an extra just for them. When they move up, the extra stays.",
+    "fixed": "Fixed rate",
+    "fixedText": "One number that never changes, whatever their level.",
+    "bonusLabel": "How much extra?",
+    "fixedLabel": "What rate?",
+    "bonusBad": "Write a number above 0, up to 100.",
+    "fixedBad": "Write a number from 0 to 100.",
+    "ladder": "What they get on every level",
+    "colLevel": "Level",
+    "colNormal": "Normal",
+    "colThis": "This partner",
+    "colDiscount": "Buyer discount",
+    "here": "They are here now",
+    "noLevels": "Levels are off",
+    "climb": {
+      "level": "Each time they move up, their rate rises with the level.",
+      "bonus": "They move up as usual, and get {{bonus}}% more than others on every level.",
+      "fixed": "They move up as usual, but their rate stays {{rate}}% on every level.",
+      "old": "They get the higher of the level's rate and {{rate}}%."
+    },
+    "old": "This partner has {{rate}}% from the old system: they get the higher of that number and their level's rate. It stays that way until you pick one of the three.",
+    "oldShort": "The higher of the two",
+    "ownDiscount": "Own discount for their code",
+    "ownDiscountText": "For whoever buys with their code. Off: the discount follows the level. On: it stays the same on every level.",
+    "ownDiscountTextOff": "For whoever buys with their code. Off: the shared discount applies.",
+    "ownDiscountLabel": "How much off for the buyer?",
+    "newOrders": "Changes apply to new orders only."
   }
 }

@@ -28,12 +28,15 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
   const tiers = sortTiers(data.tiers)
   const { current, next, progress } = data
   const warn = data.warning
+  const { mode, bonus, rate } = data.plan
+  // No line when the level alone sets the rate.
+  const ownPlan = mode === 'bonus' && bonus ? 'bonus' : mode === 'fixed' ? 'fixed' : !mode && rate ? 'personal' : null
   const at = tiers.findIndex((x) => x.key === current?.key)
   return (
     <>
       {warn ? (
         <Banner tone="wa" icon={TrendingDown} title={t('pHome.warnTitle', { date: dayLabel(warn.deadline, lang) })}>
-          {t('pHome.warnText', { missing: egp(t, warn.missing), date: dayLabel(warn.deadline, lang), rate: warn.rateAfter, tier: tierName(current, lang) })}
+          {t(warn.rateAfter < data.rate.base ? 'pHome.warnText' : 'pHome.warnTextSame', { missing: egp(t, warn.missing), date: dayLabel(warn.deadline, lang), rate: warn.rateAfter, tier: tierName(current, lang) })}
         </Banner>
       ) : null}
       <section className="pp-card pp-bal !p-5 lg:!p-6">
@@ -59,7 +62,7 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
           <span>{data.keptUntil ? t('pHome.keptUntil', { date: dayLabel(data.keptUntil, lang) }) : tierName(current, lang)}</span>
           {next ? <b className="text-white">{egp(t, next.minMonthlySales)} · {tierName(next, lang)}</b> : null}
         </div>
-        {data.personalRate ? <p className="mt-2 text-[13px] text-white/90">{t('pLevels.personal', { rate: data.personalRate })}</p> : null}
+        {ownPlan ? <p className="mt-2 text-[13px] text-white/90">{t(`pLevels.${ownPlan}`, { rate: data.plan.rate, bonus: data.plan.bonus })}</p> : null}
       </section>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {tiers.map((tier, i) => <TierCard key={tier.key} tier={tier} index={i} reached={i < at} you={tier.key === current?.key} up={tier.key === next?.key} />)}

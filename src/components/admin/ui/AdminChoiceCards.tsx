@@ -48,7 +48,7 @@ export function AdminChoiceCards<T extends string>({
 
   return (
     <div ref={ref} role="radiogroup" aria-label={ariaLabel} onKeyDown={onKeyDown} className={cn('grid gap-2 sm:grid-cols-2', className)}>
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.value === value
         const Icon = option.icon
         return (
@@ -57,7 +57,7 @@ export function AdminChoiceCards<T extends string>({
             type="button"
             role="radio"
             aria-checked={selected}
-            tabIndex={selected ? 0 : -1}
+            tabIndex={selected || (index === 0 && !options.some((o) => o.value === value)) ? 0 : -1}
             disabled={disabled}
             onClick={() => onChange(option.value)}
             className={cn(

@@ -179,6 +179,11 @@ export interface AdminCustomerLoyalty extends LoyaltySummary {
     discountValue: number
     usageCount: number
     stats: ReferralStats | null
+    /** Their own discount; null = the shared one. */
+    ownDiscount: number | null
+    sharedDiscount: { type: 'percentage' | 'fixed'; value: number }
+    /** A partner (working or stopped): the discount is set on the partner page. */
+    managedByPartner: boolean
   } | null
   referredBy: { _id: string; name: string } | null
   history: PointsTransactionRow[]

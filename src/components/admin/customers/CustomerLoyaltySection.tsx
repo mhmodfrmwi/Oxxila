@@ -16,6 +16,7 @@ import { Dialog } from '../ui/Dialog'
 import { GlassCard } from '../ui/GlassCard'
 import { Skeleton } from '../ui/Skeleton'
 import { StatusBadge, type StatusBadgeTone } from '../ui/StatusBadge'
+import { CustomerCodeDiscount } from './CustomerCodeDiscount'
 
 const SOURCE_TONE: Record<CouponSource, StatusBadgeTone> = {
   admin: 'info',
@@ -203,6 +204,17 @@ export function CustomerLoyaltySection({ customerId }: { customerId: string }) {
                 {copied ? t('admin.loyalty.customer.copied') : t('admin.loyalty.customer.copyLink')}
               </button>
             </div>
+            {data.referral.managedByPartner ? (
+              <p className="border-t border-primary-text/10 pt-3 text-xs text-primary-text/70">{t('admin.loyalty.customer.partnerDiscount')}</p>
+            ) : can('loyalty', 'update') ? (
+              <CustomerCodeDiscount
+                key={String(data.referral.ownDiscount)}
+                customerId={customerId}
+                own={data.referral.ownDiscount}
+                shared={data.referral.sharedDiscount.type === 'percentage' ? `${data.referral.sharedDiscount.value}%` : money(data.referral.sharedDiscount.value)}
+                onSaved={() => setReloadToken((token) => token + 1)}
+              />
+            ) : null}
             <div className="grid grid-cols-3 gap-3 border-t border-primary-text/10 pt-3">
               <Metric label={t('admin.loyalty.customer.uses')} value={String(stats?.orders ?? 0)} />
               <Metric label={t('admin.loyalty.customer.buyers')} value={String(stats?.uniqueBuyers ?? 0)} />

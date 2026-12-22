@@ -19,7 +19,7 @@ export function LevelUpDialog({ data, onSeen }: { data: HomePayload; onSeen: () 
     if (goLevels) navigate(PARTNERS_LEVELS_PATH)
   }
   const perks = [
-    t('pHome.upPerk1', { rate: up.to.commissionRate }),
+    ...(up.to.commissionRate !== up.from.commissionRate ? [t('pHome.upPerk1', { rate: up.to.commissionRate })] : []),
     ...(up.keptUntil ? [t('pHome.upPerk2', { date: dayLabel(up.keptUntil, lang) })] : []),
   ]
   return (

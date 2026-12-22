@@ -47,6 +47,9 @@ export const getAdminCustomerLoyalty = (userId: string, options?: { signal?: Abo
     auth: true,
     signal: options?.signal,
   })
+/** The discount someone who is not a partner gives with their code; null = back to the shared one. */
+export const setCustomerCodeDiscount = (userId: string, value: number | null) =>
+  apiRequest<{ value: number | null }>(`/loyalty/users/${encodeURIComponent(userId)}/code-discount`, { method: 'PUT', auth: true, body: { value } })
 export const adjustCustomerPoints = (userId: string, points: number, note: string) =>
   apiRequest<LoyaltySummary & { applied: number }>(`/loyalty/users/${encodeURIComponent(userId)}/adjust`, {
     method: 'POST',

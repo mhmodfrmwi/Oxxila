@@ -4702,7 +4702,16 @@
         "adjustDescription": "الرصيد الحالي: {{balance}} نقطة. استخدم رقم سالب لخصم نقاط.",
         "applyAdjust": "تطبيق",
         "adjustPoints": "النقاط (+ / −)",
-        "adjustReason": "السبب (يظهر في السجل)"
+        "adjustReason": "السبب (يظهر في السجل)",
+        "ownDiscount": "خصم خاص لكوده",
+        "ownDiscountText": "لو مقفول، كوده بيدّي الخصم العام ({{shared}}).",
+        "ownDiscountLabel": "المشتري ياخد خصم كام؟",
+        "ownDiscountHelp": "الخصم للي بيشتري بالكود. صاحب الكود مش بياخد عمولة إلا لو بقى شريك.",
+        "ownDiscountBad": "اكتب رقم من 1 لـ 100.",
+        "ownDiscountSave": "احفظ الخصم",
+        "codeSaved": "خصم الكود اتحفظ",
+        "codeFailed": "الخصم ماتحفظش",
+        "partnerDiscount": "ده شريك، فخصم كوده بيتغيّر من صفحته في برنامج الشركاء."
       },
       "kinds": {
         "referral_first": "عميل جديد استخدم كوده",

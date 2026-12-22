@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 import type { PartnerProgram, PartnerTerms } from '../../../types/partnerHub'
 import { discountLabel } from '../../../utils/partnerHub'
 import { AdminChoiceCards } from '../ui/AdminChoiceCards'
-import { AdminField, AdminNumberInput } from '../ui/AdminField'
+import { AdminField } from '../ui/AdminField'
 import { adminInputClass } from '../ui/adminInputStyles'
-import { AdminSwitch } from '../ui/AdminSwitch'
 import { cn } from '../../../lib/cn'
+import { formPlan, planFormBad } from '../../../utils/ratePlan'
 import type { TermsForm } from './partnerTermsForm'
+import { RateLadder, RatePlanFields } from './RatePlan'
 
 /** Level, code, what they see and their own rate: the same four choices wherever a partner is let in. */
 export function PartnerTermsFields({ form, onChange, program, errors = {}, hideCode = false }: {
@@ -72,18 +73,14 @@ export function PartnerTermsFields({ form, onChange, program, errors = {}, hideC
         />
       </div>
       <div className="flex flex-col gap-3">
-        <AdminSwitch
-          checked={form.ownRate}
-          onChange={(ownRate) => onChange({ ownRate })}
-          label={t('admin.terms.ownRate')}
-          description={t('admin.terms.ownRateText')}
-        />
-        {form.ownRate ? (
-          <AdminField label={<span className="sr-only">{t('admin.terms.ownRate')}</span>} error={errors.rate}>
-            {({ id, describedBy }) => (
-              <AdminNumberInput id={id} aria-describedby={describedBy} min={1} max={100} suffix="%" value={form.rate} onValueChange={(rate) => onChange({ rate })} />
-            )}
-          </AdminField>
+        <span className="text-sm font-medium text-primary-text">{t('admin.terms.plan')}</span>
+        <RatePlanFields form={form.plan} onChange={(plan) => onChange({ plan })} showError={Boolean(errors.plan)} />
+        {tiers.length > 1 && form.plan.mode !== 'level' ? (
+          <RateLadder
+            tiers={tiers.map((tier) => ({ key: tier.key, nameAr: tier.nameAr, nameEn: tier.nameEn, rate: tier.commissionRate }))}
+            plan={formPlan(form.plan)}
+            waiting={planFormBad(form.plan)}
+          />
         ) : null}
       </div>
     </div>

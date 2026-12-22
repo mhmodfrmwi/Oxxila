@@ -4548,7 +4548,16 @@
         "adjustDescription": "Current balance: {{balance}} pts. Use a negative number to remove points.",
         "applyAdjust": "Apply",
         "adjustPoints": "Points (+ / −)",
-        "adjustReason": "Reason (shown in the history)"
+        "adjustReason": "Reason (shown in the history)",
+        "ownDiscount": "Own discount for their code",
+        "ownDiscountText": "Off: their code gives the shared discount ({{shared}}).",
+        "ownDiscountLabel": "How much off for the buyer?",
+        "ownDiscountHelp": "The discount is for whoever buys with the code. Its owner earns no commission unless they become a partner.",
+        "ownDiscountBad": "Write a number from 1 to 100.",
+        "ownDiscountSave": "Save discount",
+        "codeSaved": "Code discount saved",
+        "codeFailed": "The discount was not saved",
+        "partnerDiscount": "This is a partner, so their code's discount is changed on their page in the partner programme."
       },
       "kinds": {
         "referral_first": "New customer used their code",
