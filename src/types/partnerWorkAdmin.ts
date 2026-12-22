@@ -374,39 +374,49 @@ export interface PrRequestPatch {
 }
 
 // ───────── stock ─────────
-export interface UsedBy {
-  kind: 'batch' | 'campaign' | 'gift'
-  ref: string
-  label: string
-  qty: number
+/** Units of one product that a campaign, batch or gift still holds, and those already shipped. */
+export interface StockUseLine {
+  product: Pick<ProductRef, '_id' | 'nameAr' | 'nameEn' | 'image'>
+  held: number
   sent: number
-  reserved: number
 }
-export interface StockRow {
+interface StockUse {
+  _id: string
+  held: number
+  sent: number
+  lines: StockUseLine[]
+}
+export interface StockCampaign extends StockUse {
+  kind: CampaignKind
+  titleAr: string
+  titleEn: string
+  status: CampaignStatus
+}
+export interface StockBatch extends StockUse {
+  titleAr: string
+  titleEn: string
+  status: BatchStatus
+}
+export interface StockGift extends StockUse {
+  partner: { _id: string | null; name: string }
+  needsAddress: boolean
+  order: OrderRef | null
+  receivedAt: string | null
+  createdAt: string
+}
+export interface StockProduct {
   product: ProductRef
   sent: number
   reserved: number
   /** Units free in the store now. */
   store: number
-  usedBy: UsedBy[]
 }
 export interface StockData {
   totals: { sent: number; reserved: number; store: number }
-  rows: StockRow[]
-}
-export interface GivenRow {
-  partner: { _id: string; name: string }
-  product: ProductRef
-  qty: number
-  source: { kind: 'batch' | 'campaign' | 'gift'; ref: string; label: string }
-  order?: OrderRef | null
-  needsAddress?: boolean
-  receivedAt?: string | null
-  content?: null
-}
-export interface GivenData {
-  rows: GivenRow[]
-  pagination?: { currentPage?: number; numberOfPages?: number; totalDocuments?: number }
+  campaigns: StockCampaign[]
+  batches: StockBatch[]
+  gifts: StockGift[]
+  products: StockProduct[]
 }
 export interface GiftPayload {
   /** One or many; the same items go to each. */

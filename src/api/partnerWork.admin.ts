@@ -11,7 +11,6 @@ import type {
   CampaignPayload,
   GiftPayload,
   GiftResult,
-  GivenData,
   InvitePayload,
   InviteResult,
   PrRequestPatch,
@@ -99,12 +98,4 @@ const S = '/partners/pr'
 export const getPrStock = (o?: Opt) => apiRequest<StockData>(`${S}/stock`, { auth: true, signal: o?.signal })
 export const searchStoreProducts = (q: string, o?: Opt) =>
   apiRequest<ProductRef[]>(`${S}/stock/products${qs({ q })}`, { auth: true, signal: o?.signal })
-export const listGiven = (
-  p: { q?: string; source?: string; product?: string; page?: number; limit?: number },
-  o?: Opt,
-) =>
-  apiRequest<GivenData>(`${S}/given${qs({ q: p.q?.trim(), source: p.source, product: p.product, page: p.page, limit: p.limit ?? 25 })}`, {
-    auth: true,
-    signal: o?.signal,
-  }).then(withPaging)
 export const createGift = (body: GiftPayload) => apiRequest<GiftResult>(`${S}/gifts`, { method: 'POST', auth: true, body })
