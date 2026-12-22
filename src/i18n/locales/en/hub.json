@@ -460,10 +460,8 @@
       "email": "Email",
       "governorate": "Governorate",
       "applied": "Applied",
-      "rate": "{{rate}}% commission",
       "code": "Code",
       "noCode": "Created automatically",
-      "change": "Change",
       "approve": "Accept and send the code",
       "reject": "Reject with a reason",
       "approvedToast": "Accepted, and the code email was sent.",
@@ -515,7 +513,17 @@
       "quickNoContentText": "We could not find clear content to judge your work.",
       "quickIncomplete": "Missing details",
       "quickIncompleteText": "The application is missing details or the links do not work.",
-      "storeAccount": "Store account"
+      "storeAccount": "Store account",
+      "deal": {
+        "title": "If you accept, they start with this deal",
+        "change": "Edit the deal",
+        "done": "Done",
+        "rate": "Commission",
+        "rateNote": "On every order with their code",
+        "code": "Their discount code",
+        "codeNote": "The customer gets {{discount}} off",
+        "view": "They will see"
+      }
     },
     "terms": {
       "level": "Level",

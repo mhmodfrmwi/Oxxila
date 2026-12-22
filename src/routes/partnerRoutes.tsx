@@ -18,6 +18,9 @@ import {
   PARTNERS_PATH,
   PARTNERS_PRODUCTS_PATH,
 } from '../config/routes'
+import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadMessagesPages, startPartnerApp } from './partnerPages'
+
+if (typeof window !== 'undefined') startPartnerApp(window.location.pathname)
 
 const ProgramPage = lazy(() =>
   import('../pages/partners/ProgramPage').then((module) => ({ default: module.ProgramPage })),
@@ -29,31 +32,31 @@ const PartnerOnboardingPage = lazy(() =>
   import('../pages/partners/PartnerOnboardingPage').then((module) => ({ default: module.PartnerOnboardingPage })),
 )
 const PartnerHomePage = lazy(() =>
-  import('../pages/partners/PartnerHomePage').then((module) => ({ default: module.PartnerHomePage })),
+  loadHomePage().then((module) => ({ default: module.PartnerHomePage })),
 )
 const PartnerMoneyPage = lazy(() =>
-  import('../pages/partners/PartnerMoneyPage').then((module) => ({ default: module.PartnerMoneyPage })),
+  loadMoneyPage().then((module) => ({ default: module.PartnerMoneyPage })),
 )
 const PartnerChallengesPage = lazy(() =>
-  import('../pages/partners/PartnerChallengesPage').then((module) => ({ default: module.PartnerChallengesPage })),
+  loadChallengesPage().then((module) => ({ default: module.PartnerChallengesPage })),
 )
 const PartnerChallengePage = lazy(() =>
   import('../pages/partners/PartnerChallengePage').then((module) => ({ default: module.PartnerChallengePage })),
 )
 const PartnerLevelsPage = lazy(() =>
-  import('../pages/partners/PartnerLevelsPage').then((module) => ({ default: module.PartnerLevelsPage })),
+  loadLevelsPage().then((module) => ({ default: module.PartnerLevelsPage })),
 )
 const PartnerAccountPage = lazy(() =>
-  import('../pages/partners/PartnerAccountPage').then((module) => ({ default: module.PartnerAccountPage })),
+  loadAccountPage().then((module) => ({ default: module.PartnerAccountPage })),
 )
 const PartnerMessagesPage = lazy(() =>
-  import('../pages/partners/PartnerMessagesPages').then((module) => ({ default: module.PartnerMessagesPage })),
+  loadMessagesPages().then((module) => ({ default: module.PartnerMessagesPage })),
 )
 const PartnerTeamMessagePage = lazy(() =>
-  import('../pages/partners/PartnerMessagesPages').then((module) => ({ default: module.PartnerTeamMessagePage })),
+  loadMessagesPages().then((module) => ({ default: module.PartnerTeamMessagePage })),
 )
 const PartnerCampaignsPage = lazy(() =>
-  import('../pages/partners/PartnerCampaignsPage').then((module) => ({ default: module.PartnerCampaignsPage })),
+  loadCampaignsPage().then((module) => ({ default: module.PartnerCampaignsPage })),
 )
 const PartnerWorkPage = lazy(() =>
   import('../pages/partners/PartnerWorkPage').then((module) => ({ default: module.PartnerWorkPage })),
@@ -68,7 +71,7 @@ const PartnerEntryPage = lazy(() =>
   import('../pages/partners/PartnerEntryPage').then((module) => ({ default: module.PartnerEntryPage })),
 )
 const PartnerProductsPage = lazy(() =>
-  import('../pages/partners/PartnerProductsPage').then((module) => ({ default: module.PartnerProductsPage })),
+  loadProductsPage().then((module) => ({ default: module.PartnerProductsPage })),
 )
 const PartnerGiftPage = lazy(() =>
   import('../pages/partners/PartnerGiftPage').then((module) => ({ default: module.PartnerGiftPage })),
@@ -80,13 +83,13 @@ const PartnerNotificationsPage = lazy(() =>
   import('../pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerNotificationsPage })),
 )
 const PartnerGuard = lazy(() =>
-  import('../components/partners/PartnerGuard').then((module) => ({ default: module.PartnerGuard })),
+  loadGuard().then((module) => ({ default: module.PartnerGuard })),
 )
 const DashShell = lazy(() =>
-  import('../components/partners/DashShell').then((module) => ({ default: module.DashShell })),
+  loadShell().then((module) => ({ default: module.DashShell })),
 )
 const PartnerDeliveriesPage = lazy(() =>
-  import('../pages/partners/PartnerDeliveriesPage').then((module) => ({ default: module.PartnerDeliveriesPage })),
+  loadDeliveriesPage().then((module) => ({ default: module.PartnerDeliveriesPage })),
 )
 const PartnerDeliveryPage = lazy(() =>
   import('../pages/partners/PartnerDeliveryPage').then((module) => ({ default: module.PartnerDeliveryPage })),

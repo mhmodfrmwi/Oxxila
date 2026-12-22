@@ -35,7 +35,7 @@ export function PartnerAccountPage() {
   const { t, i18n } = useTranslation('hub')
   const { shell, update } = usePartner()
   const toast = useToast()
-  const { data, failed, reload, setData } = useLoad(getPartnerAccount)
+  const { data, failed, reload, setData } = useLoad(getPartnerAccount, [], 'account')
 
   async function save(patch: Parameters<typeof savePartnerAccount>[0], done?: string) {
     try {

@@ -1,6 +1,6 @@
 // One application on the team's applications page: a compact list row and the detail with the decision bar.
-import { Camera, Check, ChevronDown, Clapperboard, Copy, ExternalLink, Link2, Loader2, MapPin, MessageCircle, Music2, Play, Quote, RefreshCw, RotateCw, Tag, TriangleAlert, Users } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Camera, Check, ChevronDown, Clapperboard, Copy, ExternalLink, Link2, Loader2, MapPin, MessageCircle, Music2, Pencil, Play, Quote, RefreshCw, RotateCw, Tag, TriangleAlert, Users } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { approvePartnerApplication, invitePartner, rejectPartnerApplication } from '../../../api/partnerHub'
 import { REGISTER_PATH } from '../../../config/routes'
@@ -9,7 +9,7 @@ import { usePartnerProgram } from '../../../hooks/usePartnerProgram'
 import { cn } from '../../../lib/cn'
 import type { PartnerApplicationRow } from '../../../types/partnerHub'
 import { whatsappLinkForPhone } from '../../../utils/adminOrdersFormat'
-import { formatDay, governorateName, hubError, initials, outsideLink } from '../../../utils/partnerHub'
+import { discountLabel, formatDay, governorateName, hubError, initials, outsideLink } from '../../../utils/partnerHub'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminButton } from '../ui/AdminButton'
 import { AdminField } from '../ui/AdminField'
@@ -50,37 +50,51 @@ export function ApplicationListItem({ row, selected, onSelect }: { row: PartnerA
   const { t, i18n } = useTranslation('hub')
   const age = useApplicationAge()
   const handle = mainHandle(row)
-  const meta = [
-    row.followers ? t(`apply.followersOptions.${row.followers}`) : '',
-    governorateName(row.governorate, i18n.language),
-  ].filter(Boolean)
+  const place = governorateName(row.governorate, i18n.language)
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-current={selected ? 'true' : undefined}
       className={cn(
-        'flex w-full min-w-0 items-start gap-3 rounded-xl border-s-[3px] px-3 py-3 text-start transition-colors',
-        selected ? 'border-accent bg-accent/[0.07]' : 'border-transparent hover:bg-primary-text/[0.04]',
+        'flex w-full min-w-0 items-start gap-3 rounded-xl px-3 py-3 text-start transition-colors',
+        selected ? 'bg-accent/[0.12] ring-1 ring-inset ring-accent/45' : 'hover:bg-primary-text/[0.05]',
         focusRingClasses,
       )}
     >
       <AdminInitialsAvatar size="md" initials={initials(row.name)} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-sm font-semibold text-primary-text">{row.name}</span>
-          <span className="shrink-0 text-[0.6875rem] text-secondary-text">{age(row.createdAt)}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="flex items-center justify-between gap-2">
+          <span className="truncate text-sm font-semibold leading-5 text-primary-text">{row.name}</span>
+          {row.followers ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary-text/[0.07] px-2 py-0.5 text-[0.6875rem] font-medium text-primary-text/80">
+              <Users size={11} aria-hidden />
+              {t(`apply.followersOptions.${row.followers}`)}
+            </span>
+          ) : null}
         </span>
-        {handle ? <bdi dir="ltr" className="truncate text-start text-xs text-secondary-text">{handle}</bdi> : null}
-        {meta.length ? <span className="truncate text-xs text-secondary-text">{meta.join(' · ')}</span> : null}
+        {/* The handle reads left to right but sits at the start of the line, under the name. */}
+        {handle ? <span className="truncate text-xs leading-4 text-primary-text/75"><bdi dir="ltr">{handle}</bdi></span> : null}
+        <span className="truncate text-xs leading-4 text-secondary-text">{[place, age(row.createdAt)].filter(Boolean).join(' · ')}</span>
         {!row.account ? (
-          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-support-warning/12 px-2 py-0.5 text-[0.6875rem] font-medium text-support-warning">
+          <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-support-warning/12 px-2 py-0.5 text-[0.6875rem] font-medium text-support-warning">
             <TriangleAlert size={11} aria-hidden />
             {t('admin.applications.noAccountChip')}
           </span>
         ) : null}
       </span>
     </button>
+  )
+}
+
+/** One part of the deal, with its name above it. */
+function DealItem({ label, value, note, className }: { label: string; value: ReactNode; note?: string; className?: string }) {
+  return (
+    <div className={cn('flex min-w-0 flex-col rounded-xl bg-primary-text/[0.05] px-3 py-2', className)}>
+      <dt className="text-xs text-secondary-text">{label}</dt>
+      <dd className="m-0 truncate text-[0.9375rem] font-bold leading-6 text-primary-text">{value}</dd>
+      {note ? <dd className="m-0 line-clamp-2 text-xs leading-4 text-secondary-text max-lg:hidden">{note}</dd> : null}
+    </div>
   )
 }
 
@@ -133,6 +147,11 @@ export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRechec
   const { program } = usePartnerProgram()
   const [terms, setTerms] = useState<TermsForm>(() => emptyTerms(row.suggestedCode))
   const [editing, setEditing] = useState(false)
+  const dealTop = useRef<HTMLDivElement>(null)
+  // The card stops sticking to the bottom while it is open, so bring its start into view.
+  useEffect(() => {
+    if (editing) dealTop.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }, [editing])
   const [rejecting, setRejecting] = useState(false)
   const [busy, setBusy] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -195,13 +214,17 @@ export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRechec
         ? t('admin.applications.customerLast', { count: account.orders, date: day(account.lastOrderAt) })
         : t('admin.applications.customer', { count: account.orders })
 
-  const summary = [
-    tiers.length > 1 && tier ? (arabic ? tier.nameAr : tier.nameEn) : '',
-    program ? t('admin.applications.rate', { rate: termsRate(terms, program) }) : '',
-  ].filter(Boolean)
+  const decision = (
+    <>
+      <AdminButton variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.decline')}</AdminButton>
+      <AdminButton size="lg" disabled={busy || !account} loading={busy} onClick={approve}>
+        {t('admin.applications.accept')}
+      </AdminButton>
+    </>
+  )
 
   return (
-    <div className="flex min-w-0 flex-col gap-4 pb-48 lg:pb-0">
+    <div className="flex min-w-0 flex-col gap-4 pb-20 lg:pb-0">
       <SectionCard className="gap-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
@@ -276,7 +299,7 @@ export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRechec
         {row.ideas?.trim() ? (
           <figure className="flex flex-col gap-2">
             <figcaption className="text-xs text-secondary-text">{t('admin.applications.ideas')}</figcaption>
-            <blockquote className="relative rounded-xl border-s-[3px] border-primary-text/15 bg-primary-text/[0.04] py-3 pe-4 ps-4">
+            <blockquote className="relative rounded-xl border-s-[3px] border-primary-text/15 bg-primary-text/[0.04] py-3 pe-10 ps-4">
               <Quote size={16} aria-hidden className="absolute end-3 top-3 text-primary-text/15" />
               <p dir="auto" className="whitespace-pre-line text-start text-sm leading-7 text-primary-text [overflow-wrap:anywhere]">{row.ideas}</p>
             </blockquote>
@@ -317,13 +340,8 @@ export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRechec
         <GlassCard
           strong
           padding="none"
-          className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 rounded-none border-t border-border-subtle p-3 lg:sticky lg:inset-x-auto lg:bottom-3 lg:rounded-[var(--admin-radius-2xl)] lg:border lg:p-4"
+          className={cn('flex flex-col gap-3 border border-border-subtle p-4', !editing && 'lg:sticky lg:bottom-3 lg:z-30')}
         >
-          {editing ? (
-            <div className="max-h-[55dvh] overflow-y-auto rounded-xl bg-primary-text/[0.04] p-4">
-              <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
-            </div>
-          ) : null}
           {account ? null : (
             <div role="status" className="flex flex-col gap-2.5 rounded-xl bg-support-warning/10 px-3.5 py-3 text-sm">
               <p className="flex items-start gap-2 font-medium leading-6 text-primary-text">
@@ -348,32 +366,37 @@ export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRechec
               </div>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div className="flex min-w-0 flex-1 basis-56 flex-wrap items-center gap-x-2 text-sm text-primary-text">
-              <span className="font-medium">
-                {summary.join(' · ')}
-                {summary.length ? ' · ' : ''}
-                {t('admin.applications.code')}{' '}
-                {terms.code ? <bdi dir="ltr" className="font-bold tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
-              </span>
-              <button
-                type="button"
-                aria-expanded={editing}
-                onClick={() => setEditing(!editing)}
-                className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-medium text-accent hover:underline', focusRingClasses)}
-              >
-                {t('admin.applications.change')}
-                <ChevronDown size={14} aria-hidden className={cn('transition-transform', editing && 'rotate-180')} />
-              </button>
-            </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <AdminButton variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.decline')}</AdminButton>
-              <AdminButton size="lg" disabled={busy || !account} loading={busy} onClick={approve}>
-                {t('admin.applications.accept')}
-              </AdminButton>
-            </div>
+          <div ref={dealTop} className="flex scroll-mt-36 items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold text-primary-text">{t('admin.applications.deal.title')}</h3>
+            <AdminButton variant="secondary" size="sm" aria-expanded={editing} onClick={() => setEditing(!editing)}>
+              {editing ? <ChevronDown size={14} aria-hidden className="rotate-180" /> : <Pencil size={14} aria-hidden />}
+              {t(editing ? 'admin.applications.deal.done' : 'admin.applications.deal.change')}
+            </AdminButton>
+          </div>
+          <div className={cn('flex flex-col gap-3', !editing && 'xl:flex-row xl:items-stretch')}>
+            {editing ? (
+              <div className="min-w-0 flex-1 rounded-xl bg-primary-text/[0.04] p-4">
+                <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
+              </div>
+            ) : (
+              <dl className="m-0 grid min-w-0 flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
+                {!program || (tiers.length > 1 && tier) ? <DealItem label={t('admin.terms.level')} value={tier ? (arabic ? tier.nameAr : tier.nameEn) : '…'} /> : null}
+                <DealItem label={t('admin.applications.deal.rate')} value={program ? `${termsRate(terms, program)}%` : '…'} note={t('admin.applications.deal.rateNote')} />
+                <DealItem
+                  label={t('admin.applications.deal.code')}
+                  value={terms.code ? <bdi dir="ltr" className="tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
+                  note={program ? t('admin.applications.deal.codeNote', { discount: discountLabel(t, program.discount) }) : undefined}
+                />
+                <DealItem label={t('admin.applications.deal.view')} value={t(terms.view === 'sales' ? 'admin.terms.sales' : 'admin.terms.full')} note={t(terms.view === 'sales' ? 'admin.terms.salesText' : 'admin.terms.fullText')} />
+              </dl>
+            )}
+            <div className={cn('hidden shrink-0 items-center gap-2 lg:flex', editing ? 'justify-end' : 'max-xl:[&>*]:flex-1')}>{decision}</div>
           </div>
         </GlassCard>
+      ) : null}
+      {/* Phones: only the two buttons stay on screen. */}
+      {row.status === 'pending' && canEdit ? (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex gap-2 border-t border-border-subtle bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden [&>*]:flex-1">{decision}</div>
       ) : null}
 
       <RejectDialog

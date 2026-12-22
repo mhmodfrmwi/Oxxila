@@ -12,7 +12,7 @@ import { dayLabel, egp, sortTiers, tierName } from '../../utils/partnerDash'
 
 export function PartnerLevelsPage() {
   const { t } = useTranslation('hub')
-  const { data, failed, reload } = useLoad(getPartnerLevels)
+  const { data, failed, reload } = useLoad(getPartnerLevels, [], 'levels')
   return (
     <DashPage title={t('dash.levels')} sub={t('pLevels.sub')}>
       {failed && !data ? <div role="alert" className="pp-alert flex flex-wrap items-center justify-between gap-3">{t('loadFailed')}<PButton kind="w" size="sm" onClick={reload}>{t('retry')}</PButton></div> : null}

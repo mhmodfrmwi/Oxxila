@@ -22,6 +22,7 @@ let sessionExpiryInProgress = false
 export function clearLocalAuthStorage(): void {
   localStorage.removeItem(AUTH_TOKEN_KEY)
   localStorage.removeItem(STORAGE_KEYS.user)
+  localStorage.removeItem(STORAGE_KEYS.partnerShell)
 }
 
 /** Partner pages that work without an account: an expired session must not move the visitor away. */

@@ -15,7 +15,7 @@ import { PARTNERS_ADD_CONTENT_PATH, PARTNERS_APP_PATH } from '../../config/route
 export function PartnerDeliveriesPage() {
   const { t } = useTranslation('hub')
   const { shell } = usePartner()
-  const { data, failed, reload } = useLoad(getMyDeliveries)
+  const { data, failed, reload } = useLoad(getMyDeliveries, [], 'deliveries')
   if (shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   const waiting = data?.due.flatMap((x) => (x.waiting ? [x.waiting] : [])) ?? []
   const addLink = (

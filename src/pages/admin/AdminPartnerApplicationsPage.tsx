@@ -127,7 +127,7 @@ export function AdminPartnerApplicationsPage() {
         items={STATUSES.map((value) => ({ value, label: t(`admin.applications.${value}`), count: counts[value] ?? 0 }))}
       />
       {!ready ? (
-        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]" role="status" aria-label={t('loading')}>
+        <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]" role="status" aria-label={t('loading')}>
           <Skeleton className="h-72 rounded-[var(--admin-radius-lg)]" />
           <Skeleton className="hidden h-96 rounded-[var(--admin-radius-lg)] lg:block" />
         </div>
@@ -140,7 +140,7 @@ export function AdminPartnerApplicationsPage() {
           description={status === 'pending' ? t('admin.applications.emptyText') : undefined}
         />
       ) : (
-        <div className="grid items-start gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
           <GlassCard
             strong
             padding="none"

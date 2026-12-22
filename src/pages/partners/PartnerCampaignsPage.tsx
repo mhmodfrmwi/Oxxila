@@ -23,7 +23,7 @@ export function PartnerCampaignsPage() {
   const { t } = useTranslation('hub')
   const { shell } = usePartner()
   const [params, setParams] = useSearchParams()
-  const { data, failed, reload, setData } = useLoad(getPartnerCampaigns)
+  const { data, failed, reload, setData } = useLoad(getPartnerCampaigns, [], 'campaigns')
   if ((!shell.tabs.campaigns && !shell.tabs.pr) || shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   const tab = params.get('tab') === 'mine' ? 'mine' : 'open'
   const go = (next: 'open' | 'mine') => setParams(next === 'mine' ? { tab: 'mine' } : {}, { replace: true })

@@ -21,7 +21,7 @@ import { discountLabel, firstName, formatDay } from '../../utils/partnerHub'
 export function PartnerHomePage() {
   const { t, i18n } = useTranslation('hub')
   const { shell } = usePartner()
-  const { data, failed, reload, setData } = useLoad(getPartnerHome)
+  const { data, failed, reload, setData } = useLoad(getPartnerHome, [], 'home')
   const [today] = useState(() => new Date())
   const page = (children: React.ReactNode) => (
     <DashPage
@@ -44,9 +44,10 @@ export function PartnerHomePage() {
 function HomeSkeleton() {
   return (
     <>
-      <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr] lg:gap-4"><Skeleton className="h-48" /><Skeleton className="h-48" /></div>
-      <Skeleton className="h-24" />
-      <div className="grid gap-3 lg:grid-cols-[1.75fr_1fr] lg:gap-4"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
+      <Skeleton className="h-28" />
+      <Skeleton className="h-52" />
+      <Skeleton className="h-26" />
+      <div className="grid gap-3 lg:grid-cols-[1.6fr_1fr] lg:gap-4"><Skeleton className="h-72" /><Skeleton className="h-72" /></div>
     </>
   )
 }

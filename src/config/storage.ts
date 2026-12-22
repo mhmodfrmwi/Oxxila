@@ -8,6 +8,8 @@ export const STORAGE_KEYS = {
   adminSidebarCollapsed: 'oxxila-admin-sidebar-collapsed',
   authToken: 'oxxila_access_token',
   user: 'oxxila_user',
+  /** The partner dashboard's name, code and menu as last read, so it opens with its frame ready. Gone at sign-out. */
+  partnerShell: 'oxxila_partner_shell',
   oauthError: 'oxxila_oauth_error',
   /** Guest cart lines `{ productId, quantity }[]` until the shopper signs in. */
   guestCart: 'oxxila_guest_cart',

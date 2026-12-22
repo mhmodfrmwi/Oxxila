@@ -24,7 +24,7 @@ export function PartnerMoneyPage() {
   const { shell } = usePartner()
   const [filter, setFilter] = useState<MoneyFilter>('all')
   const [page, setPage] = useState(1)
-  const { data, failed, reload } = useLoad(() => getPartnerMoney(filter, page), [filter, page])
+  const { data, failed, reload } = useLoad(() => getPartnerMoney(filter, page), [filter, page], filter === 'all' && page === 1 ? 'money' : undefined)
   const [dialog, setDialog] = useState<'' | 'withdraw' | 'method'>('')
   const [row, setRow] = useState<MoneyRow | null>(null)
   const [justAdded, setJustAdded] = useState(false)

@@ -1,6 +1,6 @@
 // Frame of the partner dashboard: sidebar with the code, top bar with notifications and the account menu.
 import { ArrowRight, Ban, Bell, ChevronDown, CircleUserRound, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, Mail, MessageCircle, Moon, Package, Share2, Store, Sun, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import mark from '../../assets/oxxila-logo-mark.svg'
@@ -14,12 +14,14 @@ import { useTheme } from '../../context/ThemeContext'
 import { usePartnerNotices } from '../../hooks/usePartnerNotices'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { cn } from '../../lib/cn'
+import { warmPartnerPages } from '../../routes/partnerPages'
 import { TierIcon } from './dashParts'
 import { NoticeRow } from './notices'
 import { usePartner } from './partnerContext'
+import { firstName } from '../../utils/partnerHub'
 import { PartnersLogo } from './PartnersLogo'
 import { ThemeButton } from './ThemeButton'
-import { PButton, WhatsAppLink } from './ui'
+import { PButton, Skeleton, WhatsAppLink } from './ui'
 
 interface NavItem {
   to: string
@@ -83,6 +85,9 @@ export function DashShell() {
     }
   }, [pathname, update])
 
+  // The other pages' files come while the partner reads this one, so moving to them is immediate.
+  useEffect(() => warmPartnerPages(), [])
+
   const link = ({ to, icon: Icon, label, badge }: NavItem) => (
     <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><span className="pp-nv-i"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
   )
@@ -105,7 +110,8 @@ export function DashShell() {
         </div>
       </aside>
       <div className="pp-mn">
-        <Outlet />
+        {/* A page whose file is still coming keeps the menu and the top bar on screen. */}
+        <Suspense fallback={<PageOnItsWay />}><Outlet /></Suspense>
         <nav className="pp-btm" aria-label={t('dash.aria')}>
           {nav.phone.map(({ to, icon: Icon, label, badge }) => (
             <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH}>
@@ -175,6 +181,20 @@ const SECTIONS: [string, string][] = [
   [PARTNERS_LEVELS_PATH, 'dash.levels'],
   [PARTNERS_ACCOUNT_PATH, 'dash.account'],
 ]
+
+function PageOnItsWay() {
+  const { t } = useTranslation('hub')
+  const { pathname } = useLocation()
+  const { shell } = usePartner()
+  const section = SECTIONS.find(([path]) => pathname === path)?.[1]
+  const title = pathname === PARTNERS_APP_PATH ? t('dash.hello', { name: firstName(shell.name) }) : section ? t(section) : ''
+  return (
+    <DashPage title={title}>
+      <Skeleton className="h-36" />
+      <Skeleton className="h-64" />
+    </DashPage>
+  )
+}
 
 /** A small detail under a page title: an icon or a product picture, then a short text (cut with … when long). */
 export function MetaChip({ icon: Icon, img, children }: { icon?: LucideIcon; img?: string | null; children: ReactNode }) {
@@ -277,7 +297,7 @@ export function DashPage({ title, sub, meta, back, crumb, act, children }: { tit
         ) : null}
         <div className="pp-head">
           <div className="pp-head-t">
-            <h1>{title}</h1>
+            {title ? <h1>{title}</h1> : <span className="pp-skl" style={{ width: 220, height: 26 }} />}
             {meta ? <div className="pp-meta">{meta}</div> : sub ? <p className="pp-head-s">{sub}</p> : null}
           </div>
           {act ? <div className="pp-head-a">{act}</div> : null}

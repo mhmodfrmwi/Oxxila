@@ -24,7 +24,7 @@ const PERIODS = ['day', 'week', 'month', 'range'] as const
 export function PartnerChallengesPage() {
   const { t } = useTranslation('hub')
   const { shell } = usePartner()
-  const { data, failed, error, reload, setData } = useLoad(getPartnerChallenges)
+  const { data, failed, error, reload, setData } = useLoad(getPartnerChallenges, [], 'challenges')
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'won' ? 'won' : 'now'
   const go = (next: 'now' | 'won') => setParams(next === 'won' ? { tab: 'won' } : {}, { replace: true })

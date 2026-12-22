@@ -193,15 +193,6 @@ export function WhatsAppLink({ children, className }: { children: ReactNode; cla
   return <a href={url} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
 }
 
-export function WaitingScreen() {
-  const { t } = useTranslation('hub')
-  return (
-    <div className="pp pp-page flex items-center justify-center" role="status" aria-label={t('loading')}>
-      <Loader2 size={30} className="pp-m animate-spin" aria-hidden />
-    </div>
-  )
-}
-
 // ── Dashboard pieces ──
 
 type Tone = 'v' | 'wa' | 'ok' | 'no'
@@ -354,5 +345,5 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 
 export function Skeleton({ className }: { className?: string }) {
   const { t } = useTranslation('hub')
-  return <div className={cn('pp-sk', className)} role="status" aria-label={t('loading')} />
+  return <div className={cn('pp-sk', className)} role="status" aria-label={t('loading')}><i /><i /><i /></div>
 }

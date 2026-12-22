@@ -17,7 +17,7 @@ import { giftPath, trackPath } from '../../utils/partnerWork'
 export function PartnerProductsPage() {
   const { t } = useTranslation('hub')
   const { shell } = usePartner()
-  const { data, failed, reload } = useLoad(getMyProducts)
+  const { data, failed, reload } = useLoad(getMyProducts, [], 'products')
   if (shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   const empty = data && data.waiting.length + data.onWay.length + data.received.length === 0
   return (

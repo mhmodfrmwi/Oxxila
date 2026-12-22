@@ -373,7 +373,6 @@
   .pp-btm a { flex: 1; min-height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 500; text-decoration: none; }
   .pp .pp-btm a { color: var(--pp-mute); }
   .pp .pp-btm a[aria-current] { color: var(--pp-link); font-weight: 600; }
-  .pp-sk { border-radius: var(--pp-r3); background: linear-gradient(90deg, var(--pp-edge), var(--pp-soft), var(--pp-edge)); }
   @media (min-width: 1024px) {
     .pp-sb { display: block; }
     .pp-btm { display: none; }
@@ -449,29 +448,6 @@
   .pp-step { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
   .pp-step-n { display: flex; align-items: center; justify-content: center; flex: none; width: 34px; height: 34px; border-radius: 99px; background: var(--pp-soft); color: var(--pp-link); font-weight: 600; font-size: 14px; }
   .pp-step.done .pp-step-n { background: var(--pp-ok); color: var(--pp-card); }
-
-  /* ---------- Logo ---------- */
-  /* Logo: the Oxxila mark and wordmark as they are, and «PARTNERS» between two thin lines, as wide as the wordmark. */
-  .pp-logo {
-    --lg-mk: #7b65fb; --lg-ink: var(--pp-ink); --lg-o: #7b65fb; --lg-sub: var(--pp-link); --lg-line: color-mix(in srgb, var(--lg-sub) 45%, transparent);
-    --lg-h: 20px;
-    display: inline-flex; align-items: center; gap: calc(var(--lg-h) * 0.42); line-height: 1;
-  }
-  [data-theme='dark'] .pp-logo { --lg-mk: #a08cfb; --lg-o: #a08cfb; }
-  .pp-logo.sm { --lg-h: 18px; }
-  .pp-logo.sm .pp-logo-sub span { font-size: 7px; }
-  .pp-logo.lg { --lg-h: 26px; }
-  .pp-logo.white { --lg-mk: #fff; --lg-ink: #fff; --lg-o: #dcd4ff; --lg-sub: #e6dfff; }
-  .pp-logo-mark { flex: none; height: calc(var(--lg-h) * 1.62); width: auto; aspect-ratio: 32 / 33; fill: var(--lg-mk); }
-  .pp-logo-text { display: flex; flex-direction: column; gap: calc(var(--lg-h) * 0.22); }
-  .pp-logo-word { display: block; height: var(--lg-h); width: auto; aspect-ratio: 101 / 26; fill: var(--lg-ink); }
-  .pp-logo-word .o { fill: var(--lg-o); }
-  .pp-logo-sub { display: flex; align-items: center; gap: calc(var(--lg-h) * 0.25); color: var(--lg-sub); }
-  .pp-logo-sub i { flex: 1; height: 1px; background: var(--lg-line); }
-  .pp-logo-sub span {
-    font-size: max(7.5px, calc(var(--lg-h) * 0.36)); font-weight: 600; letter-spacing: 0.18em; margin-inline-end: -0.18em;
-    text-transform: uppercase;
-  }
 
   /* ---------- Page with a side column ---------- */
   .pp-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
