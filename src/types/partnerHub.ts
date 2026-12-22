@@ -81,6 +81,9 @@ export interface PartnerShell {
   payoutDays: number
   social: { instagram: string; facebook: string }
   unread: number
+  /** Messages from the team not opened yet, and the pinned one (if any). */
+  unreadMessages?: number
+  importantMessage?: { _id: string; title: string } | null
   /** Which work pages the menu shows; home, money and account are always there. */
   tabs: { campaigns: boolean; challenges: boolean; pr: boolean; deliveries: boolean; levels: boolean }
   suspension: { reason: string; at: string | null } | null
@@ -98,6 +101,9 @@ export interface PartnerNotice {
   _id: string
   type: PartnerNoticeType
   params: {
+    /** Team messages. */
+    button?: { label: string; to: string } | null
+    important?: boolean
     code?: string
     from?: string
     to?: string
@@ -184,4 +190,44 @@ export interface PartnerTerms {
   commissionRate?: number
   code?: string
   view?: 'full' | 'sales'
+}
+
+export interface PartnerCandidate {
+  _id: string
+  name: string
+  email: string
+  phone: string
+  avatar?: string | null
+  orders: number
+  spent: number
+  lastOrderAt: string | null
+  isPartner: boolean
+  suspended?: boolean
+  applied: boolean
+}
+
+export type CandidateFilter = 'all' | 'buyers' | 'applied'
+
+export interface AddManyResult {
+  added: { userId: string; name: string; code: string }[]
+  skipped: { userId: string; name: string; reason: 'ALREADY_PARTNER' | 'SUSPENDED' | 'ADMIN_ACCOUNT' | 'INACTIVE' | 'NOT_FOUND' }[]
+  url: string
+}
+
+/** A message from the team (the inbox at /partners/app/messages). */
+export interface TeamMessage {
+  _id: string
+  title: string
+  body: string
+  button?: { label: string; to: string } | null
+  important?: boolean
+  createdAt: string
+  readAt?: string | null
+}
+
+export interface TeamMessagesPage {
+  rows: TeamMessage[]
+  unread: number
+  page: number
+  pages: number
 }

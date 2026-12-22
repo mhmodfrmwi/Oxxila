@@ -113,6 +113,8 @@ export interface Suspension {
 }
 
 export interface HomePayload {
+  unreadMessages?: number
+  importantMessage?: { _id: string; title: string } | null
   state: 'active' | 'suspended'
   flags: { isNew: boolean; noSales: boolean; suspended: boolean; levelWarning: boolean; personalRate: boolean; levelUp: boolean }
   suspension: Suspension | null

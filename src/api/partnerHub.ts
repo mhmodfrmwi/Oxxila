@@ -1,7 +1,10 @@
 // src/api/partnerHub.ts — joining the partners programme and the frame around the dashboard.
 import { apiRequest, getAccessToken } from '../lib/api'
 import type {
+  AddManyResult,
+  CandidateFilter,
   PartnerAccount,
+  PartnerCandidate,
   PartnerApplicationPayload,
   PartnerApplicationRow,
   PartnerApplicationStatus,
@@ -10,6 +13,7 @@ import type {
   PartnerProgram,
   PartnerShell,
   PartnerTerms,
+  TeamMessagesPage,
 } from '../types/partnerHub'
 
 const enc = encodeURIComponent
@@ -29,6 +33,7 @@ export const updatePartnerApplication = (payload: PartnerApplicationPayload) =>
 export const getPartnerHub = () => apiRequest<PartnerHubState>('/partners/hub', { auth: true })
 export const getPartnerShell = () => apiRequest<PartnerShell>('/partners/me/shell', { auth: true })
 export const finishPartnerWelcome = () => apiRequest<null>('/partners/me/welcome', { method: 'POST', auth: true })
+export const getTeamMessages = (page = 1) => apiRequest<TeamMessagesPage>(`/partners/me/messages?page=${page}`, { auth: true })
 export const getPartnerNotices = () => apiRequest<PartnerNotice[]>('/partners/me/notifications', { auth: true })
 
 // ── Admin ──
@@ -64,3 +69,13 @@ export const invitePartner = (userId: string, send: boolean) =>
     auth: true,
     body: { send },
   })
+
+/** Every store account, to pick the ones who become partners. */
+export const listPartnerCandidates = (p: { q: string; filter: CandidateFilter; page: number; limit?: number }, options?: { signal?: AbortSignal }) => {
+  const qs = new URLSearchParams({ filter: p.filter, page: String(p.page), limit: String(p.limit ?? 20) })
+  if (p.q.trim()) qs.set('q', p.q.trim())
+  return apiRequest<{ rows: PartnerCandidate[]; total: number; page: number; pages: number }>(`/partners/candidates?${qs}`, { auth: true, signal: options?.signal })
+}
+/** Several people become partners with the same terms. */
+export const addPartners = (payload: Omit<PartnerTerms, 'code'> & { userIds: string[]; sendEmail?: boolean }) =>
+  apiRequest<AddManyResult>('/partners/add-many', { method: 'POST', auth: true, body: payload })

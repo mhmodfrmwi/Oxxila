@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import type { OrderState } from '../../types/partnerDash'
 import { monthLabel, num } from '../../utils/partnerDash'
+import { tierColor, tierIsGem } from '../../utils/tierStyle'
 import { Tag } from './ui'
 
 /** One of the old subject tones; they all draw in the brand colour now, kept so existing callers keep compiling. */
@@ -25,18 +26,10 @@ export function Stat({ label, value, note, icon: Icon, className }: { label: str
   )
 }
 
-/** Each level's metal: bronze, silver, gold, diamond. Unknown keys take the colour of their place. */
-const TIER_COLORS: Record<string, string> = { basic: '#b07a4a', bronze: '#b07a4a', silver: '#8c8c9a', gold: '#d4a017', diamond: '#38bdf8' }
-const BY_PLACE = ['#b07a4a', '#8c8c9a', '#d4a017', '#38bdf8']
-
-function tierColor(key: string | undefined | null, index = 0) {
-  return (key && TIER_COLORS[key]) || BY_PLACE[Math.min(Math.max(index, 0), BY_PLACE.length - 1)]
-}
-
 /** The level's medal (a gem for diamond), in its metal colour on a soft disc. */
 export function TierIcon({ tierKey, index = 0, size = 40, plain, className }: { tierKey?: string | null; index?: number; size?: number; plain?: boolean; className?: string }) {
   const color = tierColor(tierKey, index)
-  const Icon = tierKey === 'diamond' || (!tierKey && index >= 3) ? Gem : Medal
+  const Icon = tierIsGem(tierKey, index) ? Gem : Medal
   const glyph = <Icon size={plain ? size : Math.round(size * 0.55)} strokeWidth={1.9} aria-hidden style={{ color }} />
   if (plain) return <span className={cn('inline-flex flex-none', className)}>{glyph}</span>
   return (

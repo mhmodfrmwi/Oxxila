@@ -1,5 +1,5 @@
 // The partner's home: code, money on the way, the month, the level and the last orders.
-import { ArrowDownToLine, AtSign, Clock, Megaphone, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
+import { ArrowDownToLine, AtSign, Clock, Megaphone, Pin, Percent, Share2, TrendingDown, Truck } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerHome } from '../../api/partnerDash'
@@ -7,11 +7,12 @@ import { DashPage } from '../../components/partners/DashShell'
 import { MonthChart, Panel, Stat } from '../../components/partners/dashParts'
 import { LevelUpDialog } from '../../components/partners/home/LevelUpDialog'
 import { BalanceCard, Kpis, CodeTicket, LevelCard, MonthTotal, MoneyHero, RateCard, ChallengesCard, OrdersCard, ShareKitCard } from '../../components/partners/home/cards'
+import { Link } from 'react-router-dom'
 import { GiftBanner, TodoCard } from '../../components/partners/homeWork'
 import { usePartner } from '../../components/partners/partnerContext'
 import { PButton, PLink, Banner, Empty, IconRow, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
+import { PARTNERS_ACCOUNT_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_MESSAGES_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import type { HomePayload } from '../../types/partnerDash'
 import { dayLabel, egp, num, tierName } from '../../utils/partnerDash'
@@ -58,9 +59,18 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
   const showLevel = !suspended && data.tabs.levels && data.level.enabled && Boolean(data.level.current)
   const showChallenges = !suspended && data.tabs.challenges && data.challenges.length > 0
   const nextGoal = showLevel ? data.level.next?.minMonthlySales ?? null : null
+  const { shell } = usePartner()
+  const pinned = shell.importantMessage ?? data.importantMessage ?? null
 
   return (
     <>
+      {pinned ? (
+        <Link to={`${PARTNERS_MESSAGES_PATH}/${pinned._id}`} className="pp-bn pp-plain no-underline">
+          <Pin size={20} strokeWidth={1.7} aria-hidden className="pp-bn-i" />
+          <span className="min-w-0 flex-[1_1_220px] font-semibold">{t('pMsg.banner', { title: pinned.title })}</span>
+          <span className="text-[13px] font-semibold text-[var(--pp-link)]">{t('pMsg.read')}</span>
+        </Link>
+      ) : null}
       {!suspended && data.todo?.length ? <TodoCard items={data.todo} /> : null}
       {data.flags.levelWarning && data.level.warning && showLevel ? (
         <Banner

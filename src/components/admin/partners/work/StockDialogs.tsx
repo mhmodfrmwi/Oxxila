@@ -102,7 +102,7 @@ export function AllocateDialog({ open, product, onClose, onDone }: { open: boole
 }
 
 /** Send PR products to one or many partners, with no campaign. Each partner gets the same items. */
-export function SendDialog({ open, onClose, onDone, initialProduct }: { open: boolean; onClose: () => void; onDone: () => void; initialProduct?: ProductRef | null }) {
+export function SendDialog({ open, onClose, onDone, initialProduct, initialPartners }: { open: boolean; onClose: () => void; onDone: () => void; initialProduct?: ProductRef | null; initialPartners?: PickedPartner[] }) {
   const { t, pick, err, num } = useWork()
   const toast = useToast()
   const [partners, setPartners] = useState<PickedPartner[]>([])
@@ -114,11 +114,11 @@ export function SendDialog({ open, onClose, onDone, initialProduct }: { open: bo
 
   useEffect(() => {
     if (!open) return
-    setPartners([])
+    setPartners(initialPartners ?? [])
     setItems(initialProduct ? [{ product: initialProduct, qty: '1' }] : [])
     setMessage('')
     setTried(false)
-  }, [open, initialProduct])
+  }, [open, initialProduct, initialPartners])
 
   const n = partners.length
   const lines = items.map((i) => {

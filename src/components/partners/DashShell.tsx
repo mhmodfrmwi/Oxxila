@@ -1,5 +1,5 @@
 // Frame of the partner dashboard: sidebar with the code, top bar with notifications and the account menu.
-import { ArrowRight, Ban, Bell, ChevronDown, CircleUserRound, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, MessageCircle, Moon, Package, Share2, Store, Sun, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Ban, Bell, ChevronDown, CircleUserRound, Clapperboard, Copy, House, Languages, Layers, LogOut, Megaphone, Mail, MessageCircle, Moon, Package, Share2, Store, Sun, Trophy, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
@@ -7,7 +7,7 @@ import mark from '../../assets/oxxila-logo-mark.svg'
 import { getPartnerShell } from '../../api/partnerHub'
 import {
   HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH,
-  PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
+  PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH,
 } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useTheme } from '../../context/ThemeContext'
@@ -42,8 +42,9 @@ function useNav() {
   const home: NavItem = { to: PARTNERS_APP_PATH, icon: House, label: 'home' }
   const money: NavItem = { to: PARTNERS_MONEY_PATH, icon: Wallet, label: 'money' }
   const levels: NavItem[] = tabs.levels && !suspended ? [{ to: PARTNERS_LEVELS_PATH, icon: Layers, label: 'levels' }] : []
+  const messages: NavItem = { to: PARTNERS_MESSAGES_PATH, icon: Mail, label: 'messages', badge: shell.unreadMessages }
   const account: NavItem = { to: PARTNERS_ACCOUNT_PATH, icon: UserRound, label: 'account' }
-  return { work, side: [money, ...levels, account], phone: [home, ...work.slice(0, 2), money, account], home }
+  return { work, side: [messages, money, ...levels, account], phone: [home, ...work.slice(0, 2), money, account], home }
 }
 
 const SHELL_REFRESH_MS = 20_000
@@ -72,7 +73,7 @@ export function DashShell() {
       getPartnerShell()
         .then((response) => {
           if (!active || !response.data) return
-          update({ unread: response.data.unread ?? 0, ...(response.data.counts ? { counts: response.data.counts } : {}) })
+          update({ unread: response.data.unread ?? 0, unreadMessages: response.data.unreadMessages ?? 0, importantMessage: response.data.importantMessage ?? null, ...(response.data.counts ? { counts: response.data.counts } : {}) })
         })
         .catch(() => {})
     }, 1500)
@@ -165,6 +166,7 @@ function firstLetter(name: string) {
 /** Where a back link goes, in words: the section it returns to. */
 const SECTIONS: [string, string][] = [
   [PARTNERS_NOTIFICATIONS_PATH, 'dash.notifications'],
+  [PARTNERS_MESSAGES_PATH, 'dash.messages'],
   [PARTNERS_CAMPAIGNS_PATH, 'dash.campaigns'],
   [PARTNERS_CHALLENGES_PATH, 'dash.challenges'],
   [PARTNERS_DELIVERIES_PATH, 'dash.deliveries'],
@@ -343,6 +345,7 @@ function AccountMenu() {
         </Link>
       )}
       <div className="pp-mgrp">
+        <Link to={PARTNERS_MESSAGES_PATH} className="pp-row pp-plain"><Mail size={17} strokeWidth={1.8} aria-hidden className="pp-m" />{t('dash.messages')}{shell.unreadMessages ? <span className="pp-bdg ms-auto" aria-label={String(shell.unreadMessages)}>{shell.unreadMessages}</span> : null}</Link>
         {go(PARTNERS_ACCOUNT_PATH, UserRound, t('dash.partnerAccount'))}
         {go(PARTNERS_MONEY_PATH, Wallet, t('dash.money'))}
         {go(MY_ACCOUNT_PATH, CircleUserRound, t('dash.storeAccount'))}

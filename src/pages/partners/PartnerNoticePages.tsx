@@ -1,19 +1,13 @@
-// Notifications: the list, and a message from the team on its own page.
-import { MessageCircle } from 'lucide-react'
-import { useEffect } from 'react'
+// Notifications: the list.
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { getPartnerNotice, getPartnerUnread } from '../../api/partnerDash'
-import mark from '../../assets/oxxila-logo-mark.svg'
 import { DashPage } from '../../components/partners/DashShell'
 import { NoticeRow } from '../../components/partners/notices'
 import { usePartner } from '../../components/partners/partnerContext'
-import { Empty, PButton, PLink, Skeleton, WhatsAppLink } from '../../components/partners/ui'
-import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_NOTIFICATIONS_PATH } from '../../config/routes'
+import { Empty, PButton, PLink, Skeleton } from '../../components/partners/ui'
+import { PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { usePartnerNotices } from '../../hooks/usePartnerNotices'
-import { dashError, dayLabel, timeOfDay } from '../../utils/partnerDash'
+import { dashError } from '../../utils/partnerDash'
 
 export function PartnerNotificationsPage() {
   const { t, i18n } = useTranslation('hub')
@@ -56,48 +50,5 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
       <h2 className="pp-h3 border-b border-[var(--pp-line)] px-[18px] py-3">{title}</h2>
       <div className="pp-lines">{children}</div>
     </section>
-  )
-}
-
-/** One message from the team. Opening it marks it read. */
-export function PartnerMessagePage() {
-  const { t, i18n } = useTranslation('hub')
-  const { id = '' } = useParams()
-  const navigate = useNavigate()
-  const { update } = usePartner()
-  const { data, failed } = useLoad(() => getPartnerNotice(id), [id])
-
-  useEffect(() => {
-    if (!data) return
-    getPartnerUnread().then((r) => update({ unread: r.data?.unread ?? 0 })).catch(() => {})
-  }, [data, update])
-
-  if (failed) return <Navigate to={PARTNERS_NOTIFICATIONS_PATH} replace />
-  if (data && data.type !== 'message') return <Navigate to={PARTNERS_NOTIFICATIONS_PATH} replace />
-  const link = data?.params.link && /^\/(?!\/)/.test(data.params.link) ? data.params.link : null
-  return (
-    <DashPage title={t('pNews.messageTitle')} sub={t('dash.notifications')} back={PARTNERS_NOTIFICATIONS_PATH}>
-      {!data ? <Skeleton className="h-64" /> : (
-        <div className="grid items-start grid-cols-1 gap-3 lg:grid-cols-[1fr_300px] lg:gap-4">
-          <article className="pp-card !p-[18px] lg:!p-[26px]">
-            <div className="mb-4 flex items-center gap-3">
-              <span className="pp-av !bg-[var(--pp-soft)]"><img src={mark} alt="" className="size-[22px] object-contain" /></span>
-              <div>
-                <b className="font-semibold">{t('pNews.fromTeam')}</b>
-                <div className="pp-m pp-s">{dayLabel(data.createdAt, i18n.language)} · {timeOfDay(data.createdAt, i18n.language)}</div>
-              </div>
-            </div>
-            <h2 className="mb-2 text-lg font-semibold">{data.params.title}</h2>
-            <p className="max-w-[600px] text-[15.5px] leading-[1.85] whitespace-pre-line [overflow-wrap:anywhere]">{data.params.body}</p>
-            {link ? <div className="mt-5"><PButton onClick={() => navigate(link)}>{t('pNews.open')}</PButton></div> : null}
-          </article>
-          <section className="pp-card">
-            <h2 className="pp-h2 flex items-center gap-2"><MessageCircle size={18} aria-hidden />{t('pNews.replyTitle')}</h2>
-            <p className="pp-m my-1 mb-3.5">{t('pNews.replyText')}</p>
-            <WhatsAppLink className="pp-b p full">{t('help.whatsappShort')}</WhatsAppLink>
-          </section>
-        </div>
-      )}
-    </DashPage>
   )
 }

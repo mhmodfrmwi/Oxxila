@@ -1,8 +1,9 @@
-// One application on the team's applications page: the details, approve, reject, invite.
-import { Copy, ExternalLink, Loader2, MessageCircle, RotateCw } from 'lucide-react'
+// One application on the team's applications page: a compact list row and the detail with the decision bar.
+import { Camera, Check, ChevronDown, Clapperboard, Copy, ExternalLink, Link2, Loader2, MapPin, MessageCircle, Music2, Play, Quote, RefreshCw, RotateCw, Tag, TriangleAlert, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { approvePartnerApplication, invitePartner, rejectPartnerApplication } from '../../../api/partnerHub'
+import { REGISTER_PATH } from '../../../config/routes'
 import { useToast } from '../../../context/ToastContext'
 import { usePartnerProgram } from '../../../hooks/usePartnerProgram'
 import { cn } from '../../../lib/cn'
@@ -14,44 +15,140 @@ import { AdminButton } from '../ui/AdminButton'
 import { AdminField } from '../ui/AdminField'
 import { AdminInitialsAvatar } from '../ui/AdminInitialsAvatar'
 import { Dialog } from '../ui/Dialog'
-import { usePT } from './hub/hooks'
-import { StatusBadge } from './hub/kit'
 import { GlassCard } from '../ui/GlassCard'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
 import { adminInputClass } from '../ui/adminInputStyles'
-import { NoStoreAccount } from './NoStoreAccount'
+import { Pill, SectionCard, StatusBadge } from './hub/kit'
+import { useApplicationAge } from './applicationAge'
 import { PartnerTermsFields } from './PartnerTermsFields'
 import { emptyTerms, termsErrors, termsPayload, termsRate, type TermsForm } from './partnerTermsForm'
 
-export function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicationRow; canEdit: boolean; onDone: () => void }) {
+const SOCIAL = {
+  instagram: 'https://www.instagram.com/',
+  tiktok: 'https://www.tiktok.com/@',
+  facebook: 'https://www.facebook.com/',
+} as const
+
+/** "@name" from a handle or a profile link. */
+function handleOf(value?: string) {
+  const text = (value ?? '').trim()
+  if (!text) return ''
+  const plain = /^@?([\w.]+)$/.exec(text)?.[1]
+  if (plain) return `@${plain}`
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : `https://${text}`)
+    const last = url.pathname.split('/').filter(Boolean).at(-1)
+    return last ? `@${last.replace(/^@/, '')}` : url.hostname
+  } catch {
+    return text
+  }
+}
+
+const mainHandle = (row: PartnerApplicationRow) => handleOf(row.instagram) || handleOf(row.tiktok)
+
+export function ApplicationListItem({ row, selected, onSelect }: { row: PartnerApplicationRow; selected: boolean; onSelect: () => void }) {
   const { t, i18n } = useTranslation('hub')
-  const { t: tp } = usePT()
+  const age = useApplicationAge()
+  const handle = mainHandle(row)
+  const meta = [
+    row.followers ? t(`apply.followersOptions.${row.followers}`) : '',
+    governorateName(row.governorate, i18n.language),
+  ].filter(Boolean)
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-current={selected ? 'true' : undefined}
+      className={cn(
+        'flex w-full min-w-0 items-start gap-3 rounded-xl border-s-[3px] px-3 py-3 text-start transition-colors',
+        selected ? 'border-accent bg-accent/[0.07]' : 'border-transparent hover:bg-primary-text/[0.04]',
+        focusRingClasses,
+      )}
+    >
+      <AdminInitialsAvatar size="md" initials={initials(row.name)} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-sm font-semibold text-primary-text">{row.name}</span>
+          <span className="shrink-0 text-[0.6875rem] text-secondary-text">{age(row.createdAt)}</span>
+        </span>
+        {handle ? <bdi dir="ltr" className="truncate text-start text-xs text-secondary-text">{handle}</bdi> : null}
+        {meta.length ? <span className="truncate text-xs text-secondary-text">{meta.join(' · ')}</span> : null}
+        {!row.account ? (
+          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-full bg-support-warning/12 px-2 py-0.5 text-[0.6875rem] font-medium text-support-warning">
+            <TriangleAlert size={11} aria-hidden />
+            {t('admin.applications.noAccountChip')}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  )
+}
+
+const chipClass = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-primary-text/[0.06] px-3 py-1.5 text-xs font-medium text-primary-text'
+
+function Chip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className={chipClass}>
+      <span className="shrink-0 text-secondary-text" aria-hidden>{icon}</span>
+      <span className="min-w-0 break-words">{children}</span>
+    </span>
+  )
+}
+
+function ExternalButton({ href, icon, children }: { href: string; icon: ReactNode; children: ReactNode }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer nofollow" className={adminButtonClasses({ variant: 'secondary', size: 'sm' })}>
+      {icon}
+      {children}
+    </a>
+  )
+}
+
+function platformOf(href: string) {
+  const host = (() => {
+    try {
+      return new URL(href).hostname.replace(/^www\./, '')
+    } catch {
+      return ''
+    }
+  })()
+  if (/instagram\.com$/.test(host)) return { key: 'instagram', icon: <Camera size={18} aria-hidden />, host }
+  if (/tiktok\.com$/.test(host)) return { key: 'tiktok', icon: <Music2 size={18} aria-hidden />, host }
+  if (/(facebook\.com|fb\.watch|fb\.com)$/.test(host)) return { key: 'facebook', icon: <Users size={18} aria-hidden />, host }
+  if (/(youtube\.com|youtu\.be)$/.test(host)) return { key: '', icon: <Play size={18} aria-hidden />, host }
+  return { key: '', icon: <Link2 size={18} aria-hidden />, host }
+}
+
+export function ApplicationDetail({ row, canEdit, onDecided, onChanged, onRecheck }: {
+  row: PartnerApplicationRow
+  canEdit: boolean
+  /** Accepted or rejected: the page moves on to the next waiting application. */
+  onDecided: (id: string) => void
+  onChanged: () => void
+  /** Reloads and returns this application as it is now. */
+  onRecheck: () => Promise<PartnerApplicationRow | undefined>
+}) {
+  const { t, i18n } = useTranslation('hub')
   const toast = useToast()
   const { program } = usePartnerProgram()
   const [terms, setTerms] = useState<TermsForm>(() => emptyTerms(row.suggestedCode))
   const [editing, setEditing] = useState(false)
   const [rejecting, setRejecting] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [checking, setChecking] = useState(false)
   const errors = termsErrors(t, terms)
   const day = (value: string) => formatDay(value, i18n.language)
   const arabic = i18n.language.startsWith('ar')
   const tiers = program?.tiers ?? []
   const tier = tiers.find((item) => item.key === terms.tier) ?? tiers[0]
-
   const account = row.account
-  const who = !account
-    ? t('admin.applications.noAccount')
-    : account.orders === 0
-      ? t('admin.applications.customerNone')
-      : account.lastOrderAt
-        ? t('admin.applications.customerLast', { count: account.orders, date: day(account.lastOrderAt) })
-        : t('admin.applications.customer', { count: account.orders })
+  const whatsapp = whatsappLinkForPhone(row.whatsapp)
 
   async function run(action: () => Promise<string>) {
     setBusy(true)
     try {
       toast.success(await action())
-      onDone()
+      onDecided(row._id)
     } catch (error) {
       toast.error(hubError(t, error, i18n.language))
       setBusy(false)
@@ -66,131 +163,218 @@ export function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicat
     })
   }
 
-  const link = (value: string, label: string, base?: string) => {
-    if (!value) return <span className="text-secondary-text">{t('admin.applications.none')}</span>
-    const href = outsideLink(value, base)
-    if (!href) return <span className="[overflow-wrap:anywhere]">{value}</span>
-    return (
-      <a href={href} target="_blank" rel="noopener noreferrer nofollow" title={value} className={cn('inline-flex items-center gap-1.5 font-medium text-accent hover:underline', focusRingClasses)}>
-        <bdi className="[overflow-wrap:anywhere]">{base && !/[/:]/.test(value) ? value : label}</bdi>
-        <ExternalLink size={13} aria-hidden className="shrink-0" />
-      </a>
-    )
+  async function recheck() {
+    setChecking(true)
+    try {
+      const fresh = await onRecheck()
+      toast[fresh?.account ? 'success' : 'info'](t(fresh?.account ? 'admin.applications.recheckFound' : 'admin.applications.recheckStill'))
+    } catch (error) {
+      toast.error(hubError(t, error, i18n.language))
+    } finally {
+      setChecking(false)
+    }
   }
-  const whatsapp = whatsappLinkForPhone(row.whatsapp)
-  const none = <span className="text-secondary-text">{t('admin.applications.none')}</span>
-  // One row of quick facts, then the answers the applicant wrote.
-  const quick: [string, ReactNode][] = [
-    [t('apply.followers'), row.followers ? t(`apply.followersOptions.${row.followers}`) : none],
-    [t('admin.applications.governorate'), [governorateName(row.governorate, i18n.language), row.area].filter(Boolean).join(' · ') || none],
-    [t('admin.applications.contentType'), row.contentType || none],
-    [tp('common.storeAccount'), who],
-  ]
-  const answers: [string, ReactNode][] = [
-    [t('admin.applications.best'), link(row.bestContent, t('admin.applications.openLink'))],
-    [t('admin.applications.instagram'), link(row.instagram, t('admin.applications.openProfile'), 'https://www.instagram.com/')],
-    [t('admin.applications.facebook'), link(row.facebook, t('admin.applications.openProfile'), 'https://www.facebook.com/')],
-    ...(row.tiktok ? [[t('apply.tiktok'), link(row.tiktok, t('admin.applications.openProfile'), 'https://www.tiktok.com/@')] as [string, ReactNode]] : []),
-    [t('admin.applications.whatsapp'), <bdi key="w" dir="ltr">{row.whatsapp}</bdi>],
-    [t('admin.applications.email'), <bdi key="e" dir="ltr" className="[overflow-wrap:anywhere]">{row.email}</bdi>],
-    ...(row.interests?.length ? [[t('admin.applications.interests'), row.interests.map((x) => t(`apply.interests.${x}`)).join(' · ')] as [string, ReactNode]] : []),
-    ...(row.ideas ? [[t('admin.applications.ideas'), <span key="i" className="whitespace-pre-line [overflow-wrap:anywhere]">{row.ideas}</span>] as [string, ReactNode]] : []),
-  ]
+
+  const registerUrl = `${window.location.origin}${REGISTER_PATH}`
+  const copyRegister = () => void navigator.clipboard.writeText(registerUrl).then(() => toast.success(t('admin.applications.linkCopied')))
+  // The message goes out in the applicant's language.
+  const registerWhatsapp = whatsapp
+    ? `${whatsapp}?text=${encodeURIComponent(i18n.getFixedT(row.locale ?? 'ar', 'hub')('admin.applications.registerMsg', { name: row.name, email: row.email, url: registerUrl }))}`
+    : null
+
+  const links = (['instagram', 'tiktok', 'facebook'] as const).map((key) => ({ key, value: (row[key] ?? '').trim() })).filter((item) => item.value)
+  const best = row.bestContent?.trim() ? outsideLink(row.bestContent) : null
+  const platform = best ? platformOf(best) : null
+  const interests = row.interests?.map((x) => t(`apply.interests.${x}`)).join(' · ')
+  const place = [governorateName(row.governorate, i18n.language), row.area].filter(Boolean).join(' · ')
+  const who = !account
+    ? t('admin.applications.noAccount')
+    : account.orders === 0
+      ? t('admin.applications.customerNone')
+      : account.lastOrderAt
+        ? t('admin.applications.customerLast', { count: account.orders, date: day(account.lastOrderAt) })
+        : t('admin.applications.customer', { count: account.orders })
+
+  const summary = [
+    tiers.length > 1 && tier ? (arabic ? tier.nameAr : tier.nameEn) : '',
+    program ? t('admin.applications.rate', { rate: termsRate(terms, program) }) : '',
+  ].filter(Boolean)
 
   return (
-    <GlassCard strong padding="none" className="pa flex min-w-0 flex-col gap-4 p-5">
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="flex items-center gap-3.5">
+    <div className="flex min-w-0 flex-col gap-4 pb-48 lg:pb-0">
+      <SectionCard className="gap-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
             <AdminInitialsAvatar size="md" initials={initials(row.name)} />
             <div className="min-w-0">
-              <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-primary-text">
+              <h2 className="flex flex-wrap items-center gap-2 text-lg font-bold text-primary-text">
                 {row.name}
                 {row.status !== 'pending' && <StatusBadge tone={row.status === 'approved' ? 'ok' : 'danger'}>{t(`admin.applications.${row.status}`)}</StatusBadge>}
               </h2>
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary-text">
-                {row.instagram && <span className="min-w-0">{link(row.instagram, row.instagram, 'https://www.instagram.com/')}</span>}
-                {row.tiktok && <span className="min-w-0">{link(row.tiktok, row.tiktok, 'https://www.tiktok.com/@')}</span>}
+              <p className="flex flex-wrap items-center gap-x-2 text-xs text-secondary-text">
                 <span>{t('admin.applications.applied')}: {day(row.createdAt)}</span>
+                <span aria-hidden>·</span>
+                <bdi dir="ltr" className="[overflow-wrap:anywhere]">{row.email}</bdi>
               </p>
             </div>
           </div>
-
-          <dl className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            {quick.map(([label, value]) => (
-              <div key={label} className="min-w-0 rounded-[10px] bg-primary-text/[0.045] px-3 py-2">
-                <dt className="text-xs text-secondary-text">{label}</dt>
-                <dd className="break-words text-sm font-semibold text-primary-text">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
-            {answers.map(([label, value]) => (
-              <div key={label} className="min-w-0 border-s-2 border-primary-text/10 ps-3 text-sm">
-                <dt className="text-xs text-secondary-text">{label}</dt>
-                <dd className="text-primary-text">{value}</dd>
-              </div>
-            ))}
-          </dl>
+          <div className="flex flex-wrap items-center gap-2">
+            {links.map(({ key, value }) => {
+              const href = outsideLink(value, SOCIAL[key])
+              const label = t(key === 'tiktok' ? 'apply.tiktok' : `admin.applications.${key}`)
+              if (!href) return <Pill key={key}>{label}: {value}</Pill>
+              return (
+                <ExternalButton key={key} href={href} icon={key === 'instagram' ? <Camera size={15} aria-hidden /> : key === 'tiktok' ? <Music2 size={15} aria-hidden /> : <Users size={15} aria-hidden />}>
+                  {label}
+                </ExternalButton>
+              )
+            })}
+            {whatsapp ? (
+              <ExternalButton href={whatsapp} icon={<MessageCircle size={15} aria-hidden />}>
+                {t('admin.applications.whatsapp')} <bdi dir="ltr" className="text-secondary-text">{row.whatsapp}</bdi>
+              </ExternalButton>
+            ) : null}
+          </div>
         </div>
 
-        {row.status === 'pending' && canEdit ? (
-          <div className="flex w-full flex-col gap-2 lg:w-52">
-            <div className="rounded-[10px] bg-primary-text/[0.045] px-3 py-2.5 text-xs text-primary-text">
-              <p className="font-medium">
-                {tiers.length > 1 && tier ? `${arabic ? tier.nameAr : tier.nameEn} · ` : null}
-                {program ? t('admin.applications.rate', { rate: termsRate(terms, program) }) : null}
-              </p>
-              <p className="mt-0.5">
-                {t('admin.applications.code')}{' '}
-                {terms.code ? <bdi dir="ltr" className="font-bold tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
-              </p>
-              <AdminButton variant="ghost" size="sm" className="mt-1.5 -ms-2" aria-expanded={editing} onClick={() => setEditing(!editing)}>{t('admin.applications.change')}</AdminButton>
-            </div>
-            <AdminButton size="lg" disabled={busy || !account} onClick={approve}>
-              {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : null}
-              {t('admin.applications.approve')}
-            </AdminButton>
-            <AdminButton size="lg" variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.reject')}</AdminButton>
-            {whatsapp ? <WhatsApp href={whatsapp} label={t('admin.applications.whatsapp')} /> : null}
-          </div>
-        ) : null}
-      </div>
+        <div className="flex flex-wrap gap-2">
+          {row.followers ? <Chip icon={<Users size={14} />}>{t(`apply.followersOptions.${row.followers}`)}</Chip> : null}
+          {row.contentType ? <Chip icon={<Clapperboard size={14} />}>{row.contentType}</Chip> : null}
+          {place ? <Chip icon={<MapPin size={14} />}>{place}</Chip> : null}
+          {interests ? <Chip icon={<Tag size={14} />}>{interests}</Chip> : null}
+          {account ? <Chip icon={<Check size={14} />}>{who}</Chip> : null}
+        </div>
 
-      {row.status === 'pending' ? (
-        canEdit ? (
-          <>
-            {editing ? (
-              <div className="rounded-xl bg-primary-text/[0.04] px-4 py-4">
-                <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
+        {row.bestContent?.trim() ? (
+          best && platform ? (
+            <a
+              href={best}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className={cn('flex items-center gap-3.5 rounded-2xl bg-accent/[0.07] px-4 py-3.5 ring-1 ring-inset ring-accent/20 transition-colors hover:bg-accent/[0.12]', focusRingClasses)}
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent">{platform.icon}</span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-xs text-secondary-text">{t('admin.applications.best')}</span>
+                <span className="truncate text-sm font-semibold text-primary-text">
+                  {platform.key ? (platform.key === 'tiktok' ? t('apply.tiktok') : t(`admin.applications.${platform.key}`)) : <bdi dir="ltr">{platform.host}</bdi>}
+                </span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-accent">
+                {t('admin.applications.openLink')}
+                <ExternalLink size={15} aria-hidden />
+              </span>
+            </a>
+          ) : (
+            <div className="rounded-2xl bg-accent/[0.07] px-4 py-3.5 ring-1 ring-inset ring-accent/20">
+              <p className="text-xs text-secondary-text">{t('admin.applications.best')}</p>
+              <p dir="auto" className="text-sm text-primary-text [overflow-wrap:anywhere]">{row.bestContent}</p>
+            </div>
+          )
+        ) : null}
+
+        {row.ideas?.trim() ? (
+          <figure className="flex flex-col gap-2">
+            <figcaption className="text-xs text-secondary-text">{t('admin.applications.ideas')}</figcaption>
+            <blockquote className="relative rounded-xl border-s-[3px] border-primary-text/15 bg-primary-text/[0.04] py-3 pe-4 ps-4">
+              <Quote size={16} aria-hidden className="absolute end-3 top-3 text-primary-text/15" />
+              <p dir="auto" className="whitespace-pre-line text-start text-sm leading-7 text-primary-text [overflow-wrap:anywhere]">{row.ideas}</p>
+            </blockquote>
+          </figure>
+        ) : null}
+
+        {row.status !== 'pending' ? (
+          <div className="flex flex-col gap-3 rounded-xl bg-primary-text/[0.04] px-4 py-3.5 text-sm">
+            {row.reviewedAt ? (
+              <p className="font-medium text-primary-text">{t('admin.applications.by', { name: row.reviewedBy ?? '—', date: day(row.reviewedAt) })}</p>
+            ) : null}
+            {row.status === 'rejected' ? (
+              <>
+                <p dir="auto" className="whitespace-pre-line text-start text-primary-text">{row.rejectReason}</p>
+                {row.rejectTip ? <p dir="auto" className="whitespace-pre-line text-start text-secondary-text">{row.rejectTip}</p> : null}
+              </>
+            ) : (
+              <>
+                {account?.code ? (
+                  <p className="text-primary-text">{t('admin.applications.code')}: <bdi dir="ltr" className="font-bold tracking-wider text-accent">{account.code}</bdi></p>
+                ) : null}
+                <p className="text-secondary-text">
+                  {row.openedAt ? t('admin.applications.hasOpened', { date: day(row.openedAt) }) : t('admin.applications.notOpened')}
+                  {!row.openedAt && row.invitedAt ? ` · ${t('admin.applications.invited', { date: day(row.invitedAt) })}` : null}
+                </p>
+              </>
+            )}
+            {row.status === 'approved' && account?.isPartner && canEdit ? (
+              <div className="flex flex-wrap gap-2">
+                <InviteButtons userId={account._id} onSent={onChanged} />
               </div>
             ) : null}
-            {account ? null : <NoStoreAccount email={row.email} />}
-          </>
-        ) : null
-      ) : (
-        <div className="flex flex-col gap-3 rounded-xl bg-primary-text/[0.04] px-4 py-3.5 text-sm">
-          {row.reviewedAt ? (
-            <p className="font-medium text-primary-text">{t('admin.applications.by', { name: row.reviewedBy ?? '—', date: day(row.reviewedAt) })}</p>
-          ) : null}
-          {row.status === 'rejected' ? (
-            <>
-              <p dir="auto" className="whitespace-pre-line text-start text-primary-text">{row.rejectReason}</p>
-              {row.rejectTip ? <p dir="auto" className="whitespace-pre-line text-start text-secondary-text">{row.rejectTip}</p> : null}
-            </>
-          ) : (
-            <p className="text-secondary-text">
-              {row.openedAt ? t('admin.applications.hasOpened', { date: day(row.openedAt) }) : t('admin.applications.notOpened')}
-              {!row.openedAt && row.invitedAt ? ` · ${t('admin.applications.invited', { date: day(row.invitedAt) })}` : null}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {row.status === 'approved' && account?.isPartner && canEdit ? <InviteButtons userId={account._id} onSent={onDone} /> : null}
-            {whatsapp ? <WhatsApp href={whatsapp} label={t('admin.applications.whatsapp')} /> : null}
           </div>
-        </div>
-      )}
+        ) : null}
+      </SectionCard>
+
+      {row.status === 'pending' && canEdit ? (
+        <GlassCard
+          strong
+          padding="none"
+          className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-3 rounded-none border-t border-border-subtle p-3 lg:sticky lg:inset-x-auto lg:bottom-3 lg:rounded-[var(--admin-radius-2xl)] lg:border lg:p-4"
+        >
+          {editing ? (
+            <div className="max-h-[55dvh] overflow-y-auto rounded-xl bg-primary-text/[0.04] p-4">
+              <PartnerTermsFields form={terms} program={program} errors={errors} onChange={(patch) => setTerms((current) => ({ ...current, ...patch }))} />
+            </div>
+          ) : null}
+          {account ? null : (
+            <div role="status" className="flex flex-col gap-2.5 rounded-xl bg-support-warning/10 px-3.5 py-3 text-sm">
+              <p className="flex items-start gap-2 font-medium leading-6 text-primary-text">
+                <TriangleAlert size={16} aria-hidden className="mt-1 shrink-0 text-support-warning" />
+                <span>{t('admin.applications.needAccountFirst', { email: `\u2066${row.email}\u2069` })}</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <AdminButton variant="secondary" size="sm" onClick={copyRegister}>
+                  <Copy size={15} aria-hidden />
+                  {t('admin.add.copyRegister')}
+                </AdminButton>
+                {registerWhatsapp ? (
+                  <a href={registerWhatsapp} target="_blank" rel="noopener noreferrer" className={adminButtonClasses({ variant: 'secondary', size: 'sm' })}>
+                    <MessageCircle size={15} aria-hidden />
+                    {t('admin.applications.registerWhatsapp')}
+                  </a>
+                ) : null}
+                <AdminButton variant="ghost" size="sm" loading={checking} onClick={() => void recheck()}>
+                  <RefreshCw size={15} aria-hidden />
+                  {t('admin.applications.recheck')}
+                </AdminButton>
+              </div>
+            </div>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="flex min-w-0 flex-1 basis-56 flex-wrap items-center gap-x-2 text-sm text-primary-text">
+              <span className="font-medium">
+                {summary.join(' · ')}
+                {summary.length ? ' · ' : ''}
+                {t('admin.applications.code')}{' '}
+                {terms.code ? <bdi dir="ltr" className="font-bold tracking-wider text-accent">{terms.code}</bdi> : t('admin.applications.noCode')}
+              </span>
+              <button
+                type="button"
+                aria-expanded={editing}
+                onClick={() => setEditing(!editing)}
+                className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-sm font-medium text-accent hover:underline', focusRingClasses)}
+              >
+                {t('admin.applications.change')}
+                <ChevronDown size={14} aria-hidden className={cn('transition-transform', editing && 'rotate-180')} />
+              </button>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <AdminButton variant="danger" disabled={busy} onClick={() => setRejecting(true)}>{t('admin.applications.decline')}</AdminButton>
+              <AdminButton size="lg" disabled={busy || !account} loading={busy} onClick={approve}>
+                {t('admin.applications.accept')}
+              </AdminButton>
+            </div>
+          </div>
+        </GlassCard>
+      ) : null}
 
       <RejectDialog
         open={rejecting}
@@ -205,16 +389,7 @@ export function ApplicationCard({ row, canEdit, onDone }: { row: PartnerApplicat
           })
         }
       />
-    </GlassCard>
-  )
-}
-
-function WhatsApp({ href, label }: { href: string; label: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={adminButtonClasses({ variant: 'ghost', size: 'lg' })}>
-      <MessageCircle size={16} aria-hidden />
-      {label}
-    </a>
+    </div>
   )
 }
 
@@ -242,17 +417,19 @@ function InviteButtons({ userId, onSent }: { userId: string; onSent: () => void 
   }
   return (
     <>
-      <AdminButton size="lg" variant="secondary" disabled={busy} onClick={() => void invite(true)}>
+      <AdminButton size="md" variant="secondary" disabled={busy} onClick={() => void invite(true)}>
         {busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RotateCw size={15} aria-hidden />}
         {t('admin.applications.sendAgain')}
       </AdminButton>
-      <AdminButton size="lg" variant="ghost" disabled={busy} onClick={() => void invite(false)}>
+      <AdminButton size="md" variant="ghost" disabled={busy} onClick={() => void invite(false)}>
         <Copy size={15} aria-hidden />
         {t('admin.applications.copyLink')}
       </AdminButton>
     </>
   )
 }
+
+const QUICK = ['skin', 'small', 'noContent', 'incomplete'] as const
 
 function RejectDialog({ open, row, busy, onClose, onReject }: {
   open: boolean
@@ -268,6 +445,7 @@ function RejectDialog({ open, row, busy, onClose, onReject }: {
   const [tip, setTip] = useState(() => theirs('admin.applications.tipDefault'))
   const missing = reason.trim().length < 2
   const area = cn(adminInputClass, 'h-auto min-h-24 py-2.5 leading-6')
+  const quickKey = (key: (typeof QUICK)[number]) => `admin.applications.quick${key[0]!.toUpperCase()}${key.slice(1)}`
   return (
     <Dialog
       open={open}
@@ -282,6 +460,29 @@ function RejectDialog({ open, row, busy, onClose, onReject }: {
       }
     >
       <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs text-secondary-text">{t('admin.applications.quickReasons')}</span>
+          <div className="flex flex-wrap gap-2">
+            {QUICK.map((key) => {
+              const text = theirs(`${quickKey(key)}Text`)
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={reason === text}
+                  onClick={() => setReason(text)}
+                  className={cn(
+                    'rounded-full px-3 py-1.5 text-xs font-medium ring-1 ring-inset transition-colors',
+                    reason === text ? 'bg-accent/10 text-accent ring-accent/30' : 'bg-primary-text/[0.05] text-primary-text ring-primary-text/10 hover:bg-primary-text/[0.09]',
+                    focusRingClasses,
+                  )}
+                >
+                  {t(quickKey(key))}
+                </button>
+              )
+            })}
+          </div>
+        </div>
         <AdminField label={t('admin.applications.reason')} error={missing ? t('admin.applications.reasonNeeded') : null}>
           {({ id, describedBy }) => <textarea id={id} aria-describedby={describedBy} dir="auto" maxLength={400} value={reason} onChange={(e) => setReason(e.target.value)} className={area} />}
         </AdminField>

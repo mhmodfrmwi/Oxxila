@@ -299,7 +299,8 @@
     "suspendedReason": "Reason: {{reason}}. If this is a mistake, message us and we'll review it with you.",
     "markAll": "Mark all as read",
     "partnerAccount": "My partner account",
-    "store": "Store"
+    "store": "Store",
+    "messages": "Team messages"
   },
   "track": {
     "title": "Partner programme",
@@ -487,7 +488,34 @@
       "linkCopied": "Link copied.",
       "interests": "Wants to work in",
       "contentType": "Content about",
-      "ideas": "Idea or experience"
+      "ideas": "Idea or experience",
+      "subtitlePending": "{{count}} waiting for your reply · oldest {{age}}",
+      "ageToday": "today",
+      "ageYesterday": "yesterday",
+      "ageTwo": "2 days ago",
+      "ageFew": "{{count}} days ago",
+      "ageMany": "{{count}} days ago",
+      "noAccountChip": "No store account",
+      "allDone": "All applications are done",
+      "back": "All applications",
+      "accept": "Accept",
+      "decline": "Reject",
+      "needAccountFirst": "They need an account with {{email}} first",
+      "registerWhatsapp": "Send the link on WhatsApp",
+      "registerMsg": "Hi {{name}}, to continue your partner application please create a store account with the same email ({{email}}) here: {{url}}",
+      "recheck": "Check again",
+      "recheckFound": "The account exists, you can accept now.",
+      "recheckStill": "Still no account.",
+      "quickReasons": "Ready reasons",
+      "quickSkin": "Not about skincare",
+      "quickSkinText": "The content you sent is not about skincare, which is the first thing we look at.",
+      "quickSmall": "Account too small",
+      "quickSmallText": "Your account is still new and the followers and engagement are too low for us right now.",
+      "quickNoContent": "No clear content",
+      "quickNoContentText": "We could not find clear content to judge your work.",
+      "quickIncomplete": "Missing details",
+      "quickIncompleteText": "The application is missing details or the links do not work.",
+      "storeAccount": "Store account"
     },
     "terms": {
       "level": "Level",
@@ -521,7 +549,41 @@
       "close": "Done",
       "needAccount": "No store account matches. Send them the registration link, then search again once they register.",
       "needAccountFor": "They need a store account with {{email}} before you approve, because they will sign in with it.",
-      "copyRegister": "Copy the registration link"
+      "copyRegister": "Copy the registration link",
+      "makeOne": "Make {{name}} a partner",
+      "makeMany": "Make {{count}} partners",
+      "picked": "{{count}} selected",
+      "pickNone": "Pick who becomes a partner",
+      "clear": "Clear selection",
+      "termsFor": "Terms for {{count}}",
+      "change": "Change",
+      "sendEmail": "Email them the dashboard link",
+      "searchPh": "Search name, email or mobile",
+      "filters": "User filter",
+      "filter": {
+        "all": "All",
+        "buyers": "Top buyers",
+        "applied": "Applied before"
+      },
+      "applied": "Applied before",
+      "stats": "{{orders}} orders · {{amount}} EGP",
+      "selectPage": "Select this page",
+      "unselectPage": "Unselect this page",
+      "loading": "Loading",
+      "loadFailed": "Could not load users. Try again.",
+      "none": "No users match.",
+      "total": "{{total}} users",
+      "resultTitle": "Result",
+      "doneMany": "{{count}} partners added",
+      "skippedTitle": "{{count}} not added",
+      "reason": {
+        "ALREADY_PARTNER": "Already a partner",
+        "ADMIN_ACCOUNT": "Admin account",
+        "INACTIVE": "Account is inactive",
+        "NOT_FOUND": "Account not found",
+        "SUSPENDED": "Stopped: bring back from their page"
+      },
+      "isSuspended": "Stopped · bring back from their page"
     }
   },
   "close": "Close",
@@ -1901,5 +1963,17 @@
       "title": "You are all set",
       "text": "Send your code to the first person who would like it, and follow their order from your dashboard."
     }
+  },
+  "pMsg": {
+    "title": "Team messages",
+    "sub": "What the Oxxila team sends you",
+    "one": "Message from the team",
+    "fresh": "New",
+    "important": "Important",
+    "more": "Show older",
+    "emptyTitle": "No messages yet",
+    "emptyText": "Anything the team sends you will be here.",
+    "banner": "📌 {{title}} · from the Oxxila team",
+    "read": "Read →"
   }
 }

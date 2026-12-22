@@ -10,11 +10,13 @@ import { cn } from '../../../lib/cn'
 import type { TermsForm } from './partnerTermsForm'
 
 /** Level, code, what they see and their own rate: the same four choices wherever a partner is let in. */
-export function PartnerTermsFields({ form, onChange, program, errors = {} }: {
+export function PartnerTermsFields({ form, onChange, program, errors = {}, hideCode = false }: {
   form: TermsForm
   onChange: (patch: Partial<TermsForm>) => void
   program: PartnerProgram | null
   errors?: Partial<Record<keyof TermsForm, string>>
+  /** Several people at once: each gets a code made from the name. */
+  hideCode?: boolean
 }) {
   const { t, i18n } = useTranslation('hub')
   const arabic = i18n.language.startsWith('ar')
@@ -37,7 +39,7 @@ export function PartnerTermsFields({ form, onChange, program, errors = {} }: {
           />
         </div>
       ) : null}
-      <AdminField
+      {hideCode ? null : <AdminField
         label={t('admin.terms.code')}
         help={program ? t('admin.terms.codeHelp', { discount: discountLabel(t, program.discount) }) : undefined}
         error={errors.code}
@@ -56,7 +58,7 @@ export function PartnerTermsFields({ form, onChange, program, errors = {} }: {
             className={cn(adminInputClass, 'font-semibold tracking-wider placeholder:font-normal placeholder:tracking-normal rtl:text-right')}
           />
         )}
-      </AdminField>
+      </AdminField>}
       <div className="flex flex-col gap-1.5">
         <span className="text-sm font-medium text-primary-text">{t('admin.terms.view')}</span>
         <AdminChoiceCards

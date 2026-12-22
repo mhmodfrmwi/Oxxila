@@ -10,9 +10,13 @@ import type {
   ChRoundDetail,
   ChRoundsData,
   DirectoryData,
+  DirectorySegment,
   LevelsData,
   LevelsPreview,
   MessageAudience,
+  MessageButton,
+  MessageDetail,
+  MessagePreview,
   OverviewPeriod,
   PartnerHub,
   PartnerPreview,
@@ -35,9 +39,14 @@ export interface DirectoryQuery {
   sort: 'sales' | 'name' | 'since' | 'level' | 'active'
   page: number
   limit?: number
+  segment?: DirectorySegment
+  /** Only partners on this level (its key). */
+  tier?: string
 }
 export const getPartnerDirectory = (p: DirectoryQuery, o?: Opt) => {
   const qs = new URLSearchParams({ status: p.status, sort: p.sort, page: String(p.page), limit: String(p.limit ?? 25) })
+  if (p.segment) qs.set('segment', p.segment)
+  if (p.tier) qs.set('tier', p.tier)
   if (p.q.trim()) qs.set('q', p.q.trim())
   return apiRequest<DirectoryData>(`/partners/directory?${qs}`, { auth: true, signal: o?.signal })
 }
@@ -87,14 +96,25 @@ export const bulkViewChange = (body: BulkBody) =>
   )
 
 export const previewMessage = (audience: MessageAudience) =>
-  apiRequest<{ count: number; sample: { _id: string; name: string }[] }>('/partners/messages/preview', {
+  apiRequest<MessagePreview>('/partners/messages/preview', {
     method: 'POST',
     auth: true,
     body: { audience },
   })
-export const sendMessage = (body: { audience: MessageAudience; title: string; body: string; link?: string; email?: boolean }) =>
-  apiRequest<{ batch: string; recipients: number; emailed: number }>('/partners/messages', { method: 'POST', auth: true, body })
+export const sendMessage = (body: {
+  audience: MessageAudience
+  title: string
+  body: string
+  link?: string
+  button?: MessageButton
+  important?: boolean
+  email?: boolean
+}) => apiRequest<{ batch: string; recipients: number; emailed: number }>('/partners/messages', { method: 'POST', auth: true, body })
 export const listMessages = () => apiRequest<SentMessage[]>('/partners/messages', { auth: true })
+export const getMessage = (batch: string, signal?: AbortSignal) =>
+  apiRequest<MessageDetail>(`/partners/messages/${enc(batch)}`, { auth: true, signal })
+export const resendUnreadMessage = (batch: string, email: boolean) =>
+  apiRequest<{ batch: string; recipients: number; emailed?: number }>(`/partners/messages/${enc(batch)}/resend-unread`, { method: 'POST', auth: true, body: { email } })
 
 // ───────── Phase 3: challenges ─────────
 const CH = '/partners/challenge-hub'

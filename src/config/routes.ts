@@ -71,6 +71,7 @@ export const PARTNERS_ONBOARDING_PATH = `${PARTNERS_PATH}/onboarding`
 /** Partner dashboard (signed-in partners only). */
 export const PARTNERS_APP_PATH = `${PARTNERS_PATH}/app`
 export const PARTNERS_NOTIFICATIONS_PATH = `${PARTNERS_APP_PATH}/notifications`
+export const PARTNERS_MESSAGES_PATH = `${PARTNERS_APP_PATH}/messages`
 export const PARTNERS_MONEY_PATH = `${PARTNERS_APP_PATH}/money`
 export const PARTNERS_LEVELS_PATH = `${PARTNERS_APP_PATH}/levels`
 export const PARTNERS_ACCOUNT_PATH = `${PARTNERS_APP_PATH}/account`

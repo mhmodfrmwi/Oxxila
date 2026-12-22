@@ -89,11 +89,19 @@ export interface DirectoryRow {
   commitment?: Commitment | null
   /** Posts on their own (no campaign) the team approved in the last 90 days. */
   ownPosts?: number
+  lastSaleAt?: string | null
+  instagram?: string
+  /** What needs a look: 'withdrawal', 'lateContent', ... */
+  followUp?: string[]
 }
+
+export type DirectorySegment = 'all' | 'selling' | 'followUp' | 'sleeping' | 'suspended'
 
 export interface DirectoryData {
   rows: DirectoryRow[]
-  counts: { active: number; suspended: number }
+  /** The level the list is narrowed to, when one was asked for. */
+  tier?: { key: string; nameAr: string; nameEn: string } | null
+  counts: Partial<Record<DirectorySegment, number>> & { active?: number }
   total: number
   page: number
   limit: number
@@ -207,7 +215,7 @@ export interface LevelsData {
   enabled: boolean
   defaultRate: number
   referralDiscount: { type: string; value: number }
-  tiers: (Tier & { partners: number })[]
+  tiers: (Tier & { partners: number; near: number })[]
   orphans: number
 }
 
@@ -241,12 +249,20 @@ export interface ViewSettings {
   defaultView: ViewTemplate
   counts: { full: number; sales: number; custom: number }
   pilot: { _id: string; name: string; code: string }[]
+  /** Up to 50 partners with their own tab choices. */
+  customList: { _id: string; name: string; code: string }[]
 }
 
 export type MessageAudience =
   | { type: 'all' }
   | { type: 'tiers'; tiers: string[] }
   | { type: 'ids'; ids: string[] }
+  | { type: 'segment'; segment: 'selling' | 'sleeping' }
+
+export interface MessageButton {
+  label: string
+  to: string
+}
 
 export interface SentMessage {
   batch: string
@@ -256,6 +272,31 @@ export interface SentMessage {
   sentBy?: string | { name?: string } | null
   recipients: number
   read: number
+  important?: boolean
+  button?: MessageButton | null
+}
+
+export interface MessageRecipient {
+  _id: string
+  name: string
+  code: string
+  readAt?: string | null
+}
+
+export interface MessagePreview {
+  count: number
+  sample: { _id: string; name: string; avatar?: string | null }[]
+  recipients?: { _id: string; name: string; code: string }[]
+}
+
+export interface MessageDetail {
+  title: string
+  body: string
+  button?: MessageButton | null
+  important?: boolean
+  sentAt: string
+  sentBy?: string | { name?: string } | null
+  recipients: MessageRecipient[]
 }
 
 export interface PartnerPreview {

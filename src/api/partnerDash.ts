@@ -39,7 +39,6 @@ export const savePartnerAccount = (patch: AccountUpdate) =>
 export const changePassword = (currentPassword: string, newPassword: string) =>
   apiRequest<LoginResponse>('/auth/change-password', { method: 'POST', auth: true, body: { currentPassword, newPassword } })
 
-export const getPartnerUnread = () => apiRequest<{ unread: number }>('/partners/me/notifications/unread', { auth: true })
 export const getPartnerNotice = (id: string) => apiRequest<PartnerNotice>(`/partners/me/notifications/${enc(id)}`, { auth: true })
 export const readPartnerNoticeIds = (ids?: string[]) =>
   apiRequest<null>('/partners/me/notifications/read', { method: 'POST', auth: true, body: ids ? { ids } : {} })

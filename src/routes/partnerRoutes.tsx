@@ -11,6 +11,7 @@ import {
   PARTNERS_CHALLENGES_PATH,
   PARTNERS_DELIVERIES_PATH,
   PARTNERS_LEVELS_PATH,
+  PARTNERS_MESSAGES_PATH,
   PARTNERS_MONEY_PATH,
   PARTNERS_NOTIFICATIONS_PATH,
   PARTNERS_ONBOARDING_PATH,
@@ -45,8 +46,11 @@ const PartnerLevelsPage = lazy(() =>
 const PartnerAccountPage = lazy(() =>
   import('../pages/partners/PartnerAccountPage').then((module) => ({ default: module.PartnerAccountPage })),
 )
-const PartnerMessagePage = lazy(() =>
-  import('../pages/partners/PartnerNoticePages').then((module) => ({ default: module.PartnerMessagePage })),
+const PartnerMessagesPage = lazy(() =>
+  import('../pages/partners/PartnerMessagesPages').then((module) => ({ default: module.PartnerMessagesPage })),
+)
+const PartnerTeamMessagePage = lazy(() =>
+  import('../pages/partners/PartnerMessagesPages').then((module) => ({ default: module.PartnerTeamMessagePage })),
 )
 const PartnerCampaignsPage = lazy(() =>
   import('../pages/partners/PartnerCampaignsPage').then((module) => ({ default: module.PartnerCampaignsPage })),
@@ -112,7 +116,9 @@ export function partnerRoutes() {
         <Route element={<DashShell />}>
           <Route path={PARTNERS_APP_PATH} element={<PartnerHomePage />} />
           <Route path={PARTNERS_NOTIFICATIONS_PATH} element={<PartnerNotificationsPage />} />
-          <Route path={`${PARTNERS_NOTIFICATIONS_PATH}/:id`} element={<PartnerMessagePage />} />
+          <Route path={`${PARTNERS_NOTIFICATIONS_PATH}/:id`} element={<PartnerTeamMessagePage />} />
+          <Route path={PARTNERS_MESSAGES_PATH} element={<PartnerMessagesPage />} />
+          <Route path={`${PARTNERS_MESSAGES_PATH}/:id`} element={<PartnerTeamMessagePage />} />
           <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
           <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
           <Route path={PARTNERS_ACCOUNT_PATH} element={<PartnerAccountPage />} />
