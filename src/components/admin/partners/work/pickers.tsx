@@ -8,7 +8,7 @@ import type { ProductRef } from '../../../../types/partnerWorkAdmin'
 import { adminInputClass } from '../../ui/adminInputStyles'
 import { useWork, type PickedPartner } from './helpers'
 
-/** Search the store's products and pick one (shows the free PR units). */
+/** Search the store's products and pick one (shows the units in the store). */
 export function ProductPicker({ onPick, exclude = [], disabled }: { onPick: (p: ProductRef) => void; exclude?: string[]; disabled?: boolean }) {
   const { t, pick } = useWork()
   const [q, setQ] = useState('')

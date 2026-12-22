@@ -1,66 +1,50 @@
-// src/pages/admin/AdminPartnerCampaignsPage.tsx — campaigns: the live ones, or the finished ones.
-import { Gift, Lightbulb, Megaphone, Plus } from 'lucide-react'
+// src/pages/admin/AdminPartnerCampaignsPage.tsx — campaigns grouped by kind: the live ones, or the finished ones.
+import { Megaphone, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { campaignAction, listBatches, listCampaigns, type CampaignAction } from '../../api/partnerWork.admin'
-import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { CampaignTypeCard, PitchTypeCard, type CampaignActions } from '../../components/admin/partners/work/CampaignTypeCards'
+import { CAMPAIGN_TYPES, examplesOf, newCampaignPath, type CampaignType } from '../../components/admin/partners/work/campaignTypes'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
-import { BatchStatePill, CampaignStatePill, ConfirmDialog } from '../../components/admin/partners/work/shared'
+import { ConfirmDialog } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
-import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { ADMIN_PARTNER_CAMPAIGN_NEW_PATH, ADMIN_PARTNER_PR_NEW_PATH, adminBatchPath, adminCampaignEditPath, adminCampaignPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
+import { cn } from '../../lib/cn'
 import type { CampaignListItem } from '../../types/partnerWorkAdmin'
 
 export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' }) {
-  const { t, pick, money, date, num } = useWork()
+  const { t, pick, num } = useWork()
   const { can } = useAdminPermissions()
-  const { data, error, loading, reload } = useApi((signal) => listCampaigns({ status: mode }, { signal }), [mode])
-  const { data: batchData } = useApi((signal) => listBatches({ signal }), [mode])
-  const { busy, run } = useDo(reload)
+  const campaigns = useApi((signal) => listCampaigns({ status: mode }, { signal }), [mode])
+  const pitches = useApi((signal) => listBatches({ signal }), [mode])
+  const { busy, run } = useDo(campaigns.reload)
+  const [filter, setFilter] = useState<CampaignType | 'all'>('all')
   const [chooser, setChooser] = useState(false)
   const [closing, setClosing] = useState<CampaignListItem | null>(null)
+  const [now] = useState(() => Date.now())
   const canUpdate = can('partners', 'update')
-  const canCreate = can('partners', 'create')
-  const rows = data?.rows ?? []
-  const batches = (batchData?.rows ?? []).filter((b) => (b.status === 'done') === (mode === 'done'))
+  const canCreate = can('partners', 'create') && mode === 'active'
+
+  const ready = campaigns.data && pitches.data
+  const failed = !ready && (campaigns.error || pitches.error)
+  const rows = campaigns.data?.rows ?? []
+  const batches = (pitches.data?.rows ?? []).filter((b) => (b.status === 'done') === (mode === 'done'))
+  const count = (k: CampaignType) => (k === 'pitch' ? batches.length : rows.filter((c) => c.kind === k).length)
+  const total = rows.length + batches.length
+  // The live page always shows every kind (with its examples); the finished page only what exists.
+  const shown = CAMPAIGN_TYPES.filter((x) => (filter === 'all' ? mode === 'active' || count(x.key) > 0 : x.key === filter))
 
   const act = (c: CampaignListItem, a: CampaignAction, ok: string) => run(`${c._id}:${a}`, () => campaignAction(c._id, a), t(ok))
-
-  function need(c: CampaignListItem) {
-    if (c.kind === 'content' && c.need?.content) {
-      const types = c.need.content.types.map((x) => t(`work.contentType.${x}`)).join(' + ')
-      return t('work.need.content', { types, count: c.need.content.count })
-    }
-    if (c.kind === 'sales' && c.need?.sales) return t(`work.need.sales_${c.need.sales.metric}`, { target: num(c.need.sales.target), days: c.need.sales.days })
-    if (c.kind === 'boost') return t('work.need.boost', { n: c.boost?.extraRate ?? c.need?.boost?.extraRate ?? 0 })
-    return '—'
-  }
-  function perPartner(c: CampaignListItem) {
-    if (c.kind === 'boost') {
-      const used = c.boost?.used
-      return c.boost?.budget != null ? t('work.card.budget', { used: money(used ?? 0), budget: money(c.boost.budget) }) : t('work.card.noBudget')
-    }
-    const parts: string[] = []
-    if (c.reward?.cash) parts.push(money(c.reward.cash))
-    for (const b of c.reward?.bundle ?? []) parts.push(`${b.qty > 1 ? `${b.qty} × ` : ''}${pick(b.product.nameAr, b.product.nameEn)}`)
-    return parts.length ? parts.join(' + ') : '—'
-  }
-  function applicants(c: CampaignListItem) {
-    if (c.kind === 'boost') return t('work.card.boostProducts', { n: c.boost?.products.length ?? 0 })
-    if (c.status === 'draft') return t('work.card.placesOnly', { n: c.places ?? 0 })
-    return t('work.card.applicants', { n: c.counts.applied, places: c.places ?? 0 })
-  }
-  function when(c: CampaignListItem) {
-    if (c.kind === 'boost') return c.endsAt ? t('work.card.endsAt', { d: date(c.endsAt) }) : '—'
-    if (c.status === 'draft') return t('work.card.notOpenedYet')
-    if (c.status === 'open') return t('work.card.applyUntil', { d: date(c.applyUntil) })
-    if (c.status === 'closed') return t('work.card.closedAt', { d: date(c.applyUntil) })
-    if (c.status === 'running') return t('work.card.resultAt', { d: date(c.resultAt) })
-    return '—'
+  const actions: CampaignActions = {
+    busy,
+    canUpdate,
+    onOpen: (c) => void act(c, 'open', 'work.toast.opened'),
+    onReopen: (c) => void act(c, 'reopen', 'work.toast.reopened'),
+    onClose: setClosing,
   }
 
   return (
@@ -69,7 +53,7 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
         title={t(mode === 'active' ? 'work.campaigns.title' : 'work.campaigns.doneTitle')}
         subtitle={t(mode === 'active' ? 'work.campaigns.subtitle' : 'work.campaigns.doneSubtitle')}
         actions={
-          mode === 'active' && canCreate ? (
+          canCreate ? (
             <AdminButton onClick={() => setChooser(true)}>
               <Plus size={15} aria-hidden /> {t('work.campaigns.new')}
             </AdminButton>
@@ -77,121 +61,71 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
         }
       />
 
-      {!data && loading && <LoadingBlock />}
-      {!data && error && <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}
-      {data && rows.length === 0 && batches.length === 0 && (
-        <SectionCard>
-          <EmptyState
-            bare
-            icon={<Megaphone size={22} aria-hidden />}
-            title={t(mode === 'active' ? 'work.campaigns.empty' : 'work.campaigns.doneEmpty')}
-            description={mode === 'active' ? t('work.campaigns.emptyHelp') : undefined}
-            action={mode === 'active' && canCreate ? <AdminButton onClick={() => setChooser(true)}>{t('work.campaigns.new')}</AdminButton> : undefined}
-          />
-        </SectionCard>
-      )}
+      {failed ? (
+        <SectionCard><ErrorBlock onRetry={() => { campaigns.reload(); pitches.reload() }} /></SectionCard>
+      ) : !ready ? (
+        <LoadingBlock />
+      ) : mode === 'done' && total === 0 ? (
+        <SectionCard><EmptyState bare icon={<Megaphone size={22} aria-hidden />} title={t('work.campaigns.doneEmpty')} /></SectionCard>
+      ) : (
+        <>
+          <div role="group" aria-label={t('work.types.filter')} className="flex flex-wrap gap-2">
+            {(['all', ...CAMPAIGN_TYPES.map((x) => x.key)] as const).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={filter === k}
+                onClick={() => setFilter(k)}
+                className={cn('rounded-full border px-3.5 py-1.5 text-sm transition-colors', filter === k ? 'border-accent/50 bg-accent/10 font-bold text-accent' : 'border-primary-text/10 text-primary-text/75 hover:border-primary-text/25')}
+              >
+                {t(`work.types.name_${k}`)} <span className="tabular-nums opacity-70">{num(k === 'all' ? total : count(k))}</span>
+              </button>
+            ))}
+          </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        {rows.map((c) => (
-          <SectionCard key={c._id}>
-            <div className="flex flex-wrap items-center gap-2">
-              <CampaignStatePill status={c.status} />
-              <Pill tone="accent">{t(`work.kind.${c.kind}`)}</Pill>
-              {c.counts.undecided > 0 && c.status === 'closed' && <Pill tone="warning">{t('work.card.undecided', { n: c.counts.undecided })}</Pill>}
-            </div>
-            <div>
-              <h2 className="text-base font-bold text-primary-text">{pick(c.titleAr, c.titleEn)}</h2>
-              {(c.descAr || c.descEn) && <p className="mt-1 line-clamp-2 text-sm text-primary-text/65">{pick(c.descAr, c.descEn)}</p>}
-            </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              {(c.goalAr || c.goalEn) && (
-                <div className="col-span-2">
-                  <dt className="text-xs text-primary-text/50">{t('work.card.goal')}</dt>
-                  <dd className="text-primary-text">{pick(c.goalAr, c.goalEn)}</dd>
+          {shown.map(({ key, icon: Icon, tile }) => (
+            <SectionCard key={key}>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', tile)}><Icon size={20} aria-hidden /></span>
+                <div className="min-w-0 flex-1">
+                  <h2 className="text-base font-bold text-primary-text">{t(`work.types.name_${key}`)}</h2>
+                  <p className="text-sm text-primary-text/65">{t(`work.types.help_${key}`)}</p>
+                </div>
+              </div>
+              {canCreate && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {examplesOf(key).length > 0 && <span className="text-xs text-primary-text/60">{t('work.types.startFrom')}</span>}
+                  {examplesOf(key).map((x) => (
+                    <Link key={x} to={newCampaignPath(key, x)} className="rounded-lg border border-dashed border-primary-text/25 px-3 py-1.5 text-sm text-primary-text transition-colors hover:border-accent hover:text-accent">
+                      {t(`work.types.ex_${x}`)}
+                    </Link>
+                  ))}
+                  <Link to={newCampaignPath(key)} className="inline-flex items-center gap-1 px-2 py-1.5 text-sm font-medium text-accent hover:underline">
+                    <Plus size={14} aria-hidden /> {t(examplesOf(key).length > 0 ? 'work.types.blank' : 'work.types.newPitch')}
+                  </Link>
                 </div>
               )}
-              <div>
-                <dt className="text-xs text-primary-text/50">{t('work.card.need')}</dt>
-                <dd className="text-primary-text">{need(c)}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-primary-text/50">{t(c.kind === 'boost' ? 'work.card.budgetLabel' : 'work.card.perPartner')}</dt>
-                <dd className="text-primary-text">{perPartner(c)}</dd>
-              </div>
-            </dl>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-text/10 pt-3 text-sm text-primary-text/65">
-              <span>{applicants(c)}</span>
-              <span>{when(c)}</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(c.status === 'open' || c.status === 'closed') && (
-                <Link to={adminCampaignPath(c._id)} className={adminButtonClasses()}>{t('work.card.pick')}</Link>
+              {count(key) === 0 ? (
+                <p className="text-sm text-primary-text/55">{t('work.types.none')}</p>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {key === 'pitch'
+                    ? batches.map((b) => <PitchTypeCard key={b._id} b={b} now={now} />)
+                    : rows.filter((c) => c.kind === key).map((c) => <CampaignTypeCard key={c._id} c={c} now={now} actions={actions} />)}
+                </div>
               )}
-              {canUpdate && c.status === 'open' && (
-                <AdminButton variant="secondary" onClick={() => setClosing(c)}>{t('work.card.close')}</AdminButton>
-              )}
-              {canUpdate && c.status === 'closed' && (
-                <AdminButton variant="secondary" loading={busy === `${c._id}:reopen`} onClick={() => void act(c, 'reopen', 'work.toast.reopened')}>{t('work.card.reopen')}</AdminButton>
-              )}
-              {c.status === 'draft' && canUpdate && (
-                <>
-                  <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses()}>{t('work.card.continue')}</Link>
-                  <AdminButton variant="secondary" loading={busy === `${c._id}:open`} onClick={() => void act(c, 'open', 'work.toast.opened')}>
-                    {t(c.kind === 'boost' ? 'work.card.startBoost' : 'work.card.open')}
-                  </AdminButton>
-                </>
-              )}
-              {(c.status === 'running' || c.status === 'done' || c.status === 'cancelled') && (
-                <Link to={adminCampaignPath(c._id)} className={adminButtonClasses({ variant: 'secondary' })}>{t('work.card.view')}</Link>
-              )}
-              {c.status === 'draft' && (
-                <Link to={adminCampaignPath(c._id)} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.card.view')}</Link>
-              )}
-            </div>
-          </SectionCard>
-        ))}
-        {batches.map((b) => (
-          <SectionCard key={`batch-${b._id}`}>
-            <div className="flex flex-wrap items-center gap-2">
-              <BatchStatePill status={b.status} />
-              <Pill tone="warning"><Gift size={12} aria-hidden /> {t('work.pitch.badge')}</Pill>
-              {b.status === 'closed' && b.counts.undecided > 0 && <Pill tone="warning">{t('work.card.undecided', { n: b.counts.undecided })}</Pill>}
-            </div>
-            <h2 className="text-base font-bold text-primary-text">{pick(b.titleAr, b.titleEn)}</h2>
-            {(b.products ?? []).length > 0 && (
-              <ul className="flex flex-wrap items-center gap-2" aria-label={t('work.pitch.products')}>
-                {(b.products ?? []).slice(0, 6).map((p) => (
-                  <li key={p._id} title={`${pick(p.nameAr, p.nameEn)} × ${p.units}`} className="relative size-11 overflow-hidden rounded-lg border border-primary-text/10 bg-primary-text/[0.04]">
-                    {p.image ? <img src={p.image} alt="" loading="lazy" className="size-full object-cover" /> : <Gift size={16} className="m-auto mt-3 text-primary-text/40" aria-hidden />}
-                    <span className="absolute bottom-0 end-0 rounded-ss bg-primary-text/70 px-1 text-[10px] leading-4 text-white">{p.units}</span>
-                  </li>
-                ))}
-                {(b.products ?? []).length > 6 && <li className="text-xs text-primary-text/55">+{(b.products ?? []).length - 6}</li>}
-              </ul>
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-primary-text/10 pt-3 text-sm text-primary-text/65">
-              <span>{t('work.pitch.counts', { requests: num(b.counts.requests), units: num(b.units) })}</span>
-              <span>{b.closesAt ? t('work.card.applyUntil', { d: date(b.closesAt) }) : t('work.card.notOpenedYet')}</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link to={adminBatchPath(b._id)} className={adminButtonClasses({ variant: b.status === 'open' || b.status === 'closed' ? 'primary' : 'secondary' })}>
-                {t(b.status === 'open' || b.status === 'closed' ? 'work.pitch.pick' : 'work.card.view')}
-              </Link>
-            </div>
-          </SectionCard>
-        ))}
-      </div>
+            </SectionCard>
+          ))}
+        </>
+      )}
 
       <Dialog open={chooser} onClose={() => setChooser(false)} size="md" title={t('work.chooser.title')}>
         <div className="grid gap-3 sm:grid-cols-2">
-          {([
-            { to: ADMIN_PARTNER_CAMPAIGN_NEW_PATH, icon: Megaphone, key: 'campaign' },
-            { to: ADMIN_PARTNER_PR_NEW_PATH, icon: Lightbulb, key: 'pitch' },
-          ] as const).map((o) => (
-            <Link key={o.key} to={o.to} onClick={() => setChooser(false)} className="flex flex-col gap-2 rounded-2xl border border-primary-text/10 p-4 transition hover:border-accent hover:bg-accent/5">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-accent/10 text-accent"><o.icon size={20} aria-hidden /></span>
-              <span className="text-base font-bold text-primary-text">{t(`work.chooser.${o.key}`)}</span>
-              <span className="text-sm text-primary-text/65">{t(`work.chooser.${o.key}Help`)}</span>
+          {CAMPAIGN_TYPES.map(({ key, icon: Icon, tile }) => (
+            <Link key={key} to={newCampaignPath(key)} onClick={() => setChooser(false)} className="flex flex-col gap-2 rounded-2xl border border-primary-text/10 p-4 transition hover:border-accent hover:bg-accent/5">
+              <span className={cn('flex size-10 items-center justify-center rounded-xl', tile)}><Icon size={20} aria-hidden /></span>
+              <span className="text-base font-bold text-primary-text">{t(`work.types.name_${key}`)}</span>
+              <span className="text-sm text-primary-text/65">{t(`work.types.help_${key}`)}</span>
             </Link>
           ))}
         </div>

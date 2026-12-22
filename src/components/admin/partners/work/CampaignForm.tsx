@@ -18,9 +18,9 @@ import { emptyForm, fromCampaign, type Form } from './campaignFormModel'
 import { BilingualList, DateField } from './formFields'
 import { fromLocalInput, textArea, useWork } from './helpers'
 import { PartnerPicker, ProductPicker } from './pickers'
-import { PartnerCardPreview, StockWarn } from './shared'
+import { PartnerCardPreview, StockLine } from './shared'
 
-export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
+export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | null; initial?: Form }) {
   const { t, pick, money, err } = useWork()
   const toast = useToast()
   const navigate = useNavigate()
@@ -28,7 +28,7 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
   const canPayouts = can('partnerPayouts', 'read')
   const status = campaign?.status
   const locked = !!status && status !== 'draft' // open/closed: text, dates, places, audience only
-  const [f, setF] = useState<Form>(() => (campaign ? fromCampaign(campaign) : emptyForm()))
+  const [f, setF] = useState<Form>(() => (campaign ? fromCampaign(campaign) : initial ?? emptyForm()))
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState<'draft' | 'open' | 'save' | null>(null)
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
@@ -71,16 +71,6 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
       if (f.withBundle) {
         if (f.bundle.length === 0) e.bundle = t('work.form.errBundle')
         if (f.bundle.some((b) => !(Number(b.qty) >= 1))) e.bundle = t('work.form.errBundleQty')
-        else {
-          // When editing, what this campaign already holds is free to use again.
-          const held = (id: string) => {
-            if (!campaign) return 0
-            const line = (campaign.reward?.bundle ?? []).find((x) => (typeof x.product === 'string' ? x.product : x.product._id) === id)
-            return line ? line.qty * (campaign.places ?? 0) : 0
-          }
-          const short = f.bundle.find((b) => b.product.prLeft !== undefined && Number(b.qty) * places > b.product.prLeft + held(b.product._id))
-          if (short) e.bundle = t('work.form.errBundleStock', { name: pick(short.product.nameAr, short.product.nameEn) })
-        }
       }
       if (f.cash !== '' && !(Number(f.cash) >= 0)) e.cash = t('work.form.errCash')
       if (!f.withBundle && !(cash > 0) && canPayouts) e.cash = t('work.form.errNoReward')
@@ -90,7 +80,19 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
     if (f.audience === 'some' && f.partners.length === 0) e.partners = t('work.form.errPartners')
     if (f.audience === 'minTier' && !f.minTier) e.minTier = t('work.form.errMinTier')
     return e
-  }, [f, t, pick, places, cash, campaign, boost, canPayouts])
+  }, [f, t, places, cash, campaign, boost, canPayouts])
+  // Stock is held only when the campaign opens, so a short bundle never blocks saving a draft.
+  const checkStock = !status || status === 'draft' || status === 'open' || status === 'closed'
+  /** In the store for this product, counting what this campaign already holds. */
+  const inStore = (id: string, prLeft?: number) => {
+    if (!checkStock || prLeft === undefined) return undefined
+    const holds = status === 'open' || status === 'closed'
+    const line = holds ? (campaign?.reward?.bundle ?? []).find((x) => (typeof x.product === 'string' ? x.product : x.product._id) === id) : undefined
+    return prLeft + (line ? line.qty * (campaign?.places ?? 0) : 0)
+  }
+  const shortLine =
+    !boost && f.withBundle ? f.bundle.find((b) => (Number(b.qty) || 0) * (places || 0) > (inStore(b.product._id, b.product.prLeft) ?? Infinity)) : undefined
+  const bundleStockError = shortLine ? t('work.form.errBundleStock', { name: pick(shortLine.product.nameAr, shortLine.product.nameEn) }) : undefined
   // Opening needs the dates too.
   const openErrors = useMemo(() => {
     const e: Record<string, string> = {}
@@ -153,6 +155,7 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
     setTried(true)
     if (Object.keys(errors).length > 0) return
     if (mode === 'open' && Object.keys(openErrors).length > 0) return
+    if (mode !== 'draft' && shortLine) return // a draft holds nothing
     setBusy(mode)
     try {
       let saved: CampaignFull | undefined
@@ -384,13 +387,12 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
                     <span className="text-sm font-medium text-primary-text">{t('work.form.bundle')}</span>
                     {f.bundle.map((b, i) => {
                       const need = (Number(b.qty) || 0) * (places || 0)
-                      const left = b.product.prLeft
+                      const store = inStore(b.product._id, b.product.prLeft)
                       return (
                         <div key={b.product._id} className="flex flex-col gap-1.5">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="min-w-0 flex-1 truncate text-sm text-primary-text">
                               {pick(b.product.nameAr, b.product.nameEn)}
-                              {left !== undefined && <span className="ms-2 text-xs text-primary-text/50">{t('work.product.prLeft', { n: left })}</span>}
                             </span>
                             <div className="w-36">
                               <AdminNumberInput aria-label={t('work.form.qtyPer')} min={1} value={b.qty} disabled={locked} suffix={t('work.form.perPartner')} onValueChange={(v) => set('bundle', f.bundle.map((x, j) => (j === i ? { ...x, qty: v } : x)))} />
@@ -399,12 +401,12 @@ export function CampaignForm({ campaign }: { campaign: CampaignFull | null }) {
                               <Trash2 size={15} aria-hidden />
                             </AdminButton>
                           </div>
-                          {left !== undefined && need > left && <StockWarn>{t('work.form.stockShort', { left, more: need - left })}</StockWarn>}
+                          {store !== undefined && <StockLine units={need} store={store} />}
                         </div>
                       )
                     })}
                     {!locked && <ProductPicker exclude={f.bundle.map((b) => b.product._id)} onPick={(p) => set('bundle', [...f.bundle, { product: p, qty: '1' }])} />}
-                    {err1('bundle') && <p className="text-xs text-support-error" role="alert">{err1('bundle')}</p>}
+                    {(err1('bundle') ?? (tried && bundleStockError)) && <p className="text-xs text-support-error" role="alert">{err1('bundle') ?? bundleStockError}</p>}
                   </div>
                 )}
               </div>

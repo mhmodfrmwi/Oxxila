@@ -14,7 +14,7 @@ export interface ProductRef {
   price?: number
   /** Store stock. */
   stock?: number
-  /** Free PR stock. */
+  /** Units free in the store to give (a running campaign's or batch's own units are not included). */
   prLeft?: number
 }
 
@@ -96,6 +96,10 @@ export interface CampaignListItem {
     sales?: { metric: 'orders' | 'sales'; target: number; days: number }
     boost?: { extraRate: number }
   }
+  /** Units held from the store for it now. */
+  held?: number
+  /** Chosen partners, and those who delivered (or reached the sales target). */
+  tasks?: { total: number; done: number }
   applyUntil?: string | null
   resultAt?: string | null
   startsAt?: string | null
@@ -361,17 +365,19 @@ export interface UsedBy {
   ref: string
   label: string
   qty: number
+  sent: number
+  reserved: number
 }
 export interface StockRow {
   product: ProductRef
-  allocated: number
   sent: number
   reserved: number
-  left: number
+  /** Units free in the store now. */
+  store: number
   usedBy: UsedBy[]
 }
 export interface StockData {
-  totals: { allocated: number; sent: number; reserved: number; left: number }
+  totals: { sent: number; reserved: number; store: number }
   rows: StockRow[]
 }
 export interface GivenRow {

@@ -1,6 +1,6 @@
 // PR batch form with the live partner card beside it.
 import { Plus, Trash2, X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { batchAction, createBatch, updateBatch } from '../../../../api/partnerWork.admin'
 import { adminBatchPath } from '../../../../config/routes'
@@ -13,13 +13,11 @@ import { adminInputClass } from '../../ui/adminInputStyles'
 import { SectionCard } from '../hub/kit'
 import { fromLocalInput, textArea, toLocalInput, useWork } from './helpers'
 import { ProductPicker } from './pickers'
-import { PartnerCardPreview, StockWarn } from './shared'
+import { PartnerCardPreview, StockLine } from './shared'
 
 interface Row {
   product: ProductRef
   units: string
-  /** Units this batch already holds (so editing does not count them twice). */
-  held: number
 }
 interface Form {
   titleAr: string
@@ -44,7 +42,7 @@ function fromBatch(b: BatchFull): Form {
     descEn: b.descEn ?? '',
     ideas: Array.from({ length: n }, (_, i) => ({ ar: b.ideasAr?.[i] ?? '', en: b.ideasEn?.[i] ?? '' })),
     coverImage: b.coverImage ?? '',
-    products: b.products.map((p) => ({ product: p.product, units: String(p.units), held: p.units })),
+    products: b.products.map((p) => ({ product: p.product, units: String(p.units) })),
     min: b.content?.min ?? 'reel',
     closesAt: toLocalInput(b.closesAt),
     resultAt: toLocalInput(b.resultAt),
@@ -66,6 +64,18 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
   const isDraft = !batch || batch.status === 'draft'
   const total = f.products.reduce((s, p) => s + (Number(p.units) || 0), 0)
+  // Drafts hold nothing; after shipping there is nothing left to check.
+  const checkStock = isDraft || batch?.status === 'open' || batch?.status === 'closed'
+  /** In the store for this product, counting what this batch already holds. */
+  const inStore = useCallback(
+    (p: ProductRef) => {
+      if (!checkStock || p.prLeft === undefined) return undefined
+      const own = isDraft ? 0 : (batch?.products.find((x) => x.product._id === p._id)?.units ?? 0)
+      return p.prLeft + own
+    },
+    [batch, checkStock, isDraft],
+  )
+  const shortStock = f.products.some((p) => Number(p.units) > (inStore(p.product) ?? Infinity))
 
   const errors = useMemo(() => {
     const e: Record<string, string> = {}
@@ -75,7 +85,6 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
     if (f.products.length < 1 || f.products.length > 12) e.products = t('work.batchForm.errProducts')
     else if (f.products.some((p) => !Number.isInteger(Number(p.units)) || Number(p.units) < 0)) e.products = t('work.batchForm.errUnits')
     else if (total < 1) e.products = t('work.batchForm.errTotal')
-    else if (f.products.some((p) => p.product.prLeft !== undefined && Number(p.units) > p.product.prLeft + p.held)) e.products = t('work.batchForm.errStock')
     if (f.ideas.some((i) => i.ar.length > 120 || i.en.length > 120)) e.ideas = t('work.batchForm.errIdeas')
     const c = f.closesAt ? new Date(f.closesAt).getTime() : null
     const r = f.resultAt ? new Date(f.resultAt).getTime() : null
@@ -91,6 +100,7 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
     return e
   }, [f, t])
   const e1 = (k: string, open = false) => (tried ? errors[k] ?? (open ? openErrors[k] : undefined) : undefined)
+  const productsError = e1('products') ?? (tried && shortStock ? t('work.batchForm.errStock') : undefined)
 
   function payload(): BatchPayload {
     const ideas = f.ideas.filter((i) => i.ar.trim() || i.en.trim())
@@ -114,6 +124,7 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
     setTried(true)
     if (Object.keys(errors).length > 0) return
     if (mode === 'open' && Object.keys(openErrors).length > 0) return
+    if (mode !== 'draft' && shortStock) return // a draft holds nothing
     setBusy(mode)
     try {
       let saved: BatchFull | undefined
@@ -203,13 +214,11 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
         <SectionCard title={t('work.batchForm.productsTitle')} subtitle={t('work.batchForm.productsHelp')}>
           <div className="flex flex-col gap-3">
             {f.products.map((p, i) => {
-              const left = p.product.prLeft
-              const free = left !== undefined ? left + p.held : undefined
+              const store = inStore(p.product)
               return (
                 <div key={p.product._id} className="flex flex-col gap-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-primary-text">{pick(p.product.nameAr, p.product.nameEn)}</span>
-                    {free !== undefined && <span className="text-xs text-primary-text/55">{t('work.product.prLeft', { n: free })}</span>}
                     <div className="w-36">
                       <AdminNumberInput aria-label={t('work.batchForm.units')} min={0} value={p.units} suffix={t('work.batchForm.unit')} onValueChange={(v) => set('products', f.products.map((x, j) => (j === i ? { ...x, units: v } : x)))} />
                     </div>
@@ -217,12 +226,12 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
                       <Trash2 size={15} aria-hidden />
                     </AdminButton>
                   </div>
-                  {free !== undefined && Number(p.units) > free && <StockWarn>{t('work.batchForm.stockShort', { left: free, more: Number(p.units) - free })}</StockWarn>}
+                  {store !== undefined && <StockLine units={Number(p.units) || 0} store={store} />}
                 </div>
               )
             })}
-            {f.products.length < 12 && <ProductPicker exclude={f.products.map((p) => p.product._id)} onPick={(p) => set('products', [...f.products, { product: p, units: '1', held: 0 }])} />}
-            {e1('products') && <p className="text-xs text-support-error" role="alert">{e1('products')}</p>}
+            {f.products.length < 12 && <ProductPicker exclude={f.products.map((p) => p.product._id)} onPick={(p) => set('products', [...f.products, { product: p, units: '1' }])} />}
+            {productsError && <p className="text-xs text-support-error" role="alert">{productsError}</p>}
             <p className="rounded-lg bg-primary-text/[0.05] px-3 py-2 text-sm text-primary-text/80">
               {t('work.batchForm.summary', { n: num(total) })} <span className="text-primary-text/55">{t('work.batchForm.summaryNote')}</span>
             </p>

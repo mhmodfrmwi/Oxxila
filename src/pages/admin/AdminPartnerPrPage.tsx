@@ -1,12 +1,12 @@
-// src/pages/admin/AdminPartnerPrPage.tsx — PR products: what is set aside, what went where, and who got it.
-import { Boxes, Package, Plus, Search, Send } from 'lucide-react'
+// src/pages/admin/AdminPartnerPrPage.tsx — PR products follow-up: what went out, what is held, and who got it.
+import { Boxes, Package, Search, Send } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPrStock, listGiven } from '../../api/partnerWork.admin'
 import { AdminPageHeader, ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useWork } from '../../components/admin/partners/work/helpers'
-import { AllocateDialog, SendDialog } from '../../components/admin/partners/work/StockDialogs'
+import { SendDialog } from '../../components/admin/partners/work/StockDialogs'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminPagination } from '../../components/admin/ui/AdminPagination'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
@@ -15,7 +15,7 @@ import { Select } from '../../components/admin/ui/Select'
 import { adminBatchPath, adminCampaignPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
-import type { GivenData, ProductRef, StockRow, UsedBy } from '../../types/partnerWorkAdmin'
+import type { GivenData, ProductRef, UsedBy } from '../../types/partnerWorkAdmin'
 
 const chipBase = 'inline-flex max-w-full items-center rounded-full px-2.5 py-0.5 text-xs ring-1 ring-inset'
 
@@ -33,28 +33,15 @@ function Thumb({ product, size = 'sm' }: { product: ProductRef; size?: 'sm' | 'l
   )
 }
 
-/** "Held for" chip: links to the campaign. */
-function UsedChip({ u }: { u: UsedBy }) {
-  const cls = cn(chipBase, 'bg-support-warning/10 text-support-warning ring-support-warning/25')
+/** Where the units are: links to the campaign or batch. Warning tone while something is still held. */
+function UsedChip({ u, title }: { u: UsedBy; title: string }) {
+  const cls = cn(chipBase, u.reserved > 0 ? 'bg-support-warning/10 text-support-warning ring-support-warning/25' : 'bg-accent/10 text-accent ring-accent/20')
   const text = `${u.label} (${u.qty})`
-  if (u.kind === 'gift') return <span className={cls}><span className="truncate">{text}</span></span>
+  if (u.kind === 'gift') return <span className={cls} title={title}><span className="truncate">{text}</span></span>
   return (
-    <Link to={u.kind === 'batch' ? adminBatchPath(u.ref) : adminCampaignPath(u.ref)} className={cn(cls, 'hover:brightness-110')}>
+    <Link to={u.kind === 'batch' ? adminBatchPath(u.ref) : adminCampaignPath(u.ref)} title={title} className={cn(cls, 'hover:brightness-110')}>
       <span className="truncate">{text}</span>
     </Link>
-  )
-}
-
-function SplitBar({ row, label }: { row: StockRow; label: string }) {
-  // Campaigns can hold more than was set aside: the bar then fills with sent + reserved and has no green part.
-  const total = Math.max(row.allocated, row.sent + row.reserved, 1)
-  const seg = (n: number, cls: string) => <span className={cls} style={{ width: `${(n / total) * 100}%` }} />
-  return (
-    <div className="flex h-2 w-full overflow-hidden rounded-full bg-primary-text/10" role="img" aria-label={label}>
-      {seg(row.sent, 'bg-accent')}
-      {seg(row.reserved, 'bg-support-warning')}
-      {seg(Math.max(0, row.left), 'bg-support-success')}
-    </div>
   )
 }
 
@@ -62,9 +49,7 @@ export function AdminPartnerPrPage() {
   const { t, pick, num, date, err } = useWork()
   const { can } = useAdminPermissions()
   const { data, error, loading, reload } = useApi((signal) => getPrStock({ signal }), [])
-  const [alloc, setAlloc] = useState<{ open: boolean; product: ProductRef | null }>({ open: false, product: null })
   const [send, setSend] = useState<{ open: boolean; product: ProductRef | null }>({ open: false, product: null })
-  const canUpdate = can('partners', 'update')
   const canCreate = can('partners', 'create')
 
   // who got what
@@ -119,24 +104,19 @@ export function AdminPartnerPrPage() {
       <AdminPageHeader
         title={t('work.pr.title')}
         subtitle={t('work.pr.subtitle')}
-        actions={
-          <>
-            {canUpdate && <AdminButton variant="secondary" onClick={() => setAlloc({ open: true, product: null })}><Plus size={15} aria-hidden /> {t('work.pr.allocate')}</AdminButton>}
-            {canCreate && <AdminButton onClick={() => setSend({ open: true, product: null })}><Send size={15} aria-hidden /> {t('work.pr.send')}</AdminButton>}
-          </>
-        }
+        actions={canCreate && <AdminButton onClick={() => setSend({ open: true, product: null })}><Send size={15} aria-hidden /> {t('work.pr.send')}</AdminButton>}
       />
 
       {!data && loading && <LoadingBlock />}
       {!data && error && <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}
 
       {totals && (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {(['allocated', 'sent', 'reserved', 'left'] as const).map((k) => (
-            <div key={k} className="rounded-2xl border border-primary-text/10 bg-card p-4">
-              <p className="text-xs text-primary-text/55">{t(k === 'left' && totals.left < 0 ? 'work.pr.tile_short' : `work.pr.tile_${k}`)}</p>
-              <p className={cn('mt-1 text-2xl font-bold tabular-nums', k !== 'left' ? 'text-primary-text' : totals.left < 0 ? 'text-support-error' : 'text-support-success')}>
-                {num(Math.abs(totals[k]))} <span className="text-sm font-normal text-primary-text/55">{t('work.stock.pieces')}</span>
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {(['sent', 'reserved', 'store'] as const).map((k) => (
+            <div key={k} className="min-w-0 rounded-2xl border border-primary-text/10 bg-card p-3 sm:p-4">
+              <p className="text-xs text-primary-text/55">{t(`work.pr.tile_${k}`)}</p>
+              <p className={cn('mt-1 text-2xl font-bold tabular-nums', k === 'store' ? 'text-support-success' : 'text-primary-text')}>
+                {num(totals[k])} <span className="text-sm font-normal text-primary-text/55">{t('work.stock.pieces')}</span>
               </p>
             </div>
           ))}
@@ -151,74 +131,41 @@ export function AdminPartnerPrPage() {
               icon={<Boxes size={22} aria-hidden />}
               title={t('work.pr.empty')}
               description={t('work.pr.emptyHelp')}
-              action={canUpdate ? <AdminButton onClick={() => setAlloc({ open: true, product: null })}><Plus size={15} aria-hidden /> {t('work.pr.allocate')}</AdminButton> : undefined}
+              action={canCreate ? <AdminButton onClick={() => setSend({ open: true, product: null })}><Send size={15} aria-hidden /> {t('work.pr.send')}</AdminButton> : undefined}
             />
           </SectionCard>
         ) : (
-          <div className="flex flex-col gap-3">
-            {totals && totals.left < 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-support-error/30 bg-support-error/[0.07] px-4 py-3">
-                <p className="text-sm text-primary-text">{t('work.pr.shortBanner', { n: num(-totals.left) })}</p>
-                {canUpdate && <AdminButton size="sm" onClick={() => setAlloc({ open: true, product: null })}><Plus size={14} aria-hidden /> {t('work.pr.allocate')}</AdminButton>}
-              </div>
-            )}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {data.rows.map((r) => {
-                const name = pick(r.product.nameAr, r.product.nameEn)
-                return (
-                  <article key={r.product._id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <Thumb product={r.product} size="lg" />
-                      <div className="min-w-0">
-                        <h3 dir="auto" className="truncate text-start text-sm font-semibold text-primary-text" title={name}>{name}</h3>
-                        <p className={cn('mt-0.5 text-sm tabular-nums', r.left < 0 ? 'text-support-error' : r.left === 0 ? 'text-support-warning' : 'text-primary-text/70')}>
-                          {r.left < 0 ? t('work.pr.shortOf', { n: num(-r.left), total: num(r.allocated) }) : t('work.pr.leftOf', { left: num(r.left), total: num(r.allocated) })}
-                        </p>
-                      </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            {data.rows.map((r) => {
+              const name = pick(r.product.nameAr, r.product.nameEn)
+              return (
+                <article key={r.product._id} className="flex min-w-0 flex-col gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Thumb product={r.product} size="lg" />
+                    <div className="min-w-0">
+                      <h3 dir="auto" className="truncate text-start text-sm font-semibold text-primary-text" title={name}>{name}</h3>
+                      <p className={cn('mt-0.5 text-sm tabular-nums', r.store > 0 ? 'text-support-success' : 'text-support-warning')}>{t('work.pr.inStore', { n: num(r.store) })}</p>
                     </div>
-                    <SplitBar row={r} label={t('work.pr.barLabel', { sent: r.sent, reserved: r.reserved, left: r.left })} />
-                    <div className="flex min-h-6 flex-wrap items-center gap-1.5">
-                      {r.usedBy.length > 0 && (
-                        <>
-                          <span className="text-xs text-primary-text/50">{t('work.pr.reservedFor')}</span>
-                          {r.usedBy.map((u) => <UsedChip key={`${u.kind}${u.ref}`} u={u} />)}
-                        </>
-                      )}
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums text-primary-text/70">
+                    <span>{t('work.pr.sentN', { n: num(r.sent) })}</span>
+                    <span>{t('work.pr.reservedN', { n: num(r.reserved) })}</span>
+                  </div>
+                  {r.usedBy.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {r.usedBy.map((u) => <UsedChip key={`${u.kind}${u.ref}`} u={u} title={t('work.pr.chipTitle', { sent: num(u.sent), reserved: num(u.reserved) })} />)}
                     </div>
-                    <div className="mt-auto flex flex-wrap gap-2">
-                      {canCreate && r.left > 0 && (
-                        <AdminButton size="sm" onClick={() => setSend({ open: true, product: { ...r.product, prLeft: r.left } })}>
-                          <Send size={13} aria-hidden /> {t('work.pr.sendFrom')}
-                        </AdminButton>
-                      )}
-                      {canUpdate && (
-                        <AdminButton size="sm" variant="secondary" onClick={() => setAlloc({ open: true, product: { ...r.product, prLeft: r.left } })}>
-                          {t('work.pr.adjust')}
-                        </AdminButton>
-                      )}
+                  )}
+                  {canCreate && r.store > 0 && (
+                    <div className="mt-auto">
+                      <AdminButton size="sm" onClick={() => setSend({ open: true, product: { ...r.product, prLeft: r.store } })}>
+                        <Send size={13} aria-hidden /> {t('work.pr.sendFrom')}
+                      </AdminButton>
                     </div>
-                  </article>
-                )
-              })}
-              {canUpdate && (
-                <button
-                  type="button"
-                  onClick={() => setAlloc({ open: true, product: null })}
-                  className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-primary-text/20 p-4 text-sm font-medium text-primary-text/60 transition-colors hover:border-accent/50 hover:bg-accent/5 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
-                >
-                  <Plus size={20} aria-hidden />
-                  {t('work.pr.addProduct')}
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-primary-text/60">
-              {([['sent', 'bg-accent'], ['reserved', 'bg-support-warning'], ['left', 'bg-support-success']] as const).map(([k, c]) => (
-                <span key={k} className="inline-flex items-center gap-1.5">
-                  <span className={cn('size-2.5 rounded-full', c)} aria-hidden />
-                  {t(`work.pr.legend_${k}`)}
-                </span>
-              ))}
-            </div>
+                  )}
+                </article>
+              )
+            })}
           </div>
         )
       )}
@@ -304,7 +251,6 @@ export function AdminPartnerPrPage() {
         {pages > 1 && <AdminPagination page={page} totalPages={pages} onPageChange={setPage} />}
       </SectionCard>
 
-      <AllocateDialog open={alloc.open} product={alloc.product} onClose={() => setAlloc((a) => ({ ...a, open: false }))} onDone={refresh} />
       <SendDialog open={send.open} initialProduct={send.product} onClose={() => setSend((s) => ({ ...s, open: false }))} onDone={refresh} />
     </div>
   )

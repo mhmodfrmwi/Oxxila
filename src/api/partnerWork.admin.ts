@@ -20,7 +20,6 @@ import type {
   ProductRef,
   SendResultsData,
   StockData,
-  StockRow,
 } from '../types/partnerWorkAdmin'
 
 const enc = encodeURIComponent
@@ -100,8 +99,6 @@ const S = '/partners/pr'
 export const getPrStock = (o?: Opt) => apiRequest<StockData>(`${S}/stock`, { auth: true, signal: o?.signal })
 export const searchStoreProducts = (q: string, o?: Opt) =>
   apiRequest<ProductRef[]>(`${S}/stock/products${qs({ q })}`, { auth: true, signal: o?.signal })
-export const allocateStock = (body: { product: string; qty: number; note?: string }) =>
-  apiRequest<StockRow>(`${S}/stock/allocate`, { method: 'POST', auth: true, body })
 export const listGiven = (
   p: { q?: string; source?: string; product?: string; page?: number; limit?: number },
   o?: Opt,

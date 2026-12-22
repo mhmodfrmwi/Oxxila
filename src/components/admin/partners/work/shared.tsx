@@ -1,7 +1,5 @@
 // Shared pieces for the admin phase-4 pages (campaigns, PR batches, stock).
 import { type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ADMIN_PARTNER_PR_PATH } from '../../../../config/routes'
 import { cn } from '../../../../lib/cn'
 import type { BatchStatus, CampaignCard, CampaignStatus } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
@@ -118,15 +116,15 @@ export function ConfirmDialog({
   )
 }
 
-/** A small "not enough PR stock" note with a link to the stock page. */
-export function StockWarn({ children }: { children: ReactNode }) {
-  const { t } = useWork()
+/** Live line under a product: what opening will hold from the store, or how much is missing. */
+export function StockLine({ units, store }: { units: number; store: number }) {
+  const { t, num } = useWork()
+  const short = units > store
   return (
-    <p className="rounded-lg bg-support-warning/10 px-3 py-2 text-xs text-support-warning">
-      {children}{' '}
-      <Link to={ADMIN_PARTNER_PR_PATH} className="font-medium underline underline-offset-2">
-        {t('work.stock.link')}
-      </Link>
+    <p className={cn('rounded-lg px-3 py-2 text-xs', short ? 'bg-support-error/10 text-support-error' : 'bg-support-success/10 text-support-success')}>
+      {short
+        ? t('work.product.short', { n: num(units - store), store: num(store) })
+        : t('work.product.hold', { units: num(units), store: num(store), rest: num(store - units) })}
     </p>
   )
 }
