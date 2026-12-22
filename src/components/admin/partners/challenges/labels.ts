@@ -15,6 +15,7 @@ export function useChLabels() {
     (metric: ChMetric, n: number) => {
       if (metric === 'sales') return money(n)
       if (metric === 'newCustomers') return t(n === 1 ? 'ch.unit.customer' : 'ch.unit.customers', { n: num(n) })
+      if (metric === 'content') return t(n === 1 ? 'ch.unit.contentOne' : 'ch.unit.content', { n: num(n) })
       return t(n === 1 ? 'ch.unit.order' : 'ch.unit.orders', { n: num(n) })
     },
     [t, money, num],

@@ -688,7 +688,10 @@
       "customers": "{{n}} عميل",
       "ordersShort": "طلب",
       "customersShort": "عميل",
-      "pointsShort": "نقطة"
+      "pointsShort": "نقطة",
+      "contentOne": "{{n}} محتوى",
+      "content": "{{n}} محتوى",
+      "contentShort": "محتوى"
     },
     "reward": {
       "cash": "{{value}} ج.م",
@@ -727,12 +730,14 @@
     "metric": {
       "orders": "عدد الطلبات",
       "sales": "قيمة المبيعات",
-      "newCustomers": "عملاء جداد"
+      "newCustomers": "عملاء جداد",
+      "content": "محتوى"
     },
     "metricHelp": {
       "orders": "طلبات بالكود ماتلغتش ولا اترجّعت.",
       "sales": "قيمة الأصناف بعد الخصم، من غير الشحن.",
-      "newCustomers": "عملاء أول مرة يشتروا بالكود."
+      "newCustomers": "عملاء أول مرة يشتروا بالكود.",
+      "content": "محتوى الشريك نشره من نفسه واتقبل."
     },
     "state": {
       "reached": "وصل",
@@ -784,19 +789,10 @@
       "upcoming": "لسه ماجاش وقته",
       "ended": "خلص"
     },
-    "filterHint": {
-      "joined": "{{count}} شريك شاركوا، مرتبين",
-      "reached": "{{count}} شريك وصلوا",
-      "close": "{{count}} شريك قرّبوا",
-      "notStarted": "{{count}} شريك لسه مابدأوش"
-    },
     "ranking": {
       "title": "الترتيب دلوقتي",
       "subtitle": "مين شارك، ومين وصل، ومين قرّب. بيتحدّث مع كل طلب.",
-      "none": "مفيش تحدي {{period}} شغّال",
-      "noneHelp": "اعمل تحدي جديد من «إدارة التحديات» وهيظهر الترتيب هنا.",
-      "table": "ترتيب «{{name}}»",
-      "emptyFilter": "مفيش حد هنا."
+      "noneHelp": "اعمل تحدي جديد من «إدارة التحديات» وهيظهر الترتيب هنا."
     },
     "rounds": {
       "title": "الجولات اللي فاتت",
@@ -899,6 +895,23 @@
       "errDates": "حدد بداية ونهاية.",
       "errDatesOrder": "النهاية لازم تيجي بعد البداية.",
       "errPartners": "اختار شريك واحد على الأقل."
+    },
+    "live": {
+      "card": "شارك {{joined}} من {{eligible}} · وصل {{reached}}",
+      "nobody": "لسه محدش بدأ",
+      "none": "مفيش تحديات شغّالة",
+      "edit": "عدّل التحدي",
+      "goalReward": "اللي يوصل {{goal}} ياخد {{reward}}",
+      "won": "اتسجلت مكافآت لـ {{count}}",
+      "noWinners": "لسه مفيش مكافآت اتسجلت في الجولة دي",
+      "reached": "وصلوا",
+      "onTheWay": "في السكة",
+      "left": "فاضله",
+      "leftNext": "فاضله للمكافأة الجاية",
+      "finished": "خلّص التحدي",
+      "lastMove": "آخر حركة {{ago}}",
+      "message": "ابعتلهم رسالة",
+      "noPartners": "مفيش شركاء في التحدي ده."
     }
   },
   "work": {

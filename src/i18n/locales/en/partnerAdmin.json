@@ -666,7 +666,10 @@
       "customers": "{{n}} customers",
       "ordersShort": "orders",
       "customersShort": "customers",
-      "pointsShort": "pts"
+      "pointsShort": "pts",
+      "contentOne": "{{n}} post",
+      "content": "{{n}} posts",
+      "contentShort": "posts"
     },
     "reward": {
       "cash": "{{value}} EGP",
@@ -705,12 +708,14 @@
     "metric": {
       "orders": "Orders",
       "sales": "Sales value",
-      "newCustomers": "New customers"
+      "newCustomers": "New customers",
+      "content": "Content"
     },
     "metricHelp": {
       "orders": "Orders with the partner code, not cancelled or returned.",
       "sales": "Item value after discounts, shipping excluded.",
-      "newCustomers": "Customers buying for the first time with the code."
+      "newCustomers": "Customers buying for the first time with the code.",
+      "content": "Content the partner posted on their own and we approved."
     },
     "state": {
       "reached": "Reached",
@@ -762,19 +767,10 @@
       "upcoming": "Upcoming",
       "ended": "Ended"
     },
-    "filterHint": {
-      "joined": "{{count}} partners joined, ranked",
-      "reached": "{{count}} partners reached",
-      "close": "{{count}} partners are close",
-      "notStarted": "{{count}} partners have not started"
-    },
     "ranking": {
       "title": "Ranking now",
       "subtitle": "Who joined, who reached, who is close. Updates with every order.",
-      "none": "No {{period}} challenge is running",
-      "noneHelp": "Create one in “Manage” and its ranking shows up here.",
-      "table": "Ranking: {{name}}",
-      "emptyFilter": "Nobody here."
+      "noneHelp": "Create one in “Manage” and its ranking shows up here."
     },
     "rounds": {
       "title": "Past rounds",
@@ -877,6 +873,23 @@
       "errDates": "Pick a start and an end.",
       "errDatesOrder": "The end must come after the start.",
       "errPartners": "Pick at least one partner."
+    },
+    "live": {
+      "card": "{{joined}} of {{eligible}} joined · {{reached}} reached",
+      "nobody": "Nobody has started yet",
+      "none": "No challenges are running",
+      "edit": "Edit challenge",
+      "goalReward": "Reach {{goal}}, get {{reward}}",
+      "won": "Rewards recorded for {{count}}",
+      "noWinners": "No rewards recorded this round yet",
+      "reached": "Reached",
+      "onTheWay": "On the way",
+      "left": "Left to go",
+      "leftNext": "To the next reward",
+      "finished": "Challenge complete",
+      "lastMove": "Last move {{ago}}",
+      "message": "Message them",
+      "noPartners": "No partners in this challenge."
     }
   },
   "work": {

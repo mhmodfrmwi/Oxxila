@@ -1,7 +1,7 @@
 // src/pages/admin/AdminPartnerMessagesPage.tsx — a message from the team to one partner or a group, and what was sent before.
 import { Loader2, Pin, Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { getLevels, getPartnerDirectory, listMessages, previewMessage, sendMessage } from '../../api/partnerAdmin'
 import { AdminPageHeader, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { AvatarStack, MessageDrawer, MessagePreviewCard, RecipientsDialog } from '../../components/admin/partners/messages/MessageParts'
@@ -52,6 +52,7 @@ export function AdminPartnerMessagesPage() {
   const { can } = useAdminPermissions()
   const canSend = can('partners', 'create')
   const [params] = useSearchParams()
+  const { state } = useLocation()
   const [kind, setKind] = useState<Kind>('all')
   const [tiers, setTiers] = useState<string[]>([])
   const [picked, setPicked] = useState<Pick[]>([])
@@ -72,14 +73,20 @@ export function AdminPartnerMessagesPage() {
   const levels = useApi(() => getLevels(), [])
   const history = useApi(() => listMessages(), [])
 
-  // arrive with a partner picked (?to=id&name=...)
+  // arrive with partners picked (?to=id&name=..., or a list from another page)
   useEffect(() => {
+    const group = (state as { to?: Pick[] } | null)?.to
+    if (group?.length) {
+      setKind('ids')
+      setPicked(group)
+      return
+    }
     const to = params.get('to')
     if (to) {
       setKind('ids')
       setPicked([{ _id: to, name: params.get('name') ?? to, code: '' }])
     }
-  }, [params])
+  }, [params, state])
 
   const audience: MessageAudience | null =
     kind === 'all' ? { type: 'all' } : kind === 'segment' ? { type: 'segment', segment } : kind === 'tiers' ? (tiers.length ? { type: 'tiers', tiers } : null) : picked.length ? { type: 'ids', ids: picked.map((p) => p._id) } : null

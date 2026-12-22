@@ -40,54 +40,27 @@ export function TimeLeft({ round, className }: { round: Pick<ChRoundInfo, 'secon
   return <span className={className}>{t(round.upcoming ? 'ch.time.startsIn' : 'ch.time.left', { time: text })}</span>
 }
 
-export function StatTile({
-  label,
-  value,
-  hint,
-  active,
-  onClick,
-  tone = 'neutral',
-}: {
-  label: ReactNode
-  value: ReactNode
-  hint?: ReactNode
-  active?: boolean
-  onClick?: () => void
-  tone?: 'neutral' | 'success' | 'warning' | 'accent'
-}) {
-  const color = { neutral: 'text-primary-text', success: 'text-support-success', warning: 'text-support-warning', accent: 'text-accent' }[tone]
-  const body = (
-    <>
+function StatTile({ label, value, hint, tone = 'neutral' }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: 'neutral' | 'success' | 'warning' }) {
+  const color = { neutral: 'text-primary-text', success: 'text-support-success', warning: 'text-support-warning' }[tone]
+  return (
+    <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-primary-text/10 bg-primary-text/[0.03] p-4 text-start">
       <span className="text-xs text-primary-text/55">{label}</span>
       <span className={cn('text-2xl font-bold tabular-nums', color)}>{value}</span>
       {hint && <span className="text-xs text-primary-text/45">{hint}</span>}
-    </>
-  )
-  const cls = cn(
-    'flex min-w-0 flex-col gap-1 rounded-2xl border p-4 text-start transition-colors',
-    active ? 'border-accent/60 bg-accent/[0.08]' : 'border-primary-text/10 bg-primary-text/[0.03]',
-    onClick && 'cursor-pointer hover:border-accent/40',
-  )
-  return onClick ? (
-    <button type="button" aria-pressed={active} onClick={onClick} className={cn(cls, 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40')}>
-      {body}
-    </button>
-  ) : (
-    <div className={cls}>{body}</div>
+    </div>
   )
 }
 
 /** The four counts of a round: joined, reached, close, not started. */
-export function StatsGrid({ stats, filter, onFilter }: { stats: ChStats; filter?: string; onFilter?: (f: 'joined' | 'reached' | 'close' | 'notStarted') => void }) {
+export function StatsGrid({ stats }: { stats: ChStats }) {
   const { t } = usePT()
   const num = useNumFmt()
-  const f = (k: 'joined' | 'reached' | 'close' | 'notStarted') => (onFilter ? () => onFilter(k) : undefined)
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatTile label={t('ch.stats.joined')} value={num(stats.joined)} hint={t('ch.stats.ofEligible', { count: num(stats.eligible) })} active={filter === 'joined'} onClick={f('joined')} />
-      <StatTile label={t('ch.stats.reached')} value={num(stats.reached)} hint={t('ch.stats.reachedHint')} tone="success" active={filter === 'reached'} onClick={f('reached')} />
-      <StatTile label={t('ch.stats.close')} value={num(stats.close)} hint={t('ch.stats.closeHint')} tone="warning" active={filter === 'close'} onClick={f('close')} />
-      <StatTile label={t('ch.stats.notStarted')} value={num(stats.notStarted)} hint={t('ch.stats.notStartedHint')} active={filter === 'notStarted'} onClick={f('notStarted')} />
+      <StatTile label={t('ch.stats.joined')} value={num(stats.joined)} hint={t('ch.stats.ofEligible', { count: num(stats.eligible) })} />
+      <StatTile label={t('ch.stats.reached')} value={num(stats.reached)} hint={t('ch.stats.reachedHint')} tone="success" />
+      <StatTile label={t('ch.stats.close')} value={num(stats.close)} hint={t('ch.stats.closeHint')} tone="warning" />
+      <StatTile label={t('ch.stats.notStarted')} value={num(stats.notStarted)} hint={t('ch.stats.notStartedHint')} />
     </div>
   )
 }

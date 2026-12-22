@@ -316,7 +316,7 @@ export interface PartnerPreview {
 
 // ───────── Phase 3: challenges (admin) ─────────
 export type ChPeriod = 'day' | 'week' | 'month' | 'range'
-export type ChMetric = 'orders' | 'sales' | 'newCustomers'
+export type ChMetric = 'orders' | 'sales' | 'newCustomers' | 'content'
 export type ChRewardType = 'cash' | 'boost' | 'points'
 export type ChStatus = 'running' | 'paused' | 'upcoming' | 'ended'
 export type ChPartnerStatus = 'reached' | 'close' | 'started' | 'notStarted'

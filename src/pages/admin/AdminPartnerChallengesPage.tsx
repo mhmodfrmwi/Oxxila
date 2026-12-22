@@ -1,55 +1,42 @@
-// src/pages/admin/AdminPartnerChallengesPage.tsx — the live ranking of a challenge's current round.
-import { Settings2, Trophy } from 'lucide-react'
+// src/pages/admin/AdminPartnerChallengesPage.tsx — the live ranking: every running challenge, and who is where in the chosen one.
+import { Pencil, Settings2, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { getChallengeRanking } from '../../api/partnerAdmin'
-import { PeriodPill, RewardsFacts, StatsGrid, TimeLeft } from '../../components/admin/partners/challenges/shared'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { getChallengeList, getChallengeRanking } from '../../api/partnerAdmin'
+import { ChallengeModal } from '../../components/admin/partners/challenges/ChallengeModal'
+import { ChallengeCards, LiveRanking, RewardLine } from '../../components/admin/partners/challenges/LiveBoard'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { Podium, RankTable } from '../../components/admin/partners/challenges/RankTable'
-import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useApi } from '../../components/admin/partners/hub/hooks'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { ADMIN_PARTNER_CHALLENGE_MANAGE_PATH } from '../../config/routes'
-import { cn } from '../../lib/cn'
-import type { ChPeriod } from '../../types/partnerAdmin'
+import { ADMIN_PARTNER_CHALLENGE_MANAGE_PATH, ADMIN_PARTNER_MESSAGES_PATH } from '../../config/routes'
+import { useAdminPermissions } from '../../hooks/useAdminPermissions'
+import type { ChListItem, ChStatus } from '../../types/partnerAdmin'
 
-type Filter = 'joined' | 'reached' | 'close' | 'notStarted'
+const ORDER: Record<ChStatus, number> = { running: 0, upcoming: 1, paused: 2, ended: 3 }
+/** The busiest running challenge comes first, and is the one the page opens on. */
+const byActivity = (a: ChListItem, b: ChListItem) =>
+  ORDER[a.status] - ORDER[b.status] || b.stats.joined - a.stats.joined || a.round.secondsLeft - b.round.secondsLeft
 
 export function AdminPartnerChallengesPage() {
-  const { t, name, levelsText } = useChLabels()
+  const { t, name } = useChLabels()
   const roundLabel = useRoundLabel()
-  const [period, setPeriod] = useState<ChPeriod>('day')
-  const [challenge, setChallenge] = useState<string>('')
-  const [filter, setFilter] = useState<Filter>('joined')
-  const { data, error, loading, reload } = useApi(
-    (signal) => getChallengeRanking({ period, challenge: challenge || undefined }, { signal }),
-    [period, challenge],
-  )
+  const navigate = useNavigate()
+  const { can } = useAdminPermissions()
+  const [params, setParams] = useSearchParams()
+  const [editing, setEditing] = useState<ChListItem | null>(null)
+  const { data, error, reload } = useApi((signal) => getChallengeList({ signal }), [])
+  const list = useMemo(() => (data?.challenges ?? []).filter((c) => c.status !== 'ended').sort(byActivity), [data])
+  const sel = list.find((c) => c._id === params.get('challenge')) ?? list[0] ?? null
 
-  // The board follows orders as they come in.
+  // The cards follow orders as they come in.
   useEffect(() => {
     const id = window.setInterval(reload, 60000)
     return () => window.clearInterval(id)
   }, [reload])
-
-  const sel = data?.selected ?? null
-  // Nobody has started yet: show the people who can, rather than an empty table.
-  useEffect(() => {
-    if (data && data.stats.joined === 0 && data.stats.notStarted > 0) setFilter('notStarted')
-  }, [data?.selected?._id, data?.stats.joined]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const rows = useMemo(() => {
-    const all = data?.rows ?? []
-    if (filter === 'joined') return all.filter((r) => r.status !== 'notStarted')
-    return all.filter((r) => r.status === filter)
-  }, [data, filter])
-
-  function pickPeriod(p: ChPeriod) {
-    setPeriod(p)
-    setChallenge('')
-    setFilter('joined')
-  }
 
   return (
     <div className="pa flex flex-col gap-5">
@@ -64,96 +51,63 @@ export function AdminPartnerChallengesPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Segmented<ChPeriod>
-          value={period}
-          onChange={pickPeriod}
-          label={t('ch.pickPeriod')}
-          options={(['day', 'week', 'month', 'range'] as const).map((p) => ({ value: p, label: t(`ch.periodPlural.${p}`) }))}
-        />
-        {data && data.challenges.length > 0 && (
-          <div role="radiogroup" aria-label={t('ch.pickChallenge')} className="flex flex-wrap gap-2">
-            {data.challenges.map((c) => {
-              const on = sel?._id === c._id
-              return (
-                <button
-                  key={c._id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => setChallenge(c._id)}
-                  className={cn(
-                    'rounded-full border px-3.5 py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40',
-                    on ? 'border-accent/60 bg-accent/10 font-medium text-accent' : 'border-primary-text/10 text-primary-text/70 hover:border-primary-text/25',
-                  )}
-                >
-                  {name(c)}
-                  {!c.isActive && <span className="ms-1.5 text-xs text-primary-text/40">{t('ch.status.paused')}</span>}
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {!data && loading && <LoadingBlock />}
-      {!data && error && <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}
+      {!data && (error ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : <LoadingBlock />)}
 
       {data && !sel && (
         <SectionCard>
           <EmptyState
             bare
             icon={<Trophy size={22} aria-hidden />}
-            title={t('ch.ranking.none', { period: t(`ch.periodPlural.${period}`) })}
+            title={t('ch.live.none')}
             description={t('ch.ranking.noneHelp')}
             action={<Link to={ADMIN_PARTNER_CHALLENGE_MANAGE_PATH} className={adminButtonClasses()}>{t('ch.manage.title')}</Link>}
           />
         </SectionCard>
       )}
 
-      {data && sel && data.round && (
+      {sel && (
         <>
+          <ChallengeCards list={list} selected={sel._id} onSelect={(id) => setParams({ challenge: id }, { replace: true })} />
           <SectionCard
-            title={
-              <span className="flex flex-wrap items-center gap-2">
-                {name(sel)}
-                <PeriodPill period={sel.period} />
-              </span>
-            }
+            title={name(sel)}
             subtitle={
               <>
-                {levelsText(sel).join(' · ')}
-                <span className="mx-1.5 text-primary-text/30">|</span>
-                {roundLabel(sel.period, data.round.start, data.round.end)}
-                <span className="mx-1.5 text-primary-text/30">|</span>
-                <TimeLeft round={data.round} />
+                {roundLabel(sel.period, sel.round.start, sel.round.end)} · {sel.status === 'paused' ? t('ch.status.paused') : <TimeLeft round={sel.round} />}
               </>
             }
+            actions={
+              can('partners', 'update') && (
+                <AdminButton variant="secondary" size="sm" onClick={() => setEditing(sel)}>
+                  <Pencil size={13} aria-hidden />
+                  {t('ch.live.edit')}
+                </AdminButton>
+              )
+            }
           >
-            <StatsGrid stats={data.stats} filter={filter} onFilter={setFilter} />
+            <RewardLine challenge={sel} />
+            <Board
+              key={sel._id}
+              challenge={sel}
+              onMessage={
+                can('partners', 'create')
+                  ? (rows) => navigate(ADMIN_PARTNER_MESSAGES_PATH, { state: { to: rows.map((r) => ({ _id: r.partner, name: r.name, code: r.code ?? '' })) } })
+                  : undefined
+              }
+            />
           </SectionCard>
-
-          <div className="grid items-start gap-5 xl:grid-cols-[1fr_320px]">
-            <SectionCard title={t('ch.ranking.table', { name: name(sel) })} subtitle={t(`ch.filterHint.${filter}`, { count: rows.length })}>
-              {rows.length === 0 ? (
-                <EmptyState bare compact title={t('ch.ranking.emptyFilter')} />
-              ) : (
-                <RankTable rows={rows} metric={sel.metric} levels={sel.levels.length} />
-              )}
-            </SectionCard>
-            <div className="flex flex-col gap-5">
-              {data.top3.length > 0 && (
-                <SectionCard title={t('ch.top3')}>
-                  <Podium rows={data.top3} metric={sel.metric} />
-                </SectionCard>
-              )}
-              <SectionCard title={t('ch.rewards.title')} subtitle={t('ch.rewards.help')}>
-                <RewardsFacts rewards={data.rewards} className="sm:grid-cols-2 xl:grid-cols-2" />
-              </SectionCard>
-            </div>
-          </div>
         </>
       )}
+
+      <ChallengeModal open={editing !== null} challenge={editing} onClose={() => setEditing(null)} onSaved={reload} />
     </div>
   )
+}
+
+/** Keyed by challenge, so one challenge's rows never show under another's name. Reloads whenever the cards do. */
+function Board({ challenge, onMessage }: { challenge: ChListItem; onMessage?: Parameters<typeof LiveRanking>[0]['onMessage'] }) {
+  const { t } = useChLabels()
+  const { data, error, reload } = useApi((signal) => getChallengeRanking({ challenge: challenge._id }, { signal }), [challenge])
+  if (!data) return error ? <ErrorBlock onRetry={reload} /> : <LoadingBlock />
+  if (data.rows.length === 0) return <EmptyState bare compact title={t('ch.live.noPartners')} />
+  return <LiveRanking rows={data.rows} challenge={challenge} onMessage={onMessage} />
 }

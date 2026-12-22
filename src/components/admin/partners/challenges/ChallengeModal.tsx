@@ -181,7 +181,7 @@ export function ChallengeModal({
     }
   }
 
-  const unitSuffix = form.metric === 'sales' ? t('common.egp') : form.metric === 'orders' ? t('ch.unit.ordersShort') : t('ch.unit.customersShort')
+  const unitSuffix = form.metric === 'sales' ? t('common.egp') : form.metric === 'orders' ? t('ch.unit.ordersShort') : form.metric === 'content' ? t('ch.unit.contentShort') : t('ch.unit.customersShort')
   const rewardSuffix = (r: ChRewardType) => (r === 'cash' ? t('common.egp') : r === 'boost' ? '%' : t('ch.unit.pointsShort'))
   const section = 'flex flex-col gap-4 rounded-2xl border border-primary-text/10 p-4'
   const h3 = 'text-sm font-bold text-primary-text'
@@ -251,7 +251,7 @@ export function ChallengeModal({
               value={form.metric}
               onChange={(v) => set('metric', v)}
               label={t('ch.modal.metric')}
-              options={(['orders', 'sales', 'newCustomers'] as const).map((m) => ({ value: m, label: t(`ch.metric.${m}`) }))}
+              options={([...(['orders', 'sales', 'newCustomers'] as const), ...(challenge?.metric === 'content' ? (['content'] as const) : [])]).map((m) => ({ value: m, label: t(`ch.metric.${m}`) }))}
             /></div>
             <p className="text-xs text-primary-text/55">{t(`ch.metricHelp.${form.metric}`)}</p>
           </div>
