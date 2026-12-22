@@ -51,7 +51,7 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
   const { t } = useTranslation('hub')
   const toast = useToast()
   const { shell } = usePartner()
-  const { share } = usePartnerShare(shell.code, shell.discount)
+  const { share } = usePartnerShare()
   const [busy, setBusy] = useState<'' | 'campaigns' | 'batch'>('')
   const [filter, setFilter] = useState<'all' | OfferKind>('all')
   const [how, setHow] = useState(false)
@@ -101,7 +101,7 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
           </Empty>
         ) : (
           <div data-pt="campaigns-offers" className="pc-list">
-            {shown.map((card) => card.kind === 'boost' ? <BoostCard key={card._id} card={card} onShare={() => void share()} /> : <OpenCard key={card._id} card={card} />)}
+            {shown.map((card) => card.kind === 'boost' ? <BoostCard key={card._id} card={card} onShare={share} /> : <OpenCard key={card._id} card={card} />)}
           </div>
         )}
         {data.closed.length ? (

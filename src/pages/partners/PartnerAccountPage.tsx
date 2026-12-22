@@ -89,7 +89,7 @@ export function PartnerAccountPage() {
 function Summary() {
   const { t, i18n } = useTranslation('hub')
   const { shell } = usePartner()
-  const { copy } = usePartnerShare(shell.code, shell.discount)
+  const { copy } = usePartnerShare()
   return (
     <section className="pp-hd flex flex-wrap items-center gap-x-4 gap-y-3 !py-4">
       <span className="pp-av !size-14 !text-lg" aria-hidden>{initials(shell.name)}</span>
@@ -328,10 +328,10 @@ function Help() {
     await logout().catch(() => {})
     navigate(HOME_PATH, { replace: true })
   }
-  /** All the tours again, from the home page. */
+  /** The main tour again; the short ones of the pages stay seen. */
   function replay() {
     void resetPartnerTours().catch(() => {})
-    update({ tours: [] })
+    update({ tours: (shell.tours ?? []).filter((id) => id !== 'main') })
     navigate(PARTNERS_APP_PATH)
   }
   return (
@@ -349,7 +349,7 @@ function Help() {
         </li>
         {shell.suspended ? null : (
           <li className="py-3">
-            <button type="button" data-pt="account-replay" className="flex w-full items-center gap-3 text-start" onClick={replay}>
+            <button type="button" className="flex w-full items-center gap-3 text-start" onClick={replay}>
               <SoftIcon icon={Compass} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('tour.replay')}</b><span className="pp-m pp-s">{t('tour.replayText')}</span></span>
             </button>
           </li>

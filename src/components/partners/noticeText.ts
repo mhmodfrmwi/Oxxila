@@ -1,28 +1,30 @@
 // What a notification says and where it leads.
 import { useTranslation } from 'react-i18next'
-import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import type { PartnerNotice } from '../../types/partnerHub'
 import { challengePath, egp, num, rewardText } from '../../utils/partnerDash'
 import { formatDay } from '../../utils/partnerHub'
 
 /** Where a line leads when it is opened. */
 export function noticePath(notice: PartnerNotice) {
+  const params = notice.params ?? {}
   switch (notice.type) {
     case 'message': return `${PARTNERS_NOTIFICATIONS_PATH}/${notice._id}`
     case 'levelUp': case 'levelWarn': case 'levelDown': return PARTNERS_LEVELS_PATH
     case 'withdrawalPaid': case 'withdrawalRejected': case 'adjustment': return PARTNERS_MONEY_PATH
     case 'campaignNew': case 'batchOpen': return PARTNERS_CAMPAIGNS_PATH
-    case 'campaignInvite': return notice.params.campaignId ? `${PARTNERS_CAMPAIGNS_PATH}/c/${notice.params.campaignId}/invite` : PARTNERS_CAMPAIGNS_PATH
-    case 'batchInvite': return notice.params.batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${notice.params.batchId}/invite` : PARTNERS_CAMPAIGNS_PATH
+    case 'campaignInvite': return params.campaignId ? `${PARTNERS_CAMPAIGNS_PATH}/c/${params.campaignId}/invite` : PARTNERS_CAMPAIGNS_PATH
+    case 'batchInvite': return params.batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${params.batchId}/invite` : PARTNERS_CAMPAIGNS_PATH
     case 'campaignResult': case 'addressNeeded': case 'batchResult': {
-      const { campaignId, batchId } = notice.params
+      const { campaignId, batchId } = params
       if (campaignId) return `${PARTNERS_CAMPAIGNS_PATH}/c/${campaignId}/status`
       return batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${batchId}/status` : PARTNERS_CAMPAIGNS_PATH
     }
     case 'campaignPaid': return PARTNERS_MONEY_PATH
-    case 'challengeWon': return notice.params.challengeId ? challengePath(notice.params.challengeId) : PARTNERS_CHALLENGES_PATH
-    case 'giftSent': return notice.params.giftId ? `${PARTNERS_PRODUCTS_PATH}/gift/${notice.params.giftId}` : PARTNERS_PRODUCTS_PATH
-    case 'productShipped': return notice.params.orderId ? `${PARTNERS_PRODUCTS_PATH}/track/${notice.params.orderId}` : PARTNERS_PRODUCTS_PATH
+    case 'contentFound': case 'contentApproved': case 'contentChanges': case 'contentRejected': case 'deliveryReminder': case 'deliveryLate': case 'extensionAdded': case 'problemAnswered': case 'metaDown': return PARTNERS_DELIVERIES_PATH
+    case 'challengeWon': return params.challengeId ? challengePath(params.challengeId) : PARTNERS_CHALLENGES_PATH
+    case 'giftSent': return params.giftId ? `${PARTNERS_PRODUCTS_PATH}/gift/${params.giftId}` : PARTNERS_PRODUCTS_PATH
+    case 'productShipped': return params.orderId ? `${PARTNERS_PRODUCTS_PATH}/track/${params.orderId}` : PARTNERS_PRODUCTS_PATH
     default: return PARTNERS_APP_PATH
   }
 }
@@ -30,7 +32,7 @@ export function noticePath(notice: PartnerNotice) {
 export function useNoticeText() {
   const { t, i18n } = useTranslation('hub')
   return (notice: PartnerNotice) => {
-    const p = notice.params
+    const p = notice.params ?? {}
     if (notice.type === 'message') return { title: p.title ?? '', text: (p.body ?? '').split('\n')[0] }
     const amount = Math.abs(p.amount ?? 0)
     const key = (notice.type === 'campaignResult' || notice.type === 'batchResult') && p.result ? `${notice.type}_${p.result}` : notice.type === 'productShipped' && !p.trackingNo ? 'productShipped_notrack' : notice.type
@@ -38,9 +40,15 @@ export function useNoticeText() {
     const name = ar ? p.titleAr || p.nameAr || p.titleEn || p.nameEn : p.titleEn || p.nameEn || p.titleAr || p.nameAr
     const items = (p.items ?? []).map((i) => (ar ? i.nameAr || i.nameEn : i.nameEn || i.nameAr)).filter(Boolean).join(ar ? '، ' : ', ')
     const reward = p.rewardType && p.value !== undefined ? rewardText(t, p.rewardType, p.value) : ''
+    const what = p.format ? t(`pNews.kind.${p.format}`) : t('pNews.kind.any')
+    const label = p.label || t('pNews.kind.task')
     return {
-      title: t(`pNews.${key}.title`, { amount: egp(t, amount), rate: p.rate ?? '', name: name ?? '', number: p.number ?? '', items, reward }),
+      title: t(`pNews.${key}.title`, { what, label, amount: egp(t, amount), rate: p.rate ?? '', name: name ?? '', number: p.number ?? '', items, reward }),
       text: t(`pNews.${key}.text`, {
+        what,
+        label,
+        deliverBy: p.deliverBy ? formatDay(p.deliverBy, i18n.language) : '',
+        count: p.days ?? p.daysLeft ?? num(amount),
         name: name ?? '',
         number: p.number ?? '',
         items,
@@ -53,7 +61,6 @@ export function useNoticeText() {
         reference: p.reference ?? '',
         note: p.note ?? '',
         amount: egp(t, amount),
-        count: num(amount),
         context: p.amount !== undefined && p.amount < 0 ? 'minus' : 'plus',
       }),
     }

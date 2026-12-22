@@ -16,7 +16,25 @@
     "message": "Get {{discount}} off Oxxila products with the code {{code}}",
     "codeCopied": "Code copied",
     "messageCopied": "Message copied, send it to anyone",
-    "failed": "Copying didn't work. Copy the code by hand."
+    "failed": "Copying didn't work. Copy the code by hand.",
+    "title": "Share your code",
+    "lead": "Each place has its own link, so you know where your orders come from.",
+    "via": {
+      "wa": "WhatsApp",
+      "ig": "Instagram",
+      "fb": "Facebook",
+      "tt": "TikTok",
+      "tg": "Telegram",
+      "qr": "QR",
+      "direct": "Direct"
+    },
+    "pasteNote": "Instagram and TikTok: we copy the message and the link, and you paste them in your story or bio.",
+    "pasteIt": "Copied. Paste it in {{app}}.",
+    "more": "More ways",
+    "otherWays": "Ways to share",
+    "qrTitle": "The QR of your code",
+    "qrLead": "Whoever scans it opens the store with your code ready.",
+    "qrSave": "Download the picture"
   },
   "band": {
     "title1": "Do you talk about your skin?",
@@ -301,7 +319,13 @@
     "partnerAccount": "My partner account",
     "store": "Store",
     "messages": "Team messages",
-    "knowledge": "Knowledge center"
+    "knowledge": "Knowledge center",
+    "openMenu": "Open the menu",
+    "closeMenu": "Close the menu",
+    "copyCode": "Copy the code {{code}}",
+    "partnerOf": "{{tier}} partner",
+    "partner": "Oxxila partner",
+    "homeSub": "Your money, orders and level in one place"
   },
   "track": {
     "title": "Partner programme",
@@ -598,28 +622,11 @@
   "listSep": ", ",
   "pHome": {
     "ordersTitle": "Orders with your code in {{month}}",
-    "oAll": "Orders with your code",
-    "oAllNote": "{{live}} active, worth {{amount}}",
-    "oDone": "Delivered",
-    "oDoneNote": "{{amount}} commission is yours",
-    "oWay": "On the way",
-    "oWayNote": "{{amount}} commission once delivered",
-    "oOff": "Cancelled or returned",
-    "oOffNote": "No commission",
     "monthDelivered": "Delivered sales in {{month}}",
     "withdrawnTotal": "Withdrawn",
-    "earnedTotal": "Earned so far",
-    "avgOrder": "Average order",
-    "avgOrderNote": "From {{month}} orders",
     "rateNote": "On every order with your code",
     "rateBoost": "{{boost}}% of it is a boost until {{date}}",
     "vsLast": "vs last month",
-    "shareKit": "Spread your code",
-    "shareKitText": "Send it to friends or post it on your accounts.",
-    "viaWhatsapp": "WhatsApp",
-    "viaFacebook": "Facebook",
-    "viaTelegram": "Telegram",
-    "copyMessage": "Copy the message",
     "warnTitle": "Your level may drop after {{date}}",
     "warnText": "You need {{missing}} more in sales before {{date}} to stay {{tier}}. If not, your commission becomes {{rate}}%.",
     "personalTitle": "A special rate for you: {{rate}}% instead of {{base}}%",
@@ -645,10 +652,7 @@
     "see": "See",
     "stillYours": "Your money stays yours, and you can withdraw it as usual.",
     "yourLevel": "Your level",
-    "levels": "Levels",
-    "missing": "{{amount}} more to reach {{tier}}",
     "topLevel": "You're on the top level",
-    "rateWillBe": "Your commission will be {{rate}}%",
     "keptUntil": "Your level is safe until {{date}}",
     "yourRate": "Your commission",
     "rateText": "of the products' value in every order with your code.",
@@ -678,7 +682,44 @@
     "upAll": "All levels",
     "allWork": "All work",
     "bonusText": "That's your level's rate plus an extra {{bonus}}% for you, and it stays with you on every level.",
-    "warnTextSame": "You need {{missing}} more in sales before {{date}} to stay {{tier}}."
+    "warnTextSame": "You need {{missing}} more in sales before {{date}} to stay {{tier}}.",
+    "morning": "Good morning, {{name}}",
+    "evening": "Good evening, {{name}}",
+    "heroNew": "Your code works. Send it, and the first order shows here.",
+    "heroQuiet": "No orders yet this month. Share your code and start.",
+    "heroOrders_one": "{{count}} order with your code this month",
+    "heroOrders_other": "{{count}} orders with your code this month",
+    "takeOut": "Withdraw your money",
+    "inWithdrawal": "Being sent",
+    "codeDeal": "{{discount}} off for any buyer, and {{rate}}% for you",
+    "sAll": "All orders",
+    "sAllNote": "This month",
+    "sAllOff_one": "{{count}} cancelled or returned",
+    "sAllOff_other": "{{count}} cancelled or returned",
+    "sDone": "Delivered",
+    "sWait": "Being confirmed",
+    "sMoney": "{{amount}} commission",
+    "sPeople": "Used your code",
+    "sFresh_one": "{{count}} new customer",
+    "sFresh_other": "{{count}} new customers",
+    "youAre": "You're a {{tier}} partner",
+    "soldMonth": "{{amount}} sold this month",
+    "toNext": "<b>{{amount}}</b> more to reach {{tier}}",
+    "levelsMore": "All the levels",
+    "period": {
+      "day": "Today",
+      "week": "This week",
+      "month": "This month"
+    },
+    "chalDone": "Done, well played",
+    "sources": "Where they came from",
+    "sinceMonth": "This month",
+    "sourcesEmpty": "Share your link from the “Share” button, and see here where each order came from.",
+    "visits_one": "{{count}} visit",
+    "visits_other": "{{count}} visits",
+    "missing": "{{amount}} more to reach {{tier}}",
+    "unitPosts_one": "{{count}} post",
+    "unitPosts_other": "{{count}} posts"
   },
   "pMoney": {
     "sub": "Your balance, and where every pound came from.",
@@ -1007,6 +1048,49 @@
     "challengeWon": {
       "title": "Congrats, you won {{reward}}",
       "text": "You hit the goal of “{{name}}”."
+    },
+    "contentFound": {
+      "title": "We found your {{what}}",
+      "text": "It is in your deliveries and under review. {{label}}"
+    },
+    "contentApproved": {
+      "title": "Your {{what}} was approved",
+      "text": "Thank you, your content was accepted."
+    },
+    "contentChanges": {
+      "title": "Your {{what}} needs a change",
+      "text": "{{note}}"
+    },
+    "contentRejected": {
+      "title": "Your {{what}} was not accepted",
+      "text": "{{note}}"
+    },
+    "deliveryReminder": {
+      "title": "Your delivery date is close",
+      "text": "{{label}}: deliver before the date from My deliveries."
+    },
+    "deliveryLate": {
+      "title": "Your delivery date has passed",
+      "text": "{{label}}: deliver as soon as you can, or talk to us if there is a problem."
+    },
+    "extensionAdded": {
+      "title": "We gave you more time",
+      "text": "{{label}}: the new date is {{deliverBy}}."
+    },
+    "problemAnswered": {
+      "title": "We answered your problem",
+      "text": "{{label}}: {{note}}"
+    },
+    "metaDown": {
+      "title": "Send your post link yourself",
+      "text": "The link with Instagram and Facebook is down for now. Send the link from My deliveries until it is back."
+    },
+    "kind": {
+      "reel": "reel",
+      "post": "post",
+      "story": "story",
+      "any": "content",
+      "task": "Your task"
     }
   },
   "pSoon": {
@@ -1084,7 +1168,7 @@
       "count": "Wins",
       "cashPaid": "Cash received",
       "cashPending": "Cash on the way",
-      "points": "Points",
+      "points": "Store points",
       "boosts": "Commission boosts"
     },
     "wonRow": "{{period}} · level {{level}} of {{total}}",
@@ -1097,8 +1181,8 @@
         "confirmed": "It's been added to your wallet."
       },
       "points": {
-        "pending": "The points are added to your balance once the orders that reached the goal are delivered.",
-        "confirmed": "The points were added to your balance."
+        "pending": "The points are added to your store balance once the orders that reached the goal arrive.",
+        "confirmed": "The points are in your store balance, separate from your commission money."
       },
       "boost": "The boost applies to your commission until {{date}}."
     },
@@ -1136,7 +1220,7 @@
     "winStep2": "Every order with it brings you closer.",
     "winStep3": "Reach the goal and the reward is yours.",
     "legendCash": "Cash added to your balance",
-    "legendPoints": "Store points in your balance",
+    "legendPoints": "Store points to swap for a discount or gift",
     "legendBoost": "Higher commission for a while",
     "g": {
       "day": {
@@ -1176,7 +1260,10 @@
     "missingNext": "{{what}} to the next stage",
     "prizeFirst": "When you reach {{what}}",
     "prizeNext": "Next stage · you've won {{won}}",
-    "prizeAll": "You won every stage"
+    "prizeAll": "You won every stage",
+    "goalPosts_one": "Share <0>{{count}}</0> post of your own {{when}}",
+    "goalPosts_other": "Share <0>{{count}}</0> posts of your own {{when}}",
+    "pointsUse": "Swap them for a reward"
   },
   "pWork": {
     "todoDeliver": "Deliver {{need}}",
@@ -2113,7 +2200,7 @@
     "start": "Let's start",
     "done": "Got it",
     "replay": "Replay the tour",
-    "replayText": "Your dashboard and each of its pages, from the start.",
+    "replayText": "A quick look at your dashboard, from the start.",
     "main": {
       "welcome": {
         "title": "A quick look at your dashboard",
@@ -2166,6 +2253,10 @@
       "tabs": {
         "title": "Open, and my campaigns",
         "text": "After you apply, follow what you joined in “My campaigns”."
+      },
+      "about": {
+        "title": "Campaigns",
+        "text": "When a campaign that suits you opens, it shows here with what is asked and the reward, and you apply in one tap."
       }
     },
     "challenges": {
@@ -2180,6 +2271,10 @@
       "tabs": {
         "title": "What you won",
         "text": "All your rewards, and whether each one is confirmed yet."
+      },
+      "about": {
+        "title": "Challenges",
+        "text": "Goals with a time limit and a reward when you reach them. New ones show here."
       }
     },
     "deliveries": {
@@ -2194,6 +2289,10 @@
       "done": {
         "title": "What you delivered",
         "text": "Everything you sent, and whether it is approved or still in review."
+      },
+      "about": {
+        "title": "My deliveries",
+        "text": "When you join a campaign or get a product, what is asked of you and its date show here."
       }
     },
     "products": {
@@ -2204,6 +2303,10 @@
       "list": {
         "title": "Your parcels",
         "text": "Tap a parcel to see where it is."
+      },
+      "about": {
+        "title": "My products",
+        "text": "Any product on its way to you, a gift or for a campaign, is followed from here."
       }
     },
     "knowledge": {
@@ -2214,6 +2317,10 @@
       "tabs": {
         "title": "Sections",
         "text": "Products, questions, ready texts and pictures. Texts are copied with your code in them."
+      },
+      "about": {
+        "title": "Knowledge center",
+        "text": "Product facts and ready answers to questions."
       }
     },
     "money": {
@@ -2228,6 +2335,10 @@
       "method": {
         "title": "Where you get paid",
         "text": "Add your wallet or account once, and change it whenever you like."
+      },
+      "about": {
+        "title": "My money",
+        "text": "All your commissions and withdrawals are here."
       }
     },
     "levels": {
@@ -2242,6 +2353,10 @@
       "how": {
         "title": "How you move up",
         "text": "The rules in a few lines: when you move up, and how long you keep your level."
+      },
+      "about": {
+        "title": "Levels",
+        "text": "The more you sell, the higher your level and commission."
       }
     },
     "account": {
@@ -2261,9 +2376,9 @@
         "title": "More sections",
         "text": "The pages that are not in the bottom bar open from here."
       },
-      "replay": {
-        "title": "Want to see the tour again?",
-        "text": "Tap here and it starts over."
+      "about": {
+        "title": "My account",
+        "text": "Your details and how you get paid."
       }
     }
   },
@@ -2272,5 +2387,6 @@
     "page": "How it works: {{name}}",
     "part": "What is this? {{name}}",
     "more": "See it with pictures"
-  }
+  },
+  "egp": "EGP"
 }

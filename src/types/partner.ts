@@ -14,6 +14,8 @@ export interface WithdrawalRequest {
   approvedAt?: string | null
   paidAt?: string | null
   rejectedAt?: string | null
+  /** Asked for from sample data: nothing should be transferred. */
+  demo?: boolean
   partner?: { _id: string; name: string; email: string; phone?: string; referralCode?: string }
   processedBy?: { name: string } | null
 }

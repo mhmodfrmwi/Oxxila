@@ -100,11 +100,19 @@ export type PartnerNoticeType =
   | 'withdrawalPaid' | 'withdrawalRejected' | 'adjustment' | 'message'
   | 'campaignNew' | 'batchOpen' | 'campaignInvite' | 'batchInvite' | 'campaignResult' | 'batchResult'
   | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid' | 'challengeWon'
+  | 'contentFound' | 'contentApproved' | 'contentChanges' | 'contentRejected' | 'deliveryReminder' | 'deliveryLate' | 'extensionAdded' | 'problemAnswered' | 'metaDown'
 
 export interface PartnerNotice {
   _id: string
   type: PartnerNoticeType
-  params: {
+  /** Missing when the line has no details (the database drops empty objects). */
+  params?: {
+    /** Content and deliveries. */
+    format?: 'reel' | 'post' | 'story'
+    label?: string
+    days?: number
+    daysLeft?: number
+    deliverBy?: string
     /** Team messages. */
     button?: { label: string; to: string } | null
     important?: boolean

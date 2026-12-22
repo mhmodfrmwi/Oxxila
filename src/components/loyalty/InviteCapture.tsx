@@ -2,10 +2,10 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { getInvite } from '../../api/loyalty'
+import { countInviteVisit, getInvite } from '../../api/loyalty'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
-import { dismissInviteBanner, isInviteBannerDismissed, readInviteRef, saveInviteRef } from '../../lib/invite'
+import { asShareSource, dismissInviteBanner, isInviteBannerDismissed, isNewVisit, readInviteRef, saveInviteRef, saveInviteSource } from '../../lib/invite'
 import type { InviteInfo } from '../../types/loyalty'
 import { InviteBannerCard } from './InviteBannerCard'
 
@@ -15,7 +15,7 @@ const VISIBLE_MS = 8000
 
 /**
  * Handles invite links (`/?ref=CODE` on any page): remembers the code for signup attribution,
- * keeps it as the pending coupon (applied once the bag has items), strips `ref` from the URL,
+ * keeps it as the pending coupon (applied once the bag has items), strips `ref` and `via` from the URL,
  * and shows a "X gave you N% off" card.
  */
 export function InviteCapture() {
@@ -31,12 +31,16 @@ export function InviteCapture() {
     const raw = params.get('ref')
     if (!raw) return
     const code = raw.trim().toUpperCase()
+    const via = asShareSource(params.get('via'))
     params.delete('ref')
+    params.delete('via')
     const search = params.toString()
     navigate({ pathname: location.pathname, search: search ? `?${search}` : '', hash: location.hash }, { replace: true })
     if (!CODE_PATTERN.test(code)) return
 
     saveInviteRef(code)
+    saveInviteSource(code, via)
+    if (isNewVisit(code, via)) void countInviteVisit(code, via).catch(() => {})
     rememberCoupon(code)
     getInvite(code)
       .then((response) => {

@@ -1,78 +1,21 @@
 // The cards on the partner home page.
-import { ArrowDownToLine, Copy, Percent, Share2, TrendingDown, TrendingUp } from 'lucide-react'
+import { CircleCheck, Clock, Percent, Share2, ShoppingBag, TrendingDown, TrendingUp, Users, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { HOME_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH } from '../../../config/routes'
+import { PARTNERS_CHALLENGES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH } from '../../../config/routes'
 import { useNow } from '../../../hooks/useNow'
+import { usePartnerShare } from '../../../hooks/usePartnerShare'
 import type { DashChallenge, HomePayload, RecentOrder } from '../../../types/partnerDash'
-import { challengeUnit, dayLabel, daysTo, egp, isArabic, monthLabel, num, tierName, challengePath, rewardText } from '../../../utils/partnerDash'
+import { challengeUnit, dayLabel, daysTo, egp, isArabic, lastDayLabel, monthLabel, num, sortTiers, tierName, challengePath, rewardText } from '../../../utils/partnerDash'
 import { discountLabel } from '../../../utils/partnerHub'
 import { METRIC_ICON } from '../challengeLook'
 import { Hint } from '../help/Hint'
 import { MoreLink, OrderStateTag, Panel, TierIcon } from '../dashParts'
 import { cn } from '../../../lib/cn'
-import { useToast } from '../../../context/ToastContext'
-import { FacebookIcon, TelegramIcon, WhatsAppIcon } from '../brandIcons'
-import { Meter, PButton, PLink } from '../ui'
-import '../../../styles/partners-work.css'
-
-/** The money first: what can be taken out now, and the button that does it. */
-export function BalanceCard({ data, stopped }: { data: HomePayload; stopped?: boolean }) {
-  const { t } = useTranslation('hub')
-  return (
-    <section className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
-      <div>
-        <div className="text-[14px] text-white/90">{t('pHome.available')}</div>
-        <div className="pp-bal-v">{egp(t, data.balance.available)}</div>
-        <div className="text-[13px] text-white/90">{stopped ? t('pHome.stillYours') : t('pHome.arrives', { days: data.payoutDays })}</div>
-      </div>
-      <div><PLink kind="w" to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine}>{t('pHome.withdraw')}</PLink></div>
-    </section>
-  )
-}
-
-/** The money in one place: what can be taken out now, and where the rest is. */
-export function MoneyHero({ data }: { data: HomePayload }) {
-  const { t } = useTranslation('hub')
-  const { balance } = data
-  const minis: [string, number][] = [
-    [t('pHome.onTheWay'), balance.onTheWay],
-    [t('pHome.withdrawnTotal'), balance.withdrawn],
-    [t('pHome.earnedTotal'), balance.earned],
-  ]
-  return (
-    <section data-pt="balance" className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="ph-line text-[14px] text-white/90">{t('pHome.available')}<Hint light topic="money" step="available" about={t('pHome.available')} /></div>
-          <div className="pp-bal-v">{egp(t, balance.available)}</div>
-          <div className="text-[13px] text-white/90">{t('pHome.arrives', { days: data.payoutDays })}</div>
-        </div>
-        <PLink kind="w" to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine}>{t('pHome.withdraw')}</PLink>
-      </div>
-      <ul className="pp-bal-sub grid grid-cols-3 gap-3">
-        {minis.map(([label, value]) => (
-          <li key={label} className="min-w-0">
-            <span className="block text-[13px] text-white/90">{label}</span>
-            <b className="block truncate text-[15px] font-semibold">{egp(t, value)}</b>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-/** A number the partner checks often: what, how much, and one line of context. */
-function Kpi({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
-  return (
-    <div>
-      <div className="pp-m pp-s">{label}</div>
-      <div className="pp-num">{value}</div>
-      {note ? <div className="pp-m pp-s mt-0.5">{note}</div> : null}
-    </div>
-  )
-}
+import { SourceIcon } from '../share/sources'
+import { Meter, PButton } from '../ui'
+import '../../../styles/partners-share.css'
 
 /** This month's delivered sales, with the change from last month. Sits on the chart card. */
 export function MonthTotal({ data }: { data: HomePayload }) {
@@ -91,59 +34,71 @@ export function MonthTotal({ data }: { data: HomePayload }) {
   )
 }
 
-/** What happened to this month's orders with the code: placed, delivered, on the way, cancelled. */
-export function Kpis({ data }: { data: HomePayload }) {
+type StatTone = 'v' | 'ok' | 'wa' | 'bl'
+
+function StatCard({ icon: Icon, tone, label, value, note }: { icon: LucideIcon; tone: StatTone; label: string; value: number; note: ReactNode }) {
+  return (
+    <li className="pp-card ph-stat">
+      <span className={cn('ph-dot', tone)}><Icon size={20} strokeWidth={1.8} aria-hidden /></span>
+      <span className="lb">{label}</span>
+      <b>{num(value)}</b>
+      <span className="pp-m pp-s">{note}</span>
+    </li>
+  )
+}
+
+/** This month with the code in four numbers: placed, delivered, still on the way, and who bought. */
+export function HomeStats({ data }: { data: HomePayload }) {
   const { t, i18n } = useTranslation('hub')
   const { month } = data
-  const name = monthLabel(month.key, i18n.language)
   const s = month.byState ?? { onway: { count: 0, commission: 0 }, available: { count: month.orders, commission: 0 }, cancelled: { count: 0, commission: 0 } }
-  const all = s.onway.count + s.available.count + s.cancelled.count
+  const customers = month.customers ?? { count: 0, fresh: 0 }
   return (
-    <section aria-label={t('pHome.ordersTitle', { month: name })} className="pp-kpis c4">
-      <Kpi label={t('pHome.oAll')} value={num(all)} note={t('pHome.oAllNote', { live: num(month.orders), amount: egp(t, month.placedSales) })} />
-      <Kpi label={t('pHome.oDone')} value={num(s.available.count)} note={t('pHome.oDoneNote', { amount: egp(t, s.available.commission) })} />
-      <Kpi label={t('pHome.oWay')} value={num(s.onway.count)} note={t('pHome.oWayNote', { amount: egp(t, s.onway.commission) })} />
-      <Kpi label={t('pHome.oOff')} value={num(s.cancelled.count)} note={t('pHome.oOffNote')} />
-    </section>
+    <ul aria-label={t('pHome.ordersTitle', { month: monthLabel(month.key, i18n.language) })} className="ph-stats">
+      <StatCard icon={ShoppingBag} tone="v" label={t('pHome.sAll')} value={s.onway.count + s.available.count + s.cancelled.count} note={s.cancelled.count ? t('pHome.sAllOff', { count: s.cancelled.count }) : t('pHome.sAllNote')} />
+      <StatCard icon={CircleCheck} tone="ok" label={t('pHome.sDone')} value={s.available.count} note={t('pHome.sMoney', { amount: egp(t, s.available.commission) })} />
+      <StatCard icon={Clock} tone="wa" label={t('pHome.sWait')} value={s.onway.count} note={t('pHome.sMoney', { amount: egp(t, s.onway.commission) })} />
+      <StatCard icon={Users} tone="bl" label={t('pHome.sPeople')} value={customers.count} note={t('pHome.sFresh', { count: customers.fresh })} />
+    </ul>
   )
 }
 
-/** The code in one card: the code, what the buyer gets, and the two things a partner does with it. */
-export function CodeTicket({ data, onCopy, onShare }: { data: HomePayload; onCopy: () => void; onShare: () => void }) {
-  const { t } = useTranslation('hub')
-  return (
-    <section data-pt="code" className="pp-card pp-codec !p-5 lg:!p-6">
-      <div className="ph-line pp-m pp-s">{t('yourCode')}<Hint topic="commission" step="use" about={t('yourCode')} /></div>
-      <div className="pp-codec-v"><bdi dir="ltr">{data.code}</bdi></div>
-      <p className="pp-m">{t('dash.buyerGets', { discount: discountLabel(t, data.discount) })}</p>
-      <div className="mt-3 flex gap-2">
-        <PButton icon={Share2} className="flex-1" onClick={onShare}>{t('dash.shareIt')}</PButton>
-        <PButton kind="o" icon={Copy} className="flex-1" onClick={onCopy}>{t('dash.copy')}</PButton>
-      </div>
-    </section>
-  )
-}
-
+/** Where they are, how far the next level is, and the whole ladder under it. */
 export function LevelCard({ data }: { data: HomePayload }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const { level } = data
   const cur = level.current!
   const next = level.next
+  const tiers = sortTiers(level.tiers)
   return (
-    <Panel hint={<Hint topic="levels" step="up" about={t('pHome.yourLevel')} />} title={t('pHome.yourLevel')} side={<MoreLink to={PARTNERS_LEVELS_PATH}>{t('pHome.levels')}</MoreLink>}>
-      <div className="flex items-center justify-between gap-3 text-[14px]">
-        <b className="flex items-center gap-1.5 font-semibold"><TierIcon tierKey={cur.key} plain size={18} />{tierName(cur, lang)} · <bdi dir="ltr">{cur.commissionRate}%</bdi></b>
-        {next ? <span className="pp-m">{tierName(next, lang)} · <bdi dir="ltr">{next.commissionRate}%</bdi></span> : null}
+    <section className="pp-card ph-level">
+      <div className="flex items-center gap-3.5">
+        <TierIcon tierKey={cur.key} size={54} />
+        <div className="min-w-0 flex-1">
+          <div className="ph-line"><h2 className="pp-h2">{t('pHome.youAre', { tier: tierName(cur, lang) })}</h2><Hint topic="levels" step="up" about={t('pHome.yourLevel')} /></div>
+          <p className="pp-m pp-s">{t('pHome.soldMonth', { amount: egp(t, level.monthSales) })}</p>
+        </div>
+        <div className="ph-rate"><b dir="ltr">{data.rate.total}%</b><span>{t('pHome.yourRate')}</span></div>
       </div>
-      <div className="my-2.5"><Meter percent={level.progress?.percent ?? 100} label={t('pHome.yourLevel')} /></div>
-      {next ? <p>{t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) })}</p> : <p>{t('pHome.topLevel')}</p>}
-      <div className="pp-m pp-s">
-        {next && next.commissionRate !== cur.commissionRate ? t('pHome.rateWillBe', { rate: next.commissionRate }) : null}
-        {!next && level.keptUntil ? t('pHome.keptUntil', { date: dayLabel(level.keptUntil, lang) }) : null}
+      <div className="mt-4 mb-2"><Meter tall percent={level.progress?.percent ?? 100} label={t('pHome.yourLevel')} /></div>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        {next ? (
+          <span><Trans t={t} i18nKey="pHome.toNext" values={{ amount: egp(t, next.missing), tier: tierName(next, lang) }} components={{ b: <b className="font-semibold" /> }} /></span>
+        ) : <span>{t('pHome.topLevel')}</span>}
+        {level.keptUntil ? <span className="pp-m pp-s">{t('pHome.keptUntil', { date: lastDayLabel(level.keptUntil, lang) })}</span> : null}
       </div>
-      {next && level.keptUntil ? <div className="pp-m pp-s">{t('pHome.keptUntil', { date: dayLabel(level.keptUntil, lang) })}</div> : null}
-    </Panel>
+      <ol className="ph-ladder">
+        {tiers.map((tier, i) => (
+          <li key={tier.key} aria-current={tier.key === cur.key || undefined} className={i > cur.index ? 'later' : undefined}>
+            <TierIcon tierKey={tier.key} index={i} plain size={22} />
+            <b>{tierName(tier, lang)}</b>
+            <span dir="ltr">{tier.commissionRate}%</span>
+          </li>
+        ))}
+      </ol>
+      <MoreLink to={PARTNERS_LEVELS_PATH}>{t('pHome.levelsMore')}</MoreLink>
+    </section>
   )
 }
 
@@ -172,32 +127,67 @@ function challengeStep(c: DashChallenge) {
   return level
 }
 
+const PERIODS = ['day', 'week', 'month']
+
 export function ChallengesCard({ challenges }: { challenges: DashChallenge[] }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const now = useNow()
   return (
     <Panel title={t('pHome.challenges')} side={<MoreLink to={PARTNERS_CHALLENGES_PATH}>{t('pHome.all')}</MoreLink>}>
-      <ul className="pp-lines">
+      <ul className="ph-chal">
         {challenges.map((c) => {
           const step = challengeStep(c)
           if (!step) return null
           const Icon = METRIC_ICON[c.metric] ?? METRIC_ICON.orders
-          const reward = rewardText(t, step.rewardType, step.value)
+          const done = c.progress >= step.target
           return (
-            <li key={c._id} className="py-3 first:pt-0 last:pb-0">
-              <Link to={challengePath(c._id)} className="pp-plain flex items-center gap-3 no-underline">
-                <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span>
+            <li key={c._id}>
+              <Link to={challengePath(c._id)} className="pp-plain">
+                <span className={cn('ph-dot', done ? 'ok' : 'v')}>{done ? <CircleCheck size={19} strokeWidth={1.9} aria-hidden /> : <Icon size={19} strokeWidth={1.8} aria-hidden />}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center justify-between gap-2"><b className="truncate font-semibold">{isArabic(lang) ? c.nameAr : c.nameEn}</b><span className="pp-tag flex-none">{reward}</span></span>
-                  <span className="pp-track my-1.5"><i><b style={{ width: `${Math.min(100, (c.progress / step.target) * 100)}%` }} /></i></span>
-                  <span className="pp-m flex justify-between gap-2 text-[13px]"><span>{t('pHome.progressOf', { value: num(Math.min(c.progress, step.target)), target: challengeUnit(t, c.metric, step.target) })}</span>{c.endsAt ? <span>{t('pHome.daysLeft', { count: daysTo(c.endsAt, now) })}</span> : null}</span>
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className="min-w-0 truncate">{PERIODS.includes(c.period) ? <span className="pp-m">{t(`pHome.period.${c.period}`)} · </span> : null}<b className="font-semibold">{isArabic(lang) ? c.nameAr : c.nameEn}</b></span>
+                    <b className="flex-none font-semibold text-[var(--pp-ok)]">{rewardText(t, step.rewardType, step.value)}</b>
+                  </span>
+                  <span className="my-1.5 block"><Meter percent={(c.progress / step.target) * 100} label={isArabic(lang) ? c.nameAr : c.nameEn} /></span>
+                  <span className="pp-m flex justify-between gap-2 text-[13px]">
+                    <span>{done ? t('pHome.chalDone') : t('pHome.progressOf', { value: num(c.progress), target: challengeUnit(t, c.metric, step.target) })}</span>
+                    {c.endsAt ? <span>{t('pHome.daysLeft', { count: daysTo(c.endsAt, now) })}</span> : null}
+                  </span>
                 </span>
               </Link>
             </li>
           )
         })}
       </ul>
+    </Panel>
+  )
+}
+
+/** «جالك منين»: this month's orders and visits by where the link was shared. */
+export function SourcesCard({ data }: { data: HomePayload }) {
+  const { t } = useTranslation('hub')
+  const { share } = usePartnerShare()
+  const rows = data.sources ?? []
+  return (
+    <Panel title={t('pHome.sources')} side={rows.length ? <span className="pp-m pp-s">{t('pHome.sinceMonth')}</span> : undefined}>
+      {rows.length ? (
+        <ul className="ph-src">
+          {rows.slice(0, 6).map((row) => (
+            <li key={row.via}>
+              <SourceIcon via={row.via} size={34} />
+              <span className="min-w-0 flex-1 truncate font-medium">{t(`share.via.${row.via}`)}</span>
+              <span className="text-end leading-snug"><b>{t('pHome.unitOrders', { count: row.orders })}</b><small>{t('pHome.visits', { count: row.visits })}</small></span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <p className="pp-m">{t('pHome.sourcesEmpty')}</p>
+          <PButton kind="l" icon={Share2} full className="mt-3" onClick={share}>{t('dash.shareCode')}</PButton>
+        </>
+      )}
     </Panel>
   )
 }
@@ -245,42 +235,6 @@ export function OrdersCard({ orders }: { orders: RecentOrder[] }) {
         </>
       )}
       <div className="h-1.5" />
-    </Panel>
-  )
-}
-
-/** Ready links to send the code where partners usually post it. */
-export function ShareKitCard({ data }: { data: HomePayload }) {
-  const { t } = useTranslation('hub')
-  const toast = useToast()
-  const url = `${window.location.origin}${HOME_PATH}?ref=${data.code}`
-  const text = t('share.message', { code: data.code, discount: discountLabel(t, data.discount) })
-  const full = encodeURIComponent(`${text}\n${url}`)
-  const ways: [ReactNode, string, string, string][] = [
-    [<WhatsAppIcon size={20} />, t('pHome.viaWhatsapp'), `https://wa.me/?text=${full}`, 'wa'],
-    [<FacebookIcon size={20} />, t('pHome.viaFacebook'), `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, 'fb'],
-    [<TelegramIcon size={20} />, t('pHome.viaTelegram'), `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`, 'tg'],
-  ]
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(`${text}\n${url}`)
-      toast.success(t('share.messageCopied'))
-    } catch {
-      toast.error(t('share.failed'))
-    }
-  }
-  return (
-    <Panel title={t('pHome.shareKit')}>
-      <p className="pp-m pp-s -mt-1.5 mb-3">{t('pHome.shareKitText')}</p>
-      <div className="pw-share">
-        {ways.map(([icon, label, href, brand]) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="pw-sh">
-            <span className={cn('pw-bi', brand)}>{icon}</span>
-            {label}
-          </a>
-        ))}
-      </div>
-      <PButton kind="l" icon={Copy} full className="mt-2.5" onClick={() => void copyMessage()}>{t('pHome.copyMessage')}</PButton>
     </Panel>
   )
 }

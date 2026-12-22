@@ -94,7 +94,7 @@ export interface DashChallenge {
   _id: string
   nameAr: string
   nameEn: string
-  metric: 'orders' | 'newCustomers' | 'sales'
+  metric: ChallengeMetric
   period: string
   levels: ChallengeLevel[]
   progress: number
@@ -131,8 +131,12 @@ export interface HomePayload {
   payoutDays: number
   month: { key: string; start: string; end: string; sales: number; placedSales: number; orders: number; previousSales: number; changePercent: number | null
     /** This month's orders with the code, by what happened to them. */
+    /** Who bought with the code this month, and how many of them for the first time. */
+    customers?: { count: number; fresh: number }
     byState?: Record<'onway' | 'available' | 'cancelled', { count: number; commission: number }> }
   months: { month: string; sales: number }[]
+  /** This month by where the link was shared, the busiest first. */
+  sources?: { via: string; visits: number; orders: number }[]
   level: LevelStatus
   levelUp: LevelUp | null
   challenges: DashChallenge[]
@@ -235,7 +239,7 @@ export interface PayoutMethodInput {
 
 // ── Challenges (phase 3) ──
 
-export type ChallengeMetric = 'orders' | 'sales' | 'newCustomers'
+export type ChallengeMetric = 'orders' | 'sales' | 'newCustomers' | 'content'
 export type ChallengePeriod = 'day' | 'week' | 'month' | 'range'
 export type RewardType = 'cash' | 'boost' | 'points'
 export type ChallengeState = 'upcoming' | 'notStarted' | 'running' | 'close' | 'done'

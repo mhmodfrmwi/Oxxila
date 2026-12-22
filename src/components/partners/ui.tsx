@@ -187,10 +187,10 @@ export function Ticked({ children }: { children: ReactNode }) {
 }
 
 /** Opens the store's WhatsApp; nothing when no number is set in the dashboard. */
-export function WhatsAppLink({ children, className }: { children: ReactNode; className?: string }) {
+export function WhatsAppLink({ children, className, tip }: { children: ReactNode; className?: string; /** The name the icons-only sidebar shows beside it. */ tip?: string }) {
   const url = useWhatsAppSupport()
   if (!url) return null
-  return <a href={url} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
+  return <a href={url} target="_blank" rel="noopener noreferrer" className={className} data-tip={tip}>{children}</a>
 }
 
 // ── Dashboard pieces ──

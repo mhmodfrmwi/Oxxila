@@ -6,6 +6,8 @@ interface PartnerContextValue {
   /** The shell came from the server, not from what this device remembers. */
   fresh: boolean
   update: (patch: Partial<PartnerShell>) => void
+  /** The window that shares the code; one for the whole dashboard. */
+  openShare: (start: 'ways' | 'qr') => void
 }
 
 export const PartnerContext = createContext<PartnerContextValue | null>(null)

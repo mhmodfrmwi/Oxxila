@@ -9,7 +9,7 @@ import { Banner, Empty, PButton, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { cn } from '../../lib/cn'
 import type { LevelsPayload, LevelTier } from '../../types/partnerDash'
-import { dayLabel, egp, sortTiers, tierName } from '../../utils/partnerDash'
+import { dayLabel, egp, lastDayLabel, sortTiers, tierName } from '../../utils/partnerDash'
 
 export function PartnerLevelsPage() {
   const { t } = useTranslation('hub')
@@ -45,25 +45,25 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
           <div className="flex items-center gap-4">
           <TierIcon tierKey={current?.key} index={Math.max(at, 0)} size={64} className="!bg-white shadow-lg" />
           <div>
-            <div className="ph-line text-[13.5px] text-white/90">{t('pLevels.you')}<Hint light topic="levels" step="keep" about={t('pLevels.you')} /></div>
+            <div className="ph-line text-[13.5px] text-[var(--pp-body)]">{t('pLevels.you')}<Hint topic="levels" step="keep" about={t('pLevels.you')} /></div>
             <div className="pp-bal-v">{tierName(current, lang)} · <bdi dir="ltr">{data.rate.total}%</bdi></div>
-            <div className="text-[13px] text-white/90">{next ? t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) }) : t('pHome.topLevel')}</div>
+            <div className="text-[13px] text-[var(--pp-body)]">{next ? t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) }) : t('pHome.topLevel')}</div>
           </div>
           </div>
-          <div className="text-[13px] text-white/90 lg:text-end">
-            <div className="ph-line flex lg:justify-end">{t('pLevels.monthSales')}<Hint light topic="levels" step="sales" about={t('pLevels.monthSales')} /></div>
-            <b className="text-[20px] font-semibold text-white">{egp(t, data.monthSales)}</b>
+          <div className="text-[13px] text-[var(--pp-body)] lg:text-end">
+            <div className="ph-line flex lg:justify-end">{t('pLevels.monthSales')}<Hint topic="levels" step="sales" about={t('pLevels.monthSales')} /></div>
+            <b className="text-[20px] font-semibold">{egp(t, data.monthSales)}</b>
             <div>{t('pLevels.daysLeft', { count: data.daysLeft })}</div>
           </div>
         </div>
         <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/25" role="progressbar" aria-label={t('pLevels.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress?.percent ?? 100)}>
           <div className="h-full rounded-full bg-white" style={{ width: `${progress?.percent ?? 100}%` }} />
         </div>
-        <div className="mt-2 flex flex-wrap justify-between gap-x-4 text-[13px] text-white/90">
-          <span>{data.keptUntil ? t('pHome.keptUntil', { date: dayLabel(data.keptUntil, lang) }) : tierName(current, lang)}</span>
-          {next ? <b className="text-white">{egp(t, next.minMonthlySales)} · {tierName(next, lang)}</b> : null}
+        <div className="mt-2 flex flex-wrap justify-between gap-x-4 text-[13px] text-[var(--pp-body)]">
+          <span>{data.keptUntil ? t('pHome.keptUntil', { date: lastDayLabel(data.keptUntil, lang) }) : tierName(current, lang)}</span>
+          {next ? <b className="font-semibold">{egp(t, next.minMonthlySales)} · {tierName(next, lang)}</b> : null}
         </div>
-        {ownPlan ? <p className="mt-2 text-[13px] text-white/90">{t(`pLevels.${ownPlan}`, { rate: data.plan.rate, bonus: data.plan.bonus })}</p> : null}
+        {ownPlan ? <p className="mt-2 text-[13px] text-[var(--pp-body)]">{t(`pLevels.${ownPlan}`, { rate: data.plan.rate, bonus: data.plan.bonus })}</p> : null}
       </section>
       <div data-pt="levels-all" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {tiers.map((tier, i) => <TierCard key={tier.key} tier={tier} index={i} reached={i < at} you={tier.key === current?.key} up={tier.key === next?.key} />)}

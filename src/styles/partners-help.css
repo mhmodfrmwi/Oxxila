@@ -6,8 +6,6 @@
   .ph-q:hover { background: var(--pp-brand); color: #fff; text-decoration: none; }
   .ph-q.big { width: 28px; height: 28px; font-size: 16px; }
   .ph-q.big::after { inset: -8px; }
-  .ph-q.light { background: rgb(255 255 255 / .22); color: #fff; }
-  .ph-q.light:hover { background: #fff; color: #4b36c6; }
   .ph-line { display: inline-flex; align-items: center; gap: 9px; }
   .ph-ans { color: var(--pp-body); font-size: 15px; line-height: 1.85; white-space: pre-line; }
 

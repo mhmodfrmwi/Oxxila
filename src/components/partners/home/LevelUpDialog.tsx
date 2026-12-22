@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { markLevelSeen } from '../../../api/partnerDash'
 import { PARTNERS_LEVELS_PATH } from '../../../config/routes'
 import type { HomePayload } from '../../../types/partnerDash'
-import { dayLabel, tierName } from '../../../utils/partnerDash'
+import { lastDayLabel, tierName } from '../../../utils/partnerDash'
 import { PButton, PDialog } from '../ui'
 
 export function LevelUpDialog({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
@@ -20,7 +20,7 @@ export function LevelUpDialog({ data, onSeen }: { data: HomePayload; onSeen: () 
   }
   const perks = [
     ...(up.to.commissionRate !== up.from.commissionRate ? [t('pHome.upPerk1', { rate: up.to.commissionRate })] : []),
-    ...(up.keptUntil ? [t('pHome.upPerk2', { date: dayLabel(up.keptUntil, lang) })] : []),
+    ...(up.keptUntil ? [t('pHome.upPerk2', { date: lastDayLabel(up.keptUntil, lang) })] : []),
   ]
   return (
     <PDialog

@@ -17,6 +17,7 @@ import { rememberReturnTo } from '../../utils/authReturnTo'
 import { PartnerContext } from './partnerContext'
 import { PartnerLoading } from './PartnerLoading'
 import { loadPage, prefetchPage } from './pageCache'
+import { ShareDialog } from './share/ShareDialog'
 import { PButton } from './ui'
 
 /** The frame as last read for this account; a partner who has not been through the welcome is always asked for. */
@@ -77,7 +78,8 @@ export function PartnerGuard() {
   }, [isAuthenticated, userId, attempt])
 
   const update = useCallback((patch: Partial<PartnerShell>) => setShell((s) => (s ? { ...s, ...patch } : s)), [])
-  const value = useMemo(() => (shell ? { shell, fresh, update } : null), [shell, fresh, update])
+  const [sharing, setSharing] = useState<'' | 'ways' | 'qr'>('')
+  const value = useMemo(() => (shell ? { shell, fresh, update, openShare: setSharing } : null), [shell, fresh, update])
 
   if (!isAuthenticated) {
     // Just signed out (or the session ended): whoever did it is already moving them on.
@@ -99,7 +101,12 @@ export function PartnerGuard() {
   const onboarding = value.shell.isNew && !value.shell.suspended
   const atOnboarding = pathname.replace(/\/+$/, '') === PARTNERS_ONBOARDING_PATH
   if (onboarding !== atOnboarding) return <Navigate to={onboarding ? PARTNERS_ONBOARDING_PATH : PARTNERS_APP_PATH} replace />
-  return <PartnerContext.Provider value={value}><Outlet /></PartnerContext.Provider>
+  return (
+    <PartnerContext.Provider value={value}>
+      <Outlet />
+      {sharing ? <ShareDialog shell={value.shell} start={sharing} onClose={() => setSharing('')} /> : null}
+    </PartnerContext.Provider>
+  )
 }
 
 /** To the store's sign-in, and back here after it, Google and Facebook included. */

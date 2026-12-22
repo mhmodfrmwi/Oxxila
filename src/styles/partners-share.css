@@ -1,0 +1,22 @@
+/* Sharing the partner's link: the dialog, and the source glyphs «جالك منين» uses too. */
+@layer components {
+  .ps-ic { display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 99px; background: var(--pp-gr-bg); color: var(--pp-gr); }
+  .ps-ic.wa { background: #e3f5eb; color: #17683f; }
+  .ps-ic.ig { background: #fdeaf1; color: #a83262; }
+  .ps-ic.fb { background: #e8effd; color: #2a55a5; }
+  .ps-ic.tg { background: #e2f3fb; color: #14688f; }
+  .ps-ic.qr { background: var(--pp-soft); color: var(--pp-link); }
+  [data-theme='dark'] .ps-ic.wa { background: #163428; color: #8fe0b4; }
+  [data-theme='dark'] .ps-ic.ig { background: #44203a; color: #ffa9cb; }
+  [data-theme='dark'] .ps-ic.fb { background: #1d2c50; color: #a8c4ff; }
+  [data-theme='dark'] .ps-ic.tg { background: #15344a; color: #94d5f5; }
+  .ps-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ps-ways :is(a, button) { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 14px 6px 12px; border-radius: var(--pp-r2); box-shadow: inset 0 0 0 1px var(--pp-line); text-decoration: none; transition: background-color .15s, box-shadow .15s; }
+  .ps-ways :is(a, button):hover { background: var(--pp-tint); box-shadow: inset 0 0 0 1px var(--pp-dash); }
+  .ps-ways b { font-size: 13px; font-weight: 600; }
+  .ps-link { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 6px; padding-inline-start: 16px; border-radius: 99px; background: var(--pp-tint); }
+  .ps-link > bdi { flex: 1; min-width: 0; overflow: hidden; font-size: 13.5px; color: var(--pp-body); text-overflow: ellipsis; white-space: nowrap; }
+  .ps-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 14px 12px; border: 1px solid var(--pp-line); border-radius: var(--pp-r3); background: #fff; color: #2e2170; }
+  .ps-qr svg { width: min(60vw, 230px); }
+  .ps-qr b { font-size: 19px; font-weight: 700; letter-spacing: .14em; }
+}

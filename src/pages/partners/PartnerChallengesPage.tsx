@@ -2,7 +2,7 @@
 import { Lock, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { getPartnerChallenges, getPartnerWon, markChallengeSeen } from '../../api/partnerDash'
 import { PeriodGroup, RewardIcon, WinDialog } from '../../components/partners/challengeParts'
 import { REWARD_TINT } from '../../components/partners/challengeLook'
@@ -13,7 +13,7 @@ import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import '../../styles/partners-challenges.css'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_APP_PATH } from '../../config/routes'
+import { ACCOUNT_REWARDS_PATH, PARTNERS_APP_PATH } from '../../config/routes'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { ApiError } from '../../lib/api'
 import type { ChallengeWin, ChallengesPayload } from '../../types/partnerDash'
@@ -84,14 +84,13 @@ function Active({ data }: { data: ChallengesPayload }) {
 /** The three kinds of reward in one line, with the share button at its end. */
 function Legend() {
   const { t } = useTranslation('hub')
-  const { shell } = usePartner()
-  const { share } = usePartnerShare(shell.code, shell.discount)
+  const { share } = usePartnerShare()
   const items = [['cash', 'pChal.legendCash'], ['points', 'pChal.legendPoints'], ['boost', 'pChal.legendBoost']] as const
   return (
     <div data-pt="challenges-rewards" className="pc-legend">
       {items.map(([type, key]) => <span key={type}><span className={`pc-ic ${type}`}><RewardIcon type={type} size={15} /></span>{t(key)}</span>)}
       <Hint topic="challenges" step="reward" about={t('pChal.reward')} />
-      <span className="pc-share"><PButton kind="l" size="sm" icon={Share2} onClick={() => void share()}>{t('pChal.share')}</PButton></span>
+      <span className="pc-share"><PButton kind="l" size="sm" icon={Share2} onClick={share}>{t('pChal.share')}</PButton></span>
     </div>
   )
 }
@@ -118,7 +117,7 @@ function Won({ total }: { total: number }) {
             <div className="pp-kpis c4 !shadow-none">
               <div><div className="pp-m pp-s">{t('pChal.total.count')}</div><div className="pp-num">{num(data.totals.count)}</div></div>
               <div><div className="pp-m pp-s">{t('pChal.total.cashPaid')}</div><div className="pp-num">{egp(t, data.totals.cashPaid)}</div>{data.totals.cashPending ? <div className="pp-m pp-s">{`${t('pChal.total.cashPending')}: ${egp(t, data.totals.cashPending)}`}</div> : null}</div>
-              <div><div className="pp-m pp-s">{t('pChal.total.points')}</div><div className="pp-num">{num(data.totals.points)}</div></div>
+              <div><div className="pp-m pp-s">{t('pChal.total.points')}</div><div className="pp-num">{num(data.totals.points)}</div>{data.totals.points ? <Link to={ACCOUNT_REWARDS_PATH} className="pp-s font-semibold text-[var(--pp-link)] underline underline-offset-4">{t('pChal.pointsUse')}</Link> : null}</div>
               <div><div className="pp-m pp-s">{t('pChal.total.boosts')}</div><div className="pp-num">{num(data.totals.boosts)}</div></div>
             </div>
           </div>

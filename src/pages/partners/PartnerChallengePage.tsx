@@ -46,7 +46,7 @@ function Body({ c }: { c: ChallengeDetail }) {
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const { shell } = usePartner()
-  const { share } = usePartnerShare(shell.code, shell.discount)
+  const { share } = usePartnerShare()
   const desc = isArabic(lang) ? c.descAr : c.descEn
   const done = c.state === 'done'
   const step = c.levels.find((l) => !l.reached) ?? c.levels[c.levels.length - 1]
@@ -85,7 +85,7 @@ function Body({ c }: { c: ChallengeDetail }) {
             <div><dt className="pp-m inline">{t('pChal.goal')}: </dt><dd className="inline font-semibold">{challengeUnit(t, c.metric, c.goal)}</dd></div>
             {c.endsAt ? <div><dt className="pp-m inline">{t('pChal.endsOn')}: </dt><dd className="inline font-semibold">{lastDayLabel(c.endsAt, lang)}</dd></div> : null}
           </dl>
-          {c.open && shell.code ? <PButton className="mt-3 w-full" icon={Share2} onClick={() => void share()}>{t('pChal.share')}</PButton> : null}
+          {c.open && shell.code ? <PButton className="mt-3 w-full" icon={Share2} onClick={share}>{t('pChal.share')}</PButton> : null}
         </div>
       </section>
       <div className="pp-side">

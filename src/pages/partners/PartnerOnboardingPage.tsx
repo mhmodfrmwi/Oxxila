@@ -130,7 +130,7 @@ function SampleSale({ rate }: { rate: number }) {
 
 function StepBody({ step, shell }: { step: StepId; shell: PartnerShell }) {
   const { t } = useTranslation('hub')
-  const { copy, share } = usePartnerShare(shell.code, shell.discount)
+  const { copy, share } = usePartnerShare()
   if (step === 'code') return <PButton kind="l" icon={Copy} className="mt-6 self-start" onClick={() => void copy()}>{t('onb.copy')}</PButton>
   if (step === 'earn') {
     return (
@@ -155,7 +155,7 @@ function StepBody({ step, shell }: { step: StepId; shell: PartnerShell }) {
   }
   return (
     <div className="mt-6 flex flex-wrap gap-2.5">
-      <PButton kind="l" icon={Send} onClick={() => void share()}>{t('onb.share')}</PButton>
+      <PButton kind="l" icon={Send} onClick={share}>{t('onb.share')}</PButton>
       <PButton kind="l" icon={Copy} onClick={() => void copy()}>{t('onb.copy')}</PButton>
     </div>
   )

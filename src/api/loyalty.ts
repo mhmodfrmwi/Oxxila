@@ -29,6 +29,9 @@ export const markRewardsTourSeen = (reset = false) =>
   apiRequest<{ reset: boolean }>('/loyalty/me/onboarding', { method: 'PATCH', auth: true, body: { reset } })
 export const getSignupPerks = () => apiRequest<SignupPerks>('/loyalty/perks')
 export const getInvite = (code: string) => apiRequest<InviteInfo>(`/loyalty/invite/${encodeURIComponent(code)}`)
+/** A partner's link was opened; only a counter per day and source. */
+export const countInviteVisit = (code: string, via: string | null) =>
+  apiRequest<null>(`/loyalty/invite/${encodeURIComponent(code)}/visit`, { method: 'POST', body: { via } })
 
 // ── Admin ──
 

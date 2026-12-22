@@ -1,5 +1,5 @@
 // One line of the partner's notifications, in the bell and on the notifications page.
-import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CircleCheck, Gift, MapPin, Megaphone, MessageCircle, PartyPopper, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CalendarClock, CircleCheck, Clapperboard, Gift, Link2, MapPin, Megaphone, MessageCircle, PartyPopper, PencilLine, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -30,6 +30,15 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   productShipped: Truck,
   campaignPaid: Banknote,
   challengeWon: Trophy,
+  contentFound: Clapperboard,
+  contentApproved: CircleCheck,
+  contentChanges: PencilLine,
+  contentRejected: Ban,
+  deliveryReminder: CalendarClock,
+  deliveryLate: CalendarClock,
+  extensionAdded: CalendarClock,
+  problemAnswered: MessageCircle,
+  metaDown: Link2,
 }
 
 export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: (notice: PartnerNotice) => void }) {
@@ -37,7 +46,7 @@ export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: 
   const words = useNoticeText()
   const { title, text } = words(notice)
   const Icon = ICONS[notice.type] ?? MessageCircle
-  const label = notice.type === 'adjustment' && (notice.params.amount ?? 0) < 0 ? t('pNews.adjustment.minusTitle', { amount: egp(t, Math.abs(notice.params.amount ?? 0)) }) : title
+  const label = notice.type === 'adjustment' && (notice.params?.amount ?? 0) < 0 ? t('pNews.adjustment.minusTitle', { amount: egp(t, Math.abs(notice.params?.amount ?? 0)) }) : title
   return (
     <Link to={noticePath(notice)} onClick={() => onOpen?.(notice)} className={cn('pp-plain flex items-start gap-3 px-[18px] py-3 no-underline', !notice.read && 'bg-[var(--pp-tint)]')}>
       <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span>

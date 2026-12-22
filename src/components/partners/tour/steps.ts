@@ -40,8 +40,11 @@ export const TOURS: Record<TourId, readonly TourStep[]> = {
   knowledge: [part('knowledge', 'search'), part('knowledge', 'tabs')],
   money: [part('money', 'balance'), part('money', 'moves'), part('money', 'method')],
   levels: [part('levels', 'now'), part('levels', 'all'), part('levels', 'how')],
-  account: [part('account', 'details'), part('account', 'payout'), part('account', 'emails'), part('account', 'more'), part('account', 'replay')],
+  account: [part('account', 'details'), part('account', 'payout'), part('account', 'emails'), part('account', 'more')],
 }
+
+/** What a page with nothing on it yet gets instead: one card saying what will be there. */
+export const ABOUT: TourStep = { id: 'about' }
 
 /** The page each short tour belongs to; it shows the first time that page is opened. */
 export const PAGE_TOURS: Record<string, TourId> = {

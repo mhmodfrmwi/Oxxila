@@ -93,7 +93,7 @@ export function PartnerTeamMessagePage() {
   }, [data, update])
 
   if (failed || (data && data.type !== 'message')) return <Navigate to={failed ? PARTNERS_MESSAGES_PATH : PARTNERS_NOTIFICATIONS_PATH} replace />
-  const msg = data ? { ...data.params, createdAt: data.createdAt, button: data.params.button ?? (data.params.link ? { label: t('pNews.open'), to: data.params.link } : null) } : null
+  const msg = data ? { ...data.params, createdAt: data.createdAt, button: data.params?.button ?? (data.params?.link ? { label: t('pNews.open'), to: data.params.link } : null) } : null
   const to = safeTo(msg?.button?.to)
   return (
     <DashPage title={t('pMsg.one')} sub={t('pMsg.title')} back={PARTNERS_MESSAGES_PATH} crumb={t('pMsg.title')}>

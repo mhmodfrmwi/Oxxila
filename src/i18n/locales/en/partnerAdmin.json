@@ -538,7 +538,8 @@
     "rejected": "Request rejected",
     "statCount": "Waiting requests",
     "statTotal": "Total requested",
-    "statLate": "Late"
+    "statLate": "Late",
+    "demo": "Sample, don't transfer"
   },
   "rules": {
     "title": "Rules",

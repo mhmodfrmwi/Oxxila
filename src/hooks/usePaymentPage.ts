@@ -10,6 +10,7 @@ import {
   type PaymentGatewayCode,
 } from '../api/orders'
 import { getUserProfile } from '../api/users'
+import { readInviteSource } from '../lib/invite'
 import {
   getShippingCountries,
   getShippingGovernorates,
@@ -452,7 +453,7 @@ export function usePaymentPage() {
     setSubmitting(true)
     try {
       if (provider === 'cod') {
-        const response = await createCodOrder({ paymentMethod: 'cod', locale, ...addressPayload })
+        const response = await createCodOrder({ paymentMethod: 'cod', locale, ref: readInviteSource(), ...addressPayload })
         const created = response.data
         if (created?._id) {
           toast.success(t('checkout.payment.orderPlaced'))
@@ -463,7 +464,7 @@ export function usePaymentPage() {
         return
       }
 
-      const response = await createPaymentSession({ provider, locale, ...addressPayload })
+      const response = await createPaymentSession({ provider, locale, ref: readInviteSource(), ...addressPayload })
       const paymentSessionId = String(response.data?.paymentSessionId ?? '').trim()
       const checkoutUrl = response.data?.url?.trim() || ''
       if (!paymentSessionId || !checkoutUrl) {

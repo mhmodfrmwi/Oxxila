@@ -29,9 +29,12 @@ export const dayLabel = (value: string | null | undefined, language: string) => 
 /** A round ends at midnight: its last day is the day before. */
 export const lastDayLabel = (end: string, language: string) => dayLabel(new Date(new Date(end).getTime() - 1).toISOString(), language)
 
+/** The first letter of the name, for the round avatar. */
+export const firstLetter = (name: string) => (name.trim()[0] ?? '').toUpperCase()
+
 /** What a challenge asks for, in words. */
 export const challengeUnit = (t: TFunction<'hub'>, metric: string, value: number) =>
-  metric === 'sales' ? egp(t, value) : t(metric === 'newCustomers' ? 'pHome.unitCustomers' : 'pHome.unitOrders', { count: value })
+  metric === 'sales' ? egp(t, value) : t(metric === 'newCustomers' ? 'pHome.unitCustomers' : metric === 'content' ? 'pHome.unitPosts' : 'pHome.unitOrders', { count: value })
 
 export const rowHeading = (t: TFunction<'hub'>, row: MoneyRow, language: string) => {
   switch (row.type) {

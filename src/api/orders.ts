@@ -30,24 +30,32 @@ export interface CreateCodOrderPayload extends InlineCheckoutAddressPayload {
   paymentMethod: 'cod'
   addressId?: never
   locale?: CheckoutLocale
+  /** The partner link that brought the shopper, if any. */
+  ref?: { code: string; via: string }
 }
 
 export interface CreateCodOrderWithAddressIdPayload {
   paymentMethod: 'cod'
   addressId: string
   locale?: CheckoutLocale
+  /** The partner link that brought the shopper, if any. */
+  ref?: { code: string; via: string }
 }
 
 export interface CreatePaymentSessionPayload extends InlineCheckoutAddressPayload {
   provider: 'stripe' | 'paymob'
   addressId?: never
   locale?: CheckoutLocale
+  /** The partner link that brought the shopper, if any. */
+  ref?: { code: string; via: string }
 }
 
 export interface CreatePaymentSessionWithAddressIdPayload {
   provider: 'stripe' | 'paymob'
   addressId: string
   locale?: CheckoutLocale
+  /** The partner link that brought the shopper, if any. */
+  ref?: { code: string; via: string }
 }
 
 export interface PaymentSessionResponse {

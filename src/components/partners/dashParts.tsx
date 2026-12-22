@@ -63,7 +63,7 @@ export function OrderStateTag({ state }: { state: OrderState }) {
   return <Tag tone={state === 'available' ? 'ok' : state === 'cancelled' ? 'gr' : undefined}>{t(`pMoney.state.${state}`)}</Tag>
 }
 
-/** Five months of delivered sales; the dashed line is the next level's number. */
+/** Six months of delivered sales; the dashed line is the next level's number. */
 export function MonthChart({ months, goal, goalLabel }: { months: { month: string; sales: number }[]; goal?: number | null; goalLabel?: string }) {
   const { t, i18n } = useTranslation('hub')
   const top = Math.max(goal ?? 0, ...months.map((m) => m.sales), 1) * 1.18
@@ -74,7 +74,7 @@ export function MonthChart({ months, goal, goalLabel }: { months: { month: strin
       <div className="mb-3 flex h-4 items-center justify-end gap-2 text-[13px] font-semibold text-[var(--pp-link)]">
         {goal ? <><span className="w-6 border-t-[1.5px] border-dashed border-[var(--pp-link)]" aria-hidden />{goalLabel}</> : null}
       </div>
-      <div className="relative flex items-end gap-2.5 border-b border-[var(--pp-edge)] lg:gap-6" style={{ height: H }}>
+      <div className="relative flex items-end gap-2 lg:gap-5" style={{ height: H }}>
         {goal ? (
           <div className="absolute inset-x-0 border-t-[1.5px] border-dashed border-[var(--pp-dash)]" style={{ bottom: Math.round((goal / top) * H) }}>
           </div>
@@ -84,14 +84,14 @@ export function MonthChart({ months, goal, goalLabel }: { months: { month: strin
           return (
             <div key={m.month} className="relative flex flex-1 flex-col items-center">
               <b className={cn('mb-[3px] bg-[var(--pp-card)] px-[3px] text-[13px] font-semibold', last ? 'text-[var(--pp-link)]' : 'text-[var(--pp-mute)]')} dir="ltr">{num(m.sales)}</b>
-              <div className={cn('w-full max-w-[56px] rounded-t-[var(--pp-r1)]', last ? 'bg-[var(--pp-brand)]' : 'bg-[var(--pp-tint2)]')} style={{ height: Math.max(3, Math.round((m.sales / top) * H)) }} />
+              <div className={cn('w-full max-w-[64px] rounded-[10px]', last ? 'bg-[var(--pp-brand)]' : 'bg-[var(--pp-tint2)]')} style={{ height: Math.max(3, Math.round((m.sales / top) * H)) }} />
             </div>
           )
         })}
       </div>
-      <div className="flex gap-2.5 pt-[7px] lg:gap-6">
+      <div className="flex gap-2 pt-[7px] lg:gap-5">
         {months.map((m, i) => (
-          <span key={m.month} className={cn('flex-1 text-center text-[13px]', i === months.length - 1 ? 'font-semibold' : 'pp-m')}>{monthLabel(m.month, i18n.language)}</span>
+          <span key={m.month} className={cn('min-w-0 flex-1 text-center text-[12.5px]', i === months.length - 1 ? 'font-semibold' : 'pp-m')}>{monthLabel(m.month, i18n.language)}</span>
         ))}
       </div>
     </div>

@@ -1,5 +1,5 @@
 // Pieces of the deliveries pages: state tags, steps, task cards, the file picker, «هو ده؟», send again.
-import { AtSign, CalendarClock, Check, CircleHelp, ExternalLink, ImagePlus, Link2, ListChecks, Megaphone, Package, Play, X } from 'lucide-react'
+import { AtSign, CalendarClock, Check, CircleHelp, ExternalLink, Image as ImageIcon, ImagePlus, Link2, ListChecks, Megaphone, Package, Play, X } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { confirmMyContent, getMyDeliveries, resubmitMyContent } from '../../../api/partnerDeliveries'
@@ -168,10 +168,10 @@ function PostCard({ c }: { c: MyContent }) {
   const title = `${contentLabel(t, c.format)} · ${free || !c.task.label ? t('deliv.ownLabel') : c.task.label}`
   const body = (
     <>
-      <span className={cn('pw-img', c.platform)}>
+      <span className={cn('pw-img', c.platform, !c.screenshot?.url && 'none')}>
         {c.screenshot?.url ? <img src={c.screenshot.url} alt="" loading="lazy" /> : null}
         <span className="pw-pf">{GLYPH[c.platform] ?? GLYPH.other}</span>
-        {video ? <span className="pw-play"><Play size={18} fill="currentColor" aria-hidden /></span> : null}
+        {video ? <span className="pw-play"><Play size={18} fill="currentColor" aria-hidden /></span> : c.screenshot?.url ? null : <span className="pw-play"><ImageIcon size={18} aria-hidden /></span>}
       </span>
       <span className="pw-meta">
         <b>{title}</b>

@@ -10,9 +10,11 @@ import { cn } from '../../../lib/cn'
 import { usePartner } from '../partnerContext'
 import { PButton } from '../ui'
 import { cardWidth, place, WIDE, type Placed } from './place'
-import { findPart, PAGE_TOURS, TOUR_IDS, TOURS, type TourId, type TourStep } from './steps'
+import { ABOUT, findPart, PAGE_TOURS, TOUR_IDS, TOURS, type TourId, type TourStep } from './steps'
 
 const LOOK_EVERY_MS = 300
+/** A page with nothing to point at (empty, or closed) has this many looks to fill up, then gets one card about itself. */
+const EMPTY_AFTER = 4
 /** A page that has not settled by then gets its tour another time. */
 const GIVE_UP_MS = 20_000
 /** Still loading, or something else is open and goes first. */
@@ -28,33 +30,42 @@ export function PartnerTour() {
   // The short ones wait for the main one. `fresh`: what this device remembers may be older than what they saw elsewhere.
   const due = fresh && seen && !shell.suspended && own && !seen.includes(own) && (own === 'main' || seen.includes('main')) ? own : null
 
-  // Left the page in the middle (the back button): it was not finished, so it comes again.
+  // Left the page in the middle (the back button).
   if (run && run.path !== path) setRun(null)
+
+  const markSeen = useCallback((done: readonly TourId[]) => {
+    update({ tours: [...new Set([...(seen ?? []), ...done])] })
+    void savePartnerTours(done).catch(() => {})
+  }, [seen, update])
 
   useEffect(() => {
     if (!due || run) return
     let ready = 0
+    let empty = 0
     const since = Date.now()
     const timer = window.setInterval(() => {
       if (Date.now() - since > GIVE_UP_MS) return window.clearInterval(timer)
-      const steps = document.querySelector(NOT_YET) ? [] : TOURS[due].filter((step) => !step.target || findPart(step))
-      ready = steps.some((step) => step.target) ? ready + 1 : 0
+      const loaded = !document.querySelector(NOT_YET) && Boolean(document.querySelector('.pp-head h1'))
+      const steps = loaded ? TOURS[due].filter((step) => !step.target || findPart(step)) : []
+      const full = steps.some((step) => step.target)
+      ready = full ? ready + 1 : 0
+      empty = loaded && !full ? empty + 1 : 0
       // Twice in a row: the page has settled.
-      if (ready < 2) return
+      if (ready < 2 && empty < EMPTY_AFTER) return
       window.clearInterval(timer)
-      setRun({ tour: due, steps, path })
+      setRun({ tour: due, steps: full ? steps : [ABOUT], path })
+      // Seen as soon as it shows: a refresh or a tap on another page must not start it over.
+      markSeen([due])
     }, LOOK_EVERY_MS)
     return () => window.clearInterval(timer)
-  }, [due, path, run])
+  }, [due, markSeen, path, run])
 
   const finish = useCallback((skipped: boolean) => {
     if (!run) return
     setRun(null)
-    // Whoever skips the main tour does not want the short ones either; «عيد الجولة» in the account brings them all back.
-    const done: readonly TourId[] = skipped && run.tour === 'main' ? TOUR_IDS : [run.tour]
-    update({ tours: [...new Set([...(seen ?? []), ...done])] })
-    void savePartnerTours(done).catch(() => {})
-  }, [run, seen, update])
+    // Whoever skips the main tour does not want the short ones either.
+    if (skipped && run.tour === 'main') markSeen(TOUR_IDS)
+  }, [markSeen, run])
 
   return run && run.path === path ? createPortal(<Steps tour={run.tour} steps={run.steps} onEnd={finish} />, document.body) : null
 }

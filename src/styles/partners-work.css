@@ -90,6 +90,7 @@
   .pp .pw-img.instagram { background: linear-gradient(160deg, #ffefe9, #ffd9cc); }
   .pp .pw-img.facebook { background: linear-gradient(160deg, #eaf3ff, #d3e4ff); }
   .pp .pw-img.tiktok { background: linear-gradient(160deg, #eef0f4, #d9dde6); }
+  .pp .pw-img.none { aspect-ratio: 16 / 9; }
   .pp .pw-img > img { width: 100%; height: 100%; object-fit: cover; }
   .pp .pw-pf { position: absolute; top: 8px; inset-inline-start: 8px; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: rgb(255 255 255 / .9); color: #1f1b33; }
   .pp .pw-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }

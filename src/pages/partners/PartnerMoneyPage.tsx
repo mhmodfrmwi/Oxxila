@@ -97,12 +97,12 @@ function Balance({ data, onWithdraw, onRow }: { data: MoneyPayload; onWithdraw: 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
         <section data-pt="money-balance" className="pp-card pp-bal flex flex-col justify-between gap-4 !p-5 lg:!p-6">
           <div className="min-w-0">
-            <div className="ph-line text-[14px] text-white/90">{t('pHome.available')}<Hint light topic="money" step="available" about={t('pHome.available')} /></div>
+            <div className="ph-line text-[14px] text-[var(--pp-body)]">{t('pHome.available')}<Hint topic="money" step="available" about={t('pHome.available')} /></div>
             <div className="pp-bal-v">{egp(t, balance.available)}</div>
-            <div className="text-[13px] text-white/90">
+            <div className="text-[13px] text-[var(--pp-body)]">
               {data.shortBy > 0 && !open ? t('pMoney.shortBy', { amount: egp(t, data.shortBy), min: egp(t, data.minWithdrawal) }) : method ? <>{t('pMoney.to')} {line}</> : t('pMoney.methodNone')}
             </div>
-            {waiting && method ? <div className="text-[13px] text-white/90">{t('pMoney.worksFrom', { date: `${dayLabel(method.usableAt, lang)} ${timeOfDay(method.usableAt, lang)}` })}</div> : null}
+            {waiting && method ? <div className="text-[13px] text-[var(--pp-body)]">{t('pMoney.worksFrom', { date: `${dayLabel(method.usableAt, lang)} ${timeOfDay(method.usableAt, lang)}` })}</div> : null}
           </div>
           {data.shortBy > 0 && !open ? (
             <div className="w-full max-w-[260px]" role="progressbar" aria-label={t('pMoney.towardMin')} aria-valuemin={0} aria-valuemax={data.minWithdrawal} aria-valuenow={balance.available}>
@@ -246,7 +246,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
   const { t, i18n } = useTranslation('hub')
   const lang = i18n.language
   const { shell } = usePartner()
-  const { share } = usePartnerShare(shell.code, shell.discount)
+  const { share } = usePartnerShare()
   const groups = groupRows(data.rows)
   const amount = (row: MoneyRow) => {
     const a = amountOf(t, row)
@@ -264,7 +264,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
       {data.rows.length === 0 ? (
         filter === 'all' && data.balance.earned === 0 ? (
           <Empty art="wallet" title={t('pMoney.emptyTitle')} text={t('pMoney.emptyText')}>
-            {shell.suspended ? null : <PButton icon={Send} onClick={() => void share()}>{t('dash.shareCode')}</PButton>}
+            {shell.suspended ? null : <PButton icon={Send} onClick={share}>{t('dash.shareCode')}</PButton>}
           </Empty>
         ) : (
           <p className="pp-m px-5 py-10 text-center">{t('pMoney.emptyFilter')}</p>

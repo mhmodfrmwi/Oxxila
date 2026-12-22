@@ -82,6 +82,7 @@ export function AdminPartnerMoneyPage({ mode }: { mode: 'open' | 'paid' }) {
         <span className="flex flex-col">
           {r.partner ? <PartnerLink id={r.partner._id} name={r.partner.name} /> : '—'}
           <span className="text-xs text-primary-text/70">{date(r.createdAt, true)}</span>
+          {r.demo ? <span className="mt-1 self-start"><StatusBadge tone="info">{t('money.demo')}</StatusBadge></span> : null}
         </span>
       ),
     },

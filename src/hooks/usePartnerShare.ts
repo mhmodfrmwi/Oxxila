@@ -1,38 +1,21 @@
 import { useTranslation } from 'react-i18next'
-import { HOME_PATH } from '../config/routes'
+import { usePartner } from '../components/partners/partnerContext'
 import { useToast } from '../context/ToastContext'
-import type { PartnerDiscount } from '../types/partnerHub'
-import { discountLabel } from '../utils/partnerHub'
 
-/** Copy the code, or send it: the phone's share sheet, else the ready message on the clipboard. */
-export function usePartnerShare(code: string, discount: PartnerDiscount) {
+/** Copy the code, or open the window with every way to share it (`qr` goes straight to the QR). */
+export function usePartnerShare() {
   const { t } = useTranslation('hub')
   const toast = useToast()
+  const { shell, openShare } = usePartner()
 
-  async function copyText(text: string, done: string) {
+  async function copy() {
     try {
-      await navigator.clipboard.writeText(text)
-      toast.success(done)
+      await navigator.clipboard.writeText(shell.code)
+      toast.success(t('share.codeCopied'))
     } catch {
       toast.error(t('share.failed'))
     }
   }
 
-  const copy = () => copyText(code, t('share.codeCopied'))
-
-  async function share() {
-    const url = `${window.location.origin}${HOME_PATH}?ref=${code}`
-    const text = t('share.message', { code, discount: discountLabel(t, discount) })
-    if (typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches) {
-      try {
-        await navigator.share({ text, url })
-        return
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-      }
-    }
-    await copyText(`${text}\n${url}`, t('share.messageCopied'))
-  }
-
-  return { copy, share }
+  return { copy, share: () => openShare('ways'), qr: () => openShare('qr') }
 }
