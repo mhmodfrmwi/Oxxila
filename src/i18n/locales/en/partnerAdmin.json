@@ -929,7 +929,8 @@
       "clone": "Duplicate",
       "delete": "Delete draft",
       "edit": "Edit",
-      "invite": "Invite partners"
+      "invite": "Invite partners",
+      "more": "More actions"
     },
     "back": {
       "campaigns": "All campaigns"
@@ -1122,7 +1123,7 @@
       "salesValue": "Achieved: {{v}}",
       "reached": "target reached",
       "paid": "Paid {{v}}",
-      "complete": "Finish",
+      "complete": "Mark as finished",
       "completed": "Reward credited and entry finished",
       "status": {
         "invited": "Invited",
@@ -1135,7 +1136,11 @@
         "cancelled": "Cancelled",
         "done": "Finished"
       },
-      "sort_active": "Most engaged"
+      "sort_active": "Most engaged",
+      "titleChosen": "Campaign partners",
+      "do_accepted": "Accept",
+      "do_declined": "Decline",
+      "followersShort": "Followers"
     },
     "footer": {
       "chosen": "You chose {{n}} of {{places}} places",
@@ -1314,7 +1319,7 @@
       "previewTitle": "The partner will see",
       "previewHelp": "The preview changes as you write.",
       "maxCost": "Maximum cost: {{places}} places × {{cash}} = {{total}}",
-      "fixErrors": "Some fields above need fixing.",
+      "fixErrors": "Something needs fixing. Take me to it",
       "errTitle": "The name is 2 to 80 characters.",
       "errTypes": "Pick at least one content type.",
       "errCount": "Count is 1 to 10.",
@@ -1334,7 +1339,18 @@
       "errNoReward": "Enter an amount, or choose cash and a package.",
       "errNeedDate": "This date is needed to open.",
       "errPartners": "Pick at least one partner.",
-      "errMinTier": "Pick a level."
+      "errMinTier": "Pick a level.",
+      "lockedNote": "The campaign is open, so the task and the reward are locked because partners have seen them. You can change the text, dates, places and who can apply.",
+      "saveChanges": "Save changes",
+      "unsaved": "You have unsaved changes.",
+      "allSaved": "Everything is saved.",
+      "startWriting": "Start writing; you can save it as a draft any time.",
+      "errResultBefore": "It must be after the last day to apply.",
+      "errShipBefore": "It must be after the results day.",
+      "leaveTitle": "Leave without saving?",
+      "leaveText": "The changes you made will be lost.",
+      "leaveYes": "Leave without saving",
+      "leaveNo": "Keep editing"
     },
     "batches": {
       "title": "Pitch an idea: offers and requests",
@@ -1542,6 +1558,69 @@
     "gift": {
       "message": "Personal message",
       "messageHelp": "Shown to the partner as a quote."
+    },
+    "path": {
+      "apply": "Applying",
+      "result": "Results",
+      "ship": "Shipping",
+      "content": "Content",
+      "selling": "Selling",
+      "reward": "Reward",
+      "start": "Start",
+      "end": "End",
+      "received": "{{n}} of {{total}} received",
+      "delivered": "{{n}} of {{total}} delivered",
+      "reached": "{{n}} of {{total}} reached it",
+      "stepOf": "Step {{n}} of {{total}}: {{name}}"
+    },
+    "nums": {
+      "applied": "Applicants",
+      "chosen": "Chosen of places",
+      "held": "Units held",
+      "max": "Maximum cost",
+      "accepted": "Accepted",
+      "received": "Got the product",
+      "delivered": "Delivered content",
+      "reached": "Reached the target",
+      "rewards": "Rewards for accepted",
+      "budget": "Budget"
+    },
+    "next": {
+      "finishDates": "Add the dates so you can open it",
+      "finishDatesText": "No partner sees this campaign yet.",
+      "toDates": "Add the dates",
+      "open": "The campaign is ready to open",
+      "openText": "Once you open it, partners see it and apply.",
+      "startBoost": "The boost is ready to start",
+      "startBoostText": "Once it starts, the extra commission counts on new orders.",
+      "waitApply": "Waiting for applicants",
+      "closesOn": "Applying closes by itself on {{d}}. You can invite partners yourself.",
+      "closedText": "Applying is closed and nobody applied. Reopen it or invite partners.",
+      "choose": "Applicants waiting for your decision: {{n}}",
+      "chooseText": "You chose {{n}} of {{places}} places. Nobody is told until you send the results.",
+      "send": "Send the results to partners",
+      "sendText": "You chose {{n}} of {{places}} places, and everyone has a decision.",
+      "review": "Content waiting for your review: {{n}}",
+      "reviewText": "The partner gets the reward once you approve it.",
+      "toReview": "Review content",
+      "late": "Partners late to deliver: {{n}}",
+      "lateText": "Contact them or extend their date from deliveries.",
+      "shipping": "Partners still waiting for the product: {{n}}",
+      "shippingText": "Their delivery time starts the day they receive it.",
+      "delivering": "Partners who haven't delivered yet: {{n}}",
+      "deliveringText": "When someone delivers, it shows here for review.",
+      "nearest": "The nearest delivery date is {{d}}.",
+      "toDeliveries": "See deliveries",
+      "selling": "Partners who haven't reached the target: {{n}}",
+      "sellingText": "The reward is added by itself once the target is reached.",
+      "allDone": "Everyone finished",
+      "allDoneText": "You can close the campaign and move it to finished.",
+      "nobody": "Nobody was accepted",
+      "nobodyText": "Invite partners, or finish the campaign.",
+      "boostRunning": "The boost is running",
+      "done": "The campaign is finished",
+      "cancelled": "The campaign was cancelled",
+      "cancelledText": "You can repeat it as a new campaign from the more menu."
     }
   },
   "content": {

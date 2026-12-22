@@ -1,26 +1,27 @@
 // src/pages/admin/AdminPartnerCampaignPage.tsx — one campaign: state, applicants, results.
-import { Copy, Pencil, Send, UserPlus } from 'lucide-react'
+import { Ban, Copy, Flag, Lock, LockOpen, Pencil, Send, Trash2, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { campaignAction, cloneCampaign, deleteCampaign, getCampaign, sendCampaignResults, type CampaignAction } from '../../api/partnerWork.admin'
 import { useApi } from '../../components/admin/partners/hub/hooks'
-import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { Crumbs, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { nextStep, tasksOf } from '../../components/admin/partners/work/campaignProgress'
+import { CampaignNumbers, CampaignPath, CampaignThumb, FoldCard, MoreMenu, type MoreAction } from '../../components/admin/partners/work/CampaignTop'
 import { CampaignEntries } from '../../components/admin/partners/work/CampaignEntries'
 import { InviteDialog, SendResultsDialog } from '../../components/admin/partners/work/dialogs'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
-import { CampaignStatePill, ConfirmDialog, DatesStrip, PartnerCardPreview, StateStrip } from '../../components/admin/partners/work/shared'
+import { CampaignStatePill, ConfirmDialog, PartnerCardPreview, ProductThumb } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
-import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminCampaignEditPath } from '../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminCampaignEditPath, adminDeliveriesPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
-import type { CampaignFull } from '../../types/partnerWorkAdmin'
 
 export function AdminPartnerCampaignPage() {
   const { id = '' } = useParams()
   const { t, pick, money, date, num } = useWork()
   const navigate = useNavigate()
   const { can } = useAdminPermissions()
-  const { data: c, error, loading, reload } = useApi((signal) => getCampaign(id, { signal }), [id])
+  const { data, error, loading, reload } = useApi((signal) => getCampaign(id, { signal }), [id])
   const [tick, setTick] = useState(0)
   const refresh = () => {
     reload()
@@ -33,6 +34,9 @@ export function AdminPartnerCampaignPage() {
   const canUpdate = can('partners', 'update')
   const canDelete = can('partners', 'delete')
   const canCreate = can('partners', 'create')
+
+  // Moving from one campaign to another keeps the old data until the new one lands; never show it.
+  const c = data?._id === id ? data : null
 
   if (!c) {
     return (
@@ -49,6 +53,7 @@ export function AdminPartnerCampaignPage() {
   const rewardText = [c.reward?.cash ? money(c.reward.cash) : '', ...bundle.map((b) => `${b.qty > 1 ? `${b.qty} × ` : ''}${b.name}`)].filter(Boolean).join(' + ')
   const accepted = c.counts.accepted
   const choosing = c.status === 'open' || c.status === 'closed'
+  const editable = canUpdate && ['draft', 'open', 'closed'].includes(c.status)
 
   async function doClone() {
     await run('clone', async () => {
@@ -57,44 +62,47 @@ export function AdminPartnerCampaignPage() {
     })
   }
 
-  function strip(c: CampaignFull) {
-    const placesTxt = c.places ?? 0
-    switch (c.status) {
-      case 'draft':
-        return <StateStrip tone="neutral" title={t('work.strip.draft')} text={t('work.strip.draftText')} actions={canUpdate ? <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t(boost ? 'work.card.startBoost' : 'work.card.open')}</AdminButton> : undefined} />
-      case 'open':
-        return <StateStrip tone="success" title={t('work.strip.open')} text={t('work.strip.openText', { n: c.counts.applied, places: placesTxt, d: date(c.applyUntil) })} actions={canUpdate ? <AdminButton variant="secondary" onClick={() => setConfirm('close')}>{t('work.card.close')}</AdminButton> : undefined} />
-      case 'closed':
-        return <StateStrip tone="warning" title={t('work.strip.closed')} text={t('work.strip.closedText', { n: c.counts.applied })} actions={canUpdate ? <AdminButton variant="secondary" loading={busy === 'reopen'} onClick={() => void act('reopen', 'work.toast.reopened')}>{t('work.card.reopen')}</AdminButton> : undefined} />
-      case 'running':
-        return (
-          <StateStrip
-            tone="accent"
-            title={t(boost ? 'work.strip.boostRunning' : 'work.strip.running')}
-            text={boost ? t('work.strip.boostRunningText', { d: date(c.endsAt) }) : t('work.strip.runningText', { n: accepted })}
-            actions={canUpdate ? <AdminButton variant="secondary" onClick={() => setConfirm('finish')}>{t('work.strip.finish')}</AdminButton> : undefined}
-          />
-        )
-      case 'done':
-        return <StateStrip tone="neutral" title={t('work.strip.done')} text={t('work.strip.doneText', { d: date(c.doneAt) })} />
-      default:
-        return <StateStrip tone="neutral" title={t('work.strip.cancelled')} text={t('work.strip.cancelledText')} />
+  const tasks = tasksOf(c)
+  const next = nextStep(c)
+  const toPartners = () => document.getElementById('campaign-partners')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const deliveries = <Link to={adminDeliveriesPath('campaign', c._id)} className={adminButtonClasses({})}>{t(next === 'review' ? 'work.next.toReview' : 'work.next.toDeliveries')}</Link>
+  const canContent = can('partnerContent', 'read')
+  const nextTitle = t(`work.next.${next}`, { n: num(next === 'choose' ? c.counts.undecided : next === 'review' ? tasks.review : next === 'late' ? tasks.late : next === 'shipping' ? tasks.total - tasks.received : tasks.total - tasks.done) })
+  const nextText = (() => {
+    switch (next) {
+      case 'waitApply': return c.status === 'open' ? t('work.next.closesOn', { d: date(c.applyUntil) }) : t('work.next.closedText')
+      case 'choose': return t('work.next.chooseText', { n: num(accepted), places: num(c.places ?? 0) })
+      case 'send': return t('work.next.sendText', { n: num(accepted), places: num(c.places ?? 0) })
+      case 'delivering': return tasks.nextBy ? t('work.next.nearest', { d: date(tasks.nextBy) }) : t('work.next.deliveringText')
+      case 'boostRunning': return t('work.strip.boostRunningText', { d: date(c.endsAt) })
+      case 'done': return t('work.strip.doneText', { d: date(c.doneAt) })
+      default: return t(`work.next.${next}Text`)
     }
-  }
-
-  const dates = boost
-    ? [
-        { label: t('work.dates.startsAt'), value: date(c.startsAt) },
-        { label: t('work.dates.endsAt'), value: date(c.endsAt) },
-      ]
-    : [
-        { label: t('work.dates.apply'), value: date(c.applyUntil) },
-        { label: t('work.dates.result'), value: date(c.resultAt) },
-        ...(bundle.length ? [{ label: t('work.dates.ship'), value: date(c.shipAt) }] : []),
-        ...(c.kind === 'content' ? [{ label: t('work.dates.content'), value: t('work.dates.contentValue', { n: c.content?.deliverDays ?? 14 }) }] : []),
-        ...(c.kind === 'sales' && c.sales ? [{ label: t('work.dates.salesWindow'), value: t('work.dates.salesWindowValue', { n: c.sales.days }) }] : []),
-        { label: t('work.dates.reward'), value: t(c.kind === 'content' ? 'work.dates.rewardContent' : 'work.dates.rewardSales') },
-      ]
+  })()
+  const nextAction = (() => {
+    if ((next === 'review' || next === 'late' || next === 'shipping' || next === 'delivering') && canContent) return deliveries
+    if (next === 'choose') return <AdminButton onClick={toPartners}>{t('work.card.pick')}</AdminButton>
+    if (!canUpdate) return null
+    switch (next) {
+      case 'finishDates': return <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({})}>{t('work.next.toDates')}</Link>
+      case 'open':
+      case 'startBoost': return <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t(boost ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
+      case 'waitApply': return <AdminButton onClick={() => setInvite(true)}><UserPlus size={15} aria-hidden /> {t('work.actions.invite')}</AdminButton>
+      case 'send': return <AdminButton onClick={() => setResults(true)}><Send size={15} aria-hidden /> {t('work.footer.review')}</AdminButton>
+      case 'allDone':
+      case 'nobody': return <AdminButton onClick={() => setConfirm('finish')}>{t('work.strip.finish')}</AdminButton>
+      default: return null
+    }
+  })()
+  // Everything that is not the next step lives in one menu.
+  const more: MoreAction[] = [
+    ...(canUpdate && c.status === 'open' ? [{ key: 'close', label: t('work.card.close'), icon: Lock, run: () => setConfirm('close') }] : []),
+    ...(canUpdate && c.status === 'closed' ? [{ key: 'reopen', label: t('work.card.reopen'), icon: LockOpen, run: () => void act('reopen', 'work.toast.reopened') }] : []),
+    ...(canUpdate && c.status === 'running' && next !== 'allDone' && next !== 'nobody' ? [{ key: 'finish', label: t('work.strip.finish'), icon: Flag, run: () => setConfirm('finish') }] : []),
+    ...(canCreate ? [{ key: 'clone', label: t('work.actions.clone'), icon: Copy, run: () => void doClone() }] : []),
+    ...(canUpdate && choosing ? [{ key: 'cancel', label: t('work.actions.cancel'), icon: Ban, danger: true, run: () => setConfirm('cancel') }] : []),
+    ...(canDelete && c.status === 'draft' ? [{ key: 'delete', label: t('work.actions.delete'), icon: Trash2, danger: true, run: () => setConfirm('delete') }] : []),
+  ]
 
   const summary = boost
     ? t('work.summary.boost', { n: c.boost?.extraRate ?? 0 })
@@ -104,77 +112,61 @@ export function AdminPartnerCampaignPage() {
 
   return (
     <div className="pa flex flex-col gap-5">
-      <AdminPageHeader
-        title={pick(c.titleAr, c.titleEn)}
-        subtitle={summary}
-        actions={
-          <>
-            <Link to={ADMIN_PARTNER_CAMPAIGNS_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.back.campaigns')}</Link>
-            {canCreate && <AdminButton variant="secondary" loading={busy === 'clone'} onClick={() => void doClone()}><Copy size={15} aria-hidden /> {t('work.actions.clone')}</AdminButton>}
-            {canUpdate && ['draft', 'open', 'closed'].includes(c.status) && (
-              <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({ variant: 'secondary' })}><Pencil size={15} aria-hidden /> {t('work.actions.edit')}</Link>
-            )}
-            {canUpdate && !boost && ['open', 'closed', 'running'].includes(c.status) && (
+      <header className="flex flex-col gap-3">
+        <Crumbs title={pick(c.titleAr, c.titleEn)} crumbs={[{ label: t('work.back.campaigns'), to: ADMIN_PARTNER_CAMPAIGNS_PATH }]} />
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <CampaignThumb c={c} />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="text-xl font-bold leading-snug text-primary-text sm:text-2xl">{pick(c.titleAr, c.titleEn)}</h1>
+                <CampaignStatePill status={c.status} />
+              </div>
+              <p className="mt-1 text-sm text-primary-text/70">{summary}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 max-sm:[&>a]:flex-1 max-sm:[&>button]:flex-1">
+            {editable && <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({ variant: 'secondary' })}><Pencil size={15} aria-hidden /> {t('work.actions.edit')}</Link>}
+            {canUpdate && !boost && ['open', 'closed', 'running'].includes(c.status) && next !== 'waitApply' && (
               <AdminButton variant="secondary" onClick={() => setInvite(true)}><UserPlus size={15} aria-hidden /> {t('work.actions.invite')}</AdminButton>
             )}
-          </>
-        }
-      />
+            <MoreMenu items={more} />
+          </div>
+        </div>
+      </header>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <CampaignStatePill status={c.status} />
-        <span className="text-sm text-primary-text/60">{t(`work.kind.${c.kind}`)}</span>
-        {canUpdate && ['draft', 'open', 'closed'].includes(c.status) && c.status !== 'draft' && (
-          <button type="button" className="ms-auto text-xs text-support-error hover:underline" onClick={() => setConfirm('cancel')}>{t('work.actions.cancel')}</button>
-        )}
-        {canDelete && c.status === 'draft' && (
-          <button type="button" className="ms-auto text-xs text-support-error hover:underline" onClick={() => setConfirm('delete')}>{t('work.actions.delete')}</button>
-        )}
-      </div>
-
-      {strip(c)}
-      <DatesStrip items={dates} />
+      <CampaignPath c={c} title={nextTitle} text={nextText} actions={nextAction} />
+      <CampaignNumbers c={c} />
 
       {boost && (
-        <SectionCard title={t('work.boost.title')}>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div>
-              <p className="text-xs text-primary-text/50">{t('work.boost.products')}</p>
-              <p className="mt-0.5 text-sm text-primary-text">{(c.boost?.products ?? []).map((p) => (typeof p === 'string' ? p : pick(p.nameAr, p.nameEn))).join('، ') || '—'}</p>
-            </div>
-            <div>
-              <p className="text-xs text-primary-text/50">{t('work.form.extraRate')}</p>
-              <p className="mt-0.5 text-sm text-primary-text">+{c.boost?.extraRate ?? 0}%</p>
-            </div>
-            {c.boost?.used !== undefined && (
-              <div>
-                <p className="text-xs text-primary-text/50">{t('work.boost.used')}</p>
-                <p className="mt-0.5 text-sm text-primary-text">
-                  {money(c.boost.used)}
-                  {c.boost.budget != null ? ` / ${money(c.boost.budget)}` : ` (${t('work.card.noBudget')})`}
-                </p>
-              </div>
-            )}
-          </div>
+        <SectionCard title={t('work.boost.products')}>
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+            {(c.boost?.products ?? []).map((p) => (typeof p === 'string' ? null : (
+              <li key={p._id} className="flex min-w-0 items-center gap-3 rounded-xl border border-primary-text/10 p-2.5">
+                <ProductThumb src={p.image} />
+                <span className="min-w-0 text-sm text-primary-text">{pick(p.nameAr, p.nameEn)}</span>
+              </li>
+            )))}
+          </ul>
         </SectionCard>
       )}
 
       {!boost && (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <div id="campaign-partners" className="flex scroll-mt-28 flex-col gap-5">
           <SectionCard
-            title={t('work.entries.title')}
+            title={t(choosing ? 'work.entries.title' : 'work.entries.titleChosen')}
             subtitle={choosing ? t('work.entries.hint') : undefined}
-            actions={
-              <div className="flex flex-wrap gap-2 text-sm">
-                <span className="rounded-full bg-support-success/10 px-3 py-1 text-support-success">{t('work.entries.accepted')} {c.counts.accepted}</span>
-                <span className="rounded-full bg-support-error/10 px-3 py-1 text-support-error">{t('work.entries.declined')} {c.counts.declined}</span>
-                <span className="rounded-full bg-primary-text/[0.07] px-3 py-1 text-primary-text/70">{t('work.entries.undecided')} {c.counts.undecided}</span>
+            actions={choosing && c.counts.applied > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                <Pill tone="success">{t('work.entries.accepted')} {num(c.counts.accepted)}</Pill>
+                <Pill tone="danger">{t('work.entries.declined')} {num(c.counts.declined)}</Pill>
+                <Pill>{t('work.entries.undecided')} {num(c.counts.undecided)}</Pill>
               </div>
-            }
+            ) : undefined}
           >
             <CampaignEntries campaign={c} tick={tick} onChanged={reload} />
-            {choosing && (
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-text/10 pt-4">
+            {choosing && c.counts.applied > 0 && (
+              <div className="flex flex-col gap-3 border-t border-primary-text/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-sm">
                   <p className="font-medium text-primary-text">
                     {t('work.footer.chosen', { n: accepted, places: c.places ?? 0 })}
@@ -184,16 +176,16 @@ export function AdminPartnerCampaignPage() {
                   <p className="text-xs text-primary-text/55">{t(c.kind === 'content' ? 'work.footer.noteContent' : 'work.footer.noteSales')}</p>
                   {c.cost?.max != null && <p className="text-xs text-primary-text/55">{t('work.footer.max', { v: money(c.cost.max) })}</p>}
                 </div>
-                {canUpdate && (
-                  <AdminButton onClick={() => setResults(true)}><Send size={15} aria-hidden /> {t('work.footer.review')}</AdminButton>
+                {canUpdate && next !== 'send' && (
+                  <AdminButton variant="secondary" className="shrink-0" onClick={() => setResults(true)}><Send size={15} aria-hidden /> {t('work.footer.review')}</AdminButton>
                 )}
               </div>
             )}
           </SectionCard>
           {c.preview && (
-            <SectionCard title={t('work.preview.partnerSees')}>
-              <PartnerCardPreview card={c.preview} />
-            </SectionCard>
+            <FoldCard title={t('work.preview.partnerSees')}>
+              <PartnerCardPreview card={c.preview} className="max-w-sm" />
+            </FoldCard>
           )}
         </div>
       )}

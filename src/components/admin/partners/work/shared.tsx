@@ -1,4 +1,5 @@
 // Shared pieces for the admin phase-4 pages (campaigns, PR batches, stock).
+import { Gift } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { cn } from '../../../../lib/cn'
 import type { BatchStatus, CampaignCard, CampaignStatus } from '../../../../types/partnerWorkAdmin'
@@ -113,6 +114,14 @@ export function ConfirmDialog({
         ))}
       </div>
     </Dialog>
+  )
+}
+
+export function ProductThumb({ src }: { src?: string | null }) {
+  return (
+    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-primary-text/10 bg-surface-muted">
+      {src ? <img src={src} alt="" loading="lazy" className="size-full object-cover" /> : <Gift size={17} aria-hidden className="text-primary-text/50" />}
+    </span>
   )
 }
 

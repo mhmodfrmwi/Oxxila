@@ -78,6 +78,18 @@ export interface CampaignCard {
   state: 'open' | 'closed' | 'running'
 }
 
+export interface CampaignTasks {
+  total: number
+  done: number
+  /** Got the product. */
+  received: number
+  /** Content waiting for the team's review. */
+  review: number
+  late: number
+  /** The nearest date someone still has to deliver by. */
+  nextBy: string | null
+}
+
 export interface CampaignListItem {
   _id: string
   kind: CampaignKind
@@ -99,7 +111,7 @@ export interface CampaignListItem {
   /** Units held from the store for it now. */
   held?: number
   /** Chosen partners, and those who delivered (or reached the sales target). */
-  tasks?: { total: number; done: number }
+  tasks?: CampaignTasks
   applyUntil?: string | null
   resultAt?: string | null
   startsAt?: string | null
@@ -138,6 +150,8 @@ export interface CampaignFull {
   resultSentAt?: string | null
   doneAt?: string | null
   counts: CampaignCounts
+  held?: number
+  tasks?: CampaignTasks
   preview?: CampaignCard
   cost?: { max?: number; chosen?: number; bundleUnits: number }
 }

@@ -185,7 +185,7 @@ export function Dialog({
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 sm:px-6">{children}</div>
 
             {footer && (
-              <div className="border-t border-border-subtle px-5 py-4 sm:px-6">{footer}</div>
+              <div className="border-t border-border-subtle px-5 py-4 sm:px-6 [&>button+button]:ms-2">{footer}</div>
             )}
           </motion.div>
         </motion.div>

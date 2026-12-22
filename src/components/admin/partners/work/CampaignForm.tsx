@@ -1,16 +1,17 @@
 // Campaign form (content / sales / boost) with the live partner card beside it.
-import { Trash2, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Eye, Lock, Trash2, X } from 'lucide-react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getLevels } from '../../../../api/partnerAdmin'
 import { campaignAction, createCampaign, updateCampaign } from '../../../../api/partnerWork.admin'
-import { adminCampaignPath } from '../../../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminCampaignPath } from '../../../../config/routes'
 import { useToast } from '../../../../context/ToastContext'
 import { useAdminPermissions } from '../../../../hooks/useAdminPermissions'
 import { cn } from '../../../../lib/cn'
 import type { Audience, CampaignCard, CampaignFull, CampaignKind, CampaignPayload, ContentType } from '../../../../types/partnerWorkAdmin'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField, AdminNumberInput } from '../../ui/AdminField'
+import { Dialog } from '../../ui/Dialog'
 import { Select } from '../../ui/Select'
 import { adminInputClass } from '../../ui/adminInputStyles'
 import { SectionCard, Segmented } from '../hub/kit'
@@ -18,7 +19,8 @@ import { emptyForm, fromCampaign, type Form } from './campaignFormModel'
 import { BilingualList, DateField } from './formFields'
 import { fromLocalInput, textArea, useWork } from './helpers'
 import { PartnerPicker, ProductPicker } from './pickers'
-import { PartnerCardPreview, StockLine } from './shared'
+import { SaveBar } from './SaveBar'
+import { PartnerCardPreview, ProductThumb, StockLine } from './shared'
 
 export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | null; initial?: Form }) {
   const { t, pick, money, err } = useWork()
@@ -30,6 +32,11 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
   const locked = !!status && status !== 'draft' // open/closed: text, dates, places, audience only
   const [f, setF] = useState<Form>(() => (campaign ? fromCampaign(campaign) : initial ?? emptyForm()))
   const [tried, setTried] = useState(false)
+  const [needsFix, setNeedsFix] = useState(false)
+  const [preview, setPreview] = useState(false)
+  const fields = useRef<HTMLDivElement>(null)
+  const [start] = useState(() => JSON.stringify(f))
+  const dirty = JSON.stringify(f) !== start
   const [busy, setBusy] = useState<'draft' | 'open' | 'save' | null>(null)
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((x) => ({ ...x, [k]: v }))
   const boost = f.kind === 'boost'
@@ -74,8 +81,8 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
       }
       if (f.cash !== '' && !(Number(f.cash) >= 0)) e.cash = t('work.form.errCash')
       if (!f.withBundle && !(cash > 0) && canPayouts) e.cash = t('work.form.errNoReward')
-      if (f.applyUntil && f.resultAt && new Date(f.resultAt) < new Date(f.applyUntil)) e.dates = t('work.form.errDatesOrder')
-      if (f.withBundle && f.shipAt && f.resultAt && new Date(f.shipAt) < new Date(f.resultAt)) e.dates = t('work.form.errDatesOrder')
+      if (f.applyUntil && f.resultAt && new Date(f.resultAt) < new Date(f.applyUntil)) e.resultAt = t('work.form.errResultBefore')
+      if (f.withBundle && f.shipAt && f.resultAt && new Date(f.shipAt) < new Date(f.resultAt)) e.shipAt = t('work.form.errShipBefore')
     }
     if (f.audience === 'some' && f.partners.length === 0) e.partners = t('work.form.errPartners')
     if (f.audience === 'minTier' && !f.minTier) e.minTier = t('work.form.errMinTier')
@@ -103,12 +110,12 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
     }
     return e
   }, [f, boost, t])
-  const err1 = (k: string, open = false) => (tried ? errors[k] ?? (open ? openErrors[k] : undefined) : undefined)
+  const err1 = (k: string, open = false) => (tried ? errors[k] ?? (open && !locked ? openErrors[k] : undefined) : undefined)
 
-  function payload(): CampaignPayload {
+  function payload(): Partial<CampaignPayload> {
     const dos = f.dos.filter((x) => x.ar.trim() || x.en.trim()).map((x) => ({ ar: x.ar.trim(), en: x.en.trim() }))
     const donts = f.donts.filter((x) => x.ar.trim() || x.en.trim()).map((x) => ({ ar: x.ar.trim(), en: x.en.trim() }))
-    const p: CampaignPayload = {
+    const p: Partial<CampaignPayload> = {
       kind: f.kind,
       titleAr: f.titleAr.trim(), titleEn: f.titleEn.trim(),
       descAr: f.descAr.trim(), descEn: f.descEn.trim(),
@@ -148,14 +155,29 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
       p.startsAt = fromLocalInput(f.startsAt)
       p.endsAt = fromLocalInput(f.endsAt)
     }
+    // Once it is open the server refuses the whole save if any of these is sent.
+    if (locked) for (const k of ['kind', 'reward', 'content', 'sales', 'boost'] as const) delete p[k]
     return p
+  }
+
+  /** Down (or up) to the first message, once it is drawn. */
+  function jumpToError() {
+    window.setTimeout(() => {
+      const first = fields.current?.querySelector<HTMLElement>('[role="alert"]')
+      first?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      first?.parentElement?.querySelector<HTMLElement>('input:not(:disabled), textarea, button[role="combobox"]')?.focus({ preventScroll: true })
+    }, 60)
   }
 
   async function submit(mode: 'draft' | 'open' | 'save') {
     setTried(true)
-    if (Object.keys(errors).length > 0) return
-    if (mode === 'open' && Object.keys(openErrors).length > 0) return
-    if (mode !== 'draft' && shortLine) return // a draft holds nothing
+    // A draft holds nothing from the store, so a short bundle stops only the other two.
+    if (Object.keys(errors).length > 0 || (mode === 'open' && Object.keys(openErrors).length > 0) || (mode !== 'draft' && shortLine)) {
+      setNeedsFix(true)
+      jumpToError()
+      return
+    }
+    setNeedsFix(false)
     setBusy(mode)
     try {
       let saved: CampaignFull | undefined
@@ -163,7 +185,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         saved = (await updateCampaign(campaign._id, payload())).data
         if (mode === 'open') await campaignAction(campaign._id, 'open')
       } else {
-        saved = (await createCampaign(payload(), mode === 'open')).data
+        saved = (await createCampaign(payload() as CampaignPayload, mode === 'open')).data
       }
       toast.success(t(mode === 'open' ? 'work.toast.opened' : 'work.toast.saved'))
       navigate(adminCampaignPath(saved?._id ?? campaign?._id ?? ''))
@@ -197,37 +219,56 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
     }
   }, [f, boost, canPayouts, cash, places, pick, now])
 
+  const previewBody = (
+    <div className="flex flex-col gap-3">
+      <PartnerCardPreview card={card} />
+      {!boost && canPayouts && places > 0 && cash > 0 && (
+        <p className="rounded-lg bg-primary-text/[0.05] px-3 py-2 text-sm text-primary-text/80">
+          {t('work.form.maxCost', { places, cash: money(cash), total: money(places * cash) })}
+        </p>
+      )}
+    </div>
+  )
+
   const sec = 'flex flex-col gap-4'
   const kindOpts: CampaignKind[] = ['content', 'sales', 'boost']
   const typeOpts: ContentType[] = ['reel', 'post', 'story']
 
   return (
     <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="flex min-w-0 flex-col gap-5">
-        <SectionCard title={t('work.form.kindTitle')}>
-          <div role="radiogroup" aria-label={t('work.form.kindTitle')} className="grid gap-2 sm:grid-cols-3">
-            {kindOpts.map((k) => {
-              const on = f.kind === k
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  disabled={!!campaign}
-                  onClick={() => set('kind', k)}
-                  className={cn('flex flex-col gap-0.5 rounded-xl border p-3 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60', on ? 'border-accent/60 bg-accent/10' : 'border-primary-text/10 hover:border-primary-text/25')}
-                >
-                  <span className={cn('text-sm font-bold', on ? 'text-accent' : 'text-primary-text')}>{t(`work.kind.${k}`)}</span>
-                  <span className="text-xs text-primary-text/55">{t(`work.kindHelp.${k}`)}</span>
-                </button>
-              )
-            })}
-          </div>
-        </SectionCard>
+      <div ref={fields} className="flex min-w-0 flex-col gap-5">
+        <AdminButton variant="secondary" className="self-start xl:hidden" onClick={() => setPreview(true)}><Eye size={16} aria-hidden /> {t('work.form.previewTitle')}</AdminButton>
+        {locked && (
+          <p className="flex items-start gap-2.5 rounded-2xl border border-primary-text/10 bg-card px-4 py-3 text-sm text-primary-text/80">
+            <Lock size={16} aria-hidden className="mt-0.5 shrink-0 text-primary-text/60" />
+            {t('work.form.lockedNote')}
+          </p>
+        )}
+        {campaign ? null : (
+          <SectionCard title={t('work.form.kindTitle')}>
+            <div role="radiogroup" aria-label={t('work.form.kindTitle')} className="grid gap-2 sm:grid-cols-3">
+              {kindOpts.map((k) => {
+                const on = f.kind === k
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => set('kind', k)}
+                    className={cn('flex flex-col gap-0.5 rounded-xl border p-3 text-start transition-colors', on ? 'border-accent/60 bg-accent/10' : 'border-primary-text/10 hover:border-primary-text/25')}
+                  >
+                    <span className={cn('text-sm font-bold', on ? 'text-accent' : 'text-primary-text')}>{t(`work.kind.${k}`)}</span>
+                    <span className="text-xs text-primary-text/55">{t(`work.kindHelp.${k}`)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </SectionCard>
+        )}
 
         {f.kind === 'content' && (
-          <SectionCard title={t('work.form.needTitle')}>
+          <SectionCard title={t('work.form.needTitle')} className={cn(locked && 'order-last')}>
             <div className={sec}>
               <div className="flex flex-col gap-1.5">
                 <span className="text-sm font-medium text-primary-text">{t('work.form.types')}</span>
@@ -260,7 +301,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         )}
 
         {f.kind === 'sales' && (
-          <SectionCard title={t('work.form.needTitle')}>
+          <SectionCard title={t('work.form.needTitle')} className={cn(locked && 'order-last')}>
             <div className={sec}>
               <Segmented<'orders' | 'sales'>
                 value={f.metric}
@@ -390,16 +431,19 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
                       const store = inStore(b.product._id, b.product.prLeft)
                       return (
                         <div key={b.product._id} className="flex flex-col gap-1.5">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="min-w-0 flex-1 truncate text-sm text-primary-text">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <ProductThumb src={b.product.image} />
+                            <span className="min-w-[8rem] flex-1 text-sm text-primary-text">
                               {pick(b.product.nameAr, b.product.nameEn)}
                             </span>
-                            <div className="w-36">
-                              <AdminNumberInput aria-label={t('work.form.qtyPer')} min={1} value={b.qty} disabled={locked} suffix={t('work.form.perPartner')} onValueChange={(v) => set('bundle', f.bundle.map((x, j) => (j === i ? { ...x, qty: v } : x)))} />
+                            <div className="flex items-center gap-2 max-sm:w-full">
+                              <div className="w-36 max-sm:flex-1">
+                                <AdminNumberInput aria-label={t('work.form.qtyPer')} min={1} value={b.qty} disabled={locked} suffix={t('work.form.perPartner')} onValueChange={(v) => set('bundle', f.bundle.map((x, j) => (j === i ? { ...x, qty: v } : x)))} />
+                              </div>
+                              <AdminButton variant="ghost" size="sm" aria-label={t('common.remove')} disabled={locked} onClick={() => set('bundle', f.bundle.filter((_, j) => j !== i))}>
+                                <Trash2 size={15} aria-hidden />
+                              </AdminButton>
                             </div>
-                            <AdminButton variant="ghost" size="sm" aria-label={t('common.remove')} disabled={locked} onClick={() => set('bundle', f.bundle.filter((_, j) => j !== i))}>
-                              <Trash2 size={15} aria-hidden />
-                            </AdminButton>
                           </div>
                           {store !== undefined && <StockLine units={need} store={store} />}
                         </div>
@@ -415,9 +459,9 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
             <SectionCard title={t('work.form.datesTitle')}>
               <div className={sec}>
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <DateField label={t('work.form.applyUntil')} value={f.applyUntil} onChange={(v) => set('applyUntil', v)} error={err1('dates') ?? err1('applyUntil', true)} />
-                  <DateField label={t('work.form.resultAt')} value={f.resultAt} onChange={(v) => set('resultAt', v)} error={err1('resultAt', true)} />
-                  {f.withBundle && <DateField label={t('work.form.shipAt')} value={f.shipAt} onChange={(v) => set('shipAt', v)} error={err1('shipAt', true)} />}
+                  <DateField label={t('work.form.applyUntil')} value={f.applyUntil} onChange={(v) => set('applyUntil', v)} error={err1('applyUntil', true)} />
+                  <DateField label={t('work.form.resultAt')} value={f.resultAt} onChange={(v) => set('resultAt', v)} error={errors.resultAt ?? err1('resultAt', true)} />
+                  {f.withBundle && <DateField label={t('work.form.shipAt')} value={f.shipAt} onChange={(v) => set('shipAt', v)} error={errors.shipAt ?? err1('shipAt', true)} />}
                   {f.kind === 'sales' && (
                     <>
                       <DateField label={t('work.form.startsAtOpt')} value={f.startsAt} disabled={locked} onChange={(v) => set('startsAt', v)} help={t('work.form.salesWindowHelp')} />
@@ -458,30 +502,29 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
             )}
           </div>
         </SectionCard>
-
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {tried && Object.keys(errors).length > 0 && <p className="me-auto text-sm text-support-error" role="alert">{t('work.form.fixErrors')}</p>}
-          {!campaign || status === 'draft' ? (
-            <>
-              <AdminButton variant="secondary" loading={busy === 'draft'} disabled={busy !== null} onClick={() => void submit('draft')}>{t('work.form.saveDraft')}</AdminButton>
-              <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(boost ? 'work.form.startBoost' : 'work.form.openNow')}</AdminButton>
-            </>
-          ) : (
-            <AdminButton loading={busy === 'save'} disabled={busy !== null} onClick={() => void submit('save')}>{t('common.save')}</AdminButton>
-          )}
-        </div>
       </div>
 
-      <aside className="flex flex-col gap-3 xl:sticky xl:top-4" aria-label={t('work.form.previewTitle')}>
-        <SectionCard title={t('work.form.previewTitle')} subtitle={t('work.form.previewHelp')}>
-          <PartnerCardPreview card={card} />
-          {!boost && canPayouts && places > 0 && cash > 0 && (
-            <p className="rounded-lg bg-primary-text/[0.05] px-3 py-2 text-sm text-primary-text/80">
-              {t('work.form.maxCost', { places, cash: money(cash), total: money(places * cash) })}
-            </p>
-          )}
-        </SectionCard>
+      <aside className="hidden flex-col gap-3 xl:sticky xl:top-24 xl:flex" aria-label={t('work.form.previewTitle')}>
+        <SectionCard title={t('work.form.previewTitle')} subtitle={t('work.form.previewHelp')}>{previewBody}</SectionCard>
       </aside>
+      <Dialog open={preview} onClose={() => setPreview(false)} size="sm" title={t('work.form.previewTitle')}>{previewBody}</Dialog>
+
+      <SaveBar
+        dirty={dirty}
+        saved={Boolean(campaign)}
+        problem={needsFix && (Object.keys(errors).length > 0 || (!locked && Object.keys(openErrors).length > 0) || Boolean(shortLine))}
+        onProblem={jumpToError}
+        backTo={campaign ? adminCampaignPath(campaign._id) : ADMIN_PARTNER_CAMPAIGNS_PATH}
+      >
+        {!campaign || status === 'draft' ? (
+          <>
+            <AdminButton variant="secondary" loading={busy === 'draft'} disabled={busy !== null} onClick={() => void submit('draft')}>{t('work.form.saveDraft')}</AdminButton>
+            <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(boost ? 'work.form.startBoost' : 'work.form.openNow')}</AdminButton>
+          </>
+        ) : (
+          <AdminButton loading={busy === 'save'} disabled={busy !== null || !dirty} onClick={() => void submit('save')}>{t('work.form.saveChanges')}</AdminButton>
+        )}
+      </SaveBar>
     </div>
   )
 }

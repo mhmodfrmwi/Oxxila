@@ -1,13 +1,12 @@
 // src/pages/admin/AdminPartnerCampaignFormPage.tsx — new campaign, or edit one.
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { getCampaign } from '../../api/partnerWork.admin'
 import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useWork } from '../../components/admin/partners/work/helpers'
 import { CampaignForm } from '../../components/admin/partners/work/CampaignForm'
 import { formFromLink } from '../../components/admin/partners/work/campaignTypes'
-import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
-import { ADMIN_PARTNER_CAMPAIGNS_PATH, adminCampaignPath } from '../../config/routes'
+import { ADMIN_PARTNER_CAMPAIGNS_PATH } from '../../config/routes'
 
 function EditLoader({ id }: { id: string }) {
   const { data, loading, reload } = useApi((signal) => getCampaign(id, { signal }), [id])
@@ -24,9 +23,9 @@ export function AdminPartnerCampaignFormPage() {
       <AdminPageHeader
         title={t(id ? 'work.form.editTitle' : 'work.form.newTitle')}
         subtitle={t('work.form.subtitle')}
-        actions={<Link to={id ? adminCampaignPath(id) : ADMIN_PARTNER_CAMPAIGNS_PATH} className={adminButtonClasses({ variant: 'ghost' })}>{t('work.form.cancelBack')}</Link>}
+        crumbs={[{ label: t('work.back.campaigns'), to: ADMIN_PARTNER_CAMPAIGNS_PATH }]}
       />
-      {id ? <EditLoader id={id} /> : <CampaignForm key={`new-${params}`} campaign={null} initial={formFromLink(params)} />}
+      {id ? <EditLoader key={id} id={id} /> : <CampaignForm key={`new-${params}`} campaign={null} initial={formFromLink(params)} />}
     </div>
   )
 }
