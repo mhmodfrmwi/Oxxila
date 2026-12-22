@@ -33,7 +33,7 @@ export function PartnerProductsPage() {
       ) : (
         <>
           {data.waiting.map((g) => (
-            <section key={g._id} className="pp-strip flex flex-wrap items-center gap-4 !py-3">
+            <section key={g._id} data-pt="products-waiting" className="pp-strip flex flex-wrap items-center gap-4 !py-3">
               <span className="pp-ti !bg-[var(--pp-card)]"><Gift size={20} strokeWidth={1.7} aria-hidden /></span>
               <div className="min-w-[180px] flex-1">
                 <div className="pp-m pp-s">{t('pWork.prod.giftLabel')}</div>
@@ -44,7 +44,7 @@ export function PartnerProductsPage() {
             </section>
           ))}
           <div className={shell.tabs.challenges ? 'pp-side' : undefined}>
-          <div className="flex flex-col gap-3 lg:gap-4">
+          <div data-pt={data.onWay.length + data.received.length ? 'products-list' : undefined} className="flex flex-col gap-3 lg:gap-4">
           {data.onWay.length ? <Group title={t('pWork.prod.onWay')} rows={data.onWay} /> : null}
           {data.received.length ? <Group title={t('pWork.prod.received')} rows={data.received} /> : null}
           </div>

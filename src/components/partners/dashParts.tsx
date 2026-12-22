@@ -40,9 +40,9 @@ export function TierIcon({ tierKey, index = 0, size = 40, plain, className }: { 
 }
 
 /** A card with a title on one side and a link or a count on the other. */
-export function Panel({ title, side, children, flat, className }: { title: string; side?: ReactNode; children: ReactNode; flat?: boolean; className?: string }) {
+export function Panel({ title, side, children, flat, className, tour }: { title: string; side?: ReactNode; children: ReactNode; flat?: boolean; className?: string; tour?: string }) {
   return (
-    <section className={cn('pp-card', flat && 'flat', className)}>
+    <section data-pt={tour} className={cn('pp-card', flat && 'flat', className)}>
       <div className={cn('flex flex-wrap items-center justify-between gap-2.5', flat ? 'px-4 pt-3.5 pb-1 lg:px-5 lg:pt-4 lg:pb-3' : 'mb-3')}>
         <h2 className="pp-h2">{title}</h2>
         {side}

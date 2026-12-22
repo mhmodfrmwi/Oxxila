@@ -51,7 +51,7 @@ export function PartnerChallengesPage() {
         <><Skeleton className="h-40" /><Skeleton className="h-40" /></>
       ) : (
         <>
-          <div><div className="pp-seg2" role="group" aria-label={t('dash.challenges')}>
+          <div><div data-pt="challenges-tabs" className="pp-seg2" role="group" aria-label={t('dash.challenges')}>
             <button type="button" aria-pressed={tab === 'now'} onClick={() => go('now')}>{t('pChal.tabNow')} <span>{data.active.length}</span></button>
             <button type="button" aria-pressed={tab === 'won'} onClick={() => go('won')}>{t('pChal.tabWon')} <span>{data.wonCount}</span></button>
           </div></div>
@@ -69,10 +69,12 @@ function Active({ data }: { data: ChallengesPayload }) {
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
       <Legend />
-      {PERIODS.map((p) => {
-        const list = data.active.filter((c) => c.period === p)
-        return list.length ? <PeriodGroup key={p} period={p} list={list} /> : null
-      })}
+      <div data-pt="challenges-list" className="flex flex-col gap-3 lg:gap-4">
+        {PERIODS.map((p) => {
+          const list = data.active.filter((c) => c.period === p)
+          return list.length ? <PeriodGroup key={p} period={p} list={list} /> : null
+        })}
+      </div>
     </div>
   )
 }
@@ -84,7 +86,7 @@ function Legend() {
   const { share } = usePartnerShare(shell.code, shell.discount)
   const items = [['cash', 'pChal.legendCash'], ['points', 'pChal.legendPoints'], ['boost', 'pChal.legendBoost']] as const
   return (
-    <div className="pc-legend">
+    <div data-pt="challenges-rewards" className="pc-legend">
       {items.map(([type, key]) => <span key={type}><span className={`pc-ic ${type}`}><RewardIcon type={type} size={15} /></span>{t(key)}</span>)}
       <span className="pc-share"><PButton kind="l" size="sm" icon={Share2} onClick={() => void share()}>{t('pChal.share')}</PButton></span>
     </div>

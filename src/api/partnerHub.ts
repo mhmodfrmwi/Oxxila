@@ -33,6 +33,9 @@ export const updatePartnerApplication = (payload: PartnerApplicationPayload) =>
 export const getPartnerHub = () => apiRequest<PartnerHubState>('/partners/hub', { auth: true })
 export const getPartnerShell = () => apiRequest<PartnerShell>('/partners/me/shell', { auth: true })
 export const finishPartnerWelcome = () => apiRequest<null>('/partners/me/welcome', { method: 'POST', auth: true })
+/** Dashboard tours the partner finished or skipped; they do not show again, on any device. */
+export const savePartnerTours = (tours: readonly string[]) => apiRequest<null>('/partners/me/tours', { method: 'POST', auth: true, body: { tours } })
+export const resetPartnerTours = () => apiRequest<null>('/partners/me/tours', { method: 'POST', auth: true, body: { reset: true } })
 export const getTeamMessages = (page = 1) => apiRequest<TeamMessagesPage>(`/partners/me/messages?page=${page}`, { auth: true })
 export const getPartnerNotices = () => apiRequest<PartnerNotice[]>('/partners/me/notifications', { auth: true })
 

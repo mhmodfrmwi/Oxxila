@@ -34,14 +34,14 @@ export function PartnerDeliveriesPage() {
           ) : null}
           {waiting.map((c) => <ConfirmCard key={c._id} content={c} onDone={reload} />)}
           {data.due.length ? (
-            <section className="pw-list" aria-label={t('deliv.dueTitle')}>
+            <section data-pt="deliveries-due" className="pw-list" aria-label={t('deliv.dueTitle')}>
               <h2 className="pw-h2">{t('deliv.dueTitle')}</h2>
               {data.due.map((c) => <TaskCardView key={`${c.kind}-${c.item}`} card={c} />)}
             </section>
           ) : (
             <Empty art="reel" title={t('deliv.emptyTitle')} text={t('deliv.emptyText')} />
           )}
-          <div className="pw-addbar">
+          <div data-pt="deliveries-add" className="pw-addbar">
             <span className="pw-addbar-i"><Camera size={20} strokeWidth={1.7} aria-hidden /></span>
             <div className="pw-addbar-t"><b>{t('deliv.addbarTitle')}</b><span className="pp-m">{t('deliv.addbarText')}</span></div>
             <div className="pw-addbar-b">

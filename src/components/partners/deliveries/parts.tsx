@@ -193,7 +193,7 @@ export function DeliveredGallery({ items }: { items: MyContent[] }) {
   const shown = active === 'all' ? items : items.filter((c) => bucketOf(c.status) === active)
   const label = (b: 'all' | Bucket) => t(`deliv.filter.${b}`)
   return (
-    <section className="pw-card" aria-label={t('deliv.deliveredTitle')}>
+    <section data-pt="deliveries-done" className="pw-card" aria-label={t('deliv.deliveredTitle')}>
       <div className="pw-card-h">
         <h2>{t('deliv.deliveredTitle')}</h2>
         {items.length > 0 && counts.length > 0 ? (

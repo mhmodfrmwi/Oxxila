@@ -94,7 +94,7 @@ function Balance({ data, onWithdraw, onRow }: { data: MoneyPayload; onWithdraw: 
         </Banner>
       ) : null}
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
-        <section className="pp-card pp-bal flex flex-col justify-between gap-4 !p-5 lg:!p-6">
+        <section data-pt="money-balance" className="pp-card pp-bal flex flex-col justify-between gap-4 !p-5 lg:!p-6">
           <div className="min-w-0">
             <div className="text-[14px] text-white/90">{t('pHome.available')}</div>
             <div className="pp-bal-v">{egp(t, balance.available)}</div>
@@ -127,7 +127,7 @@ function Method({ data, onAdd }: { data: MoneyPayload; onAdd: () => void }) {
   const m = data.payoutMethods.at(-1)
   const { shell } = usePartner()
   return (
-    <Panel title={t('pAcc.payout')}>
+    <Panel tour="money-method" title={t('pAcc.payout')}>
       {m ? (
         <div className="flex items-center gap-3">
           <span className="pp-ti"><Wallet size={19} strokeWidth={1.8} aria-hidden /></span>
@@ -253,7 +253,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
   }
   const from = (data.page - 1) * data.limit + 1
   return (
-    <section className="pw-card">
+    <section data-pt="money-moves" className="pw-card">
       <div className="pw-card-h">
         <h2>{t('pMoney.moves')}</h2>
         <div className="pp-seg2 max-w-full overflow-x-auto" role="group" aria-label={t('pMoney.filterLabel')}>

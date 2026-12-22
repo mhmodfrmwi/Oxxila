@@ -134,7 +134,7 @@ function HomeBody({ data, onSeen }: { data: HomePayload; onSeen: () => void }) {
 function KnowledgeCard() {
   const { t } = useTranslation('hub')
   return (
-    <Link to={PARTNERS_KNOWLEDGE_PATH} className="pp-card pp-plain flex items-center gap-3 no-underline lg:hidden">
+    <Link to={PARTNERS_KNOWLEDGE_PATH} data-pt="nav-knowledge" className="pp-card pp-plain flex items-center gap-3 no-underline lg:hidden">
       <SoftIcon icon={BookOpen} on size={42} />
       <span className="min-w-0 flex-1"><b className="block font-semibold">{t('dash.knowledge')}</b><span className="pp-m pp-s">{t('know.homeCard')}</span></span>
       <ChevronLeft size={17} aria-hidden className="pp-m ltr:-scale-x-100" />

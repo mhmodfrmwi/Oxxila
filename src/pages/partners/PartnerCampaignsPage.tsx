@@ -36,7 +36,7 @@ export function PartnerCampaignsPage() {
         <><Skeleton className="h-10 w-64" /><div className="grid gap-3 md:grid-cols-2"><Skeleton className="h-44" /><Skeleton className="h-44" /></div><Skeleton className="h-36" /><Skeleton className="h-36" /></>
       ) : (
         <>
-          <div className="pp-seg self-start" role="group" aria-label={t('dash.campaigns')}>
+          <div data-pt="campaigns-tabs" className="pp-seg self-start" role="group" aria-label={t('dash.campaigns')}>
             <button type="button" aria-pressed={tab === 'open'} onClick={() => go('open')}>{t('pWork.tabOpen')} <b>{data.counts.open}</b></button>
             <button type="button" aria-pressed={tab === 'mine'} onClick={() => go('mine')}>{t('pWork.tabMine')} <b>{data.counts.mine}</b></button>
           </div>
@@ -86,7 +86,7 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
         <div className="pc-head">
           <div className="pc-titles">
             <h2 id="pc-avail" className="pc-h">{t('pWork.availTitle')}</h2>
-            <button type="button" className="pc-link" onClick={() => setHow(true)}>{t('pWork.howLink')}</button>
+            <button type="button" data-pt="campaigns-how" className="pc-link" onClick={() => setHow(true)}>{t('pWork.howLink')}</button>
           </div>
           {kinds.length > 1 ? (
             <div className="pc-chips" role="group" aria-label={t('pWork.filterAria')}>
@@ -100,7 +100,7 @@ function OpenTab({ data, setData }: { data: CampaignsPayload; setData: (value: C
             {shell.tabs.challenges ? <PLink kind="l" to={PARTNERS_CHALLENGES_PATH}>{t('pWork.seeChallenges')}</PLink> : null}
           </Empty>
         ) : (
-          <div className="pc-list">
+          <div data-pt="campaigns-offers" className="pc-list">
             {shown.map((card) => card.kind === 'boost' ? <BoostCard key={card._id} card={card} onShare={() => void share()} /> : <OpenCard key={card._id} card={card} />)}
           </div>
         )}

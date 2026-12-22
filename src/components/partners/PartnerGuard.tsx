@@ -44,6 +44,7 @@ export function PartnerGuard() {
   const { isAuthenticated, user } = useAuth()
   const { pathname, search } = useLocation()
   const [shell, setShell] = useState<PartnerShell | null>(() => rememberedShell(user?.id))
+  const [fresh, setFresh] = useState(false)
   const [problem, setProblem] = useState<'' | 'not-partner' | 'failed'>('')
   const [attempt, setAttempt] = useState(0)
   const userId = user?.id
@@ -62,6 +63,7 @@ export function PartnerGuard() {
         if (!active) return
         setProblem('')
         setShell(response.data ?? null)
+        setFresh(true)
       })
       .catch((error: unknown) => {
         if (!active) return
@@ -75,7 +77,7 @@ export function PartnerGuard() {
   }, [isAuthenticated, userId, attempt])
 
   const update = useCallback((patch: Partial<PartnerShell>) => setShell((s) => (s ? { ...s, ...patch } : s)), [])
-  const value = useMemo(() => (shell ? { shell, update } : null), [shell, update])
+  const value = useMemo(() => (shell ? { shell, fresh, update } : null), [shell, fresh, update])
 
   if (!isAuthenticated) {
     // Just signed out (or the session ended): whoever did it is already moving them on.

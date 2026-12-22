@@ -72,6 +72,8 @@ export interface PartnerShell {
   email: string
   suspended: boolean
   isNew: boolean
+  /** Dashboard tours already finished or skipped. */
+  tours?: string[]
   code: string
   discount: PartnerDiscount
   rate: number

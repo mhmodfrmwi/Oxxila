@@ -39,7 +39,7 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
           {t(warn.rateAfter < data.rate.base ? 'pHome.warnText' : 'pHome.warnTextSame', { missing: egp(t, warn.missing), date: dayLabel(warn.deadline, lang), rate: warn.rateAfter, tier: tierName(current, lang) })}
         </Banner>
       ) : null}
-      <section className="pp-card pp-bal !p-5 lg:!p-6">
+      <section data-pt="levels-now" className="pp-card pp-bal !p-5 lg:!p-6">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
           <div className="flex items-center gap-4">
           <TierIcon tierKey={current?.key} index={Math.max(at, 0)} size={64} className="!bg-white shadow-lg" />
@@ -64,10 +64,10 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
         </div>
         {ownPlan ? <p className="mt-2 text-[13px] text-white/90">{t(`pLevels.${ownPlan}`, { rate: data.plan.rate, bonus: data.plan.bonus })}</p> : null}
       </section>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div data-pt="levels-all" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {tiers.map((tier, i) => <TierCard key={tier.key} tier={tier} index={i} reached={i < at} you={tier.key === current?.key} up={tier.key === next?.key} />)}
       </div>
-      <Panel title={t('pLevels.howTitle')}>
+      <Panel tour="levels-how" title={t('pLevels.howTitle')}>
         <ul className="grid gap-x-8 gap-y-2 lg:grid-cols-3">
           {[1, 2, 3].map((n) => <li key={n} className="flex items-start gap-2.5"><Check size={16} strokeWidth={2.4} aria-hidden className="mt-1 flex-none text-[var(--pp-link)]" />{t(`pLevels.how${n}`)}</li>)}
         </ul>

@@ -3,6 +3,8 @@ import type { PartnerShell } from '../../types/partnerHub'
 
 interface PartnerContextValue {
   shell: PartnerShell
+  /** The shell came from the server, not from what this device remembers. */
+  fresh: boolean
   update: (patch: Partial<PartnerShell>) => void
 }
 

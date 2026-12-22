@@ -1,0 +1,31 @@
+/* The guided tour of the partner dashboard: everything dims except the part being explained. */
+@layer components {
+  .pp-tour { position: fixed; inset: 0; z-index: 90; overflow: hidden; touch-action: none; font-size: 14px; }
+  .pp-tour-dim { position: absolute; inset: 0; background: rgb(10 8 25 / 0.62); }
+  .pp-tour-light { position: absolute; border-radius: 18px; box-shadow: 0 0 0 3px #a08cfb, 0 0 0 200vmax rgb(10 8 25 / 0.62); pointer-events: none; }
+  .pp-tour-card {
+    position: absolute; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; max-height: calc(100dvh - 24px); overflow-y: auto;
+    touch-action: pan-y; border: 1px solid var(--pp-line); border-radius: 20px; background: var(--pp-card); color: var(--pp-ink);
+    box-shadow: 0 18px 50px -12px rgb(10 8 25 / 0.5); outline: none;
+  }
+  .pp-tour-card h2 { font-size: 17px; line-height: 1.45; font-weight: 600; }
+  .pp-tour-card p { margin-top: 2px; color: var(--pp-body); font-size: 14.5px; line-height: 1.65; }
+  .pp-tour-n { font-size: 13px; }
+  .pp-tour-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pp-tour-go { display: flex; gap: 8px; }
+  .pp-tour .pp-b { min-height: 44px; padding-inline: 18px; font-size: 14px; }
+  .pp-tour .pp-b.g { padding-inline: 4px; }
+  /* A phone on its side: the words and the buttons share one row. */
+  @media (max-height: 479px) and (min-width: 560px) {
+    .pp-tour-card { flex-direction: row; align-items: center; gap: 20px; padding: 12px 16px; }
+    .pp-tour-body { flex: 1; min-width: 0; }
+    .pp-tour-card p { font-size: 14px; line-height: 1.5; }
+    .pp-tour-foot { flex: none; }
+  }
+  html[data-pp-tour] .pp-bd { padding-bottom: var(--pp-tour-room); }
+  @media (prefers-reduced-motion: no-preference) {
+    .pp-tour-light { transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease; }
+    .pp-tour-body { animation: pp-tour-in 0.25s ease; }
+  }
+}
+@keyframes pp-tour-in { from { opacity: 0; transform: translateY(6px); } }

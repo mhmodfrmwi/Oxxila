@@ -21,6 +21,7 @@ import { usePartner } from './partnerContext'
 import { firstName } from '../../utils/partnerHub'
 import { PartnersLogo } from './PartnersLogo'
 import { ThemeButton } from './ThemeButton'
+import { PartnerTour } from './tour/PartnerTour'
 import { PButton, Skeleton, WhatsAppLink } from './ui'
 
 interface NavItem {
@@ -90,7 +91,7 @@ export function DashShell() {
   useEffect(() => warmPartnerPages(), [])
 
   const link = ({ to, icon: Icon, label, badge }: NavItem) => (
-    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} className="pp-nv"><span className="pp-nv-i"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
+    <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} data-pt={`nav-${label}`} className="pp-nv"><span className="pp-nv-i"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>{t(`dash.${label}`)}{badge ? <span className="pp-bdg" aria-label={String(badge)}>{badge}</span> : null}</NavLink>
   )
   return (
     <div className="pp pp-ds">
@@ -115,13 +116,14 @@ export function DashShell() {
         <Suspense fallback={<PageOnItsWay />}><Outlet /></Suspense>
         <nav className="pp-btm" aria-label={t('dash.aria')}>
           {nav.phone.map(({ to, icon: Icon, label, badge }) => (
-            <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH}>
+            <NavLink key={to} to={to} end={to === PARTNERS_APP_PATH} data-pt={`nav-${label}`}>
               <span className="relative"><Icon size={20} strokeWidth={1.7} aria-hidden />{badge ? <span className="pp-bdg dot" aria-label={String(badge)}>{badge}</span> : null}</span>
               {t(`dash.${label}`)}
             </NavLink>
           ))}
         </nav>
       </div>
+      <PartnerTour />
     </div>
   )
 }
@@ -133,7 +135,7 @@ function CodeCard() {
   const { copy, share } = usePartnerShare(shell.code, shell.discount)
   const off = shell.suspended
   return (
-    <div className={cn('pp-pass', off && 'off')}>
+    <div data-pt="code" className={cn('pp-pass', off && 'off')}>
       <img src={mark} alt="" className="brightness-0 invert" />
       <div className="lb"><span>{t(off ? 'dash.codeOff' : 'yourCode')}</span></div>
       <div className="code"><bdi dir="ltr">{shell.code}</bdi></div>

@@ -2091,5 +2091,163 @@
     "goneTitle": "This product is not available now",
     "goneText": "It may be off sale or renamed.",
     "openProduct": "Product guide"
+  },
+  "tour": {
+    "at": "{{at}} of {{of}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Let's start",
+    "done": "Got it",
+    "replay": "Replay the tour",
+    "replayText": "Your dashboard and each of its pages, from the start.",
+    "main": {
+      "welcome": {
+        "title": "A quick look at your dashboard",
+        "text": "We'll show you where everything is, in under a minute. You can replay it any time from “My account”."
+      },
+      "code": {
+        "title": "This is your code",
+        "text": "Send it or copy it from here. Every order with it counts for you, and the buyer gets a discount."
+      },
+      "balance": {
+        "title": "Your balance",
+        "text": "What you can withdraw now, and next to it what is still on the way."
+      },
+      "campaigns": {
+        "text": "Paid work, or products sent to you. Pick what suits you and apply."
+      },
+      "challenges": {
+        "text": "A goal with a time limit, and a reward when you reach it."
+      },
+      "deliveries": {
+        "text": "The posts and stories asked of you and their dates. You send them from here."
+      },
+      "products": {
+        "text": "Products coming to you: confirm your address and follow the parcel."
+      },
+      "knowledge": {
+        "text": "Product facts, answers to questions, and pictures and texts ready to post."
+      },
+      "money": {
+        "text": "Every pound in or out, and where you withdraw."
+      },
+      "account": {
+        "text": "Your details, how you get paid, and the emails you receive.",
+        "phone": "Your details and how you get paid. The sections that are not in this bar are at the end of that page."
+      }
+    },
+    "campaigns": {
+      "offers": {
+        "title": "A campaign card",
+        "text": "It says what is asked of you and what you get. Open it and read the details before you apply."
+      },
+      "how": {
+        "title": "First time?",
+        "text": "The steps of a campaign, from applying until your money arrives."
+      },
+      "tabs": {
+        "title": "Open, and my campaigns",
+        "text": "After you apply, follow what you joined in “My campaigns”."
+      }
+    },
+    "challenges": {
+      "rewards": {
+        "title": "Kinds of reward",
+        "text": "Each challenge pays in cash, points, or a higher commission for a while."
+      },
+      "list": {
+        "title": "Running challenges",
+        "text": "How far you are, what is left, and the time remaining."
+      },
+      "tabs": {
+        "title": "What you won",
+        "text": "All your rewards, and whether each one is confirmed yet."
+      }
+    },
+    "deliveries": {
+      "due": {
+        "title": "Asked of you",
+        "text": "Each delivery and its date. Open it to see what is needed and send your work."
+      },
+      "add": {
+        "title": "Posted something on your own?",
+        "text": "Send it here. An approved post moves you up for the next campaigns."
+      },
+      "done": {
+        "title": "What you delivered",
+        "text": "Everything you sent, and whether it is approved or still in review."
+      }
+    },
+    "products": {
+      "waiting": {
+        "title": "Needs your address",
+        "text": "Confirm the address so we can ship it."
+      },
+      "list": {
+        "title": "Your parcels",
+        "text": "Tap a parcel to see where it is."
+      }
+    },
+    "knowledge": {
+      "search": {
+        "title": "Ask in your own words",
+        "text": "Type the question as you would say it, even part of it."
+      },
+      "tabs": {
+        "title": "Sections",
+        "text": "Products, questions, ready texts and pictures. Texts are copied with your code in them."
+      }
+    },
+    "money": {
+      "balance": {
+        "title": "Ready to withdraw",
+        "text": "Once you reach the minimum, ask for it from here."
+      },
+      "moves": {
+        "title": "Every movement",
+        "text": "Each order, reward and withdrawal. Tap a line for its details."
+      },
+      "method": {
+        "title": "Where you get paid",
+        "text": "Add your wallet or account once, and change it whenever you like."
+      }
+    },
+    "levels": {
+      "now": {
+        "title": "Your level now",
+        "text": "Your commission, this month's sales, and what is left to the next level."
+      },
+      "all": {
+        "title": "All the levels",
+        "text": "The more you sell, the higher your commission and the buyer’s discount."
+      },
+      "how": {
+        "title": "How you move up",
+        "text": "The rules in a few lines: when you move up, and how long you keep your level."
+      }
+    },
+    "account": {
+      "details": {
+        "title": "Your details",
+        "text": "Keep your number right so we can reach you."
+      },
+      "payout": {
+        "title": "How you get paid",
+        "text": "A wallet or an account; add or remove it here."
+      },
+      "emails": {
+        "title": "Emails",
+        "text": "Choose what reaches your email. Everything reaches your dashboard anyway."
+      },
+      "more": {
+        "title": "More sections",
+        "text": "The pages that are not in the bottom bar open from here."
+      },
+      "replay": {
+        "title": "Want to see the tour again?",
+        "text": "Tap here and it starts over."
+      }
+    }
   }
 }

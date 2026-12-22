@@ -57,7 +57,7 @@ export function KnowledgeHome() {
         <BookOpen size={150} strokeWidth={0.9} aria-hidden className="deco" />
         <h2>{t('know.heroTitle')}</h2>
         <p>{t('know.heroText')}</p>
-        <form role="search" onSubmit={(e) => { e.preventDefault(); go({ q: text }, true) }} className="kn-search">
+        <form data-pt="knowledge-search" role="search" onSubmit={(e) => { e.preventDefault(); go({ q: text }, true) }} className="kn-search">
           <Search size={20} strokeWidth={1.9} aria-hidden />
           <input type="search" value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder={t('know.placeholder')} aria-label={t('know.placeholder')} enterKeyHint="search" />
           {text ? <button type="button" aria-label={t('know.clear')} onClick={() => { setText(''); go({ q: '' }, true) }}><X size={18} strokeWidth={2} aria-hidden /></button> : null}
@@ -72,7 +72,7 @@ export function KnowledgeHome() {
         <><Skeleton className="h-11" /><Skeleton className="h-60" /><Skeleton className="h-52" /></>
       ) : (
         <>
-          <div className="kn-pills" role="group" aria-label={t('know.show')}>
+          <div data-pt="knowledge-tabs" className="kn-pills" role="group" aria-label={t('know.show')}>
             {TABS.map((x) => <Pill key={x} on={tab === x} icon={TAB_ICONS[x]} count={x === 'all' ? undefined : data.counts[x]} onClick={() => go({ show: x })}>{t(`know.tab.${x}`)}</Pill>)}
           </div>
           {tab === 'all' ? <Everything data={data} onShow={(show) => { go({ show }); window.scrollTo({ top: 0 }) }} />

@@ -41,7 +41,7 @@ export function MoneyHero({ data }: { data: HomePayload }) {
     [t('pHome.earnedTotal'), balance.earned],
   ]
   return (
-    <section className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
+    <section data-pt="balance" className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="text-[14px] text-white/90">{t('pHome.available')}</div>
@@ -111,7 +111,7 @@ export function Kpis({ data }: { data: HomePayload }) {
 export function CodeTicket({ data, onCopy, onShare }: { data: HomePayload; onCopy: () => void; onShare: () => void }) {
   const { t } = useTranslation('hub')
   return (
-    <section className="pp-card pp-codec !p-5 lg:!p-6">
+    <section data-pt="code" className="pp-card pp-codec !p-5 lg:!p-6">
       <div className="pp-m pp-s">{t('yourCode')}</div>
       <div className="pp-codec-v"><bdi dir="ltr">{data.code}</bdi></div>
       <p className="pp-m">{t('dash.buyerGets', { discount: discountLabel(t, data.discount) })}</p>

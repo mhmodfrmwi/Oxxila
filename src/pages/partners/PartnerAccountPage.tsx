@@ -1,9 +1,10 @@
 // Account: contact details, language, emails, how to get paid, password.
-import { BookOpen, AtSign, Check, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, AtSign, Check, Clapperboard, Compass, Copy, FileText, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { changePassword, getPartnerAccount, removePayoutMethod, savePartnerAccount } from '../../api/partnerDash'
+import { resetPartnerTours } from '../../api/partnerHub'
 import { MethodDialog } from '../../components/partners/MoneyDialogs'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -11,7 +12,7 @@ import { TermsDialog } from '../../components/partners/TermsDialog'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_KNOWLEDGE_PATH, PARTNERS_LEVELS_PATH, HOME_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
@@ -70,10 +71,11 @@ export function PartnerAccountPage() {
         </div>
       ) : null}
       {data && !shell.suspended ? (
-        <section className="pp-card lg:hidden">
+        <section data-pt="account-more" className="pp-card lg:hidden">
           <ul className="pp-lines">
             <ShortcutLine to={PARTNERS_KNOWLEDGE_PATH} icon={BookOpen} title={t('dash.knowledge')} />
-            {shell.tabs.pr ? <ShortcutLine to={PARTNERS_PRODUCTS_PATH} icon={Package} title={t('dash.products')} /> : null}
+            {shell.tabs.deliveries || shell.counts?.deliveries ? <ShortcutLine to={PARTNERS_DELIVERIES_PATH} icon={Clapperboard} title={t('dash.deliveries')} /> : null}
+            {shell.tabs.pr || shell.tabs.campaigns || shell.counts?.products ? <ShortcutLine to={PARTNERS_PRODUCTS_PATH} icon={Package} title={t('dash.products')} /> : null}
             {shell.tabs.levels ? <ShortcutLine to={PARTNERS_LEVELS_PATH} icon={Layers} title={t('dash.levels')} /> : null}
           </ul>
         </section>
@@ -142,7 +144,7 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
 
   return (
     <>
-      <Panel title={t('pAcc.details')}>
+      <Panel tour="account-details" title={t('pAcc.details')}>
         <ul className="pp-lines">
           <Line icon={Phone} title={data.phone ? <bdi dir="ltr">{data.phone}</bdi> : t('pAcc.notAdded')} text={t('pAcc.phone')}>{editButton(t('pAcc.phone'), open)}</Line>
           <Line icon={Mail} title={<bdi dir="ltr">{data.email}</bdi>} text={t('pAcc.email')} />
@@ -249,7 +251,7 @@ function Emails({ data, onSave }: { data: AccountPayload; onSave: Save }) {
   const { t } = useTranslation('hub')
   const rows = [['campaigns', 'pAcc.mailCampaigns'], ['challenges', 'pAcc.mailChallenges']] as const
   return (
-    <Panel title={t('pAcc.emails')}>
+    <Panel tour="account-emails" title={t('pAcc.emails')}>
       <p className="pp-m pp-s -mt-2 mb-3">{t('pAcc.emailsHint')}</p>
       <ul className="pp-lines">
         {rows.map(([key, label]) => (
@@ -287,7 +289,7 @@ function Payout({ data, onChanged, suspended }: { data: AccountPayload; onChange
   }
 
   return (
-    <Panel title={t('pAcc.payout')} side={suspended ? undefined : <PButton kind="l" size="sm" onClick={() => setAdding(true)}>{t('pAcc.addMethod')}</PButton>}>
+    <Panel tour="account-payout" title={t('pAcc.payout')} side={suspended ? undefined : <PButton kind="l" size="sm" onClick={() => setAdding(true)}>{t('pAcc.addMethod')}</PButton>}>
       {data.payoutMethods.length === 0 ? <p className="pp-m">{t('pAcc.noMethod')}</p> : (
         <ul className="pp-lines">
           {data.payoutMethods.map((m) => {
@@ -318,11 +320,18 @@ function Payout({ data, onChanged, suspended }: { data: AccountPayload; onChange
 function Help() {
   const { t } = useTranslation('hub')
   const { logout } = useAuth()
+  const { shell, update } = usePartner()
   const [terms, setTerms] = useState(false)
   const navigate = useNavigate()
   async function leave() {
     await logout().catch(() => {})
     navigate(HOME_PATH, { replace: true })
+  }
+  /** All the tours again, from the home page. */
+  function replay() {
+    void resetPartnerTours().catch(() => {})
+    update({ tours: [] })
+    navigate(PARTNERS_APP_PATH)
   }
   return (
     <Panel title={t('pAcc.help')}>
@@ -337,6 +346,13 @@ function Help() {
             <SoftIcon icon={FileText} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('pAcc.terms')}</b><span className="pp-m pp-s">{t('pAcc.termsText')}</span></span>
           </button>
         </li>
+        {shell.suspended ? null : (
+          <li className="py-3">
+            <button type="button" data-pt="account-replay" className="flex w-full items-center gap-3 text-start" onClick={replay}>
+              <SoftIcon icon={Compass} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('tour.replay')}</b><span className="pp-m pp-s">{t('tour.replayText')}</span></span>
+            </button>
+          </li>
+        )}
         <li className="py-3 last:pb-0">
           <button type="button" className="flex w-full items-center gap-3 text-start" onClick={() => void leave()}>
             <SoftIcon icon={LogOut} /><span className="min-w-0 flex-1"><b className="block font-semibold">{t('dash.logout')}</b><span className="pp-m pp-s">{t('pAcc.logoutText')}</span></span>
