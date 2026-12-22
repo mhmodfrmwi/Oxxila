@@ -1,153 +1,84 @@
-// src/pages/admin/AdminPartnerChallengesRoundsPage.tsx — finished rounds of every challenge.
+// src/pages/admin/AdminPartnerChallengesRoundsPage.tsx — finished rounds of every challenge, by month.
+import { Trophy } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { getChallengeList, getChallengeRounds } from '../../api/partnerAdmin'
-import { ExcelButton, PeriodPill } from '../../components/admin/partners/challenges/shared'
+import { useSearchParams } from 'react-router-dom'
+import { getChallengeRounds } from '../../api/partnerAdmin'
+import { EmptyRounds, RoundRow } from '../../components/admin/partners/challenges/PastRounds'
 import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { AdminPageHeader, DataTable, type DataTableColumn, ErrorBlock, PartnerLink, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
+import { AdminPagination } from '../../components/admin/ui/AdminPagination'
+import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { Select } from '../../components/admin/ui/Select'
-import { adminChallengeRoundPath } from '../../config/routes'
-import type { ChPastRound, ChPeriod } from '../../types/partnerAdmin'
-
-type PeriodFilter = ChPeriod | 'all'
+import type { ChPastRound } from '../../types/partnerAdmin'
 
 export function AdminPartnerChallengesRoundsPage() {
-  const { t, name, unit, money, num } = useChLabels()
+  const { t, name, num } = useChLabels()
   const roundLabel = useRoundLabel()
-  const navigate = useNavigate()
-  const [period, setPeriod] = useState<PeriodFilter>('all')
-  const [challenge, setChallenge] = useState('')
+  const [params, setParams] = useSearchParams()
+  const challenge = params.get('challenge') ?? ''
   const [page, setPage] = useState(1)
-  const list = useApi((signal) => getChallengeList({ signal }), [])
-  const { data, loading, error, reload } = useApi(
-    (signal) => getChallengeRounds({ challenge: challenge || undefined, period: period === 'all' ? '' : period, page }, { signal }),
-    [period, challenge, page],
-  )
+  const { data, loading, error, reload } = useApi((signal) => getChallengeRounds({ challenge: challenge || undefined, page }, { signal }), [challenge, page])
 
-  const options = [
-    { value: '', label: t('ch.rounds.allChallenges') },
-    ...(list.data?.challenges ?? []).filter((c) => period === 'all' || c.period === period).map((c) => ({ value: c._id, label: name(c) })),
-  ]
-
-  const columns: DataTableColumn<ChPastRound>[] = [
-    {
-      id: 'round',
-      header: t('ch.rounds.round'),
-      cell: (r) => (
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="flex flex-wrap items-center gap-2 font-medium text-primary-text">
-            {name(r.challenge)} <PeriodPill period={r.challenge.period} />
-          </span>
-          <span className="text-xs text-primary-text/55">{roundLabel(r.challenge.period, r.start, r.end)}</span>
-        </div>
-      ),
-    },
-    {
-      id: 'joined',
-      header: t('ch.stats.joined'),
-      cell: (r) => <span className="tabular-nums">{num(r.stats.joined)}</span>,
-    },
-    {
-      id: 'reached',
-      header: t('ch.rounds.reachedOfJoined'),
-      cell: (r) => (
-        <span className="tabular-nums">
-          {t('ch.rounds.xOfY', { x: num(r.stats.reached), y: num(r.stats.joined) })}
-          {r.stats.joined > 0 && <span className="ms-1.5 text-xs text-primary-text/45">{Math.round((r.stats.reached / r.stats.joined) * 100)}%</span>}
-        </span>
-      ),
-    },
-    {
-      id: 'first',
-      header: t('ch.rounds.first'),
-      cell: (r) =>
-        r.first ? (
-          <div className="flex flex-col">
-            <PartnerLink id={r.first.partner} name={r.first.name} />
-            <span className="text-xs text-primary-text/50 tabular-nums">{unit(r.challenge.metric, r.first.value)}</span>
-          </div>
-        ) : (
-          <span className="text-primary-text/40">—</span>
-        ),
-    },
-    {
-      id: 'rewards',
-      header: t('ch.rounds.rewards'),
-      cell: (r) => (
-        <div className="flex flex-col text-xs tabular-nums text-primary-text/70">
-          <span className="text-sm text-primary-text">{t('ch.rounds.winners', { count: r.rewards.winners })}</span>
-          {r.rewards.cash !== undefined && r.rewards.cash > 0 && <span>{money(r.rewards.cash)}</span>}
-          {r.rewards.points !== undefined && r.rewards.points > 0 && <span>{t('ch.reward.points', { value: num(r.rewards.points) })}</span>}
-          {r.rewards.boosts > 0 && <span>{t('ch.rounds.boosts', { count: r.rewards.boosts })}</span>}
-          {r.rewards.pending > 0 && <span className="text-support-warning">{t('ch.rounds.pending', { count: r.rewards.pending })}</span>}
-        </div>
-      ),
-    },
-    {
-      id: 'actions',
-      header: <span className="sr-only">{t('ch.excel')}</span>,
-      cell: (r) => (
-        <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
-          <ExcelButton id={r._id} size="sm" iconOnly />
-        </div>
-      ),
-    },
-  ]
+  // A round belongs to the month of its last day.
+  const months: { label: string; rows: ChPastRound[] }[] = []
+  for (const r of data?.rows ?? []) {
+    const lastDay = new Date(new Date(r.end).getTime() - 1).toISOString()
+    const label = roundLabel('month', lastDay, r.end)
+    if (months.at(-1)?.label === label) months.at(-1)!.rows.push(r)
+    else months.push({ label, rows: [r] })
+  }
+  const nothing = data && data.pagination.total === 0
 
   return (
     <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('ch.rounds.title')} subtitle={t('ch.rounds.subtitle')} />
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Segmented<PeriodFilter>
-          value={period}
-          onChange={(p) => {
-            setPeriod(p)
-            setChallenge('')
-            setPage(1)
-          }}
-          label={t('ch.pickPeriod')}
-          options={[{ value: 'all', label: t('common.all') }, ...(['day', 'week', 'month', 'range'] as const).map((p) => ({ value: p, label: t(`ch.periodPlural.${p}`) }))]}
-        />
-        <div className="w-64"><Select
-          size="toolbar"
-          aria-label={t('ch.pickChallenge')}
-          value={challenge}
-          onValueChange={(v) => {
-            setChallenge(v)
-            setPage(1)
-          }}
-          options={options}
-        /></div>
-      </div>
-
-      {data && data.summary.rounds > 0 && (
-        <p className="rounded-xl bg-accent/[0.07] px-4 py-3 text-sm text-primary-text/80">
-          {t('ch.rounds.summary', { rounds: num(data.summary.rounds), joined: num(Math.round(data.summary.avgJoined)), reached: num(Math.round(data.summary.avgReached)) })}
-        </p>
+      {data && data.challenges.length > 1 && (
+        <div className="w-full sm:w-80">
+          <Select
+            size="toolbar"
+            aria-label={t('ch.pickChallenge')}
+            value={challenge}
+            onValueChange={(v) => {
+              setPage(1)
+              setParams(v ? { challenge: v } : {}, { replace: true })
+            }}
+            options={[
+              { value: '', label: t('ch.rounds.allChallenges') },
+              ...data.challenges.map((c) => ({ value: c._id, label: `${name(c)} · ${t(c.removed ? 'ch.rounds.removed' : `ch.period.${c.period}`)}` })),
+            ]}
+          />
+        </div>
       )}
 
-      {error && !data ? (
-        <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
-      ) : (
-        <DataTable<ChPastRound>
-          pageSize={0}
-          aria-label={t('ch.rounds.title')}
-          columns={columns}
-          rows={data?.rows ?? []}
-          getRowId={(r) => r._id}
-          loading={loading && !data}
-          emptyTitle={t('ch.rounds.empty')}
-          emptyDescription={t('ch.rounds.emptyHelp')}
-          onRowClick={(r) => navigate(adminChallengeRoundPath(r._id))}
-          pagination={
-            data && data.pagination.pages > 1
-              ? { page: data.pagination.page, totalPages: data.pagination.pages, onPageChange: setPage, summary: t('ch.rounds.count', { count: data.pagination.total }) }
-              : undefined
-          }
-        />
+      {!data && (error ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : <LoadingBlock />)}
+
+      {nothing && (
+        <SectionCard>
+          <EmptyState
+            bare
+            icon={<Trophy size={22} aria-hidden />}
+            title={t(data.empty > 0 ? 'ch.rounds.nobodyJoined' : 'ch.rounds.empty')}
+            description={t(data.empty > 0 ? 'ch.rounds.nobodyJoinedHelp' : 'ch.rounds.emptyHelp')}
+          />
+        </SectionCard>
       )}
+
+      {data && !nothing && (
+        <div className="flex flex-col gap-5" aria-busy={loading}>
+          {months.map((m) => (
+            <SectionCard key={m.label} title={m.label}>
+              <ul className="-my-2">{m.rows.map((r) => <RoundRow key={r._id} round={r} />)}</ul>
+            </SectionCard>
+          ))}
+          {data.pagination.pages > 1 && (
+            <AdminPagination page={data.pagination.page} totalPages={data.pagination.pages} onPageChange={setPage} summary={t('ch.rounds.count', { count: num(data.pagination.total) })} />
+          )}
+        </div>
+      )}
+
+      {data && data.empty > 0 && <EmptyRounds key={challenge} count={data.empty} challenge={challenge} />}
     </div>
   )
 }

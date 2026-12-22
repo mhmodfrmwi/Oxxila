@@ -440,11 +440,26 @@ export interface ChPastRound {
 export interface ChRoundsData {
   money: boolean
   rows: ChPastRound[]
-  summary: { rounds: number; avgJoined: number; avgReached: number }
+  /** Every challenge with a finished round, removed ones included. */
+  challenges: { _id: string; nameAr: string; nameEn: string; period: ChPeriod; removed: boolean }[]
+  /** Rounds nobody joined, in the same filter. */
+  empty: number
   pagination: { page: number; limit: number; total: number; pages: number }
+}
+export interface ChRoundAward {
+  level: number
+  rewardType: ChLevel['rewardType']
+  status: 'pending' | 'confirmed' | 'cancelled'
+  value?: number
+}
+export interface ChRoundRow extends ChRankRow {
+  awards: ChRoundAward[]
 }
 export interface ChRoundDetail extends ChPastRound {
   money: boolean
   levels: ChLevel[]
-  ranking: ChRankRow[]
+  ranking: ChRoundRow[]
+  /** The neighbouring rounds of the same challenge. */
+  previous: string | null
+  next: string | null
 }

@@ -1,19 +1,13 @@
 // Small helpers and pieces shared by the admin challenge pages.
 import { Download, Loader2 } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { downloadRoundExcel } from '../../../../api/partnerAdmin'
 import { useToast } from '../../../../context/ToastContext'
 import { cn } from '../../../../lib/cn'
-import type { ChPartnerStatus, ChPeriod, ChRewards, ChRoundInfo, ChStats } from '../../../../types/partnerAdmin'
+import type { ChPartnerStatus, ChRoundInfo } from '../../../../types/partnerAdmin'
 import { AdminButton } from '../../ui/AdminButton'
-import { Pill, StatusBadge, type StatusTone } from '../hub/kit'
-import { errMsg, useNumFmt, usePT } from '../hub/hooks'
-import { useChLabels } from './labels'
-
-export function PeriodPill({ period }: { period: ChPeriod }) {
-  const { t } = usePT()
-  return <Pill tone="accent">{t(`ch.period.${period}`)}</Pill>
-}
+import { StatusBadge, type StatusTone } from '../hub/kit'
+import { errMsg, usePT } from '../hub/hooks'
 
 export function PartnerStatePill({ status, levelsReached, levels }: { status: ChPartnerStatus; levelsReached: number; levels?: number }) {
   const { t } = usePT()
@@ -38,55 +32,6 @@ export function TimeLeft({ round, className }: { round: Pick<ChRoundInfo, 'secon
   const m = Math.max(1, Math.floor((secs % 3600) / 60))
   const text = d >= 1 ? t('ch.time.days', { count: d }) : h >= 1 ? t('ch.time.hours', { count: h }) : t('ch.time.minutes', { count: m })
   return <span className={className}>{t(round.upcoming ? 'ch.time.startsIn' : 'ch.time.left', { time: text })}</span>
-}
-
-function StatTile({ label, value, hint, tone = 'neutral' }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: 'neutral' | 'success' | 'warning' }) {
-  const color = { neutral: 'text-primary-text', success: 'text-support-success', warning: 'text-support-warning' }[tone]
-  return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-2xl border border-primary-text/10 bg-primary-text/[0.03] p-4 text-start">
-      <span className="text-xs text-primary-text/55">{label}</span>
-      <span className={cn('text-2xl font-bold tabular-nums', color)}>{value}</span>
-      {hint && <span className="text-xs text-primary-text/45">{hint}</span>}
-    </div>
-  )
-}
-
-/** The four counts of a round: joined, reached, close, not started. */
-export function StatsGrid({ stats }: { stats: ChStats }) {
-  const { t } = usePT()
-  const num = useNumFmt()
-  return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <StatTile label={t('ch.stats.joined')} value={num(stats.joined)} hint={t('ch.stats.ofEligible', { count: num(stats.eligible) })} />
-      <StatTile label={t('ch.stats.reached')} value={num(stats.reached)} hint={t('ch.stats.reachedHint')} tone="success" />
-      <StatTile label={t('ch.stats.close')} value={num(stats.close)} hint={t('ch.stats.closeHint')} tone="warning" />
-      <StatTile label={t('ch.stats.notStarted')} value={num(stats.notStarted)} hint={t('ch.stats.notStartedHint')} />
-    </div>
-  )
-}
-
-/** "Rewards so far" facts. Cash and points are only there for people allowed to see money. */
-export function RewardsFacts({ rewards, className }: { rewards: ChRewards; className?: string }) {
-  const { t, money, num } = useChLabels()
-  const items: [string, string][] = [
-    [t('ch.rewards.winners'), num(rewards.winners)],
-    [t('ch.rewards.awards'), num(rewards.awards)],
-    [t('ch.rewards.pending'), num(rewards.pending)],
-    [t('ch.rewards.confirmed'), num(rewards.confirmed)],
-  ]
-  if (rewards.boosts) items.push([t('ch.rewards.boosts'), num(rewards.boosts)])
-  if (rewards.cash !== undefined) items.push([t('ch.rewards.cash'), money(rewards.cash)])
-  if (rewards.points !== undefined) items.push([t('ch.rewards.points'), num(rewards.points)])
-  return (
-    <dl className={cn('grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3', className)}>
-      {items.map(([k, v]) => (
-        <div key={k} className="flex flex-col gap-0.5">
-          <dt className="text-xs text-primary-text/50">{k}</dt>
-          <dd className="text-sm font-semibold tabular-nums text-primary-text">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  )
 }
 
 export function ProgressBar({ percent, tone }: { percent: number; tone?: ChPartnerStatus }) {

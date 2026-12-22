@@ -134,10 +134,10 @@ export const getChallengeRanking = (p: { period?: ChPeriod; challenge?: string }
   if (p.challenge) qs.set('challenge', p.challenge)
   return apiRequest<ChRankingData>(`${CH}/ranking?${qs}`, { auth: true, signal: o?.signal })
 }
-export const getChallengeRounds = (p: { challenge?: string; period?: ChPeriod | ''; page: number; limit?: number }, o?: Opt) => {
-  const qs = new URLSearchParams({ page: String(p.page), limit: String(p.limit ?? 15) })
+export const getChallengeRounds = (p: { challenge?: string; empty?: boolean; page?: number; limit?: number }, o?: Opt) => {
+  const qs = new URLSearchParams({ page: String(p.page ?? 1), limit: String(p.limit ?? 15) })
   if (p.challenge) qs.set('challenge', p.challenge)
-  if (p.period) qs.set('period', p.period)
+  if (p.empty) qs.set('empty', 'true')
   return apiRequest<ChRoundsData>(`${CH}/rounds?${qs}`, { auth: true, signal: o?.signal }).then((r) => ({
     ...r,
     // The server puts the paging next to data, not inside it.

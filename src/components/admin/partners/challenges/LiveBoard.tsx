@@ -2,13 +2,13 @@
 import { Gift, Send } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '../../../../lib/cn'
-import type { ChListItem, ChRankRow } from '../../../../types/partnerAdmin'
+import type { ChLevel, ChListItem, ChMetric, ChRankRow } from '../../../../types/partnerAdmin'
 import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminButton } from '../../ui/AdminButton'
 import { PartnerLink, Pill } from '../hub/kit'
 import { formatAgo } from '../../../../utils/partnerHub'
 import { usePT } from '../hub/hooks'
-import { RankBadge } from './RankTable'
+import { RankBadge } from './RankBadge'
 import { PartnerStatePill, ProgressBar, TimeLeft } from './shared'
 import { useChLabels } from './labels'
 
@@ -47,9 +47,24 @@ export function ChallengeCards({ list, selected, onSelect }: { list: ChListItem[
   )
 }
 
+/** What reaching each goal gives. */
+export function GoalChips({ metric, levels }: { metric: ChMetric; levels: ChLevel[] }) {
+  const { t, unit, reward } = useChLabels()
+  return (
+    <ul className="flex flex-wrap gap-2" aria-label={t('ch.modal.levels')}>
+      {levels.map((l, i) => (
+        <li key={i} className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent">
+          <Gift size={13} aria-hidden className="shrink-0" />
+          {t('ch.live.goalReward', { goal: unit(metric, l.target), reward: reward(l) })}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /** What reaching the goal gives, and what was won so far this round. */
 export function RewardLine({ challenge: c }: { challenge: ChListItem }) {
-  const { t, unit, reward, money, num } = useChLabels()
+  const { t, money, num } = useChLabels()
   const r = c.rewards
   const won = [
     t('ch.live.won', { count: r.winners }),
@@ -60,14 +75,7 @@ export function RewardLine({ challenge: c }: { challenge: ChListItem }) {
   ].filter(Boolean)
   return (
     <div className="flex flex-col gap-2">
-      <ul className="flex flex-wrap gap-2" aria-label={t('ch.modal.levels')}>
-        {c.levels.map((l, i) => (
-          <li key={i} className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1.5 text-xs font-medium text-accent">
-            <Gift size={13} aria-hidden className="shrink-0" />
-            {t('ch.live.goalReward', { goal: unit(c.metric, l.target), reward: reward(l) })}
-          </li>
-        ))}
-      </ul>
+      <GoalChips metric={c.metric} levels={c.levels} />
       <p className="text-xs tabular-nums text-primary-text/70">{r.winners > 0 ? won.join(' · ') : t('ch.live.noWinners')}</p>
     </div>
   )

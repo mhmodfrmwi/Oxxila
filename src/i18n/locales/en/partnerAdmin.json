@@ -655,8 +655,6 @@
   },
   "ch": {
     "excel": "Download Excel",
-    "top3": "Top 3",
-    "pickPeriod": "Challenge type",
     "pickChallenge": "Challenge",
     "showMore": "Show {{count}} more",
     "unit": {
@@ -733,32 +731,9 @@
       "minutes": "{{count}} min"
     },
     "stats": {
-      "joined": "Joined",
-      "ofEligible": "of {{count}} partners",
-      "reached": "Reached",
-      "reachedHint": "Won the reward",
-      "close": "Close",
-      "closeHint": "70% or more of the goal",
-      "notStarted": "Not started",
-      "notStartedHint": "See the challenge, no progress"
-    },
-    "rewards": {
-      "title": "Rewards so far",
-      "help": "This round. Cash lands after orders are delivered.",
-      "winners": "Winners",
-      "awards": "Rewards",
-      "pending": "Waiting for delivery",
-      "confirmed": "Confirmed",
-      "boosts": "Commission boosts",
-      "cash": "Cash paid",
-      "points": "Points given"
+      "notStarted": "Not started"
     },
     "table": {
-      "rank": "Rank",
-      "partner": "Partner",
-      "progress": "Progress",
-      "state": "State",
-      "last": "Last move",
       "ofGoal": "of {{goal}}"
     },
     "status": {
@@ -774,29 +749,45 @@
     },
     "rounds": {
       "title": "Past rounds",
-      "subtitle": "Every finished round: who joined, who reached, what we paid.",
       "allChallenges": "All challenges",
-      "round": "Round",
-      "reachedOfJoined": "Reached of joined",
-      "xOfY": "{{x}} of {{y}}",
-      "first": "First place",
-      "rewards": "Rewards",
-      "winners": "{{count}} won",
       "boosts": "{{count}} boosts",
       "pending": "{{count}} waiting for delivery",
       "empty": "No finished rounds yet",
       "emptyHelp": "Finished rounds show up here with their numbers.",
       "count": "{{count}} rounds",
-      "summary": "Over the last {{rounds}} rounds, {{joined}} partners join on average and {{reached}} reach.",
-      "back": "All rounds"
+      "back": "All rounds",
+      "subtitle": "Every finished round: who reached the goal, who came first, and the rewards.",
+      "removed": "Removed",
+      "reachedOf": "{{reached}} of {{joined}} who joined reached",
+      "nobodyReached": "None of the {{joined}} who joined reached",
+      "firstIs": "First: {{name}}",
+      "noRewards": "No rewards",
+      "aReward": "Reward",
+      "given": "{{what}} to {{count}} partners",
+      "givenOne": "{{what}} to one partner",
+      "emptyOne": "One round nobody joined",
+      "emptyMany": "{{count}} rounds nobody joined",
+      "showEmpty": "Show them",
+      "hideEmpty": "Hide them",
+      "nobodyJoined": "Nobody joined any finished round",
+      "nobodyJoinedHelp": "Once a partner makes progress in a round, it shows here when it ends.",
+      "winners": "{{count}} won"
     },
     "round": {
-      "subtitle": "{{joined}} joined, {{reached}} reached",
-      "numbers": "Round numbers",
-      "final": "Final ranking",
-      "finalHelp": "Only partners with progress. The round is closed and will not change.",
       "noRanking": "Nobody had progress in this round.",
-      "rewardsHelp": "Counted live. Cash lands after delivery."
+      "result": "{{joined}} of {{eligible}} joined · {{reached}} reached",
+      "notReached": "Did not reach",
+      "missed": "{{missing}} short",
+      "noAward": "No reward recorded",
+      "award": {
+        "pending": "Waiting for delivery",
+        "confirmed": "Confirmed",
+        "cancelled": "Cancelled"
+      },
+      "idleOne": "One partner did not join",
+      "idle": "{{count}} partners did not join",
+      "previous": "Previous",
+      "next": "Next"
     },
     "manage": {
       "title": "Manage challenges",

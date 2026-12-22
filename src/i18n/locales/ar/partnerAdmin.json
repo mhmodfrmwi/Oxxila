@@ -677,8 +677,6 @@
   },
   "ch": {
     "excel": "نزّل إكسل",
-    "top3": "أعلى 3",
-    "pickPeriod": "نوع التحدي",
     "pickChallenge": "التحدي",
     "showMore": "اعرض الـ {{count}} الباقيين",
     "unit": {
@@ -755,32 +753,9 @@
       "minutes": "{{count}} دقيقة"
     },
     "stats": {
-      "joined": "شاركوا",
-      "ofEligible": "من {{count}} شريك",
-      "reached": "وصلوا",
-      "reachedHint": "كسبوا المكافأة",
-      "close": "قرّبوا",
-      "closeHint": "وصلوا 70% أو أكتر",
-      "notStarted": "لسه مابدأوش",
-      "notStartedHint": "شايفين التحدي وماعملوش حاجة"
-    },
-    "rewards": {
-      "title": "المكافآت لحد دلوقتي",
-      "help": "في الجولة الحالية. الفلوس بتنزل بعد ما الطلبات توصل.",
-      "winners": "كسبوا",
-      "awards": "مكافآت",
-      "pending": "مستنية التوصيل",
-      "confirmed": "اتأكدت",
-      "boosts": "زيادات عمولة",
-      "cash": "فلوس اتدفعت",
-      "points": "نقط اتدّت"
+      "notStarted": "لسه مابدأوش"
     },
     "table": {
-      "rank": "الترتيب",
-      "partner": "الشريك",
-      "progress": "وصل لفين",
-      "state": "الحالة",
-      "last": "آخر حركة",
       "ofGoal": "من {{goal}}"
     },
     "status": {
@@ -796,29 +771,45 @@
     },
     "rounds": {
       "title": "الجولات اللي فاتت",
-      "subtitle": "كل جولة خلصت: مين شارك، ومين وصل، ودفعنا كام.",
       "allChallenges": "كل التحديات",
-      "round": "الجولة",
-      "reachedOfJoined": "وصلوا من اللي شاركوا",
-      "xOfY": "{{x}} من {{y}}",
-      "first": "الأول",
-      "rewards": "المكافآت",
-      "winners": "{{count}} كسبوا",
       "boosts": "{{count}} زيادة عمولة",
       "pending": "{{count}} مستنية التوصيل",
       "empty": "مفيش جولات خلصت لسه",
       "emptyHelp": "أول ما جولة تخلص هتظهر هنا بأرقامها.",
       "count": "{{count}} جولة",
-      "summary": "في آخر {{rounds}} جولة بيشارك في المتوسط {{joined}} شريك، وبيوصل {{reached}}.",
-      "back": "كل الجولات"
+      "back": "كل الجولات",
+      "subtitle": "كل جولة خلصت: مين وصل، ومين الأول، والمكافآت.",
+      "removed": "اتمسح",
+      "reachedOf": "وصل {{reached}} من {{joined}} شاركوا",
+      "nobodyReached": "محدش وصل من {{joined}} شاركوا",
+      "firstIs": "الأول: {{name}}",
+      "noRewards": "مفيش مكافآت",
+      "aReward": "مكافأة",
+      "given": "{{what}} لـ {{count}} شريك",
+      "givenOne": "{{what}} لشريك واحد",
+      "emptyOne": "جولة واحدة محدش شارك فيها",
+      "emptyMany": "جولات محدش شارك فيها: {{count}}",
+      "showEmpty": "اعرضها",
+      "hideEmpty": "اخفيها",
+      "nobodyJoined": "محدش شارك في أي جولة خلصت",
+      "nobodyJoinedHelp": "أول ما شريك يتحرك في جولة، هتظهر هنا بعد ما تخلص.",
+      "winners": "{{count}} كسبوا"
     },
     "round": {
-      "subtitle": "شارك {{joined}} ووصل {{reached}}",
-      "numbers": "أرقام الجولة",
-      "final": "الترتيب النهائي",
-      "finalHelp": "اللي كان عندهم تقدّم بس. الجولة اتقفلت وماتتغيّرش.",
       "noRanking": "محدش كان له تقدّم في الجولة دي.",
-      "rewardsHelp": "بتتحسب دلوقتي. الفلوس بتنزل بعد التوصيل."
+      "result": "شارك {{joined}} من {{eligible}} · وصل {{reached}}",
+      "notReached": "ماوصلوش",
+      "missed": "كان فاضله {{missing}}",
+      "noAward": "مفيش مكافأة متسجلة",
+      "award": {
+        "pending": "مستنية التوصيل",
+        "confirmed": "اتأكدت",
+        "cancelled": "اتلغت"
+      },
+      "idleOne": "شريك واحد ماشاركش",
+      "idle": "شركاء ماشاركوش: {{count}}",
+      "previous": "اللي قبلها",
+      "next": "اللي بعدها"
     },
     "manage": {
       "title": "إدارة التحديات",
