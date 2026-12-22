@@ -9,6 +9,7 @@ import type { DashChallenge, HomePayload, RecentOrder } from '../../../types/par
 import { challengeUnit, dayLabel, daysTo, egp, isArabic, monthLabel, num, tierName, challengePath, rewardText } from '../../../utils/partnerDash'
 import { discountLabel } from '../../../utils/partnerHub'
 import { METRIC_ICON } from '../challengeLook'
+import { Hint } from '../help/Hint'
 import { MoreLink, OrderStateTag, Panel, TierIcon } from '../dashParts'
 import { cn } from '../../../lib/cn'
 import { useToast } from '../../../context/ToastContext'
@@ -44,7 +45,7 @@ export function MoneyHero({ data }: { data: HomePayload }) {
     <section data-pt="balance" className="pp-card pp-bal flex flex-col justify-between gap-5 !p-5 lg:!p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="text-[14px] text-white/90">{t('pHome.available')}</div>
+          <div className="ph-line text-[14px] text-white/90">{t('pHome.available')}<Hint light topic="money" step="available" about={t('pHome.available')} /></div>
           <div className="pp-bal-v">{egp(t, balance.available)}</div>
           <div className="text-[13px] text-white/90">{t('pHome.arrives', { days: data.payoutDays })}</div>
         </div>
@@ -112,7 +113,7 @@ export function CodeTicket({ data, onCopy, onShare }: { data: HomePayload; onCop
   const { t } = useTranslation('hub')
   return (
     <section data-pt="code" className="pp-card pp-codec !p-5 lg:!p-6">
-      <div className="pp-m pp-s">{t('yourCode')}</div>
+      <div className="ph-line pp-m pp-s">{t('yourCode')}<Hint topic="commission" step="use" about={t('yourCode')} /></div>
       <div className="pp-codec-v"><bdi dir="ltr">{data.code}</bdi></div>
       <p className="pp-m">{t('dash.buyerGets', { discount: discountLabel(t, data.discount) })}</p>
       <div className="mt-3 flex gap-2">
@@ -130,7 +131,7 @@ export function LevelCard({ data }: { data: HomePayload }) {
   const cur = level.current!
   const next = level.next
   return (
-    <Panel title={t('pHome.yourLevel')} side={<MoreLink to={PARTNERS_LEVELS_PATH}>{t('pHome.levels')}</MoreLink>}>
+    <Panel hint={<Hint topic="levels" step="up" about={t('pHome.yourLevel')} />} title={t('pHome.yourLevel')} side={<MoreLink to={PARTNERS_LEVELS_PATH}>{t('pHome.levels')}</MoreLink>}>
       <div className="flex items-center justify-between gap-3 text-[14px]">
         <b className="flex items-center gap-1.5 font-semibold"><TierIcon tierKey={cur.key} plain size={18} />{tierName(cur, lang)} · <bdi dir="ltr">{cur.commissionRate}%</bdi></b>
         {next ? <span className="pp-m">{tierName(next, lang)} · <bdi dir="ltr">{next.commissionRate}%</bdi></span> : null}

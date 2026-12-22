@@ -56,6 +56,9 @@ const PartnerKnowledgePage = lazy(() =>
 const PartnerKnowledgeProductPage = lazy(() =>
   loadKnowledgePages().then((module) => ({ default: module.PartnerKnowledgeProductPage })),
 )
+const PartnerKnowledgeHowPage = lazy(() =>
+  loadKnowledgePages().then((module) => ({ default: module.PartnerKnowledgeHowPage })),
+)
 const PartnerMessagesPage = lazy(() =>
   loadMessagesPages().then((module) => ({ default: module.PartnerMessagesPage })),
 )
@@ -132,6 +135,7 @@ export function partnerRoutes() {
           <Route path={PARTNERS_MONEY_PATH} element={<PartnerMoneyPage />} />
           <Route path={PARTNERS_LEVELS_PATH} element={<PartnerLevelsPage />} />
           <Route path={PARTNERS_KNOWLEDGE_PATH} element={<PartnerKnowledgePage />} />
+          <Route path={`${PARTNERS_KNOWLEDGE_PATH}/how/:topic`} element={<PartnerKnowledgeHowPage />} />
           <Route path={`${PARTNERS_KNOWLEDGE_PATH}/products/:slug`} element={<PartnerKnowledgeProductPage />} />
           <Route path={PARTNERS_ACCOUNT_PATH} element={<PartnerAccountPage />} />
           <Route path={PARTNERS_CAMPAIGNS_PATH} element={<PartnerCampaignsPage />} />

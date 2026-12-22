@@ -6,6 +6,7 @@ import { getPartnerMoney } from '../../api/partnerDash'
 import { MethodDialog, RowDialog, WithdrawDialog } from '../../components/partners/MoneyDialogs'
 import { Panel, Stat } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Banner, Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -30,7 +31,7 @@ export function PartnerMoneyPage() {
   const [justAdded, setJustAdded] = useState(false)
 
   return (
-    <DashPage title={t('dash.money')} sub={t('pMoney.sub')}>
+    <DashPage title={t('dash.money')} how="money" sub={t('pMoney.sub')}>
       {failed && !data ? (
         <div role="alert" className="pp-alert flex flex-wrap items-center justify-between gap-3">{t('loadFailed')}<PButton kind="w" size="sm" onClick={reload}>{t('retry')}</PButton></div>
       ) : null}
@@ -96,7 +97,7 @@ function Balance({ data, onWithdraw, onRow }: { data: MoneyPayload; onWithdraw: 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
         <section data-pt="money-balance" className="pp-card pp-bal flex flex-col justify-between gap-4 !p-5 lg:!p-6">
           <div className="min-w-0">
-            <div className="text-[14px] text-white/90">{t('pHome.available')}</div>
+            <div className="ph-line text-[14px] text-white/90">{t('pHome.available')}<Hint light topic="money" step="available" about={t('pHome.available')} /></div>
             <div className="pp-bal-v">{egp(t, balance.available)}</div>
             <div className="text-[13px] text-white/90">
               {data.shortBy > 0 && !open ? t('pMoney.shortBy', { amount: egp(t, data.shortBy), min: egp(t, data.minWithdrawal) }) : method ? <>{t('pMoney.to')} {line}</> : t('pMoney.methodNone')}
@@ -127,7 +128,7 @@ function Method({ data, onAdd }: { data: MoneyPayload; onAdd: () => void }) {
   const m = data.payoutMethods.at(-1)
   const { shell } = usePartner()
   return (
-    <Panel tour="money-method" title={t('pAcc.payout')}>
+    <Panel tour="money-method" title={t('pAcc.payout')} hint={<Hint topic="money" step="method" about={t('pAcc.payout')} />}>
       {m ? (
         <div className="flex items-center gap-3">
           <span className="pp-ti"><Wallet size={19} strokeWidth={1.8} aria-hidden /></span>
@@ -255,7 +256,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
   return (
     <section data-pt="money-moves" className="pw-card">
       <div className="pw-card-h">
-        <h2>{t('pMoney.moves')}</h2>
+        <div className="ph-line"><h2>{t('pMoney.moves')}</h2><Hint topic="money" step="cancelled" about={t('pMoney.moves')} /></div>
         <div className="pp-seg2 max-w-full overflow-x-auto" role="group" aria-label={t('pMoney.filterLabel')}>
           {FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => onFilter(f)}>{t(`pMoney.filter.${f}`)}</button>)}
         </div>

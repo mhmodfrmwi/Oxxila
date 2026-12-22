@@ -30,7 +30,7 @@ export function PartnerIdeaPage() {
   if (data?.mine && data.mine.status !== 'invited') return <Navigate to={workStatusPath('batch', id)} replace />
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t('pWork.idea.title')} sub={t('pWork.batch.title')} back={workPath('batch', id)}>
+    <DashPage title={t('pWork.idea.title')} how="campaigns" sub={t('pWork.batch.title')} back={workPath('batch', id)}>
       {gone || (data && data.state !== 'open') ? (
         <Empty icon={Lock} title={t('pWork.goneTitle')} text={t('pWork.goneText')}>
           <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.seeOpen')}</PLink>

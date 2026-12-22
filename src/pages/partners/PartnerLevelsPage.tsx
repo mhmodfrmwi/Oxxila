@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { getPartnerLevels } from '../../api/partnerDash'
 import { Panel, TierIcon } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { Hint } from '../../components/partners/help/Hint'
 import { Banner, Empty, PButton, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { cn } from '../../lib/cn'
@@ -14,7 +15,7 @@ export function PartnerLevelsPage() {
   const { t } = useTranslation('hub')
   const { data, failed, reload } = useLoad(getPartnerLevels, [], 'levels')
   return (
-    <DashPage title={t('dash.levels')} sub={t('pLevels.sub')}>
+    <DashPage title={t('dash.levels')} how="levels" sub={t('pLevels.sub')}>
       {failed && !data ? <div role="alert" className="pp-alert flex flex-wrap items-center justify-between gap-3">{t('loadFailed')}<PButton kind="w" size="sm" onClick={reload}>{t('retry')}</PButton></div> : null}
       {!data && !failed ? <><Skeleton className="h-36" /><Skeleton className="h-64" /></> : null}
       {data ? (data.enabled && data.tiers.length ? <LevelsBody data={data} /> : <Empty art="levels" title={t('pLevels.offTitle')} text={t('pLevels.offText')} />) : null}
@@ -44,13 +45,13 @@ function LevelsBody({ data }: { data: LevelsPayload }) {
           <div className="flex items-center gap-4">
           <TierIcon tierKey={current?.key} index={Math.max(at, 0)} size={64} className="!bg-white shadow-lg" />
           <div>
-            <div className="text-[13.5px] text-white/90">{t('pLevels.you')}</div>
+            <div className="ph-line text-[13.5px] text-white/90">{t('pLevels.you')}<Hint light topic="levels" step="keep" about={t('pLevels.you')} /></div>
             <div className="pp-bal-v">{tierName(current, lang)} · <bdi dir="ltr">{data.rate.total}%</bdi></div>
             <div className="text-[13px] text-white/90">{next ? t('pHome.missing', { amount: egp(t, next.missing), tier: tierName(next, lang) }) : t('pHome.topLevel')}</div>
           </div>
           </div>
           <div className="text-[13px] text-white/90 lg:text-end">
-            <div>{t('pLevels.monthSales')}</div>
+            <div className="ph-line flex lg:justify-end">{t('pLevels.monthSales')}<Hint light topic="levels" step="sales" about={t('pLevels.monthSales')} /></div>
             <b className="text-[20px] font-semibold text-white">{egp(t, data.monthSales)}</b>
             <div>{t('pLevels.daysLeft', { count: data.daysLeft })}</div>
           </div>

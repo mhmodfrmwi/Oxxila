@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import type { ChallengeItem, ChallengePeriod, ChallengeState, ChallengeWin, RewardType } from '../../types/partnerDash'
 import { challengeName, challengeUnit, challengePath, dayLabel, egp, lastDayLabel, num, rewardText, timeLeft } from '../../utils/partnerDash'
+import { Hint } from './help/Hint'
 import { useSecondsLeft } from './useSecondsLeft'
 import { REWARD_TINT } from './challengeLook'
 import { Meter, PButton, PDialog, Tag } from './ui'
@@ -127,14 +128,14 @@ export function GroupClock({ list }: { list: ChallengeItem[] }) {
 }
 
 /** One group of challenges that share a period: a dark badge, the title, the time left, then a row for each. */
-export function PeriodGroup({ period, list }: { period: ChallengePeriod; list: ChallengeItem[] }) {
+export function PeriodGroup({ period, list, hint }: { period: ChallengePeriod; list: ChallengeItem[]; /** Only the first group explains the periods. */ hint?: boolean }) {
   const { t } = useTranslation('hub')
   return (
     <section className="pp-card pc-group" aria-label={t(`pChal.g.${period}.title`)}>
       <header className="pc-head">
         <div className="pc-title">
           <span className="pc-badge">{t(`pChal.g.${period}.badge`)}</span>
-          <div><h2 className="pp-h3 !text-[17px]">{t(`pChal.g.${period}.title`)}</h2><div className="pp-m pp-s !text-[13px]">{t(`pChal.g.${period}.sub`)}</div></div>
+          <div><span className="ph-line"><h2 className="pp-h3 !text-[17px]">{t(`pChal.g.${period}.title`)}</h2>{hint ? <Hint topic="challenges" step="period" about={t(`pChal.g.${period}.title`)} /> : null}</span><div className="pp-m pp-s !text-[13px]">{t(`pChal.g.${period}.sub`)}</div></div>
         </div>
         <GroupClock list={list} />
       </header>

@@ -7,6 +7,7 @@ import { METRIC_ICON } from '../../components/partners/challengeLook'
 import { Progress, RewardIcon, StateTag, TimeLine } from '../../components/partners/challengeParts'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Banner, Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -25,7 +26,7 @@ export function PartnerChallengePage() {
   const status = (error as { statusCode?: number } | null)?.statusCode
   const gone = failed && !data && status !== undefined && status >= 400 && status < 500
   return (
-    <DashPage title={data ? challengeName(data, i18n.language) : t('dash.challenges')} back={PARTNERS_CHALLENGES_PATH}>
+    <DashPage how="challenges" title={data ? challengeName(data, i18n.language) : t('dash.challenges')} back={PARTNERS_CHALLENGES_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('pChal.notFoundTitle')} text={t('pChal.notFoundText')}>
           <PLink kind="l" to={PARTNERS_CHALLENGES_PATH}>{t('pChal.all')}</PLink>
@@ -77,7 +78,7 @@ function Body({ c }: { c: ChallengeDetail }) {
           {c.delivered > 0 ? <p className="pp-s mt-2 text-[var(--pp-body)]">{t('pChal.deliveredOf', { n: num(c.delivered) })}</p> : null}
         </div>
         <div className="rounded-[var(--pp-r2,14px)] bg-[var(--pp-tint)] p-4">
-          <div className="pp-m pp-s">{t('pChal.reward')}</div>
+          <div className="ph-line pp-m pp-s">{t('pChal.reward')}<Hint topic="challenges" step="reward" about={t('pChal.reward')} /></div>
           <div className="text-[26px] leading-[1.3] font-semibold text-[var(--pp-plum)]"><bdi>{rewardText(t, step.rewardType, step.value)}</bdi></div>
           <div className="pp-m pp-s">{t('pChal.onTop')}</div>
           <dl className="mt-3 flex flex-wrap gap-x-5 text-[13px]">
@@ -127,7 +128,7 @@ function Body({ c }: { c: ChallengeDetail }) {
               <ul className="flex flex-col gap-2">{rules.map((r) => <li key={r} className="flex items-start gap-2.5"><ChevronRight size={16} aria-hidden className="mt-1 flex-none text-[var(--pp-brand)] rtl:-scale-x-100" />{r}</li>)}</ul>
             </Panel>
           ) : null}
-          <Panel title={t('pChal.howTitle')}>
+          <Panel title={t('pChal.howTitle')} hint={<Hint topic="challenges" step="count" about={t('pChal.howTitle')} />}>
             <ul className="flex flex-col gap-2">
               {[1, 2, 3].map((n) => <li key={n} className="flex items-start gap-2.5"><Check size={16} strokeWidth={2.4} aria-hidden className="pp-okc mt-1 flex-none" />{t(`pChal.how${n}`)}</li>)}
             </ul>
@@ -148,7 +149,7 @@ function RankingCard({ r, metric }: { r: ChallengeRanking; metric: string }) {
     </li>
   )
   return (
-    <Panel title={t('pChal.rankTitle')} side={<span className="pp-m pp-s">{t('pChal.rankSub', { total: r.total })}</span>}>
+    <Panel hint={<Hint topic="challenges" step="rank" about={t('pChal.rankTitle')} />} title={t('pChal.rankTitle')} side={<span className="pp-m pp-s">{t('pChal.rankSub', { total: r.total })}</span>}>
       <p className="mb-2 font-semibold">{r.me ? t('pChal.rankMe', { rank: r.me.rank, total: r.total }) : t('pChal.rankNone')}</p>
       <ol className="pp-lines">{r.top.map(row)}</ol>
       {r.mine ? <><div className="pp-m py-1 text-center" aria-hidden>…</div><ol>{row(r.mine)}</ol></> : null}

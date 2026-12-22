@@ -29,7 +29,7 @@ export function PartnerInvitePage({ type }: { type: WorkType }) {
   // Already answered: the page of his entry is the one to see.
   if (data?.mine && data.mine.status !== 'invited') return <Navigate to={workStatusPath(type, id)} replace />
   return (
-    <DashPage title={t('pWork.invite.title')} sub={data ? workTitle(t, data, i18n.language) : undefined} back={PARTNERS_CAMPAIGNS_PATH}>
+    <DashPage title={t('pWork.invite.title')} how="campaigns" sub={data ? workTitle(t, data, i18n.language) : undefined} back={PARTNERS_CAMPAIGNS_PATH}>
       {gone || (data && !invite) ? (
         <Empty icon={Lock} title={t('pWork.invite.goneTitle')} text={t('pWork.invite.goneText')}>
           <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.seeOpen')}</PLink>

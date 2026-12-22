@@ -24,7 +24,7 @@ export function PartnerHomePage() {
   const { data, failed, reload, setData } = useLoad(getPartnerHome, [], 'home')
   const [today] = useState(() => new Date())
   const page = (children: React.ReactNode) => (
-    <DashPage
+    <DashPage how="start"
       title={t('dash.hello', { name: firstName(shell.name) })}
       sub={formatDay(today, i18n.language, { weekday: 'long', day: 'numeric', month: 'long' })}
     >

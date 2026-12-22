@@ -15,7 +15,7 @@ import { useCopy } from './useCopy'
 const FORMAT_ICONS: Record<TemplateFormat, LucideIcon> = { post: ImageIcon, reel: Clapperboard, story: GalleryVerticalEnd, idea: Lightbulb }
 
 /** Only the team ever receives something marked «team only». */
-function TeamTag({ visibility }: { visibility: KnowledgeVisibility }) {
+export function TeamTag({ visibility }: { visibility: KnowledgeVisibility }) {
   const { t } = useTranslation('hub')
   return visibility === 'team' ? <Tag tone="wa">{t('know.teamOnly')}</Tag> : null
 }

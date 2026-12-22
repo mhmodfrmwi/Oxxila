@@ -27,7 +27,7 @@ export function PartnerTrackPage() {
   const name = data?.items.map((i) => i.name).join(' + ') ?? ''
   const arrived = Boolean(data?.receivedAt)
   return (
-    <DashPage title={data ? t(arrived ? 'pWork.track.arrivedTitle' : 'pWork.track.title', { name }) : t('dash.products')} back={PARTNERS_PRODUCTS_PATH}>
+    <DashPage how="products" title={data ? t(arrived ? 'pWork.track.arrivedTitle' : 'pWork.track.title', { name }) : t('dash.products')} back={PARTNERS_PRODUCTS_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('pWork.track.goneTitle')} text={t('pWork.track.goneText')}>
           <PLink kind="l" to={PARTNERS_PRODUCTS_PATH}>{t('dash.products')}</PLink>

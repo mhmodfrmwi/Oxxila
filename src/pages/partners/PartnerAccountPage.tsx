@@ -9,6 +9,7 @@ import { MethodDialog } from '../../components/partners/MoneyDialogs'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
 import { TermsDialog } from '../../components/partners/TermsDialog'
+import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PasswordField, PButton, PDialog, Skeleton, SoftIcon, Switch, WhatsAppLink } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -53,7 +54,7 @@ export function PartnerAccountPage() {
   }
 
   return (
-    <DashPage title={t('dash.account')} sub={data ? t('pAcc.since', { date: dayLabel(data.since, i18n.language) }) : undefined}>
+    <DashPage title={t('dash.account')} how="start" sub={data ? t('pAcc.since', { date: dayLabel(data.since, i18n.language) }) : undefined}>
       {failed && !data ? <div role="alert" className="pp-alert flex flex-wrap items-center justify-between gap-3">{t('loadFailed')}<PButton kind="w" size="sm" onClick={reload}>{t('retry')}</PButton></div> : null}
       {!data && !failed ? <><Skeleton className="h-52" /><Skeleton className="h-52" /></> : null}
       {data ? <Summary /> : null}
@@ -289,7 +290,7 @@ function Payout({ data, onChanged, suspended }: { data: AccountPayload; onChange
   }
 
   return (
-    <Panel tour="account-payout" title={t('pAcc.payout')} side={suspended ? undefined : <PButton kind="l" size="sm" onClick={() => setAdding(true)}>{t('pAcc.addMethod')}</PButton>}>
+    <Panel tour="account-payout" hint={<Hint topic="money" step="method" about={t('pAcc.payout')} />} title={t('pAcc.payout')} side={suspended ? undefined : <PButton kind="l" size="sm" onClick={() => setAdding(true)}>{t('pAcc.addMethod')}</PButton>}>
       {data.payoutMethods.length === 0 ? <p className="pp-m">{t('pAcc.noMethod')}</p> : (
         <ul className="pp-lines">
           {data.payoutMethods.map((m) => {

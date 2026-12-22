@@ -37,7 +37,7 @@ export function PartnerAddContentPage() {
   const item = params.get('item') ?? ''
   const start = isKind(kind) && item ? `${kind}:${item}` : ''
   return (
-    <DashPage title={t(type === 'story' ? 'deliv.add.storyTitle' : 'deliv.add.postTitle')} sub={t(type === 'story' ? 'deliv.add.storySub' : 'deliv.add.postSub')} back={isKind(kind) && item ? partnerTaskPath(kind, item) : PARTNERS_DELIVERIES_PATH}>
+    <DashPage how="deliveries" title={t(type === 'story' ? 'deliv.add.storyTitle' : 'deliv.add.postTitle')} sub={t(type === 'story' ? 'deliv.add.storySub' : 'deliv.add.postSub')} back={isKind(kind) && item ? partnerTaskPath(kind, item) : PARTNERS_DELIVERIES_PATH}>
       {failed && !data ? <LoadError onRetry={reload} /> : !data ? <Skeleton className="h-64" /> : <Form key={`${type}-${start}`} type={type} start={start} data={data} />}
     </DashPage>
   )

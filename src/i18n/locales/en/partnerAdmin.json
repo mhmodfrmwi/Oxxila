@@ -2203,6 +2203,46 @@
       "uploadYes": "Upload",
       "uploadCount": "Upload ({{count}})",
       "uploaded": "Pictures uploaded ({{count}})"
+    },
+    "how": {
+      "page": "How it works",
+      "pageHelp": "How each part of the partner dashboard works. The “?” marks partners see open these guides.",
+      "formHelp": "In the same order as the guide partners read.",
+      "none": "No guides yet",
+      "gone": "This guide is hidden or does not exist",
+      "name": "Guide name",
+      "intro": "The idea in two lines",
+      "steps": "Steps",
+      "stepsHelp": "A “?” mark shows the text of its step, so each text should make sense on its own.",
+      "step": "Step",
+      "stepTitle": "Step title",
+      "stepText": "Explanation",
+      "addStep": "Add a step",
+      "picture": "Picture",
+      "addPicture": "Add a picture",
+      "swap": "Change the picture",
+      "removePicture": "Remove the picture",
+      "uploading": "Uploading the picture",
+      "example": "Example",
+      "exampleHelp": "An example with numbers.",
+      "mistakes": "Common mistakes",
+      "numbers": "These are replaced with the numbers in the settings: {min withdrawal}, {payout days}, {extra days}, {confirm hours}.",
+      "stepCount_one": "{{count}} step",
+      "stepCount_other": "{{count}} steps",
+      "noPicture_one": "{{count}} step without a picture",
+      "noPicture_other": "{{count}} steps without a picture",
+      "under": "Also shown in the guide",
+      "underNone": "Not in a guide",
+      "topic": {
+        "start": "Start here",
+        "commission": "The code and commission",
+        "campaigns": "Campaigns",
+        "products": "Free products",
+        "challenges": "Challenges",
+        "deliveries": "Deliveries",
+        "money": "Money and withdrawing",
+        "levels": "Levels"
+      }
     }
   }
 }

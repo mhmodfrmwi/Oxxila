@@ -3,7 +3,7 @@ import { Tag } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createEntry, updateEntry } from '../../../../api/partnerKnowledgeAdmin'
-import { KNOWLEDGE_SECTIONS, TEMPLATE_FORMATS, type EntryPayload, type KnowledgeSection, type ManagedEntry, type TemplateFormat } from '../../../../types/partnerKnowledge'
+import { HOW_TOPICS, KNOWLEDGE_SECTIONS, TEMPLATE_FORMATS, type EntryPayload, type HowTopic, type KnowledgeSection, type ManagedEntry, type TemplateFormat } from '../../../../types/partnerKnowledge'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminField } from '../../ui/AdminField'
 import { AdminSwitch } from '../../ui/AdminSwitch'
@@ -18,11 +18,11 @@ type Form = Omit<EntryPayload, 'keywords'> & { keywords: string }
 
 const CODE = '{الكود}'
 const blank = (kind: EntryPayload['kind'], product: string | null): Form => ({
-  kind, section: kind === 'faq' ? 'products' : null, format: kind === 'template' ? 'post' : null, product,
+  kind, section: kind === 'faq' ? 'products' : null, format: kind === 'template' ? 'post' : null, product, topic: null,
   titleAr: '', titleEn: '', bodyAr: '', bodyEn: '', keywords: '', featured: false, visibility: 'partners',
 })
 const formOf = (e: ManagedEntry): Form => ({
-  kind: e.kind, section: e.section, format: e.format, product: e.product, titleAr: e.titleAr, titleEn: e.titleEn, bodyAr: e.bodyAr, bodyEn: e.bodyEn,
+  kind: e.kind, section: e.section, topic: e.topic ?? null, format: e.format, product: e.product, titleAr: e.titleAr, titleEn: e.titleEn, bodyAr: e.bodyAr, bodyEn: e.bodyEn,
   keywords: e.keywords.join('، '), featured: e.featured, visibility: e.visibility,
 })
 
@@ -106,6 +106,11 @@ export function EntryDrawer({ kind, entry, product, names, onClose, onSaved }: {
               </div>
             )}
           </div>
+          {faq ? (
+            <AdminField label={t('kn.how.under')}>
+              {({ id }) => <Select id={id} value={form.topic ?? 'none'} onValueChange={(v) => set({ topic: v === 'none' ? null : (v as HowTopic) })} options={[{ value: 'none', label: t('kn.how.underNone') }, ...HOW_TOPICS.map((v) => ({ value: v, label: t(`kn.how.topic.${v}`) }))]} />}
+            </AdminField>
+          ) : null}
           <KeywordsField value={form.keywords} onChange={(v) => set({ keywords: v })} />
           <VisibilityChoice value={form.visibility} onChange={(v) => set({ visibility: v })} />
           <AdminSwitch checked={form.featured} onChange={(v) => set({ featured: v })} label={t('kn.featured')} description={t('kn.featuredHelp')} />

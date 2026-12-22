@@ -31,6 +31,7 @@ export const TOURS: Record<TourId, readonly TourStep[]> = {
     { id: 'code', target: 'code' },
     { id: 'balance', target: 'balance' },
     menu('campaigns'), menu('challenges'), menu('deliveries'), menu('products'), menu('knowledge'), menu('money'), menu('account', true),
+    { id: 'help', target: 'page-help' },
   ],
   campaigns: [part('campaigns', 'offers', true), part('campaigns', 'how'), part('campaigns', 'tabs')],
   challenges: [part('challenges', 'rewards'), part('challenges', 'list', true), part('challenges', 'tabs')],

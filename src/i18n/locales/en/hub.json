@@ -1989,15 +1989,15 @@
     "read": "Read →"
   },
   "know": {
-    "sub": "Everything you need to know about the products, plus photos and texts ready for you.",
-    "homeCard": "Products, answers, photos and ready texts",
+    "sub": "All you need to know about the programme and the products, with ready pictures and texts.",
+    "homeCard": "How everything works, the products and ready texts",
     "heroTitle": "What do you want to know?",
     "heroText": "Type a word or part of a question and we will find the closest answers.",
     "placeholder": "Search a question or product",
     "clear": "Clear search",
     "try": "Try:",
     "examples": [
-      "Safe in pregnancy?",
+      "How challenges work",
       "Reapply sunscreen",
       "Oily skin",
       "Withdraw my money"
@@ -2008,7 +2008,8 @@
       "products": "Products",
       "faqs": "Questions",
       "media": "Photos",
-      "templates": "Ready texts"
+      "templates": "Ready texts",
+      "how": "How it works"
     },
     "productsTitle": "Know your products",
     "faqsTitle": "Most asked questions",
@@ -2090,7 +2091,19 @@
     "emptyText": "As soon as the team adds content you will find it here.",
     "goneTitle": "This product is not available now",
     "goneText": "It may be off sale or renamed.",
-    "openProduct": "Product guide"
+    "openProduct": "Product guide",
+    "how": {
+      "title": "How everything works",
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps",
+      "open": "Open {{name}}",
+      "example": "Example",
+      "mistakes": "Common mistakes",
+      "questions": "Questions about this",
+      "others": "Other guides",
+      "goneTitle": "This guide is not available now",
+      "goneText": "The team may be editing it, or this section is not open for you."
+    }
   },
   "tour": {
     "at": "{{at}} of {{of}}",
@@ -2135,6 +2148,10 @@
       "account": {
         "text": "Your details, how you get paid, and the emails you receive.",
         "phone": "Your details and how you get paid. The sections that are not in this bar are at the end of that page."
+      },
+      "help": {
+        "title": "The “?” marks",
+        "text": "Something not clear? Press any “?” on the dashboard to see it explained with pictures."
       }
     },
     "campaigns": {
@@ -2249,5 +2266,11 @@
         "text": "Tap here and it starts over."
       }
     }
+  },
+  "help2": {
+    "mark": "?",
+    "page": "How it works: {{name}}",
+    "part": "What is this? {{name}}",
+    "more": "See it with pictures"
   }
 }

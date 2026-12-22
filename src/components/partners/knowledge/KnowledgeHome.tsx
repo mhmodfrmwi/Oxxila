@@ -1,5 +1,5 @@
 // The first page of the knowledge center: one search for everything, then products, questions, pictures and ready texts.
-import { BookOpen, CircleHelp, Droplets, Handshake, Images, LayoutGrid, MessageCircle, Package, PenLine, Search, ShieldCheck, Sparkles, Truck, Video, X } from 'lucide-react'
+import { BookOpen, CircleHelp, Droplets, Handshake, Images, LayoutGrid, MessageCircle, Package, PenLine, Route, Search, ShieldCheck, Sparkles, Truck, Video, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
@@ -9,17 +9,19 @@ import { productLabel } from '../../../utils/partnerKnowledge'
 import { Empty, Skeleton, WhatsAppLink } from '../ui'
 import { useLoad } from '../useLoad'
 import { LoadError } from '../workParts'
-import { useKnowledge } from './knowledgeContext'
+import { HowCards } from './HowParts'
+import { openHow, useKnowledge } from './knowledgeContext'
 import { Block, Gallery, Pill, ProductCards, Questions, Templates } from './parts'
 
-const TABS = ['all', 'products', 'faqs', 'media', 'templates'] as const
+const TABS = ['all', 'how', 'products', 'faqs', 'media', 'templates'] as const
 type Tab = (typeof TABS)[number]
-const TAB_ICONS = { all: LayoutGrid, products: Package, faqs: CircleHelp, media: Images, templates: PenLine }
+const TAB_ICONS = { all: LayoutGrid, how: Route, products: Package, faqs: CircleHelp, media: Images, templates: PenLine }
 const SECTION_ICONS = { products: Sparkles, usage: Droplets, safety: ShieldCheck, orders: Truck, partnership: Handshake, content: Video }
 
 export function KnowledgeHome() {
   const { t } = useTranslation('hub')
-  const { reader } = useKnowledge()
+  const view = useKnowledge()
+  const { reader } = view
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
   const tab = TABS.find((x) => x === params.get('show')) ?? 'all'
@@ -50,6 +52,9 @@ export function KnowledgeHome() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- follows what is typed, not the address it writes
   }, [text])
 
+  const how = data ? openHow(view, data.how) : []
+  const counts = data ? { ...data.counts, how: how.length } : null
+  const tabs = TABS.filter((x) => x !== 'how' || how.length)
   const examples = t('know.examples', { returnObjects: true }) as string[]
   return (
     <>
@@ -68,14 +73,15 @@ export function KnowledgeHome() {
         <Results query={query} />
       ) : failed && !data ? (
         <LoadError onRetry={reload} />
-      ) : !data ? (
+      ) : !data || !counts ? (
         <><Skeleton className="h-11" /><Skeleton className="h-60" /><Skeleton className="h-52" /></>
       ) : (
         <>
           <div data-pt="knowledge-tabs" className="kn-pills" role="group" aria-label={t('know.show')}>
-            {TABS.map((x) => <Pill key={x} on={tab === x} icon={TAB_ICONS[x]} count={x === 'all' ? undefined : data.counts[x]} onClick={() => go({ show: x })}>{t(`know.tab.${x}`)}</Pill>)}
+            {tabs.map((x) => <Pill key={x} on={tab === x} icon={TAB_ICONS[x]} count={x === 'all' ? undefined : counts[x]} onClick={() => go({ show: x })}>{t(`know.tab.${x}`)}</Pill>)}
           </div>
-          {tab === 'all' ? <Everything data={data} onShow={(show) => { go({ show }); window.scrollTo({ top: 0 }) }} />
+          {tab === 'all' ? <Everything data={{ ...data, how }} onShow={(show) => { go({ show }); window.scrollTo({ top: 0 }) }} />
+            : tab === 'how' ? (how.length ? <HowCards cards={how} /> : <Nothing />)
             : tab === 'products' ? (data.products.length ? <ProductCards products={data.products} /> : <Nothing />)
               : tab === 'faqs' ? <AllQuestions />
                 : tab === 'media' ? <AllMedia />
@@ -93,10 +99,11 @@ function Nothing() {
 
 function Everything({ data, onShow }: { data: KnowledgeOverview; onShow: (tab: Tab) => void }) {
   const { t } = useTranslation('hub')
-  const more = (tab: Exclude<Tab, 'all'>, shown: number) => (data.counts[tab] > shown ? { more: t('know.seeAll', { count: data.counts[tab] }), onMore: () => onShow(tab) } : {})
-  if (!Object.values(data.counts).some(Boolean)) return <Nothing />
+  const more = (tab: Exclude<Tab, 'all' | 'how'>, shown: number) => (data.counts[tab] > shown ? { more: t('know.seeAll', { count: data.counts[tab] }), onMore: () => onShow(tab) } : {})
+  if (!data.how.length && !Object.values(data.counts).some(Boolean)) return <Nothing />
   return (
     <div className="flex flex-col gap-7">
+      {data.how.length ? <Block title={t('know.how.title')}><HowCards cards={data.how} /></Block> : null}
       {data.products.length ? <Block title={t('know.productsTitle')}><ProductCards products={data.products} row /></Block> : null}
       {data.faqs.length ? <Block title={t('know.faqsTitle')} {...more('faqs', data.faqs.length)}><Questions entries={data.faqs} showProduct /></Block> : null}
       {data.templates.length ? <Block title={t('know.templatesTitle')} {...more('templates', data.templates.length)}><Templates entries={data.templates} showProduct /></Block> : null}
@@ -107,11 +114,13 @@ function Everything({ data, onShow }: { data: KnowledgeOverview; onShow: (tab: T
 
 function Results({ query }: { query: string }) {
   const { t } = useTranslation('hub')
-  const { reader } = useKnowledge()
+  const view = useKnowledge()
+  const { reader } = view
   const { data, failed, reload } = useLoad((signal) => searchKnowledge(reader, query, signal), [reader, query])
   if (failed) return <LoadError onRetry={reload} />
   if (!data) return <><Skeleton className="h-16" /><Skeleton className="h-16" /><Skeleton className="h-16" /></>
-  const total = data.faqs.length + data.products.length + data.media.length + data.templates.length
+  const how = openHow(view, data.how)
+  const total = how.length + data.faqs.length + data.products.length + data.media.length + data.templates.length
   if (!total) {
     return (
       <Empty icon={Search} title={t('know.noneTitle', { query })} text={t('know.noneText')}>
@@ -121,6 +130,7 @@ function Results({ query }: { query: string }) {
   }
   return (
     <div className="flex flex-col gap-7" aria-live="polite">
+      {how.length ? <Block title={t('know.tab.how')}><HowCards cards={how} /></Block> : null}
       {data.faqs.length ? <Block title={t('know.tab.faqs')}><Questions key={data.faqs[0]._id} entries={data.faqs} showProduct openFirst /></Block> : null}
       {data.products.length ? <Block title={t('know.tab.products')}><ProductCards products={data.products} row /></Block> : null}
       {data.media.length ? <Block title={t('know.tab.media')}><Gallery items={data.media} showProduct /></Block> : null}

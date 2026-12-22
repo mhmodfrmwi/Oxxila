@@ -52,3 +52,6 @@ export function picturePreview(media: Picture, size: PictureSize, width: number)
 
 /** A long strip such as a logo: shown whole in a square tile, where cropping would cut its name. */
 export const isStrip = (media: Picture) => Boolean(media.width && media.height && (media.width / media.height > 2 || media.height / media.width > 2))
+
+/** A screenshot in a guide, sharp on a phone's screen. */
+export const howPicture = (url: string) => (isCloudinary(url) ? transform(url, 'f_auto,q_auto:good,w_750,c_limit') : url)

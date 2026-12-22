@@ -8,9 +8,14 @@ export interface KnowledgeView {
   base: string
   /** The partner's own code, put in the ready texts; null for the team. */
   code: string | null
+  /** The «how it works» guides open for the partner; null = all of them (the team). */
+  how: readonly string[] | null
 }
 
 export const KnowledgeContext = createContext<KnowledgeView | null>(null)
+
+/** Keeps the guides of the sections open for this reader. */
+export const openHow = <T extends { topic: string }>(view: KnowledgeView, list: T[]) => (view.how ? list.filter((x) => view.how?.includes(x.topic)) : list)
 
 export function useKnowledge() {
   const view = useContext(KnowledgeContext)

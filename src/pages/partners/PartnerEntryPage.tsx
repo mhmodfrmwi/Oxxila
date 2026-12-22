@@ -26,7 +26,7 @@ export function PartnerEntryPage({ type }: { type: WorkType }) {
   if (data?.mine?.status === 'invited') return <Navigate to={workInvitePath(type, id)} replace />
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t('pWork.st.page')} sub={data ? workTitle(t, data, i18n.language) : undefined} back={MY_WORK_PATH}>
+    <DashPage title={t('pWork.st.page')} how="campaigns" sub={data ? workTitle(t, data, i18n.language) : undefined} back={MY_WORK_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('pWork.goneTitle')} text={t('pWork.goneText')}>
           <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.seeOpen')}</PLink>

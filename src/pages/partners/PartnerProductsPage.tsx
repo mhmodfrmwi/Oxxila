@@ -21,7 +21,7 @@ export function PartnerProductsPage() {
   if (shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   const empty = data && data.waiting.length + data.onWay.length + data.received.length === 0
   return (
-    <DashPage title={t('dash.products')} sub={t('pWork.prod.sub')}>
+    <DashPage title={t('dash.products')} how="products" sub={t('pWork.prod.sub')}>
       {failed && !data ? (
         <LoadError onRetry={reload} />
       ) : !data ? (

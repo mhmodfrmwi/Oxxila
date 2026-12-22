@@ -75,6 +75,8 @@ export const PARTNERS_MESSAGES_PATH = `${PARTNERS_APP_PATH}/messages`
 export const PARTNERS_MONEY_PATH = `${PARTNERS_APP_PATH}/money`
 export const PARTNERS_LEVELS_PATH = `${PARTNERS_APP_PATH}/levels`
 export const PARTNERS_KNOWLEDGE_PATH = `${PARTNERS_APP_PATH}/knowledge`
+/** One system's «how it works» guide, or one step in it. */
+export const partnerHowPath = (topic: string, step?: string) => `${PARTNERS_KNOWLEDGE_PATH}/how/${topic}${step ? `#${step}` : ''}`
 export const PARTNERS_ACCOUNT_PATH = `${PARTNERS_APP_PATH}/account`
 export const PARTNERS_CAMPAIGNS_PATH = `${PARTNERS_APP_PATH}/campaigns`
 export const PARTNERS_CHALLENGES_PATH = `${PARTNERS_APP_PATH}/challenges`
@@ -195,6 +197,9 @@ export const ADMIN_PARTNER_KNOWLEDGE_PATH = `${ADMIN_PARTNERS_PATH}/knowledge`
 export const ADMIN_PARTNER_KNOWLEDGE_FAQS_PATH = `${ADMIN_PARTNER_KNOWLEDGE_PATH}/faqs`
 export const ADMIN_PARTNER_KNOWLEDGE_GUIDES_PATH = `${ADMIN_PARTNER_KNOWLEDGE_PATH}/guides`
 export const adminGuidePath = (productId: string) => `${ADMIN_PARTNER_KNOWLEDGE_GUIDES_PATH}/${productId}`
+/** Editing the «how it works» guides; reading them is under /knowledge/how. */
+export const ADMIN_PARTNER_KNOWLEDGE_HOW_PATH = `${ADMIN_PARTNER_KNOWLEDGE_PATH}/systems`
+export const adminHowPath = (topic: string) => `${ADMIN_PARTNER_KNOWLEDGE_HOW_PATH}/${topic}`
 export const ADMIN_PARTNER_KNOWLEDGE_MEDIA_PATH = `${ADMIN_PARTNER_KNOWLEDGE_PATH}/media`
 export const ADMIN_PARTNER_KNOWLEDGE_TEMPLATES_PATH = `${ADMIN_PARTNER_KNOWLEDGE_PATH}/templates`
 export const ADMIN_MARKETING_PATH = `${ADMIN_PATH}/marketing`

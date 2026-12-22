@@ -5,6 +5,10 @@ export type KnowledgeSection = (typeof KNOWLEDGE_SECTIONS)[number]
 export const TEMPLATE_FORMATS = ['post', 'reel', 'story', 'idea'] as const
 export type TemplateFormat = (typeof TEMPLATE_FORMATS)[number]
 
+/** Same ids as the backend's constants/howTopics.js. */
+export const HOW_TOPICS = ['start', 'commission', 'campaigns', 'products', 'challenges', 'deliveries', 'money', 'levels'] as const
+export type HowTopic = (typeof HOW_TOPICS)[number]
+
 export interface KnowledgeProduct {
   _id: string
   slug: string
@@ -26,6 +30,8 @@ export interface KnowledgeEntry {
   _id: string
   kind: 'faq' | 'template'
   section: KnowledgeSection | null
+  /** Also shown under this «how it works» guide. */
+  topic?: HowTopic | null
   format: TemplateFormat | null
   product: KnowledgeProduct | null
   titleAr: string
@@ -76,7 +82,42 @@ export type KnowledgeGuide = Record<GuideList, BiLine[]> & {
   visibility: KnowledgeVisibility
 }
 
+export interface HowPicture {
+  url: string
+  width: number | null
+  height: number | null
+}
+
+export interface HowStep {
+  /** What a «؟» on the dashboard points at. */
+  key: string
+  titleAr: string
+  titleEn: string
+  textAr: string
+  textEn: string
+  imageAr: HowPicture | null
+  imageEn: HowPicture | null
+}
+
+/** How one part of the programme works. */
+export interface HowGuide {
+  _id: string
+  topic: HowTopic
+  titleAr: string
+  titleEn: string
+  introAr: string
+  introEn: string
+  steps: HowStep[]
+  exampleAr: string
+  exampleEn: string
+  mistakes: BiLine[]
+  questions: KnowledgeEntry[]
+  visibility: KnowledgeVisibility
+}
+export type HowCard = Pick<HowGuide, 'topic' | 'titleAr' | 'titleEn' | 'introAr' | 'introEn' | 'visibility'> & { steps?: number }
+
 export interface KnowledgeOverview {
+  how: HowCard[]
   products: KnowledgeProductCard[]
   faqs: KnowledgeEntry[]
   templates: KnowledgeEntry[]
@@ -93,6 +134,7 @@ export interface KnowledgeProductPage {
 }
 
 export interface KnowledgeResults {
+  how: HowCard[]
   faqs: KnowledgeEntry[]
   products: KnowledgeProductCard[]
   media: KnowledgeMedia[]
@@ -116,6 +158,9 @@ export interface ManagedProduct {
   product: Omit<KnowledgeProductCard, 'taglineAr' | 'taglineEn'>
   guide: ManagedGuide | null
 }
+
+export type ManagedHow = Omit<HowGuide, 'questions' | keyof ManagedFields> & ManagedFields
+export type HowPayload = Omit<ManagedHow, '_id' | 'order' | 'topic'>
 
 export type EntryPayload = Omit<ManagedEntry, '_id' | 'order'>
 export type GuidePayload = Omit<ManagedGuide, '_id' | 'order' | 'product'>

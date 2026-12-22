@@ -37,6 +37,7 @@ import {
   ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH,
   ADMIN_PARTNER_KNOWLEDGE_FAQS_PATH,
   ADMIN_PARTNER_KNOWLEDGE_GUIDES_PATH,
+  ADMIN_PARTNER_KNOWLEDGE_HOW_PATH,
   ADMIN_PARTNER_KNOWLEDGE_MEDIA_PATH,
   ADMIN_PARTNER_KNOWLEDGE_PATH,
   ADMIN_PARTNER_KNOWLEDGE_TEMPLATES_PATH,
@@ -267,6 +268,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         children: [
           leaf('knowledgeBrowse', 'admin.nav.knowledgeBrowse', ADMIN_PARTNER_KNOWLEDGE_PATH, 'knowledge'),
           leaf('knowledgeFaqs', 'admin.nav.knowledgeFaqs', ADMIN_PARTNER_KNOWLEDGE_FAQS_PATH, 'knowledge'),
+          leaf('knowledgeHow', 'admin.nav.knowledgeHow', ADMIN_PARTNER_KNOWLEDGE_HOW_PATH, 'knowledge'),
           leaf('knowledgeGuides', 'admin.nav.knowledgeGuides', ADMIN_PARTNER_KNOWLEDGE_GUIDES_PATH, 'knowledge'),
           leaf('knowledgeMedia', 'admin.nav.knowledgeMedia', ADMIN_PARTNER_KNOWLEDGE_MEDIA_PATH, 'knowledge'),
           leaf('knowledgeTemplates', 'admin.nav.knowledgeTemplates', ADMIN_PARTNER_KNOWLEDGE_TEMPLATES_PATH, 'knowledge'),

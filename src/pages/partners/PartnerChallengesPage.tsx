@@ -8,6 +8,7 @@ import { PeriodGroup, RewardIcon, WinDialog } from '../../components/partners/ch
 import { REWARD_TINT } from '../../components/partners/challengeLook'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
+import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import '../../styles/partners-challenges.css'
@@ -40,7 +41,7 @@ export function PartnerChallengesPage() {
   }
 
   return (
-    <DashPage title={t('dash.challenges')} sub={t('pChal.sub')}>
+    <DashPage title={t('dash.challenges')} how="challenges" sub={t('pChal.sub')}>
       {closed ? (
         <Empty icon={Lock} title={t('pChal.hiddenTitle')} text={t('pChal.hiddenText')}>
           <PLink kind="l" to={PARTNERS_APP_PATH}>{t('pNews.toHome')}</PLink>
@@ -66,13 +67,14 @@ export function PartnerChallengesPage() {
 function Active({ data }: { data: ChallengesPayload }) {
   const { t } = useTranslation('hub')
   if (data.active.length === 0) return <Empty art="month" title={t('pChal.emptyTitle')} text={t('pChal.emptyText')} />
+  const first = PERIODS.find((p) => data.active.some((c) => c.period === p))
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
       <Legend />
       <div data-pt="challenges-list" className="flex flex-col gap-3 lg:gap-4">
         {PERIODS.map((p) => {
           const list = data.active.filter((c) => c.period === p)
-          return list.length ? <PeriodGroup key={p} period={p} list={list} /> : null
+          return list.length ? <PeriodGroup key={p} period={p} list={list} hint={p === first} /> : null
         })}
       </div>
     </div>
@@ -88,6 +90,7 @@ function Legend() {
   return (
     <div data-pt="challenges-rewards" className="pc-legend">
       {items.map(([type, key]) => <span key={type}><span className={`pc-ic ${type}`}><RewardIcon type={type} size={15} /></span>{t(key)}</span>)}
+      <Hint topic="challenges" step="reward" about={t('pChal.reward')} />
       <span className="pc-share"><PButton kind="l" size="sm" icon={Share2} onClick={() => void share()}>{t('pChal.share')}</PButton></span>
     </div>
   )

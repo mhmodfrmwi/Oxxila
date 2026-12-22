@@ -22,6 +22,28 @@ export const matches = (query: string, texts: string[]) => {
 
 export const splitWords = (text: string) => [...new Set(text.split(/[,،\n]/).map((w) => w.trim().slice(0, 60)).filter(Boolean))].slice(0, 40)
 
+/** A row in a form; `key` only keeps its boxes in place while rows move. */
+export type Row<T> = T & { key: number }
+export type Line = Row<{ ar: string; en: string }>
+let nextKey = 0
+export const keyed = <T extends object>(row: T): Row<T> => ({ ...row, key: nextKey++ })
+export const moved = <T,>(rows: T[], i: number, step: 1 | -1) => {
+  const next = [...rows]
+  ;[next[i], next[i + step]] = [next[i + step], next[i]]
+  return next
+}
+
+export const PICTURE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+/** Why a picture cannot be uploaded: the text's name under `kn.media`. */
+export const pictureProblem = (file: File) => (!PICTURE_TYPES.includes(file.type) ? 'badType' : file.size > 10 * 1024 * 1024 ? 'tooBig' : null)
+export const readSize = (url: string) =>
+  new Promise<{ width: number; height: number } | null>((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight })
+    img.onerror = () => resolve(null)
+    img.src = url
+  })
+
 /** Pure: the listed rows take, in the new order, the places they already had. */
 export function reordered<T extends { _id: string }>(rows: T[], ids: string[]) {
   const moving = new Set(ids)

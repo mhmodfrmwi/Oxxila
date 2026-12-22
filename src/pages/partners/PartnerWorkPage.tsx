@@ -6,6 +6,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { applyCampaign, getWorkBatch, getWorkCampaign, setRemind } from '../../api/partnerWork'
 import { AddressDialog } from '../../components/partners/AddressDialog'
 import { DashPage } from '../../components/partners/DashShell'
+import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Banner, Empty, PButton, PDialog, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
@@ -30,7 +31,7 @@ export function PartnerWorkPage({ type }: { type: WorkType }) {
   const gone = failed && !data && isGone(error)
   const title = data ? workTitle(t, data, i18n.language) : t('dash.campaigns')
   return (
-    <DashPage title={title} back={PARTNERS_CAMPAIGNS_PATH}>
+    <DashPage title={title} how="campaigns" back={PARTNERS_CAMPAIGNS_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('pWork.goneTitle')} text={t('pWork.goneText')}>
           <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.seeOpen')}</PLink>
@@ -107,7 +108,7 @@ function CampaignBody({ d }: { d: WorkDetail }) {
         </section>
         <div className="flex flex-col gap-3 lg:gap-4">
           <section className="pp-card flex flex-col gap-3">
-            <h2 className="pp-h2">{t('pWork.reward')}</h2>
+            <span className="ph-line"><h2 className="pp-h2">{t('pWork.reward')}</h2><Hint topic="campaigns" step="after" about={t('pWork.reward')} /></span>
             {reward ? <div className="text-[22px] font-semibold text-[var(--pp-ok)]"><bdi>{reward}</bdi></div> : null}
             {d.reward.cash > 0 ? <p className="pp-m pp-s">{t('pWork.cashNote')}</p> : null}
             <Facts rows={facts} />

@@ -30,7 +30,7 @@ export function PartnerTaskActionPage({ action = 'extend' }: { action?: Action }
   const back = partnerTaskPath(kind, item)
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t(`deliv.${action}.title`)} crumb={data?.title} back={back}>
+    <DashPage how="deliveries" title={t(`deliv.${action}.title`)} crumb={data?.title} back={back}>
       {gone ? (
         <Empty icon={Lock} title={t('deliv.goneTitle')} text={t('deliv.goneText')}><PLink kind="l" to={PARTNERS_DELIVERIES_PATH}>{t('deliv.backToList')}</PLink></Empty>
       ) : failed && !data ? (

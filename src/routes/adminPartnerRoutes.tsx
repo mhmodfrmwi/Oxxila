@@ -88,6 +88,15 @@ const AdminPartnerKnowledgePage = lazy(() =>
 const AdminPartnerKnowledgeProductPage = lazy(() =>
   import('../pages/admin/AdminPartnerKnowledgePage').then((module) => ({ default: module.AdminPartnerKnowledgeProductPage })),
 )
+const AdminPartnerKnowledgeHowReadPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgePage').then((module) => ({ default: module.AdminPartnerKnowledgeHowReadPage })),
+)
+const AdminPartnerKnowledgeHowPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeHowPages').then((module) => ({ default: module.AdminPartnerKnowledgeHowPage })),
+)
+const AdminPartnerKnowledgeHowEditPage = lazy(() =>
+  import('../pages/admin/AdminPartnerKnowledgeHowPages').then((module) => ({ default: module.AdminPartnerKnowledgeHowEditPage })),
+)
 const AdminPartnerKnowledgeEntriesPage = lazy(() =>
   import('../pages/admin/AdminPartnerKnowledgeEntriesPage').then((module) => ({ default: module.AdminPartnerKnowledgeEntriesPage })),
 )
@@ -136,6 +145,9 @@ export function adminPartnerRoutes() {
       <Route path="partners/content/settings" element={<AdminPartnerContentSettingsPage />} />
       <Route path="partners/knowledge" element={<AdminPartnerKnowledgePage />} />
       <Route path="partners/knowledge/products/:slug" element={<AdminPartnerKnowledgeProductPage />} />
+      <Route path="partners/knowledge/how/:topic" element={<AdminPartnerKnowledgeHowReadPage />} />
+      <Route path="partners/knowledge/systems" element={<AdminPartnerKnowledgeHowPage />} />
+      <Route path="partners/knowledge/systems/:topic" element={<AdminPartnerKnowledgeHowEditPage />} />
       <Route path="partners/knowledge/faqs" element={<AdminPartnerKnowledgeEntriesPage key="faq" kind="faq" />} />
       <Route path="partners/knowledge/templates" element={<AdminPartnerKnowledgeEntriesPage key="template" kind="template" />} />
       <Route path="partners/knowledge/guides" element={<AdminPartnerKnowledgeGuidesPage />} />

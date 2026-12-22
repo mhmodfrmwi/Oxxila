@@ -18,9 +18,11 @@ import { warmPartnerPages } from '../../routes/partnerPages'
 import { TierIcon } from './dashParts'
 import { NoticeRow } from './notices'
 import { usePartner } from './partnerContext'
+import type { HowTopic } from '../../types/partnerKnowledge'
 import { firstName } from '../../utils/partnerHub'
 import { PartnersLogo } from './PartnersLogo'
 import { ThemeButton } from './ThemeButton'
+import { PageHint } from './help/Hint'
 import { PartnerTour } from './tour/PartnerTour'
 import { PButton, Skeleton, WhatsAppLink } from './ui'
 
@@ -211,7 +213,7 @@ export function MetaChip({ icon: Icon, img, children }: { icon?: LucideIcon; img
 }
 
 /** One dashboard page: the slim top bar (back, logo on phones, tools), then the page title and its content. */
-export function DashPage({ title, sub, meta, back, crumb, act, children }: { title: string; sub?: string; meta?: ReactNode; back?: string; crumb?: string; act?: ReactNode; children: ReactNode }) {
+export function DashPage({ title, sub, meta, back, crumb, act, how, children }: { title: string; sub?: string; meta?: ReactNode; back?: string; crumb?: string; act?: ReactNode; /** The guide its «؟» opens. */ how?: HowTopic; children: ReactNode }) {
   const { t } = useTranslation('hub')
   const section = back ? SECTIONS.find(([path]) => back.split('?')[0].startsWith(path))?.[1] : undefined
   const backLabel = crumb ?? (section ? t(section) : t('dash.back'))
@@ -301,7 +303,7 @@ export function DashPage({ title, sub, meta, back, crumb, act, children }: { tit
         ) : null}
         <div className="pp-head">
           <div className="pp-head-t">
-            {title ? <h1>{title}</h1> : <span className="pp-skl" style={{ width: 220, height: 26 }} />}
+            {title ? <div className="ph-line"><h1>{title}</h1><PageHint topic={how} title={title} /></div> : <span className="pp-skl" style={{ width: 220, height: 26 }} />}
             {meta ? <div className="pp-meta">{meta}</div> : sub ? <p className="pp-head-s">{sub}</p> : null}
           </div>
           {act ? <div className="pp-head-a">{act}</div> : null}

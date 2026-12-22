@@ -74,6 +74,8 @@ export interface PartnerShell {
   isNew: boolean
   /** Dashboard tours already finished or skipped. */
   tours?: string[]
+  /** The «how it works» guides this partner can open. */
+  how?: string[]
   code: string
   discount: PartnerDiscount
   rate: number

@@ -24,7 +24,7 @@ export function PartnerGiftPage() {
   if (shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t('pWork.gift.title')} back={PARTNERS_PRODUCTS_PATH}>
+    <DashPage title={t('pWork.gift.title')} how="products" back={PARTNERS_PRODUCTS_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('pWork.gift.goneTitle')} text={t('pWork.gift.goneText')}>
           <PLink kind="l" to={PARTNERS_PRODUCTS_PATH}>{t('dash.products')}</PLink>

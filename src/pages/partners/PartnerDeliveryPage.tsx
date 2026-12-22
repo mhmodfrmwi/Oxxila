@@ -29,7 +29,7 @@ export function PartnerDeliveryPage() {
   if (!kind || shell.suspended) return <Navigate to={kind ? PARTNERS_APP_PATH : PARTNERS_DELIVERIES_PATH} replace />
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={data?.title ?? t('deliv.taskTitle')} meta={data ? <><MetaChip icon={Clapperboard}>{data.required.text}</MetaChip>{data.product ? <MetaChip img={data.product.image} icon={Package}>{data.product.name}</MetaChip> : null}</> : undefined} back={PARTNERS_DELIVERIES_PATH}>
+    <DashPage how="deliveries" title={data?.title ?? t('deliv.taskTitle')} meta={data ? <><MetaChip icon={Clapperboard}>{data.required.text}</MetaChip>{data.product ? <MetaChip img={data.product.image} icon={Package}>{data.product.name}</MetaChip> : null}</> : undefined} back={PARTNERS_DELIVERIES_PATH}>
       {gone ? (
         <Empty icon={Lock} title={t('deliv.goneTitle')} text={t('deliv.goneText')}><PLink kind="l" to={PARTNERS_DELIVERIES_PATH}>{t('deliv.backToList')}</PLink></Empty>
       ) : failed && !data ? (

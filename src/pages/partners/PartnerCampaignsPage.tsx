@@ -1,5 +1,5 @@
 // Campaigns: what is open for the partner (campaigns and the open PR round) and everything he entered.
-import { CalendarClock, Check, PackageCheck, Send, Wallet } from 'lucide-react'
+import { BookOpen, CalendarClock, Check, PackageCheck, Send, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
@@ -10,7 +10,7 @@ import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PDialog, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
 import { BoostCard, ClosedCard, InviteBanner, LoadError, OpenCard, type OfferKind } from '../../components/partners/workParts'
-import { PARTNERS_APP_PATH, PARTNERS_CHALLENGES_PATH, partnerTaskPath } from '../../config/routes'
+import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, partnerHowPath, partnerTaskPath } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import '../../styles/partners-campaigns.css'
@@ -29,7 +29,7 @@ export function PartnerCampaignsPage() {
   const go = (next: 'open' | 'mine') => setParams(next === 'mine' ? { tab: 'mine' } : {}, { replace: true })
 
   return (
-    <DashPage title={t('dash.campaigns')} sub={t('pWork.sub')}>
+    <DashPage title={t('dash.campaigns')} how="campaigns" sub={t('pWork.sub')}>
       {failed && !data ? (
         <LoadError onRetry={reload} />
       ) : !data ? (
@@ -196,8 +196,9 @@ function MineNow({ data }: { data: CampaignsPayload }) {
 function HowDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('hub')
   const steps = [Send, PackageCheck, Wallet]
+  const { shell } = usePartner()
   return (
-    <PDialog title={t('pWork.howTitle')} onClose={onClose}>
+    <PDialog title={t('pWork.howTitle')} onClose={onClose} footer={shell.how?.includes('campaigns') ? <PLink icon={BookOpen} full to={partnerHowPath('campaigns')} state={{ from: PARTNERS_CAMPAIGNS_PATH }}>{t('help2.more')}</PLink> : undefined}>
       <ol className="flex flex-col gap-3">
         {steps.map((Icon, i) => <li key={i} className="flex items-center gap-3"><span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span><span>{t(`pWork.how${i + 1}`)}</span></li>)}
       </ol>

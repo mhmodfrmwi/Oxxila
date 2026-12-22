@@ -10,24 +10,14 @@ import { AdminField } from '../../ui/AdminField'
 import { Dialog } from '../../ui/Dialog'
 import { usePT } from '../hub/hooks'
 import { useDo } from '../work/helpers'
-import { splitWords } from './helpers'
+import { pictureProblem, PICTURE_TYPES, readSize, splitWords } from './helpers'
 import { KeywordsField, LeaveDialog, PairField, ProductSelect, VisibilityChoice } from './parts'
 
 const MAX_FILES = 10
-const MAX_BYTES = 10 * 1024 * 1024
-const TYPES = ['image/jpeg', 'image/png', 'image/webp']
 /** Narrower than this looks soft on a full screen story. */
 const SHARP_FROM = 1080
 
 type Picked = PictureUpload['files'][number] & { url: string }
-
-const readSize = (url: string) =>
-  new Promise<{ width: number; height: number } | null>((resolve) => {
-    const img = new Image()
-    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight })
-    img.onerror = () => resolve(null)
-    img.src = url
-  })
 
 export function UploadDialog({ product: first, names, onClose, onDone }: { product: string | null; names: Map<string, string>; onClose: () => void; onDone: () => void }) {
   const { t } = usePT()
@@ -51,8 +41,8 @@ export function UploadDialog({ product: first, names, onClose, onDone }: { produ
     const bad: string[] = []
     const good: Picked[] = []
     for (const file of list) {
-      if (!TYPES.includes(file.type)) { bad.push(t('kn.media.badType', { name: file.name })); continue }
-      if (file.size > MAX_BYTES) { bad.push(t('kn.media.tooBig', { name: file.name })); continue }
+      const problem = pictureProblem(file)
+      if (problem) { bad.push(t(`kn.media.${problem}`, { name: file.name })); continue }
       const url = URL.createObjectURL(file)
       urls.current.push(url)
       const size = await readSize(url)
@@ -110,7 +100,7 @@ export function UploadDialog({ product: first, names, onClose, onDone }: { produ
               <span className="text-sm font-semibold text-primary-text">{t('kn.media.drop')}</span>
               <span className="text-xs text-secondary-text">{t('kn.media.rules', { count: MAX_FILES })}</span>
             </button>
-            <input ref={input} type="file" multiple accept={TYPES.join(',')} aria-label={t('kn.media.drop')} className="sr-only" tabIndex={-1} onChange={(e) => { void add([...(e.target.files ?? [])]); e.target.value = '' }} />
+            <input ref={input} type="file" multiple accept={PICTURE_TYPES.join(',')} aria-label={t('kn.media.drop')} className="sr-only" tabIndex={-1} onChange={(e) => { void add([...(e.target.files ?? [])]); e.target.value = '' }} />
             {checked && !files.length ? <p role="alert" className="text-xs text-support-error">{t('kn.media.pickOne')}</p> : null}
             {problems.map((p) => <p key={p} role="alert" className="text-xs text-support-error">{p}</p>)}
             {files.length ? (
