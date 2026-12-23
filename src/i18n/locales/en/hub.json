@@ -214,6 +214,7 @@
       "claims": "Don't promise medical results or say a product treats a disease.",
       "code": "The code is yours. Don't post it on coupon sites or in ads under the Oxxila name.",
       "commission": "Commission is on the products after the discount, and is cancelled if the order is returned or cancelled.",
+      "content": "By uploading or delivering content, you let Oxxila use it in the store and in ads.",
       "pause": "If the terms are broken, we may pause the code and tell you why."
     }
   },
@@ -1890,7 +1891,7 @@
       "task": "What is it for?",
       "free": "No campaign",
       "freeHint": "It is reviewed and counts for content challenges if there are any.",
-      "ads": "I agree that Oxxila may use this content in its ads",
+      "ads": "By uploading this content, you let Oxxila use it in the store and in ads.",
       "sent": "Sent for review.",
       "sendPost": "Send the post",
       "sendStory": "Send the story"
@@ -2095,14 +2096,14 @@
       "all": "All",
       "products": "Products",
       "faqs": "Questions",
-      "media": "Photos",
+      "media": "Photos and videos",
       "templates": "Ready texts",
       "how": "How it works"
     },
     "productsTitle": "Know your products",
     "faqsTitle": "Most asked questions",
     "templatesTitle": "Copy and post",
-    "mediaTitle": "Photos to download",
+    "mediaTitle": "Photos and videos to download",
     "seeAll": "See all ({{count}})",
     "sections": "Question sections",
     "allSections": "All sections",
@@ -2158,7 +2159,7 @@
       "know": "About",
       "ingredients": "Ingredients",
       "faqs": "Questions",
-      "media": "Photos",
+      "media": "Photos and videos",
       "templates": "Ready texts"
     },
     "forWho": "Who is it for?",
@@ -2191,7 +2192,9 @@
       "others": "Other guides",
       "goneTitle": "This guide is not available now",
       "goneText": "The team may be editing it, or this section is not open for you."
-    }
+    },
+    "openVideo": "Play and download: {{name}}",
+    "downloadVideo": "Download video"
   },
   "tour": {
     "at": "{{at}} of {{of}}",

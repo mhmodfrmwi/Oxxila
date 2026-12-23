@@ -194,10 +194,10 @@ export function mapApiProductToProductDetail(product: ApiProduct): ProductDetail
     tags: buildTags(product),
     stockCount: product.stock ?? 0,
     deliveryEstimate,
-    discountPercent: resolveDiscountPercent(
-      product.price,
-      product.priceAfterDiscount,
-      product.offerEndsAt,
+    discountPercent: resolveDiscountPercent(product),
+    videos: product.videos ?? [],
+    bundleParts: (product.bundleItems ?? []).flatMap(({ product: part, quantity }) =>
+      part ? [{ id: part._id, name: catalogDisplayName(part, undefined, 'product'), image: resolveProductImageUrl(part.images?.[0]), href: `${PRODUCTS_PATH}/${part.slug}`, quantity }] : [],
     ),
   }
 }

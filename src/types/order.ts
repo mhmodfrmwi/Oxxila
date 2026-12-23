@@ -51,6 +51,9 @@ export interface ApiOrderDeliveryEstimate {
 
 export interface ApiOrder {
   _id: string
+  /** Set on orders placed without an account. */
+  guest?: { email: string | null } | null
+  customerName?: string | null
   /** Present on detail responses; list responses may omit heavy item payloads. */
   items?: ApiOrderItem[]
   /** Enriched on list responses when `items` is projected out. */

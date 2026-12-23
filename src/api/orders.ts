@@ -1,5 +1,6 @@
 // src/api/orders.ts
 import { apiRequest } from '../lib/api'
+import { getGuestKey } from '../lib/guestAccess'
 import type { ApiOrder } from '../types/order'
 
 /** Inline address fields — mutually exclusive with `addressId` on the backend. */
@@ -32,6 +33,8 @@ export interface CreateCodOrderPayload extends InlineCheckoutAddressPayload {
   locale?: CheckoutLocale
   /** The partner link that brought the shopper, if any. */
   ref?: { code: string; via: string }
+  /** Browser ids for the server's purchase event (lib/tracking.ts). */
+  ad?: { fbp?: string; fbc?: string }
 }
 
 export interface CreateCodOrderWithAddressIdPayload {
@@ -40,6 +43,8 @@ export interface CreateCodOrderWithAddressIdPayload {
   locale?: CheckoutLocale
   /** The partner link that brought the shopper, if any. */
   ref?: { code: string; via: string }
+  /** Browser ids for the server's purchase event (lib/tracking.ts). */
+  ad?: { fbp?: string; fbc?: string }
 }
 
 export interface CreatePaymentSessionPayload extends InlineCheckoutAddressPayload {
@@ -48,6 +53,8 @@ export interface CreatePaymentSessionPayload extends InlineCheckoutAddressPayloa
   locale?: CheckoutLocale
   /** The partner link that brought the shopper, if any. */
   ref?: { code: string; via: string }
+  /** Browser ids for the server's purchase event (lib/tracking.ts). */
+  ad?: { fbp?: string; fbc?: string }
 }
 
 export interface CreatePaymentSessionWithAddressIdPayload {
@@ -56,6 +63,8 @@ export interface CreatePaymentSessionWithAddressIdPayload {
   locale?: CheckoutLocale
   /** The partner link that brought the shopper, if any. */
   ref?: { code: string; via: string }
+  /** Browser ids for the server's purchase event (lib/tracking.ts). */
+  ad?: { fbp?: string; fbc?: string }
 }
 
 export interface PaymentSessionResponse {
@@ -65,6 +74,30 @@ export interface PaymentSessionResponse {
   expiresAt: string
   /** Stripe Checkout or Paymob Unified Checkout URL */
   url: string
+}
+
+/** Checkout without an account: the bag travels with the order. */
+export interface GuestCheckoutPayload {
+  items: Array<{ productId: string; quantity: number }>
+  couponCode?: string
+  name: string
+  phone: string
+  email?: string
+  governorateId: string
+  districtId?: string | 'other'
+  addressLine: string
+  locale?: CheckoutLocale
+  ref?: { code: string; via: string }
+  /** Browser ids for the server's purchase event (lib/tracking.ts). */
+  ad?: { fbp?: string; fbc?: string }
+}
+
+export function createGuestOrder(payload: GuestCheckoutPayload) {
+  return apiRequest<{ orderId: string; key: string }>('/orders/guest', { method: 'POST', body: payload })
+}
+
+export function createGuestPaymentSession(payload: GuestCheckoutPayload & { provider: 'stripe' | 'paymob' }) {
+  return apiRequest<PaymentSessionResponse & { key: string }>('/orders/guest/payment-session', { method: 'POST', body: payload })
 }
 
 export function createCodOrder(
@@ -88,6 +121,7 @@ export function createPaymentSession(
 }
 
 export function getPaymentSessionStatus(sessionId: string) {
+  const key = getGuestKey('payment', sessionId)
   return apiRequest<{
     _id: string
     status: string
@@ -96,7 +130,12 @@ export function getPaymentSessionStatus(sessionId: string) {
     order?: ApiOrder | string
     /** Set when the payment was given back, e.g. 'out_of_stock'. */
     refundReason?: string | null
-  }>(`/orders/payment-session/${sessionId}`, { auth: true })
+    /** Guests: opens the finished order. */
+    orderKey?: string | null
+  }>(
+    key ? `/orders/guest/payment-session/${sessionId}?key=${key}` : `/orders/payment-session/${sessionId}`,
+    { auth: !key },
+  )
 }
 
 export type PaymentGatewayCode = 'stripe' | 'paymob' | 'cod'
@@ -110,7 +149,6 @@ export interface EnabledPaymentGateway {
 export function getEnabledPaymentGateways(options?: { signal?: AbortSignal }) {
   return apiRequest<EnabledPaymentGateway[]>('/payments/gateways/enabled', {
     method: 'GET',
-    auth: true,
     signal: options?.signal,
   })
 }
@@ -143,16 +181,18 @@ export function getMyOrders(
 }
 
 export function getMyOrder(orderId: string, options?: { signal?: AbortSignal }) {
-  return apiRequest<ApiOrder>(`/orders/my-orders/${orderId}`, {
-    auth: true,
+  const key = getGuestKey('order', orderId)
+  return apiRequest<ApiOrder>(key ? `/orders/guest/${orderId}?key=${key}` : `/orders/my-orders/${orderId}`, {
+    auth: !key,
     signal: options?.signal,
   })
 }
 
 export function cancelMyOrder(orderId: string, reason?: string) {
-  return apiRequest<ApiOrder>(`/orders/${orderId}/cancel`, {
+  const key = getGuestKey('order', orderId)
+  return apiRequest<ApiOrder>(key ? `/orders/guest/${orderId}/cancel?key=${key}` : `/orders/${orderId}/cancel`, {
     method: 'PATCH',
-    auth: true,
+    auth: !key,
     body: reason ? { reason } : {},
   })
 }

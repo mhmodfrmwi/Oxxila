@@ -10,7 +10,7 @@ import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Field, PButton, PLink, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { Consent, LoadError, Thumb } from '../../components/partners/workParts'
+import { LoadError, Thumb } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_DELIVERIES_PATH, partnerTaskPath } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
@@ -53,7 +53,6 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
   const [format, setFormat] = useState<'post' | 'reel'>('reel')
   const [shot, setShot] = useState<File | null>(null)
   const [story, setStory] = useState<File | null>(null)
-  const [consent, setConsent] = useState(false)
   const formatOfTask = type === 'story' ? 'story' : format
   const tasks = tasksFor(data.due, formatOfTask)
   const first = tasks.find((x) => `${x.kind}:${x.item}` === start) ?? tasks[0]
@@ -94,7 +93,7 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
         url: type === 'post' ? url : undefined,
         format: type === 'post' ? format : undefined,
         task: picks ? { kind: picks.kind, item: picks.item } : 'none',
-        adsConsent: !picks && consent,
+        adsConsent: !picks,
         screenshot: shot,
         story,
       }, setPercent)
@@ -146,7 +145,7 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
             </span>
           </Choice>
         </div>
-        {!picks ? <AdsConsent checked={consent} onChange={setConsent} /> : null}
+        {!picks ? <p className="pp-m text-[13px] leading-6">{t('deliv.add.ads')}</p> : null}
       </Step>
 
       {type === 'post' ? (
@@ -237,9 +236,4 @@ function Choice({ on, onPick, center, children }: { on: boolean; onPick: () => v
       {on ? <span className="absolute top-2 end-2 flex size-5 items-center justify-center rounded-full bg-[var(--pp-brand)] text-white"><Check size={12} strokeWidth={3} aria-hidden /></span> : null}
     </button>
   )
-}
-
-function AdsConsent({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
-  const { t } = useTranslation('hub')
-  return <Consent checked={checked} onChange={onChange} text={t('deliv.add.ads')} />
 }

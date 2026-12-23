@@ -5,7 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import {
   firstAllowedAdminPath,
-  resolveAdminTabFromPath,
+  resolveAdminTabsFromPath,
 } from '../../utils/adminPermissions'
 import { EmptyState } from './ui/EmptyState'
 
@@ -21,9 +21,9 @@ export function AdminPermissionGate({ children }: AdminPermissionGateProps) {
   const { permissions, canReadTab } = useAdminPermissions()
   const { t } = useTranslation()
 
-  const tab = resolveAdminTabFromPath(pathname)
+  const tabs = resolveAdminTabsFromPath(pathname)
 
-  if (!tab || canReadTab(tab)) {
+  if (!tabs.length || tabs.some(canReadTab)) {
     return children
   }
 

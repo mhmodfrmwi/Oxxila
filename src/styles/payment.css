@@ -634,6 +634,11 @@
   color: var(--secondary-text);
 }
 
+/* A long line inside must wrap, not push the form past the phone's edge. */
+.payment-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (min-width: 1024px) {
   .payment-layout {
     grid-template-columns: minmax(0, 1.75fr) minmax(17.5rem, 22.5rem);

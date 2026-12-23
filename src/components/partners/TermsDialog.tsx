@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PButton, Ticked } from './ui'
 
-const ITEMS = ['honest', 'claims', 'code', 'commission', 'pause'] as const
+const ITEMS = ['honest', 'claims', 'code', 'commission', 'content', 'pause'] as const
 
 export function TermsDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('hub')

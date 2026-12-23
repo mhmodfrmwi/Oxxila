@@ -97,9 +97,6 @@ export function AdminPartnerContentItemPage() {
                 ) : '—'}
               </Fact>
               <Fact label={t('content.item.postedAt')}>{date(c.postedAt, true)}</Fact>
-              <Fact label={t('content.item.adsConsent')}>
-                {c.adsConsent ? <span className="text-support-success">{t('content.item.consentYes')}</span> : <span className="text-support-warning">{t('content.needsPermission')}</span>}
-              </Fact>
               {c.review?.note && <Fact label={t('content.item.note')}>{c.review.note}</Fact>}
               {c.gone && <Fact label={t('content.item.goneAt')}>{date(c.gone.at, true)}</Fact>}
             </dl>

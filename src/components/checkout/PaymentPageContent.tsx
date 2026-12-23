@@ -2,8 +2,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
-import { CART_PATH, PAYMENT_PATH } from '../../config/routes'
-import { rememberReturnTo } from '../../utils/authReturnTo'
+import { CART_PATH } from '../../config/routes'
 import { usePaymentPage } from '../../hooks/usePaymentPage'
 import { cn } from '../../lib/cn'
 import { OrderSummaryCard } from '../cart/OrderSummaryCard'
@@ -33,7 +32,9 @@ export function PaymentPageContent() {
   const { t } = useTranslation()
   const {
     isAuthenticated,
-    loginPath,
+    signIn,
+    pendingCoupon,
+    couponPreviewError,
     cart,
     cartLoading,
     cartLoadError,
@@ -67,12 +68,6 @@ export function PaymentPageContent() {
     handlePayNow,
     handleBack,
   } = usePaymentPage()
-
-  if (!isAuthenticated) {
-    // Come back here after sign-in; the guest cart merges into the account on login.
-    rememberReturnTo(PAYMENT_PATH)
-    return <Navigate to={loginPath} replace state={{ from: PAYMENT_PATH, reason: 'checkout' }} />
-  }
 
   if (!cartLoading && !cartLoadError && cart && cart.items.length === 0) {
     return <Navigate to={CART_PATH} replace />
@@ -127,6 +122,14 @@ export function PaymentPageContent() {
         ) : (
           <>
             <CartNoticesBanner className="mb-4" />
+            {!isAuthenticated && (
+              <p className="mb-4 text-sm text-secondary-text">
+                {t('checkout.payment.guestNote')}{' '}
+                <button type="button" onClick={signIn} className={cn('min-h-11 rounded-sm text-link underline underline-offset-4', focusRingClasses)}>
+                  {t('checkout.payment.guestSignIn')}
+                </button>
+              </p>
+            )}
             {submitError && (
               <div className="mb-4">
                 <FormMessage message={submitError} />
@@ -141,6 +144,7 @@ export function PaymentPageContent() {
             <div className="grid gap-8 payment-layout lg:items-start lg:gap-10">
               <div className="min-w-0">
                 <PaymentMethodSection
+                  isGuest={!isAuthenticated}
                   addresses={addresses}
                   selectedAddressId={selectedAddressId}
                   addressLoading={addressLoading}
@@ -185,6 +189,8 @@ export function PaymentPageContent() {
                 onCtaClick={() => void handlePayNow()}
                 ctaDisabled={submitting || !(selectedAddressId || showNewAddressForm) || !paymentMethod}
                 showPromo
+                pendingCoupon={cart.couponCode ? null : pendingCoupon}
+                couponNote={couponPreviewError}
                 trustBadgeVariant="payment"
                 footerNote={t('checkout.payment.securityNote')}
               />

@@ -1,5 +1,5 @@
 // The review card and the action buttons of one content (used by the queue and by the item page).
-import { AlertTriangle, ExternalLink, UserRound } from 'lucide-react'
+import { ExternalLink, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { approveContent, notPartner, reopenContent, rejectContent, requestChanges, setOwner } from '../../../../api/partnerContent.admin'
@@ -33,7 +33,6 @@ export function TaskLine({ card }: { card: ContentCard }) {
     return (
       <span className="flex flex-wrap items-center gap-1.5 text-xs text-primary-text/65">
         {t('content.noTask')}
-        {!card.adsConsent && <span className="inline-flex items-center gap-1 rounded-full bg-support-warning/12 px-2 py-0.5 font-medium text-support-warning"><AlertTriangle size={11} aria-hidden /> {t('content.needsPermission')}</span>}
       </span>
     )
   }

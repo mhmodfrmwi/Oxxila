@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '../../../i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import { ADMIN_PATH, ADMIN_RETURNS_PATH, HOME_PATH, LOGIN_PATH } from '../../../config/routes'
 import { useAuth } from '../../../context/AuthContext'
@@ -246,7 +247,7 @@ function UserMenu({ theme, onToggleTheme }: { theme: AdminTheme; onToggleTheme: 
             >
               {t(theme === 'dark' ? 'admin.nav.lightMode' : 'admin.nav.darkMode')}
             </MenuButton>
-            <MenuButton icon={<Languages size={15} />} onClick={() => void i18n.changeLanguage(isArabic ? 'en' : 'ar')}>
+            <MenuButton icon={<Languages size={15} />} onClick={() => void switchLanguage(isArabic ? 'en' : 'ar')}>
               <span lang={isArabic ? 'en' : 'ar'}>{isArabic ? 'English' : 'العربية'}</span>
             </MenuButton>
             <Link to={HOME_PATH} className={menuRow} onClick={() => setOpen(false)}>
@@ -363,7 +364,7 @@ export function AdminTopbar({ active, theme, onToggleTheme, onOpenMenu, menuOpen
               'flex h-8 items-center gap-1.5 rounded-[0.6rem] px-2.5 text-xs font-medium text-primary-text/60 transition-colors hover:bg-primary-text/10 hover:text-primary-text',
               focusRingClasses,
             )}
-            onClick={() => void i18n.changeLanguage(isArabic ? 'en' : 'ar')}
+            onClick={() => void switchLanguage(isArabic ? 'en' : 'ar')}
             aria-label={t('admin.nav.switchLanguage')}
             lang={isArabic ? 'en' : 'ar'}
           >

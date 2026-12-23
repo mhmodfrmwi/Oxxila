@@ -69,8 +69,7 @@ export default defineConfig(({ mode }) => {
 
               if (
                 normalizedId.includes('/i18next/') ||
-                normalizedId.includes('/react-i18next/') ||
-                normalizedId.includes('/i18next-browser-languagedetector/')
+                normalizedId.includes('/react-i18next/')
               ) {
                 return 'vendor-i18n'
               }

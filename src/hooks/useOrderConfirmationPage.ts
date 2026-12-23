@@ -1,22 +1,29 @@
 // src/hooks/useOrderConfirmationPage.ts
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getMe } from '../api/auth'
 import { getMyOrder } from '../api/orders'
 import { LOGIN_PATH, SHOP_PATH, trackOrderPath } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { ApiError } from '../lib/api'
+import { getGuestKey } from '../lib/guestAccess'
+import { trackPurchase } from '../lib/tracking'
 import type { ApiOrder } from '../types/order'
 
 export function useOrderConfirmationPage() {
   const { orderId: routeOrderId } = useParams<{ orderId: string }>()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { isAuthenticated } = useAuth()
-  const { refreshCart } = useCart()
+  const { refreshCart, finishGuestCart } = useCart()
 
   const orderId = routeOrderId ?? searchParams.get('orderId') ?? ''
+
+  // Placed without an account: opened with the key kept in this browser.
+  const isGuestOrder = Boolean(getGuestKey('order', orderId))
+  const canView = isAuthenticated || isGuestOrder
 
   const [order, setOrder] = useState<ApiOrder | null>(null)
   const [customerName, setCustomerName] = useState('')
@@ -25,7 +32,7 @@ export function useOrderConfirmationPage() {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!isAuthenticated || !orderId) return
+    if (!canView || !orderId) return
 
     let cancelled = false
 
@@ -39,7 +46,7 @@ export function useOrderConfirmationPage() {
       try {
         const [orderResponse, profileResponse] = await Promise.all([
           getMyOrder(orderId),
-          getMe(),
+          isGuestOrder ? null : getMe(),
         ])
         if (cancelled) return
 
@@ -49,9 +56,10 @@ export function useOrderConfirmationPage() {
         }
 
         setOrder(loadedOrder)
-        setCustomerName(profileResponse.data?.name ?? '')
-        setCustomerEmail(profileResponse.data?.email ?? '')
-        void refreshCart()
+        trackPurchase(loadedOrder)
+        setCustomerName(profileResponse?.data?.name ?? loadedOrder.customerName ?? '')
+        setCustomerEmail(profileResponse?.data?.email ?? loadedOrder.guest?.email ?? '')
+        if (!isGuestOrder) void refreshCart()
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : 'Unable to load order confirmation.')
@@ -66,7 +74,16 @@ export function useOrderConfirmationPage() {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, orderId, refreshCart])
+  }, [canView, isGuestOrder, orderId, refreshCart])
+
+  // Straight from a guest checkout: the bag became this order. The mark is dropped at once, so
+  // opening this page again later does not empty a new bag.
+  const bagOrdered = Boolean((location.state as { bagOrdered?: boolean } | null)?.bagOrdered)
+  useEffect(() => {
+    if (!bagOrdered) return
+    finishGuestCart()
+    navigate(location.pathname, { replace: true })
+  }, [bagOrdered, finishGuestCart, location.pathname, navigate])
 
   function handleContinueShopping() {
     navigate(SHOP_PATH)
@@ -78,7 +95,8 @@ export function useOrderConfirmationPage() {
   }
 
   return {
-    isAuthenticated,
+    canView,
+    isGuestOrder,
     loginPath: LOGIN_PATH,
     orderId,
     order,

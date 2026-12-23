@@ -614,6 +614,15 @@ export function OrderDetailsDrawer({
                             price: formatAdminOrderMoney(item.price, locale),
                           })}
                         </p>
+                        {item.bundle?.length ? (
+                          <p className="mt-1 text-[0.6875rem] leading-4 text-secondary-text">
+                            {t('admin.orders.details.bundleHolds', {
+                              items: item.bundle
+                                .map((part) => `${(locale.startsWith('ar') ? part.nameAr : part.nameEn) || part.nameEn || part.nameAr} ×${part.quantity * item.quantity}`)
+                                .join(locale.startsWith('ar') ? '، ' : ', '),
+                            })}
+                          </p>
+                        ) : null}
                       </div>
                     </li>
                   ))}

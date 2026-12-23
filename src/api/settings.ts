@@ -354,3 +354,30 @@ export function updateDeliverySettings(body: Partial<ApiDeliverySettings>) {
     body,
   })
 }
+
+// ── SEO and tracking ──
+export type SeoTextField = 'titleAr' | 'titleEn' | 'descriptionAr' | 'descriptionEn' | 'h1Ar' | 'h1En'
+export type SeoTexts = Record<SeoTextField, string>
+export interface ApiSeoSettings {
+  shareImage: string
+  pages: Array<{ key: string; path: string; values: SeoTexts; defaults: SeoTexts }>
+  tracking: {
+    metaPixelEnabled: boolean
+    metaPixelId: string
+    metaTestEventCode: string
+    ga4Id: string
+    gtmId: string
+    googleVerification: string
+    capiConnected: boolean
+  }
+}
+
+/** GET /api/v1/settings/seo */
+export const getSeoSettings = () => apiRequest<ApiSeoSettings>('/settings/seo', { auth: true })
+
+/** PUT /api/v1/settings/seo */
+export const updateSeoSettings = (body: {
+  shareImage: string
+  pages: Array<{ key: string } & SeoTexts>
+  tracking: Omit<ApiSeoSettings['tracking'], 'capiConnected'>
+}) => apiRequest<ApiSeoSettings>('/settings/seo', { method: 'PUT', auth: true, body })

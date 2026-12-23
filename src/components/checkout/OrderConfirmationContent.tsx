@@ -35,7 +35,8 @@ export function OrderConfirmationContent() {
   const reduceMotion = useReducedMotion()
   const deliveryNote = useDeliveryNote()
   const {
-    isAuthenticated,
+    canView,
+    isGuestOrder,
     loginPath,
     order,
     customerName,
@@ -46,7 +47,7 @@ export function OrderConfirmationContent() {
     handleTrackOrder,
   } = useOrderConfirmationPage()
 
-  if (!isAuthenticated) {
+  if (!canView) {
     return <Navigate to={loginPath} replace />
   }
 
@@ -103,9 +104,11 @@ export function OrderConfirmationContent() {
                 })}
               </motion.p>
               <motion.p className="order-confirmation-message" {...rise(2)}>
-                {t('checkout.confirmation.emailSent', {
-                  email: customerEmail || t('checkout.confirmation.yourEmail'),
-                })}
+                {isGuestOrder && !customerEmail
+                  ? t('checkout.confirmation.guestKeepNumber')
+                  : t('checkout.confirmation.emailSent', {
+                      email: customerEmail || t('checkout.confirmation.yourEmail'),
+                    })}
               </motion.p>
             </section>
 

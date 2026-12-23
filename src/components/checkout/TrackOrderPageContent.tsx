@@ -40,7 +40,8 @@ function TrackOrderSkeleton() {
 export function TrackOrderPageContent() {
   const { t, i18n } = useTranslation()
   const {
-    isAuthenticated,
+    canView,
+    isGuestOrder,
     loginPath,
     order,
     customerName,
@@ -60,7 +61,7 @@ export function TrackOrderPageContent() {
     handleContinueShopping,
   } = useTrackOrderPage()
 
-  if (!isAuthenticated) {
+  if (!canView) {
     return <Navigate to={loginPath} replace />
   }
 
@@ -75,13 +76,13 @@ export function TrackOrderPageContent() {
           className="mb-5 sm:mb-6"
           items={[
             { label: t('nav.home'), href: HOME_PATH },
-            { label: t('checkout.track.orders'), href: ACCOUNT_ORDERS_PATH },
+            ...(isGuestOrder ? [] : [{ label: t('checkout.track.orders'), href: ACCOUNT_ORDERS_PATH }]),
             { label: t('checkout.track.title') },
           ]}
         />
 
         <Link
-          to={ACCOUNT_ORDERS_PATH}
+          to={isGuestOrder ? HOME_PATH : ACCOUNT_ORDERS_PATH}
           className={cn('track-order-back-link', focusRingClasses, 'rounded-sm')}
         >
           <ArrowLeft size={16} strokeWidth={1.5} aria-hidden className="rtl:-scale-x-100" />
@@ -149,15 +150,22 @@ export function TrackOrderPageContent() {
                         })}
                       </p>
                     )}
-                    <Button
-                      type="button"
-                      variant="primary"
-                      fullWidth
-                      className="track-order-cancel-btn track-order-return-btn"
-                      onClick={handleReturnOrder}
-                    >
-                      {t('checkout.track.returnOrder')}
-                    </Button>
+                    {isGuestOrder ? (
+                      // Return requests live in the account; guests ask customer service.
+                      <Link to={`${HOME_PATH}#contact`} className={cn('text-sm text-link underline underline-offset-4', focusRingClasses)}>
+                        {t('checkout.track.guestReturn')}
+                      </Link>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="primary"
+                        fullWidth
+                        className="track-order-cancel-btn track-order-return-btn"
+                        onClick={handleReturnOrder}
+                      >
+                        {t('checkout.track.returnOrder')}
+                      </Button>
+                    )}
                   </div>
                 ) : canCancel ? (
                   <div className="track-order-action-slot">

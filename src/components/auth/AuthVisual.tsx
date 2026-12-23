@@ -81,7 +81,7 @@ export function AuthVisual({
                 {t("auth.visual.login")}
               </NavLink>
             </nav>
-            <Logo linkTo="/home" variant="icon" className=" h-15 w-15" />
+            <Logo linkTo="/" variant="icon" className=" h-15 w-15" />
           </div>
 
           <div className="my-auto flex w-full flex-col gap-4">

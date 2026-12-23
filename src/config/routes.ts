@@ -1,5 +1,8 @@
-/** Landing page — matches backend OAUTH_SUCCESS_REDIRECT (…/home). */
-export const HOME_PATH = '/home'
+/** Landing page. */
+export const HOME_PATH = '/'
+
+/** Old landing address: still the backend's OAUTH_SUCCESS_REDIRECT, and in shared invite links. */
+export const LEGACY_HOME_PATH = '/home'
 
 export const DOCS_PATH = '/docs'
 
@@ -146,6 +149,7 @@ export function adminReportProductPath(productId: string) {
 }
 
 export const ADMIN_PRODUCTS_PATH = `${ADMIN_PATH}/products`
+export const ADMIN_MEDIA_PATH = `${ADMIN_PATH}/media`
 export const ADMIN_CATEGORIES_PATH = `${ADMIN_PATH}/categories`
 export const ADMIN_BRANDS_PATH = `${ADMIN_PATH}/brands`
 export const ADMIN_SUBCATEGORIES_PATH = `${ADMIN_PATH}/subcategories`
@@ -191,8 +195,7 @@ export const adminContentPath = (id: string) => `${ADMIN_PARTNER_CONTENT_PATH}/i
 export const ADMIN_PARTNER_DELIVERIES_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/deliveries`
 export const adminDeliveriesPath = (kind: 'campaign' | 'batch', ref: string) => `${ADMIN_PARTNER_DELIVERIES_PATH}/${kind}/${ref}`
 export const ADMIN_PARTNER_UPLOADS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/uploads`
-export const ADMIN_PARTNER_LIBRARY_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/library`
-export const adminLibraryFolderPath = (by: 'task' | 'partner' | 'day', key: string) => `${ADMIN_PARTNER_LIBRARY_PATH}/${by}/${encodeURIComponent(key)}`
+export const adminLibraryFolderPath = (by: 'task' | 'partner' | 'day', key: string) => `${ADMIN_MEDIA_PATH}/partners/${by}/${encodeURIComponent(key)}`
 export const ADMIN_PARTNER_CONTENT_SETTINGS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/settings`
 /** مركز المعرفة: reading it as the partner does, and editing its questions, product guides, pictures and ready texts. */
 export const ADMIN_PARTNER_KNOWLEDGE_PATH = `${ADMIN_PARTNERS_PATH}/knowledge`

@@ -1,6 +1,6 @@
 // src/utils/adminPermissions.ts
 import type { AuthUser } from '../api/auth'
-import { allNavLeaves, findNavLeaf } from '../components/admin/config/adminNav'
+import { allNavLeaves, findNavLeaf, leafPermissions } from '../components/admin/config/adminNav'
 import {
   ADMIN_TAB_KEYS,
   TAB_PARENT,
@@ -79,9 +79,10 @@ export function canReadTab(
   return can(permissions, tab, 'read')
 }
 
-/** RBAC tab for an admin path, derived from the nav tree (most specific route wins). */
-export function resolveAdminTabFromPath(pathname: string): AdminTabKey | null {
-  return findNavLeaf(pathname)?.permission ?? null
+/** RBAC tabs for an admin path, any of which opens it; from the nav tree (most specific route wins). */
+export function resolveAdminTabsFromPath(pathname: string): AdminTabKey[] {
+  const leaf = findNavLeaf(pathname)
+  return leaf ? leafPermissions(leaf) : []
 }
 
 /** Path segments two routes share from the start (`/admin/partners/x` vs `/admin/partners` = 2). */
@@ -107,7 +108,7 @@ export function firstAllowedAdminPath(
   let bestScore = -1
   for (const leaf of allNavLeaves()) {
     if (leaf.superAdminOnly || !leaf.permission) continue
-    if (!canReadTab(permissions, leaf.permission)) continue
+    if (!leafPermissions(leaf).some((tab) => canReadTab(permissions, tab))) continue
     const score = near ? sharedSegments(near, leaf.to) : 0
     if (score > bestScore) {
       best = leaf.to

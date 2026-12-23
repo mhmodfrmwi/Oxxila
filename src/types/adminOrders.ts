@@ -88,6 +88,8 @@ export interface ApiAdminOrderItem {
   image: string | null
   price: number
   quantity: number
+  /** What to pack when the line is a bundle, per one bundle. */
+  bundle?: Array<{ product: string; nameAr?: string; nameEn?: string; quantity: number }>
 }
 
 export interface ApiAdminOrderShippingAddress {
@@ -131,6 +133,8 @@ export interface ApiAdminOrder {
         avatar?: string | null
       }
     | null
+  /** Placed without an account. */
+  guest?: { email: string | null } | null
   /** Free-text name for B2B orders not linked to a User. */
   customerName?: string | null
   items?: ApiAdminOrderItem[]

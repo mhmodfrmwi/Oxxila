@@ -1,10 +1,11 @@
 // Small shared pieces for the admin phase-5 pages: pills, file preview, stats, owner picker, upload dialog.
 import { Download, FileVideo, Loader2, Pencil, Play, Sparkles, Upload } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { downloadFile, searchContentPartners, updateContent, uploadContentFile } from '../../../../api/partnerContent.admin'
 import { useToast } from '../../../../context/ToastContext'
 import { refreshContentBadges } from '../../../../hooks/useAdminNavBadges'
 import { cn } from '../../../../lib/cn'
+import { addUploads, isVideoFile, onUploadDone } from '../../../../lib/mediaUploads'
 import { STAT_KEYS, type ContentCard, type ContentSource, type ContentStatus, type FileRef, type StatKey } from '../../../../types/partnerContentAdmin'
 import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminButton } from '../../ui/AdminButton'
@@ -270,7 +271,7 @@ export function OwnerDialog({ open, card, busy, onClose, onSubmit }: { open: boo
   )
 }
 
-/** Choose a file and send it with a progress bar (200MB video / 15MB image). */
+/** Choose the file of a partner's work. A video goes up in the background, in pieces, and goes on after a cut; a picture is sent here. */
 export function UploadDialog({ open, contentId, title, onClose, onDone }: { open: boolean; contentId: string | null; title: string; onClose: () => void; onDone: () => void }) {
   const { t, err } = useCT()
   const toast = useToast()
@@ -279,18 +280,34 @@ export function UploadDialog({ open, contentId, title, onClose, onDone }: { open
   const [pct, setPct] = useState(0)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
+  useEffect(
+    () =>
+      onUploadDone((item) => {
+        if (!('content' in item.place)) return
+        refreshContentBadges()
+        onDone()
+      }),
+    [onDone],
+  )
   function pick(f: File | null) {
     setProblem(null)
     setFile(f)
     if (!f) return
-    const video = f.type.startsWith('video/')
+    const video = isVideoFile(f)
     const image = f.type.startsWith('image/')
     if (!video && !image) setProblem(t('content.upload.badType'))
-    else if (video && f.size > 200 * 1024 * 1024) setProblem(t('content.upload.tooBigVideo'))
+    else if (video && f.size > 1024 ** 3) setProblem(t('content.upload.tooBigVideo'))
     else if (image && f.size > 15 * 1024 * 1024) setProblem(t('content.upload.tooBigImage'))
   }
   async function send() {
     if (!file || !contentId) return
+    if (isVideoFile(file)) {
+      addUploads([file], { content: contentId })
+      toast.success(t('content.upload.started'), t('content.upload.startedHelp'))
+      setFile(null)
+      onClose()
+      return
+    }
     setBusy(true)
     setPct(0)
     try {

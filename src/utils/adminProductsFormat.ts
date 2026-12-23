@@ -97,6 +97,7 @@ export function mapApiProductToAdminRow(product: AdminProductSource): AdminProdu
       typeof product.performance === 'number' && Number.isFinite(product.performance)
         ? product.performance
         : null,
+    videoCount: product.videoCount ?? 0,
   }
 }
 

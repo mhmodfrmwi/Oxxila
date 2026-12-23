@@ -1,8 +1,7 @@
 // src/i18n/index.ts
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
-import { STORAGE_KEYS } from '../config/storage'
+import { BASENAME, counterpartUrl, saveLanguage, savedLanguage } from '../config/languagePath'
 import enCommon from './locales/en/common.json'
 import arCommon from './locales/ar/common.json'
 import enPartner from './locales/en/partner.json'
@@ -36,7 +35,6 @@ export function applyDocumentLanguage(language: string) {
 }
 
 void i18n
-  .use(LanguageDetector)
   .use(initReactI18next)
   .init({
     resources: {
@@ -45,17 +43,13 @@ void i18n
     },
     defaultNS: 'common',
     ns: ['common', 'partner', 'hub'],
+    // The /en address is English; elsewhere a saved choice wins over the Arabic default.
+    lng: BASENAME ? 'en' : (savedLanguage() ?? DEFAULT_LANGUAGE),
     fallbackLng: DEFAULT_LANGUAGE,
     supportedLngs: [...SUPPORTED_LANGUAGES],
     nonExplicitSupportedLngs: true,
     interpolation: {
       escapeValue: false,
-    },
-    detection: {
-      // Only a saved user choice overrides the Arabic default (no browser sniffing).
-      order: ['localStorage'],
-      caches: ['localStorage'],
-      lookupLocalStorage: STORAGE_KEYS.language,
     },
   })
 
@@ -64,5 +58,13 @@ applyDocumentLanguage(i18n.resolvedLanguage ?? i18n.language)
 i18n.on('languageChanged', (language) => {
   applyDocumentLanguage(language)
 })
+
+/** The shopper picked a language: remember it, and open this page's address in that language. */
+export async function switchLanguage(language: AppLanguage) {
+  saveLanguage(language)
+  const url = counterpartUrl(language)
+  if (url) window.location.assign(url)
+  else await i18n.changeLanguage(language)
+}
 
 export default i18n

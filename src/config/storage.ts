@@ -13,6 +13,10 @@ export const STORAGE_KEYS = {
   oauthError: 'oxxila_oauth_error',
   /** Guest cart lines `{ productId, quantity }[]` until the shopper signs in. */
   guestCart: 'oxxila_guest_cart',
+  /** Keys of orders placed without an account (lib/guestAccess.ts). */
+  guestKeys: 'oxxila_guest_keys',
+  /** Orders already reported to the ad pixel from this browser. */
+  trackedOrders: 'oxxila_tracked_orders',
   /** Guest browsing history: product ids, newest first (max 20). */
   guestBrowsingHistory: 'oxxila_guest_browsing_history',
   /** Guest wishlist: product ids, newest first. Merged into the account on login. */

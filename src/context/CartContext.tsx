@@ -29,6 +29,7 @@ import { STORAGE_KEYS } from '../config/storage'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { ApiError } from '../lib/api'
+import { trackAddToCart } from '../lib/tracking'
 import type { ApiCart, CartNotice } from '../types/cart'
 
 interface CartContextValue {
@@ -45,10 +46,12 @@ interface CartContextValue {
   updateCartItem: (itemId: string, quantity: number) => Promise<void>
   removeCartItem: (itemId: string) => Promise<void>
   clearCart: () => Promise<void>
+  /** The guest's bag became an order: empty it without a message. */
+  finishGuestCart: () => void
   applyCoupon: (code: string) => Promise<void>
   removeCoupon: () => Promise<void>
   refreshCart: () => Promise<void>
-  /** Promo code saved by a guest; applied automatically once they sign in. */
+  /** Promo code a guest entered (or an invite link brought); part of `cart` while it is valid. */
   pendingCoupon: string | null
   /** What the saved code would save right now (null while checking or if no longer valid). */
   couponPreview: GuestCouponPreview | null
@@ -109,6 +112,12 @@ function writeGuestLines(lines: GuestCartLine[]) {
 }
 
 /** Fallback pricing for guest lines using `GET /products/:id` (public, always available). */
+/** The live price comes from the priced cart, so ads never see a stale one. */
+function reportAddToCart(cart: ApiCart | null | undefined, productId: string, quantity: number) {
+  const item = cart?.items.find((entry) => entry.product._id === productId)
+  if (item) trackAddToCart({ product: productId, name: item.product.name, quantity, price: item.price })
+}
+
 async function priceGuestLinesFromProducts(lines: GuestCartLine[]): Promise<ApiCart> {
   const settled = await Promise.allSettled(lines.map((line) => getProductById(line.productId)))
   const items: ApiCart['items'] = []
@@ -272,7 +281,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isGuest) return
     if (!guestLines.length) {
-      setGuestCart(EMPTY_CART)
+      // Not an empty cart: the next product added must read as "being priced", or checkout sends the shopper away.
+      setGuestCart(null)
       return
     }
     let cancelled = false
@@ -410,6 +420,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
             : [...lines, { productId, quantity }],
         )
         showAddedToast(productId)
+        void previewGuestCart([{ productId, quantity }])
+          .then(({ data }) => reportAddToCart(data, productId, quantity))
+          .catch(() => undefined)
         return
       }
       try {
@@ -418,6 +431,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setServerCart(response.data)
         setLoadError(null)
         showAddedToast(productId)
+        reportAddToCart(response.data, productId, quantity)
       } catch (error) {
         toast.error(t('cart.toast.addError'), errorDetail(error))
         throw error
@@ -503,10 +517,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [commitGuestLines, isGuest, loadServerCart, t, toast])
 
+  const finishGuestCart = useCallback(() => {
+    commitGuestLines([])
+    writePendingCoupon(null)
+    setPendingCoupon(null)
+    setCouponPreview(null)
+    setCouponPreviewError(null)
+  }, [commitGuestLines])
+
   const applyCoupon = useCallback(
     async (code: string) => {
       if (isGuest) {
-        // Coupons are tied to an account (one use per customer), so keep the code and apply it at sign-in.
         const normalized = code.trim().toUpperCase()
         try {
           // Validate first so a wrong/expired code is rejected right away with the reason.
@@ -515,7 +536,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           setPendingCoupon(normalized)
           setCouponPreview(response.data ?? null)
           setCouponPreviewError(null)
-          toast.success(t('cart.toast.couponSaved'))
+          toast.success(t('cart.toast.couponApplied'))
         } catch (error) {
           // An older server has no preview endpoint (it answers 401/404 for guests). That's not the
           // shopper's mistake: keep the code and validate it at checkout instead of showing an error.
@@ -524,7 +545,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             setPendingCoupon(normalized)
             setCouponPreview(null)
             setCouponPreviewError(null)
-            toast.success(t('cart.toast.couponSaved'))
+            toast.success(t('cart.toast.couponApplied'))
             return
           }
           toast.error(t('cart.summary.applyError'), errorDetail(error))
@@ -570,7 +591,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // ---------- derived ----------
 
-  const resolvedCart = isGuest ? (guestLines.length ? guestCart : EMPTY_CART) : serverCart
+  const guestCartWithCoupon = useMemo<ApiCart | null>(() => {
+    if (!guestCart || !pendingCoupon || couponPreview?.couponCode !== pendingCoupon) return guestCart
+    const { discountType, discountValue, freeShipping } = couponPreview
+    const discountAmount = Math.min(couponPreview.discountAmount, guestCart.subtotal)
+    return {
+      ...guestCart,
+      couponCode: pendingCoupon,
+      discountType,
+      discountValue,
+      discountAmount,
+      freeShipping: guestCart.freeShipping || freeShipping,
+      totalPrice: Math.max(0, guestCart.subtotal - discountAmount - (guestCart.promotionDiscount ?? 0)),
+    }
+  }, [couponPreview, guestCart, pendingCoupon])
+  const resolvedCart = isGuest ? (guestLines.length ? guestCartWithCoupon : EMPTY_CART) : serverCart
 
   // Signed in with a remembered code (invite link) and items in the bag, but no coupon applied yet:
   // apply it once. A coupon the shopper chose themselves always wins.
@@ -643,6 +678,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateCartItem,
       removeCartItem,
       clearCart,
+      finishGuestCart,
       applyCoupon,
       removeCoupon,
       refreshCart,
@@ -672,6 +708,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       updateCartItem,
       removeCartItem,
       clearCart,
+      finishGuestCart,
       applyCoupon,
       removeCoupon,
       refreshCart,

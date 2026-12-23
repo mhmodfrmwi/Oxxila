@@ -1,6 +1,8 @@
 // src/types/partnerContentAdmin.ts — admin side of phase 5 (contract: phase5-api.md §5 and §9).
 // Money (`reward.cash`) is absent without the "partnerPayouts" permission.
 
+import type { MediaFile } from './mediaLibrary'
+
 export type ContentFormat = 'reel' | 'post' | 'story'
 export type ContentPlatform = 'instagram' | 'facebook' | 'tiktok' | 'other'
 export type ContentSource = 'partner_link' | 'admin' | 'meta_ig_tag' | 'meta_fb_mention' | 'meta_story'
@@ -218,16 +220,9 @@ export interface LibraryData {
   totals: { files: number; missing: number }
 }
 
-export interface FolderFile {
-  fileRef: FileRef & { kind?: string }
-  content: ContentLite | null
-  adsOk: boolean
-  partner: PartnerBrief | null
-}
-
 export interface FolderData {
   label: string
-  files: FolderFile[]
+  files: MediaFile[]
   missing: ContentLite[]
   pagination?: { page: number; limit: number; total: number; pages: number }
 }

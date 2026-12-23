@@ -1,8 +1,8 @@
 // src/routes/adminPartnerRoutes.tsx — the team's partner pages, under /admin.
 /* eslint-disable react-refresh/only-export-components -- a list of routes called from App, not a component to hot-reload */
 import { lazy } from 'react'
-import { Navigate, Route } from 'react-router-dom'
-import { ADMIN_PARTNER_PR_PATH } from '../config/routes'
+import { Navigate, Route, useParams } from 'react-router-dom'
+import { ADMIN_MEDIA_PATH, ADMIN_PARTNER_PR_PATH, adminLibraryFolderPath } from '../config/routes'
 
 const AdminPartnerOverviewPage = lazy(() =>
   import('../pages/admin/AdminPartnerOverviewPage').then((module) => ({ default: module.AdminPartnerOverviewPage })),
@@ -73,9 +73,6 @@ const AdminPartnerDeliveriesPage = lazy(() =>
 const AdminPartnerUploadsPage = lazy(() =>
   import('../pages/admin/AdminPartnerUploadsPage').then((module) => ({ default: module.AdminPartnerUploadsPage })),
 )
-const AdminPartnerLibraryPage = lazy(() =>
-  import('../pages/admin/AdminPartnerLibraryPage').then((module) => ({ default: module.AdminPartnerLibraryPage })),
-)
 const AdminPartnerLibraryFolderPage = lazy(() =>
   import('../pages/admin/AdminPartnerLibraryFolderPage').then((module) => ({ default: module.AdminPartnerLibraryFolderPage })),
 )
@@ -110,6 +107,12 @@ const AdminPartnerKnowledgeMediaPage = lazy(() =>
   import('../pages/admin/AdminPartnerKnowledgeMediaPage').then((module) => ({ default: module.AdminPartnerKnowledgeMediaPage })),
 )
 
+/** Folder addresses from when partner work had a library of its own. */
+function OldLibraryFolder() {
+  const { by = 'task', key = '' } = useParams()
+  return <Navigate to={adminLibraryFolderPath(by as 'task' | 'partner' | 'day', key)} replace />
+}
+
 /** Placed inside the admin layout route. */
 export function adminPartnerRoutes() {
   return (
@@ -140,8 +143,9 @@ export function adminPartnerRoutes() {
       <Route path="partners/content/deliveries" element={<AdminPartnerDeliveriesPage />} />
       <Route path="partners/content/deliveries/:kind/:ref" element={<AdminPartnerDeliveriesPage />} />
       <Route path="partners/content/uploads" element={<AdminPartnerUploadsPage />} />
-      <Route path="partners/content/library" element={<AdminPartnerLibraryPage />} />
-      <Route path="partners/content/library/:by/:key" element={<AdminPartnerLibraryFolderPage />} />
+      <Route path="media/partners/:by/:key" element={<AdminPartnerLibraryFolderPage />} />
+      <Route path="partners/content/library" element={<Navigate to={`${ADMIN_MEDIA_PATH}?tab=partners`} replace />} />
+      <Route path="partners/content/library/:by/:key" element={<OldLibraryFolder />} />
       <Route path="partners/content/settings" element={<AdminPartnerContentSettingsPage />} />
       <Route path="partners/knowledge" element={<AdminPartnerKnowledgePage />} />
       <Route path="partners/knowledge/products/:slug" element={<AdminPartnerKnowledgeProductPage />} />

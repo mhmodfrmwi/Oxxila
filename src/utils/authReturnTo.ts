@@ -35,14 +35,10 @@ export function consumeReturnTo(): string | null {
 type NavigateFn = (to: string, options?: { state?: unknown; replace?: boolean }) => void
 
 /**
- * Go to checkout; guests are sent to sign in first and returned to checkout after.
- * Their localStorage cart is merged into the account on login (CartContext).
+ * Checkout does not need an account. A shopper who has one can sign in from there and comes back;
+ * their localStorage cart is merged into the account on login (CartContext).
  */
-export function goToCheckout(navigate: NavigateFn, isAuthenticated: boolean) {
-  if (isAuthenticated) {
-    navigate(PAYMENT_PATH)
-    return
-  }
+export function signInFromCheckout(navigate: NavigateFn) {
   rememberReturnTo(PAYMENT_PATH)
   navigate(LOGIN_PATH, { state: { from: PAYMENT_PATH, reason: 'checkout' } })
 }

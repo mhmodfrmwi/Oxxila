@@ -15,6 +15,7 @@ import { AdminPermissionGate } from '../AdminPermissionGate'
 import { filterAdminNavTree, findActiveNav } from '../config/adminNav'
 import { adminPageShellStyle, resolveAdminPageShell } from '../config/adminPageShell'
 import { AdminSidebar } from './AdminSidebar'
+import { UploadsPanel } from '../media/UploadsPanel'
 import { AdminTopbar } from './AdminTopbar'
 
 /**
@@ -127,6 +128,7 @@ export function AdminLayout() {
           </div>
         </main>
       </div>
+      <UploadsPanel />
     </div>
   )
 }

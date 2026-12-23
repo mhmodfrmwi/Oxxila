@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { currentRoutePath } from '../../config/languagePath'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { getPartnerHome } from '../../api/partnerDash'
 import { getPartnerShell } from '../../api/partnerHub'
@@ -58,7 +59,7 @@ export function PartnerGuard() {
     if (!isAuthenticated) return
     let active = true
     // The home page's numbers are asked for together with the frame, not after it.
-    if (userId && window.location.pathname.replace(/\/+$/, '') === PARTNERS_APP_PATH) prefetchPage(`${userId}:home`, getPartnerHome)
+    if (userId && currentRoutePath().replace(/\/+$/, '') === PARTNERS_APP_PATH) prefetchPage(`${userId}:home`, getPartnerHome)
     loadPage(`${userId}:shell`, getPartnerShell)
       .then((response) => {
         if (!active) return

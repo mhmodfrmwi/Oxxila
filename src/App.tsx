@@ -1,6 +1,6 @@
 // src/App.tsx
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import {
   ACCOUNT_CHANGE_PASSWORD_PATH,
   ACCOUNT_GIFT_CARDS_PATH,
@@ -25,6 +25,7 @@ import {
   SHIPPING_POLICY_PATH,
   FORGOT_PASSWORD_PATH,
   HOME_PATH,
+  LEGACY_HOME_PATH,
   LOGIN_PATH,
   MY_ACCOUNT_PATH,
   ORDER_CONFIRMATION_PATH,
@@ -43,6 +44,7 @@ import {
   WISHLIST_PATH,
   ADMIN_PATH,
 } from './config/routes'
+import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
@@ -54,10 +56,10 @@ const loadAdminDashboardPage = () => import('./pages/admin/AdminDashboardPage')
 
 // Opening the dashboard directly: fetch the admin gate, layout and home page in parallel
 // instead of one after another as each lazy component renders.
-if (typeof window !== 'undefined' && window.location.pathname.startsWith(ADMIN_PATH)) {
+if (typeof window !== 'undefined' && currentRoutePath().startsWith(ADMIN_PATH)) {
   void loadRequireAdmin()
   void loadAdminLayout()
-  if (window.location.pathname.replace(/\/+$/, '') === ADMIN_PATH.replace(/\/+$/, '')) void loadAdminDashboardPage()
+  if (currentRoutePath().replace(/\/+$/, '') === ADMIN_PATH.replace(/\/+$/, '')) void loadAdminDashboardPage()
 }
 
 const RequireAdmin = lazy(() =>
@@ -188,6 +190,11 @@ const AdminProductsPage = lazy(() =>
     default: module.AdminProductsPage,
   })),
 )
+const AdminMediaPage = lazy(() =>
+  import('./pages/admin/AdminMediaPage').then((module) => ({
+    default: module.AdminMediaPage,
+  })),
+)
 const AdminCategoriesPage = lazy(() =>
   import('./pages/admin/AdminCategoriesPage').then((module) => ({
     default: module.AdminCategoriesPage,
@@ -307,6 +314,12 @@ const AdminActivityLogPage = lazy(() =>
   })),
 )
 
+/** /home → / with its invite code and anchor. */
+function LegacyHomeRedirect() {
+  const { search, hash } = useLocation()
+  return <Navigate to={{ pathname: HOME_PATH, search, hash }} replace />
+}
+
 export default function App() {
   return (
     <AppErrorBoundary>
@@ -353,7 +366,7 @@ export default function App() {
         <Route path={`${CATEGORIES_PATH}/:slug`} element={<CategoryPage />} />
         <Route path={`${COLLECTIONS_PATH}/:slug`} element={<CollectionPage />} />
         <Route path={`${PRODUCTS_PATH}/:slug`} element={<ProductPage />} />
-        <Route path="/" element={<Navigate to={HOME_PATH} replace />} />
+        <Route path={LEGACY_HOME_PATH} element={<LegacyHomeRedirect />} />
         <Route path={LOGIN_PATH} element={<LoginPage />} />
         <Route path={REGISTER_PATH} element={<RegisterPage />} />
         <Route path={FORGOT_PASSWORD_PATH} element={<ForgotPasswordPage />} />
@@ -385,6 +398,7 @@ export default function App() {
             element={<AdminSingleProductSalesReportPage />}
           />
           <Route path="products" element={<AdminProductsPage />} />
+          <Route path="media" element={<AdminMediaPage />} />
           <Route path="categories" element={<AdminCategoriesPage />} />
           <Route path="brands" element={<AdminBrandsPage />} />
           <Route path="subcategories" element={<AdminSubcategoriesPage />} />

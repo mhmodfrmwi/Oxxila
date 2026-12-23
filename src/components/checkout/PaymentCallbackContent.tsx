@@ -5,7 +5,7 @@ import { PaymentCallbackView } from './PaymentCallbackView'
 
 export function PaymentCallbackContent() {
   const {
-    isAuthenticated,
+    canView,
     loginPath,
     sessionId,
     status,
@@ -15,7 +15,7 @@ export function PaymentCallbackContent() {
     handleGoHome,
   } = usePaymentCallbackPage()
 
-  if (!isAuthenticated) {
+  if (!canView) {
     return <Navigate to={loginPath} replace />
   }
 

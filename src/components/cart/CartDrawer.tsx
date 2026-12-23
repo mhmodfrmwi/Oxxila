@@ -5,14 +5,12 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getRelatedProducts } from '../../api/catalog'
-import { CART_PATH, PRODUCTS_PATH, SHOP_PATH } from '../../config/routes'
-import { useAuth } from '../../context/AuthContext'
+import { CART_PATH, PAYMENT_PATH, PRODUCTS_PATH, SHOP_PATH } from '../../config/routes'
 import { useCart } from '../../context/CartContext'
 import { useActivePromotions } from '../../hooks/useActivePromotions'
 import { cn } from '../../lib/cn'
 import type { ApiCartItem } from '../../types/cart'
 import type { ApiProduct } from '../../types/catalog'
-import { goToCheckout } from '../../utils/authReturnTo'
 import { catalogDisplayName } from '../../utils/catalogDisplayName'
 import { formatCartPrice } from '../../utils/formatProductPrice'
 import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
@@ -159,7 +157,6 @@ export function CartDrawer() {
   const isAr = locale.startsWith('ar')
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { isAuthenticated } = useAuth()
   const {
     cart,
     itemCount,
@@ -549,7 +546,7 @@ export function CartDrawer() {
                     type="button"
                     onClick={() => {
                       closeCartDrawer()
-                      goToCheckout(navigate, isAuthenticated)
+                      navigate(PAYMENT_PATH)
                     }}
                     className={cn(
                       'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-button-primary text-sm text-on-emphasis transition-colors hover:bg-button-primary-hover',

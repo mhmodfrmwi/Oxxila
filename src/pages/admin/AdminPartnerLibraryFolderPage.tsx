@@ -1,17 +1,18 @@
 // src/pages/admin/AdminPartnerLibraryFolderPage.tsx — one folder: the files, what is still missing, download and upload.
-import { AlertTriangle, ArrowRight, Download, Upload } from 'lucide-react'
+import { ArrowRight, Download, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { downloadFolderZip, getFolder } from '../../api/partnerContent.admin'
-import { AdminPageHeader, ErrorBlock, LoadingBlock, Pill, PartnerLink, SectionCard } from '../../components/admin/partners/hub/kit'
+import { FileGrid } from '../../components/admin/media/FileGrid'
+import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useCT } from '../../components/admin/partners/content/helpers'
 import { MissingPicker } from '../../components/admin/partners/content/MissingPicker'
-import { DownloadButton, MediaThumb, UploadDialog } from '../../components/admin/partners/content/parts'
+import { UploadDialog } from '../../components/admin/partners/content/parts'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminPagination } from '../../components/admin/ui/AdminPagination'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
-import { ADMIN_PARTNER_LIBRARY_PATH, adminContentPath } from '../../config/routes'
+import { ADMIN_MEDIA_PATH, adminContentPath } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import type { ContentLite, LibraryBy } from '../../types/partnerContentAdmin'
@@ -30,7 +31,7 @@ export function AdminPartnerLibraryFolderPage() {
   const { data, loading, reload } = useApi((signal) => getFolder(by, key, page, { signal }), [by, key, page])
 
   const back = (
-    <Link to={ADMIN_PARTNER_LIBRARY_PATH} className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
+    <Link to={`${ADMIN_MEDIA_PATH}?tab=partners`} className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
       <ArrowRight size={14} className="ltr:rotate-180" aria-hidden /> {t('content.library.back')}
     </Link>
   )
@@ -57,7 +58,7 @@ export function AdminPartnerLibraryFolderPage() {
         actions={
           <>
             <AdminButton variant="secondary" loading={zipping} disabled={total === 0} onClick={() => void zip()}><Download size={15} aria-hidden /> {t('content.library.zip')}</AdminButton>
-            {canUpdate && <AdminButton onClick={() => setPick(true)}><Upload size={15} aria-hidden /> {t('content.library.upload')}</AdminButton>}
+            {canUpdate && <AdminButton onClick={() => setPick(true)}><Upload size={15} aria-hidden /> {t('content.upload.send')}</AdminButton>}
           </>
         }
       />
@@ -81,24 +82,7 @@ export function AdminPartnerLibraryFolderPage() {
       {data.files.length === 0 ? (
         <SectionCard><EmptyState bare title={t('content.library.folderEmpty')} /></SectionCard>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label={label}>
-          {data.files.map((f) => (
-            <li key={f.fileRef._id} className="flex flex-col gap-2.5 rounded-2xl border border-primary-text/10 bg-primary-text/[0.025] p-3" data-testid="library-file">
-              <MediaThumb file={f.fileRef} alt={f.fileRef.name} className="aspect-[4/3] w-full" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-primary-text">{f.partner ? <PartnerLink id={f.partner._id} name={f.partner.name} /> : '—'}</p>
-                <p className="truncate text-xs text-primary-text/55">{f.content ? `${t(`content.format.${f.content.format}`)} · ${f.content.task.label ?? t('content.noTask')}` : f.fileRef.name}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {f.adsOk ? <Pill tone="success">{t('content.library.adsOk')}</Pill> : <span className="inline-flex items-center gap-1 rounded-full bg-support-warning/12 px-2.5 py-0.5 text-xs font-medium text-support-warning"><AlertTriangle size={11} aria-hidden /> {t('content.needsPermission')}</span>}
-              </div>
-              <div className="flex gap-1.5">
-                <DownloadButton file={f.fileRef} />
-                {f.content && <Link to={adminContentPath(f.content._id)} className="inline-flex h-8 items-center rounded-lg px-2.5 text-sm text-accent hover:bg-accent/10">{t('content.details')}</Link>}
-              </div>
-            </li>
-          ))}
-        </ul>
+        <FileGrid files={data.files} label={label} loading={loading} onChanged={reload} />
       )}
       {data.pagination && data.pagination.pages > 1 && <AdminPagination page={page} totalPages={data.pagination.pages} onPageChange={setPage} loading={loading} />}
 

@@ -20,9 +20,10 @@ import {
   PARTNERS_POINTS_PATH,
   PARTNERS_PRODUCTS_PATH,
 } from '../config/routes'
+import { currentRoutePath } from '../config/languagePath'
 import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadPointsPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadKnowledgePages, loadMessagesPages, startPartnerApp } from './partnerPages'
 
-if (typeof window !== 'undefined') startPartnerApp(window.location.pathname)
+if (typeof window !== 'undefined') startPartnerApp(currentRoutePath())
 
 const ProgramPage = lazy(() =>
   import('../pages/partners/ProgramPage').then((module) => ({ default: module.ProgramPage })),

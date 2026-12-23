@@ -78,7 +78,7 @@
   .kn-gal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .kn-gal button { display: block; width: 100%; text-align: start; }
   .kn-gal .img { position: relative; display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--pp-r3); border: 1px solid var(--pp-line); background: var(--pp-tint); }
-  .kn-gal .img img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
+  .kn-gal .img :is(img, video) { width: 100%; height: 100%; object-fit: cover; transition: transform .35s; }
   .kn-gal .img img.strip { object-fit: contain; padding: 16px; }
   .kn-gal button:hover .img img { transform: scale(1.04); }
   .kn-gal .dl { position: absolute; bottom: 10px; inset-inline-end: 10px; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 99px; background: #fff; color: #5a3fd6; box-shadow: 0 4px 14px rgb(40 25 110 / .22); }

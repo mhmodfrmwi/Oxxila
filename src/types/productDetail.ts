@@ -1,6 +1,16 @@
+import type { ApiProductVideo } from './catalog'
+
 export interface ProductImage {
   src: string
   alt: string
+}
+
+export interface ProductBundlePart {
+  id: string
+  name: string
+  image: string
+  href: string
+  quantity: number
 }
 
 export interface ProductDetail {
@@ -39,4 +49,6 @@ export interface ProductDetail {
   stockCount: number
   deliveryEstimate?: string
   discountPercent?: number
+  videos: ApiProductVideo[]
+  bundleParts: ProductBundlePart[]
 }

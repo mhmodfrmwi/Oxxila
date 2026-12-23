@@ -1,7 +1,13 @@
 // src/types/adminFaqs.ts
 
+/** The English store's text; empty means the main text is shown there. */
+export interface FaqEnglish {
+  questionEn: string
+  answerEn: string
+}
+
 /** Raw FAQ from /api/v1/products/:productId/faqs or /api/v1/faqs/:id. */
-export interface ApiAdminFaq {
+export interface ApiAdminFaq extends Partial<FaqEnglish> {
   _id: string
   question: string
   answer: string
@@ -12,7 +18,7 @@ export interface ApiAdminFaq {
 }
 
 /** Normalized row for FAQs Manager table. */
-export interface AdminFaqRow {
+export interface AdminFaqRow extends FaqEnglish {
   id: string
   question: string
   answer: string
@@ -26,13 +32,13 @@ export interface AdminFaqsListParams {
   productId: string
 }
 
-export interface AdminFaqWriteFields {
+export interface AdminFaqWriteFields extends Partial<FaqEnglish> {
   question: string
   answer: string
   isActive?: boolean
 }
 
-export interface AdminFaqFormValues {
+export interface AdminFaqFormValues extends FaqEnglish {
   question: string
   answer: string
   product: string

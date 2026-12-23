@@ -20,7 +20,7 @@ export const PICTURE_SIZES = ['original', 'portrait', 'square', 'story'] as cons
 export type PictureSize = (typeof PICTURE_SIZES)[number]
 const RATIO: Record<Exclude<PictureSize, 'original'>, [number, number]> = { portrait: [4, 5], square: [1, 1], story: [9, 16] }
 
-const isCloudinary = (url: string) => url.includes('res.cloudinary.com') && url.includes('/image/upload/')
+const isCloudinary = (url: string | null): url is string => Boolean(url?.includes('res.cloudinary.com') && url.includes('/image/upload/'))
 export const sizesOf = (media: KnowledgeMedia): readonly PictureSize[] => (isCloudinary(media.url) ? PICTURE_SIZES : ['original'])
 
 type Picture = Pick<KnowledgeMedia, 'url' | 'width' | 'height'>
@@ -39,13 +39,13 @@ const transform = (url: string, parts: string) => (parts ? url.replace('/image/u
 
 /** The address that saves the picture as a file. */
 export function pictureFile(media: KnowledgeMedia, size: PictureSize) {
-  if (!isCloudinary(media.url)) return media.url
+  if (!isCloudinary(media.url)) return media.url ?? undefined
   const slug = media.product?.slug.replace(/^oxxila-/, '').slice(0, 40).replace(/-+$/, '') || 'brand'
   return transform(media.url, [`fl_attachment:oxxila-${slug}-${size}`, shape(media, size), size === 'original' ? '' : 'q_auto:best'].filter(Boolean).join(','))
 }
 
 export function picturePreview(media: Picture, size: PictureSize, width: number) {
-  if (!isCloudinary(media.url)) return media.url
+  if (!isCloudinary(media.url)) return media.url ?? undefined
   const cut = shape(media, size)
   return transform(media.url, `${cut ? `${cut}/` : ''}f_auto,q_auto,w_${width}`)
 }

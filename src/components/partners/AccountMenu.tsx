@@ -1,6 +1,7 @@
 // The menu behind the avatar: who you are and your level, then your pages, then the device's settings.
 import { CircleUserRound, Gift, Languages, LogOut, Mail, Moon, Store, Sun, UserRound, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '../../i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import { HOME_PATH, MY_ACCOUNT_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MESSAGES_PATH, PARTNERS_MONEY_PATH, PARTNERS_POINTS_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
@@ -60,8 +61,8 @@ export function AccountMenu() {
         <div className="pp-mtog">
           <span><Languages size={18} strokeWidth={1.8} aria-hidden />{t('dash.language')}</span>
           <span className="pp-msw" role="group" aria-label={t('dash.language')}>
-            <button type="button" lang="ar" aria-pressed={ar} onClick={() => void i18n.changeLanguage('ar')}>عربي</button>
-            <button type="button" lang="en" aria-pressed={!ar} onClick={() => void i18n.changeLanguage('en')}>EN</button>
+            <button type="button" lang="ar" aria-pressed={ar} onClick={() => void switchLanguage('ar')}>عربي</button>
+            <button type="button" lang="en" aria-pressed={!ar} onClick={() => void switchLanguage('en')}>EN</button>
           </span>
         </div>
         <div className="pp-mtog">

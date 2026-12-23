@@ -4,12 +4,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createAdminFaq, getAdminProductFaqs, updateAdminFaq } from '../api/admin/faqs'
 import { ApiError } from '../lib/api'
-import type { AdminFaqFormErrors, AdminFaqRow } from '../types/adminFaqs'
+import type { AdminFaqFormErrors, AdminFaqRow, FaqEnglish } from '../types/adminFaqs'
 import {
   ADMIN_FAQ_ANSWER_MAX,
   ADMIN_FAQ_QUESTION_MAX,
   mapApiFaqToAdminRow,
 } from '../utils/adminFaqsFormat'
+
+const NO_ENGLISH: FaqEnglish = { questionEn: '', answerEn: '' }
+const trimmed = ({ questionEn, answerEn }: FaqEnglish): FaqEnglish => ({ questionEn: questionEn.trim(), answerEn: answerEn.trim() })
 
 interface UseFormulaSpecsFaqsOptions {
   open: boolean
@@ -28,6 +31,8 @@ export function useFormulaSpecsFaqs({
   const [loadError, setLoadError] = useState<string | null>(null)
   const [question, setQuestionState] = useState('')
   const [answer, setAnswerState] = useState('')
+  const [english, setEnglish] = useState<FaqEnglish>(NO_ENGLISH)
+  const [editEnglish, setEditEnglish] = useState<FaqEnglish>(NO_ENGLISH)
   const [errors, setErrors] = useState<AdminFaqFormErrors>({})
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -43,6 +48,7 @@ export function useFormulaSpecsFaqs({
   const resetDraft = useCallback(() => {
     setQuestionState('')
     setAnswerState('')
+    setEnglish(NO_ENGLISH)
     setErrors({})
     setSubmitError(null)
   }, [])
@@ -140,6 +146,7 @@ export function useFormulaSpecsFaqs({
     setEditingFaq(faq)
     setEditQuestionState(faq.question)
     setEditAnswerState(faq.answer)
+    setEditEnglish({ questionEn: faq.questionEn, answerEn: faq.answerEn })
     setEditErrors({})
     setEditSubmitError(null)
   }, [])
@@ -198,6 +205,7 @@ export function useFormulaSpecsFaqs({
       const response = await updateAdminFaq(editingFaq.id, {
         question: trimmedQuestion,
         answer: trimmedAnswer,
+        ...trimmed(editEnglish),
       })
       const data = response.data
       if (!data) {
@@ -227,6 +235,7 @@ export function useFormulaSpecsFaqs({
   }, [
     closeEdit,
     editAnswer,
+    editEnglish,
     editQuestion,
     editingFaq,
     productId,
@@ -269,6 +278,7 @@ export function useFormulaSpecsFaqs({
       const response = await createAdminFaq(productId, {
         question: trimmedQuestion,
         answer: trimmedAnswer,
+        ...trimmed(english),
         isActive: true,
       })
       const data = response.data
@@ -295,7 +305,7 @@ export function useFormulaSpecsFaqs({
     } finally {
       setSubmitting(false)
     }
-  }, [answer, productId, productName, question, resetDraft, t])
+  }, [answer, english, productId, productName, question, resetDraft, t])
 
   return {
     faqs,
@@ -303,6 +313,10 @@ export function useFormulaSpecsFaqs({
     loadError,
     question,
     answer,
+    english,
+    setEnglish,
+    editEnglish,
+    setEditEnglish,
     errors,
     submitting,
     submitError,

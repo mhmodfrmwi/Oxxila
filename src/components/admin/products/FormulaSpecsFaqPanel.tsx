@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronDown, Loader2, Pencil } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
-import type { AdminFaqFormErrors, AdminFaqRow } from '../../../types/adminFaqs'
+import type { AdminFaqFormErrors, AdminFaqRow, FaqEnglish } from '../../../types/adminFaqs'
 import {
   ADMIN_FAQ_ANSWER_MAX,
   ADMIN_FAQ_QUESTION_MAX,
@@ -13,6 +13,7 @@ import { focusRingClasses } from '../../ui/interactionStyles'
 import { Dialog } from '../ui/Dialog'
 import { EmptyState } from '../ui/EmptyState'
 import { Skeleton } from '../ui/Skeleton'
+import { EnglishFaqFields } from '../faqs/EnglishFaqFields'
 
 const fieldClass = cn(
   'w-full rounded-xl border border-primary-text/10 bg-card px-[17px] py-[13px]',
@@ -36,6 +37,10 @@ interface FormulaSpecsFaqPanelProps {
   loadError: string | null
   question: string
   answer: string
+  english: FaqEnglish
+  editEnglish: FaqEnglish
+  onEnglishChange: (value: FaqEnglish) => void
+  onEditEnglishChange: (value: FaqEnglish) => void
   errors: { question?: string; answer?: string }
   submitting: boolean
   submitError: string | null
@@ -65,6 +70,10 @@ export function FormulaSpecsFaqPanel({
   loadError,
   question,
   answer,
+  english,
+  editEnglish,
+  onEnglishChange,
+  onEditEnglishChange,
   errors,
   submitting,
   submitError,
@@ -170,6 +179,7 @@ export function FormulaSpecsFaqPanel({
               </p>
             ) : null}
           </div>
+          <EnglishFaqFields value={english} onChange={onEnglishChange} disabled={submitting} />
         </form>
 
         <section className="flex flex-col gap-3" aria-labelledby={`${formId}-previous`}>
@@ -394,6 +404,7 @@ export function FormulaSpecsFaqPanel({
               </p>
             ) : null}
           </div>
+          {editingFaq ? <EnglishFaqFields key={editingFaq.id} value={editEnglish} onChange={onEditEnglishChange} disabled={editSubmitting} /> : null}
         </form>
       </Dialog>
     </>

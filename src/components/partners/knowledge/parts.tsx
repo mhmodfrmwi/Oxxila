@@ -1,9 +1,10 @@
 // The pieces of the knowledge center: product cards, questions, pictures and ready texts.
 import '../../../styles/partners-knowledge.css'
-import { BadgeCheck, ChevronDown, ChevronLeft, Clapperboard, Copy, Download, GalleryVerticalEnd, Image as ImageIcon, Lightbulb, Sparkles, type LucideIcon } from 'lucide-react'
+import { BadgeCheck, ChevronDown, ChevronLeft, Clapperboard, Copy, Download, GalleryVerticalEnd, Image as ImageIcon, Lightbulb, Play, Sparkles, type LucideIcon } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { API_BASE_URL } from '../../../config/api'
 import { cn } from '../../../lib/cn'
 import type { KnowledgeEntry, KnowledgeMedia, KnowledgeProductCard, KnowledgeVisibility, TemplateFormat } from '../../../types/partnerKnowledge'
 import { isStrip, inLang, pictureFile, picturePreview, productLabel, sizesOf, withCode, type PictureSize } from '../../../utils/partnerKnowledge'
@@ -145,8 +146,13 @@ export function Gallery({ items, showProduct }: { items: KnowledgeMedia[]; showP
       <ul className="kn-gal">
         {items.map((m) => (
           <li key={m._id}>
-            <button type="button" onClick={() => setOpen(m)} aria-label={t('know.openPicture', { name: [inLang(lang, m.titleAr, m.titleEn), m.product ? productLabel(lang, m.product) : ''].filter(Boolean).join(' · ') })}>
-              <span className="img"><img src={picturePreview(m, 'original', 480)} alt="" loading="lazy" className={isStrip(m) ? 'strip' : undefined} /><span className="dl"><Download size={16} strokeWidth={1.9} aria-hidden /></span></span>
+            <button type="button" onClick={() => setOpen(m)} aria-label={t(m.video ? 'know.openVideo' : 'know.openPicture', { name: [inLang(lang, m.titleAr, m.titleEn), m.product ? productLabel(lang, m.product) : ''].filter(Boolean).join(' · ') })}>
+              <span className="img">
+                {!m.video ? <img src={picturePreview(m, 'original', 480)} alt="" loading="lazy" className={isStrip(m) ? 'strip' : undefined} />
+                  : m.video.poster ? <img src={`${API_BASE_URL}${m.video.poster}`} alt="" loading="lazy" />
+                  : <video src={`${API_BASE_URL}${m.video.url}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden />}
+                <span className="dl">{m.video ? <Play size={16} fill="currentColor" aria-hidden /> : <Download size={16} strokeWidth={1.9} aria-hidden />}</span>
+              </span>
               <span className="cap">
                 <b>{inLang(lang, m.titleAr, m.titleEn)}</b>
                 {showProduct ? <span className="pp-m" dir="auto">{m.product ? productLabel(lang, m.product) : t('know.brand')}</span> : null}
@@ -156,8 +162,23 @@ export function Gallery({ items, showProduct }: { items: KnowledgeMedia[]; showP
           </li>
         ))}
       </ul>
-      {open ? <PictureDialog media={open} onClose={() => setOpen(null)} /> : null}
+      {open?.video ? <VideoDialog media={open} video={open.video} onClose={() => setOpen(null)} /> : open ? <PictureDialog media={open} onClose={() => setOpen(null)} /> : null}
     </>
+  )
+}
+
+/** Watch it, save it. */
+function VideoDialog({ media, video, onClose }: { media: KnowledgeMedia; video: NonNullable<KnowledgeMedia['video']>; onClose: () => void }) {
+  const { t, i18n } = useTranslation('hub')
+  const lang = i18n.language
+  const src = `${API_BASE_URL}${video.url}`
+  return (
+    <PDialog wide title={inLang(lang, media.titleAr, media.titleEn)} lead={media.product ? <span dir="auto">{productLabel(lang, media.product)}</span> : t('know.brand')} onClose={onClose}>
+      <div className="flex flex-col gap-3">
+        <video src={src} poster={video.poster ? `${API_BASE_URL}${video.poster}` : undefined} controls autoPlay playsInline className="max-h-[60dvh] w-full rounded-xl bg-black object-contain" />
+        <a className="pp-b p" href={`${src}&download=1`} download><Download size={18} strokeWidth={1.8} aria-hidden />{t('know.downloadVideo')}</a>
+      </div>
+    </PDialog>
   )
 }
 

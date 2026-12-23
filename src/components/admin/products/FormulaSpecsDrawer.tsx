@@ -19,6 +19,7 @@ import {
   ADMIN_PRODUCT_CONCERNS,
   ADMIN_PRODUCT_IMAGES_MAX,
 } from '../../../utils/adminProductValidation'
+import { catalogDisplayName } from '../../../utils/catalogDisplayName'
 import { cn } from '../../../lib/cn'
 import { useToast } from '../../../context/ToastContext'
 import { AdminTabs } from '../ui/AdminTabs'
@@ -29,9 +30,14 @@ import { Drawer } from '../ui/Drawer'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
 import { FormulaSpecsFaqPanel } from './FormulaSpecsFaqPanel'
+import { ProductBundlePanel } from './ProductBundlePanel'
+import { ProductSeoPanel } from './ProductSeoPanel'
+import { ProductVideosStrip, QueuedVideosStrip } from './ProductVideosStrip'
+import { attachQueued, type QueuedVideo } from './queuedVideos'
+import { EmptyState } from '../ui/EmptyState'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
 
-type FormulaSpecsTab = 'details' | 'faq'
+type FormulaSpecsTab = 'details' | 'bundle' | 'seo' | 'faq'
 
 interface FormulaSpecsDrawerProps {
   open: boolean
@@ -39,7 +45,11 @@ interface FormulaSpecsDrawerProps {
   productId: string | null
   categories: readonly ApiCategory[]
   onClose: () => void
+  /** Open with the videos in view. */
+  focusVideos?: boolean
   onSaved: (product: ApiProduct) => void
+  /** The videos save on their own, apart from the product. */
+  onVideosSaved: () => void
   onArchived: (productId: string) => void
   onRestored: (productId: string) => void
   onDeleted: (productId: string) => void
@@ -69,13 +79,15 @@ export function FormulaSpecsDrawer({
   mode,
   productId,
   categories,
+  focusVideos,
   onClose,
   onSaved,
+  onVideosSaved,
   onArchived,
   onRestored,
   onDeleted,
 }: FormulaSpecsDrawerProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const toast = useToast()
   const formId = useId()
   const tabsId = useId()
@@ -84,17 +96,28 @@ export function FormulaSpecsDrawer({
   const [restoreOpen, setRestoreOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<FormulaSpecsTab>('details')
+  /** Tabs that save on their own: which have unsaved changes, and whether one has a dialog open. */
+  const [unsaved, setUnsaved] = useState<Partial<Record<FormulaSpecsTab, boolean>>>({})
+  const [panelDialog, setPanelDialog] = useState(false)
+  /** Videos chosen for a product that is not saved yet. */
+  const [queued, setQueued] = useState<QueuedVideo[]>([])
+  const markUnsaved = useCallback((tab: FormulaSpecsTab, dirty: boolean) => setUnsaved((previous) => (Boolean(previous[tab]) === dirty ? previous : { ...previous, [tab]: dirty })), [])
 
   const drawer = useFormulaSpecsDrawer({
     open,
     mode,
     productId,
-    onSaved: (product) => {
+    onSaved: async (product) => {
       toast.success(
         mode === 'create'
           ? t('admin.products.formula.createSuccess')
           : t('admin.products.formula.updateSuccess'),
       )
+      if (queued.length) {
+        const lost = await attachQueued(queued, product._id, catalogDisplayName(product, i18n.language, 'product'))
+        if (lost.length) toast.error(t('admin.media.addTo.failed'), lost.join('، '))
+        setQueued([])
+      }
       onSaved(product)
     },
     onArchived: (id) => {
@@ -118,7 +141,11 @@ export function FormulaSpecsDrawer({
   })
 
   useEffect(() => {
-    if (!open) setActiveTab('details')
+    if (open) return
+    setActiveTab('details')
+    setUnsaved({})
+    setPanelDialog(false)
+    setQueued([])
   }, [open])
 
   const { subcategories, loading: subLoading } = useSubCategories(
@@ -147,7 +174,7 @@ export function FormulaSpecsDrawer({
       return
     }
     const faqDirty = Boolean(faqs.question.trim() || faqs.answer.trim())
-    if (drawer.dirty || faqDirty) {
+    if (drawer.dirty || faqDirty || queued.length || Object.values(unsaved).some(Boolean)) {
       setDiscardOpen(true)
       return
     }
@@ -161,13 +188,15 @@ export function FormulaSpecsDrawer({
     faqs.submitting,
     faqs.question,
     faqs.answer,
+    unsaved,
+    queued.length,
     onClose,
   ])
 
   const handleDrawerClose = useCallback(() => {
-    if (discardOpen || archiveOpen || restoreOpen || deleteOpen) return
+    if (discardOpen || archiveOpen || restoreOpen || deleteOpen || panelDialog) return
     requestClose()
-  }, [discardOpen, archiveOpen, restoreOpen, deleteOpen, requestClose])
+  }, [discardOpen, archiveOpen, restoreOpen, deleteOpen, panelDialog, requestClose])
 
   const handleSave = async () => {
     const result = await drawer.save()
@@ -201,6 +230,7 @@ export function FormulaSpecsDrawer({
   }
 
   const title = t('admin.products.formula.title')
+  const isSet = Boolean(drawer.product?.bundleItems?.length)
   const description =
     mode === 'edit' && drawer.slug
       ? t('admin.products.formula.ref', { ref: drawer.slug })
@@ -356,6 +386,8 @@ export function FormulaSpecsDrawer({
               onChange={setActiveTab}
               items={[
                 { value: 'details', label: t('admin.products.formula.tabs.details') },
+                { value: 'bundle', label: t('admin.products.formula.tabs.bundle') },
+                { value: 'seo', label: t('admin.products.formula.tabs.seo') },
                 { value: 'faq', label: t('admin.products.formula.tabs.faq') },
               ]}
             />
@@ -379,7 +411,7 @@ export function FormulaSpecsDrawer({
               <h3 className="admin-label text-[0.6875rem] text-primary-text/45">
                 {t('admin.products.formula.gallery')}
               </h3>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
                 {drawer.existingImages.map((url) => (
                   <div
                     key={url}
@@ -456,6 +488,12 @@ export function FormulaSpecsDrawer({
               ) : null}
             </section>
 
+            {drawer.product ? (
+              <ProductVideosStrip key={drawer.product._id} product={drawer.product} focus={focusVideos} onSaved={onVideosSaved} onDialogChange={setPanelDialog} />
+            ) : (
+              <QueuedVideosStrip queue={queued} onChange={setQueued} onDialogChange={setPanelDialog} />
+            )}
+
             {/* Product names (EN + AR) */}
             <div className="space-y-2">
               <label htmlFor={`${formId}-nameEn`} className={labelClass}>
@@ -529,6 +567,7 @@ export function FormulaSpecsDrawer({
                     step="0.01"
                     className={cn(fieldClass, drawer.errors.price && 'border-support-error')}
                     value={drawer.values.price}
+                    disabled={Boolean(drawer.product?.bundlePercent)}
                     onChange={(event) => drawer.setField('price', event.target.value)}
                     aria-invalid={drawer.errors.price ? true : undefined}
                   />
@@ -549,6 +588,7 @@ export function FormulaSpecsDrawer({
                     step={1}
                     className={cn(fieldClass, drawer.errors.stock && 'border-support-error')}
                     value={drawer.values.stock}
+                    disabled={isSet}
                     onChange={(event) => drawer.setField('stock', event.target.value)}
                     aria-invalid={drawer.errors.stock ? true : undefined}
                   />
@@ -558,6 +598,7 @@ export function FormulaSpecsDrawer({
                     </p>
                   ) : null}
                 </div>
+                {isSet ? <p className="col-span-2 -mt-1 text-xs leading-5 text-secondary-text">{t('admin.products.formula.bundle.derived')}</p> : null}
                 <div className="space-y-2">
                   <label htmlFor={`${formId}-category`} className={labelClass}>
                     {t('admin.products.formula.category')}
@@ -768,6 +809,18 @@ export function FormulaSpecsDrawer({
           </form>
             </div>
 
+            {(['bundle', 'seo'] as const).map((tab) => (
+              <div key={tab} id={`${tabsId}-panel-${tab}`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} hidden={activeTab !== tab}>
+                {!drawer.product ? (
+                  <EmptyState bare title={t('admin.products.formula.faq.saveProductFirstTitle')} description={t('admin.products.formula.saveFirst')} />
+                ) : tab === 'bundle' ? (
+                  <ProductBundlePanel key={drawer.product._id} product={drawer.product} onDirtyChange={markUnsaved} onSaved={drawer.reload} detailsDirty={drawer.dirty} />
+                ) : (
+                  <ProductSeoPanel key={drawer.product._id} product={drawer.product} onDirtyChange={markUnsaved} />
+                )}
+              </div>
+            ))}
+
             <div
               id={`${tabsId}-panel-faq`}
               role="tabpanel"
@@ -781,6 +834,10 @@ export function FormulaSpecsDrawer({
                 loadError={faqs.loadError}
                 question={faqs.question}
                 answer={faqs.answer}
+                english={faqs.english}
+                editEnglish={faqs.editEnglish}
+                onEnglishChange={faqs.setEnglish}
+                onEditEnglishChange={faqs.setEditEnglish}
                 errors={faqs.errors}
                 submitting={faqs.submitting}
                 submitError={faqs.submitError}

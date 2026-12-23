@@ -1,11 +1,13 @@
 // src/components/product/ProductPageContent.tsx
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useParams } from 'react-router-dom'
 import { Breadcrumb } from '../ui/Breadcrumb'
 import { HOME_PATH, SHOP_PATH } from '../../config/routes'
 import { useBrowsingHistory } from '../../hooks/useBrowsingHistory'
 import { useProductInteractions } from '../../hooks/useProductInteractions'
+import { trackViewContent } from '../../lib/tracking'
+import { useSeoMeta } from '../../hooks/useSeoMeta'
 import { useProductPageData } from '../../hooks/useProductPageData'
 import { AskSpecialistDialog } from './AskSpecialistDialog'
 import { MoreFromMACCosmetics } from './MoreFromMACCosmetics'
@@ -13,6 +15,7 @@ import { PreviouslyBrowsedRelated } from './PreviouslyBrowsedRelated'
 import { ProductHero } from './ProductHero'
 import { ProductPageErrorState } from './ProductPageErrorState'
 import { RelatedProducts } from './RelatedProducts'
+import { ProductVideosSection } from './ProductVideosSection'
 import { QuestionsSafetySection } from './QuestionsSafetySection'
 import { ReviewsSection } from './reviews/ReviewsSection'
 import { WriteReviewDialog } from './WriteReviewDialog'
@@ -50,6 +53,8 @@ export function ProductPageContent() {
     updateReviewHelpful,
   } = useProductPageData(slug)
 
+  const seo = useSeoMeta()
+
   const interactions = useProductInteractions({
     productId: productId ?? undefined,
     refreshReviews,
@@ -57,6 +62,14 @@ export function ProductPageContent() {
   })
 
   const { products: previouslyBrowsedProducts, loading: browsedLoading } = useBrowsingHistory(8)
+
+  // Once per product opened, not on every re-render or language change.
+  const viewedId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!product || viewedId.current === product.id) return
+    viewedId.current = product.id
+    trackViewContent({ product: product.id, name: product.title, quantity: 1, price: product.price })
+  }, [product])
 
   const relatedBrowsed = useMemo(
     () => previouslyBrowsedProducts.filter((item) => item.id !== productId),
@@ -83,6 +96,8 @@ export function ProductPageContent() {
     )
   }
 
+  // The dashboard's search heading, once it is known; the product's own name until then.
+  const heading = seo && !seo.moved && !seo.noindex ? seo.h1 : undefined
   const productName = `${product.brand} ${product.title}`.trim()
 
   return (
@@ -98,9 +113,11 @@ export function ProductPageContent() {
         />
         <ProductHero
           product={product}
+          heading={heading}
           ratingOverride={reviewsLoading ? 0 : reviewsData.averageRating}
           reviewCountOverride={reviewsLoading ? 0 : reviewsData.totalReviews}
         />
+        <ProductVideosSection key={product.id} videos={product.videos} productName={product.title} />
         <QuestionsSafetySection
           faqs={faqs}
           emptyMessage={faqsError ?? undefined}

@@ -47,7 +47,10 @@ export interface KnowledgeMedia {
   product: KnowledgeProduct | null
   titleAr: string
   titleEn: string
-  url: string
+  /** The picture. None for a video. */
+  url: string | null
+  /** A store video shared with the partners; signed addresses, relative to the API. */
+  video?: { url: string; poster: string | null; duration: number | null; hevc: boolean }
   width: number | null
   height: number | null
   bytes: number | null

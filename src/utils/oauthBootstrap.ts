@@ -1,7 +1,8 @@
 // src/utils/oauthBootstrap.ts
 import { AUTH_TOKEN_KEY } from '../config/api'
 import { STORAGE_KEYS } from '../config/storage'
-import { HOME_PATH } from '../config/routes'
+import { currentRoutePath } from '../config/languagePath'
+import { HOME_PATH, LEGACY_HOME_PATH } from '../config/routes'
 import i18n from '../i18n'
 import {
   createFallbackOAuthUser,
@@ -26,7 +27,8 @@ const OAUTH_URL_KEYS = ['accessToken', 'access_token', 'token', 'jwt', 'error', 
  * Backend: success → /home#accessToken=…, failure → /login?error=google_failed
  */
 export function bootstrapOAuthFromUrl(): void {
-  const { pathname, search, hash } = window.location
+  const { search, hash } = window.location
+  const pathname = currentRoutePath()
   const params = getOAuthSearchParams(search, hash)
   const { accessToken, error, user } = extractOAuthCallback(params)
 
@@ -54,7 +56,7 @@ export function bootstrapOAuthFromUrl(): void {
   const searchParams = new URLSearchParams(search)
   const oauthKeys = OAUTH_URL_KEYS.filter((key) => searchParams.has(key))
   const hashHasOAuth = OAUTH_URL_KEYS.some((key) => new RegExp(`(?:^#|&)${key}=`).test(hash))
-  if (pathname === HOME_PATH && (oauthKeys.length || hashHasOAuth)) {
+  if ((pathname === HOME_PATH || pathname === LEGACY_HOME_PATH) && (oauthKeys.length || hashHasOAuth)) {
     for (const key of oauthKeys) searchParams.delete(key)
     const rest = searchParams.toString()
     clearOAuthUrl(`${HOME_PATH}${rest ? `?${rest}` : ''}${hashHasOAuth ? '' : hash}`)

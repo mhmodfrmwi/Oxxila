@@ -17,6 +17,7 @@ import { focusRingClasses } from '../../ui/interactionStyles'
 import { Drawer } from '../ui/Drawer'
 import { EmptyState } from '../ui/EmptyState'
 import { Select } from '../ui/Select'
+import { EnglishFaqFields } from './EnglishFaqFields'
 import { Skeleton } from '../ui/Skeleton'
 import { adminButtonClasses } from '../ui/adminButtonStyles'
 
@@ -218,6 +219,15 @@ export function FaqDrawer({
             />
             <FieldError message={drawer.errors.answer} />
           </div>
+
+          <EnglishFaqFields
+            value={drawer.values}
+            disabled={drawer.submitting}
+            onChange={({ questionEn, answerEn }) => {
+              drawer.setField('questionEn', questionEn)
+              drawer.setField('answerEn', answerEn)
+            }}
+          />
 
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary-text/10 bg-card p-4">
             <div>

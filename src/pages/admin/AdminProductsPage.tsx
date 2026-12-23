@@ -1,6 +1,6 @@
 // src/pages/admin/AdminProductsPage.tsx
 import { Plus } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AdminPageHeader } from '../../components/admin/layout/AdminPageHeader'
 import { FormulaSpecsDrawer } from '../../components/admin/products/FormulaSpecsDrawer'
@@ -13,6 +13,7 @@ import { useAdminProducts } from '../../hooks/useAdminProducts'
 import { useAdminUrlOpen } from '../../hooks/useAdminUrlOpen'
 import type { FormulaSpecsMode } from '../../hooks/useFormulaSpecsDrawer'
 import { cn } from '../../lib/cn'
+import type { ApiProduct } from '../../types/catalog'
 import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
 
 /**
@@ -37,29 +38,39 @@ export function AdminProductsPage() {
     return () => document.removeEventListener('keydown', onKeyDown)
   }, [filtersOpen, drawerOpen])
 
+  const [focusVideos, setFocusVideos] = useState(false)
+  /** Videos were saved while the drawer was open: the list's counts are old. */
+  const videosSaved = useRef(false)
+
   const openCreate = useCallback(() => {
+    setFocusVideos(false)
     setDrawerMode('create')
     setEditingId(null)
     setDrawerOpen(true)
   }, [])
 
-  const openEdit = useCallback((productId: string) => {
+  const openEdit = useCallback((productId: string, videos = false) => {
+    setFocusVideos(videos)
     setDrawerMode('edit')
     setEditingId(productId)
     setDrawerOpen(true)
   }, [])
 
-  useAdminUrlOpen(openEdit)
+  useAdminUrlOpen((id, section) => openEdit(id, section === 'videos'))
 
   const closeDrawer = useCallback(() => {
     setDrawerOpen(false)
     setEditingId(null)
-  }, [])
+    if (videosSaved.current) catalog.reload()
+    videosSaved.current = false
+  }, [catalog])
 
-  const handleSaved = useCallback(() => {
-    closeDrawer()
+  const handleSaved = useCallback((product: ApiProduct) => {
+    // A new product stays open: its bundle and search texts can only be added once it exists.
+    if (drawerMode === 'create') openEdit(product._id)
+    else closeDrawer()
     catalog.reload()
-  }, [catalog, closeDrawer])
+  }, [catalog, closeDrawer, drawerMode, openEdit])
 
   const handleArchived = useCallback(() => {
     closeDrawer()
@@ -175,6 +186,7 @@ export function AdminProductsPage() {
             totalPages={totalPages}
             onPageChange={catalog.setPage}
             onEditProduct={openEdit}
+            onEditVideos={(productId) => openEdit(productId, true)}
             togglingBestSellerId={catalog.togglingBestSellerId}
             onToggleBestSeller={(productId) => void catalog.toggleBestSeller(productId)}
           />
@@ -186,7 +198,11 @@ export function AdminProductsPage() {
         mode={drawerMode}
         productId={editingId}
         categories={catalog.categories}
+        focusVideos={focusVideos}
         onClose={closeDrawer}
+        onVideosSaved={() => {
+          videosSaved.current = true
+        }}
         onSaved={handleSaved}
         onArchived={handleArchived}
         onRestored={handleRestored}

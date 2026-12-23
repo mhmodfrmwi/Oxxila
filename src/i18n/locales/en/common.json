@@ -1,4 +1,7 @@
 {
+  "seo": {
+    "siteTitle": "Oxxila Pharma | Skin Care"
+  },
   "nav": {
     "home": "Home",
     "shop": "Explore",
@@ -659,7 +662,20 @@
       "title": "You may also like",
       "subtitle": "Similar skin concerns and product types"
     },
-    "previouslyBrowsedSubtitle": "Pick up where you left off"
+    "previouslyBrowsedSubtitle": "Pick up where you left off",
+    "buyNow": "Buy now",
+    "deliveryDays": "Delivery in {{min}}–{{max}} business days",
+    "videos": {
+      "title": "See it for real",
+      "subtitle": "How it looks and how it is used, before you order.",
+      "ugc": "Customer",
+      "promo": "From Oxxila",
+      "play": "Play video: {{title}}",
+      "failed": "This video does not play on your device."
+    },
+    "bundle": {
+      "title": "In this bundle"
+    }
   },
   "cart": {
     "title": "Shopping Cart",
@@ -728,7 +744,7 @@
       "payNow": "Pay Now",
       "qty": "Qty: {{count}}",
       "creditAvailable": "{{amount}} return credit available",
-      "couponPending": "Saved. It will be applied automatically after you sign in at checkout.",
+      "couponPending": "The code will be checked when you place the order.",
       "couponSaves": "You'll save {{amount}} with this code. It's only counted as used once your order is placed.",
       "couponFreeShipping": "This code gives you free shipping. It's only counted as used once your order is placed.",
       "couponSavesPercent": "{{percent}}% off — you'll save {{amount}}. The code is only counted as used once your order is placed.",
@@ -757,8 +773,7 @@
       "tryAgain": "Please try again.",
       "couponApplied": "Coupon applied",
       "couponRemoved": "Coupon removed",
-      "couponSignIn": "Sign in at checkout to use a promo code.",
-      "couponSaved": "Code saved — it will be applied when you sign in"
+      "couponSignIn": "Sign in at checkout to use a promo code."
     },
     "card": {
       "added": "Added",
@@ -826,7 +841,8 @@
     },
     "checkoutErrors": {
       "outOfStock": "An item in your bag sold out or has fewer left. We updated your bag — check it and continue.",
-      "couponUsedUp": "This coupon has reached its usage limit. Remove it to continue."
+      "couponUsedUp": "This coupon has reached its usage limit. Remove it to continue.",
+      "couponAlreadyUsed": "This code was already used with this phone number. Remove it to continue."
     }
   },
   "checkout": {
@@ -930,7 +946,13 @@
       "saveAddressHint": "Next time you can pick it from your saved addresses.",
       "stripeHint": "Visa & Mastercard",
       "paymobHint": "Cards & mobile wallets",
-      "codHint": "Pay in cash when you receive your order"
+      "codHint": "Pay in cash when you receive your order",
+      "name": "Full name",
+      "nameRequired": "Enter your name",
+      "email": "Email (optional, for your order details)",
+      "emailInvalid": "Enter a valid email address or leave this empty",
+      "guestNote": "You can order without an account. Already have one?",
+      "guestSignIn": "Sign in"
     },
     "callback": {
       "ariaLabel": "Payment verification",
@@ -984,7 +1006,8 @@
       "orderStatus": "Order Status",
       "loading": "Confirming your order…",
       "deliveryTitle": "Delivery",
-      "deliveryDefault": "We usually deliver within 2–5 business days."
+      "deliveryDefault": "We usually deliver within 2–5 business days.",
+      "guestKeepNumber": "We will contact you on your phone number. You can follow the order from this browser any time."
     },
     "track": {
       "title": "Track Order",
@@ -1056,7 +1079,8 @@
         "refunded": "Refunded",
         "failed": "Payment failed"
       },
-      "returnRequested": "Return requested · {{status}}"
+      "returnRequested": "Return requested · {{status}}",
+      "guestReturn": "To return an item, contact customer service with your order number"
     },
     "status": {
       "approved": "Approved",
@@ -1591,15 +1615,15 @@
       "partnerContentReview": "Review",
       "partnerDeliveries": "Deliveries",
       "partnerUploads": "Upload tasks",
-      "partnerLibrary": "Folders",
       "partnerContentSettings": "Meta and AI",
       "partnerKnowledge": "Knowledge center",
       "knowledgeBrowse": "Browse",
       "knowledgeFaqs": "Questions",
       "knowledgeHow": "How it works",
       "knowledgeGuides": "Product guides",
-      "knowledgeMedia": "Picture library",
-      "knowledgeTemplates": "Ready texts"
+      "knowledgeMedia": "Pictures and videos",
+      "knowledgeTemplates": "Ready texts",
+      "media": "Media library"
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -2650,7 +2674,9 @@
         "tabsAria": "Product details sections",
         "tabs": {
           "details": "Details",
-          "faq": "FAQ Questions"
+          "faq": "FAQ Questions",
+          "bundle": "Bundle",
+          "seo": "SEO"
         },
         "faq": {
           "question": "Question",
@@ -2680,11 +2706,74 @@
           "editSave": "Save changes",
           "editSaving": "Saving…",
           "updateSuccess": "FAQ question updated",
-          "updateFailed": "Unable to update FAQ question"
+          "updateFailed": "Unable to update FAQ question",
+          "language": "English text (optional)",
+          "languageHelp": "Shown on the English store. When empty, the main text is shown.",
+          "questionEn": "Question in English",
+          "answerEn": "Answer in English"
         },
         "langAr": "Arabic",
-        "langEn": "English"
-      }
+        "langEn": "English",
+        "saveFirst": "Save the product first, then carry on here.",
+        "videos": {
+          "heading": "Videos",
+          "help": "They show on the product page in this order. You can also drop a video from your device here.",
+          "add": "Add video",
+          "full": "Up to {{count}} videos per product",
+          "drag": "Drag to reorder",
+          "hidden": "Hidden",
+          "hide": "Hide {{name}} from the store",
+          "show": "Show {{name}} in the store",
+          "earlier": "Move {{name}} earlier",
+          "later": "Move {{name}} later",
+          "nameIt": "Write a title for {{name}}",
+          "remove": "Take {{name}} off the product",
+          "removed": "Video taken off the product",
+          "undo": "Undo",
+          "saving": "Saving",
+          "saved": "Saved",
+          "afterSave": "Added once you save the product",
+          "loadFailed": "Could not load the product's videos",
+          "title": "Video title",
+          "titleHelp": "Optional. It shows under the video in the store."
+        },
+        "seo": {
+          "help": "Shown in Google and when the product's link is shared. Leave a field empty to have it written from the product's name and description.",
+          "oldAddresses": "Old addresses of this product",
+          "oldAddressesHelp": "One per line. Whoever opens one is taken to this product.",
+          "catalogId": "Id in the Meta catalogue",
+          "catalogIdHelp": "Only if its id in the catalogue differs from its id here.",
+          "save": "Save search details",
+          "saved": "Search details saved"
+        },
+        "bundle": {
+          "help": "Add the products inside the bundle. Its stock is worked out from them, and selling one takes from each.",
+          "derived": "This is a bundle: its stock, and its price when it is a percentage off, come from the Bundle tab.",
+          "pricing": "Bundle price",
+          "byPercent": "Percentage off",
+          "byPrice": "Fixed price",
+          "percent": "Off the total of the products",
+          "percentError": "From 1 to 90",
+          "price": "Bundle price",
+          "value": "Products bought one by one",
+          "saving": "The shopper saves",
+          "noSaving": "No saving",
+          "available": "Can be sold now",
+          "needTwo": "A bundle needs at least two pieces.",
+          "inStock": "{{count}} in stock",
+          "less": "Fewer {{name}}",
+          "more": "More {{name}}",
+          "removePart": "Take {{name}} out of the bundle",
+          "save": "Save bundle",
+          "saved": "Bundle saved",
+          "removed": "It is a normal product again. Set its stock in the details tab.",
+          "turnBack": "Make it a normal product",
+          "saveDetailsFirst": "There are changes in the details tab. Save them first."
+        }
+      },
+      "videosAria_zero": "Add a video to {{name}}",
+      "videosAria_one": "{{count}} video on {{name}}",
+      "videosAria_other": "{{count}} videos on {{name}}"
     },
     "orders": {
       "title": "Orders Management",
@@ -2978,7 +3067,8 @@
         "paymentMethods": {
           "cod": "Cash on delivery",
           "card": "Card"
-        }
+        },
+        "bundleHolds": "Holds: {{items}}"
       },
       "b2b": {
         "title": "Add New Order (B2B)",
@@ -3719,7 +3809,8 @@
         "utilityBar": "Utility bar",
         "howItWorks": "How it works",
         "instagram": "Footer Instagram",
-        "certificate": "Health certificate"
+        "certificate": "Health certificate",
+        "seo": "SEO & tracking"
       },
       "utilityBar": {
         "title": "Top utility bar",
@@ -4878,6 +4969,195 @@
         "loading": "Loading…",
         "empty": "No results",
         "remove": "Remove {{label}}"
+      }
+    },
+    "seo": {
+      "title": "Title in Google",
+      "titleHelp": "Best under 60 characters. Leave empty to have it written for you.",
+      "description": "Description in Google",
+      "descriptionHelp": "Best under 160 characters.",
+      "h1": "Page heading",
+      "h1Help": "The main heading shoppers see on the page.",
+      "textsTitle": "Search texts",
+      "textsHelp": "The title and description shown in Google and when a link is shared. An empty field uses the faded text inside it.",
+      "page": "Page",
+      "pages": {
+        "home": "Home",
+        "shop": "Shop",
+        "categories": "Categories",
+        "docs": "About & policies",
+        "legal": "Privacy & terms",
+        "partners": "Partners programme"
+      },
+      "shareImage": "Sharing picture",
+      "shareImageHelp": "Link of the picture shown when a page without its own picture is shared.",
+      "trackingTitle": "Tracking",
+      "trackingHelp": "Enter the ids only. The site adds the code itself.",
+      "pixelOn": "Meta Pixel on",
+      "pixelOnHelp": "When off, the store sends no events to Meta.",
+      "pixelId": "Meta Pixel id",
+      "testCode": "Test event code",
+      "testCodeHelp": "From the Test Events tab in Events Manager. Clear it when testing is done.",
+      "capiOn": "Server events (Conversions API) connected",
+      "capiOff": "Server events (Conversions API) not connected",
+      "capiOffHelp": "The token has to be put on the server as META_CAPI_TOKEN.",
+      "ga4": "Google Analytics 4",
+      "gtm": "Google Tag Manager",
+      "verification": "Google Search Console code",
+      "verificationHelp": "Only the value inside content.",
+      "previewNote": "Roughly how Google shows it. Google may pick other text."
+    },
+    "media": {
+      "title": "Media library",
+      "subtitle": "The store's videos and partners' work in one place. Upload a video once and use it on any product.",
+      "allFolders": "All folders",
+      "folderSummary_one": "{{count}} video · {{size}}",
+      "folderSummary_other": "{{count}} videos · {{size}}",
+      "folderSummary_zero": "Empty",
+      "emptyTitle": "The library is empty",
+      "emptyHelp": "Upload the first video and choose the folder to keep it in.",
+      "folderEmpty": "This folder is empty",
+      "folderEmptyHelp": "Videos you upload here show up as soon as the upload ends.",
+      "loadFailed": "Could not open the library",
+      "loading": "Loading",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saveFailed": "Could not save",
+      "play": "Play {{name}}",
+      "hevc": "This video is HEVC (H.265) and will not play for many shoppers. Export it as H.264 and upload it again.",
+      "shownOn": "Shown on:",
+      "inUse": "This video is in use",
+      "inUseHelp": "Take it off the products that show it first.",
+      "delete": "Delete",
+      "deleteAria": "Delete {{name}}",
+      "deleteTitle": "Delete {{name}}?",
+      "deleteHelp": "This is permanent and cannot be undone.",
+      "deleteFailed": "Could not delete",
+      "folder": {
+        "name": "Folder name",
+        "newName": "New folder name",
+        "saveIn": "Keep in",
+        "choose": "Choose a folder",
+        "new": "New folder",
+        "rename": "Rename",
+        "delete": "Delete folder",
+        "deleteTitle": "Delete the folder {{name}}?"
+      },
+      "edit": {
+        "title": "Edit video",
+        "name": "Name",
+        "aria": "Edit {{name}}"
+      },
+      "kind": {
+        "label": "Video type",
+        "ugc": "Customer (UGC)",
+        "promo": "Advert",
+        "ugcShort": "Customer",
+        "promoShort": "Advert",
+        "switch": "{{name}} is: {{kind}}. Press to change",
+        "switchHint": "Press to change the type"
+      },
+      "product": {
+        "search": "Search products",
+        "results": "Products",
+        "none": "No products with this name"
+      },
+      "addTo": {
+        "button": "Add to a product",
+        "title": "Add the video to a product",
+        "done": "The video now shows on {{product}}",
+        "failed": "Could not add the video"
+      },
+      "upload": {
+        "title": "Upload video",
+        "help": "If the connection drops, the upload goes on from the same place.",
+        "drop": "Choose videos or drop them here",
+        "types": "MP4, MOV or WebM, up to 1 GB each",
+        "remove": "Remove {{name}}",
+        "start_zero": "Start upload",
+        "start_one": "Upload video",
+        "start_other": "Upload {{count}} videos",
+        "startFailed": "Could not start the upload",
+        "notVideos": "These files are not videos",
+        "partner": "Upload partner file"
+      },
+      "uploads": {
+        "title": "Uploads",
+        "left_one": "{{count}} video left",
+        "left_other": "{{count}} videos left",
+        "allDone": "Uploads finished",
+        "clear": "Hide finished",
+        "pause": "Pause {{name}}",
+        "resume": "Continue {{name}}",
+        "retry": "Try {{name}} again",
+        "cancel": "Cancel {{name}}",
+        "done": "Saved in the library",
+        "doneOnProduct": "Now on {{product}}",
+        "doneNotAdded": "Saved in the library, but not added to {{product}}: {{reason}}",
+        "failed": "The upload stopped",
+        "minutesLeft_one": "about a minute left",
+        "minutesLeft_other": "about {{count}} minutes left",
+        "status": {
+          "waiting": "Waiting",
+          "uploading": "Uploading",
+          "reconnecting": "Waiting for the connection, then it goes on by itself",
+          "paused": "Paused",
+          "needsFile": "Choose the same video to go on"
+        },
+        "pickAgain": "Choose the video and continue",
+        "otherFile": "That is a different video",
+        "otherFileHelp": "Choose {{name}} with the same size."
+      },
+      "search": "Search by name, partner or campaign",
+      "noMatch": "No matching files",
+      "noMatchHelp": "Try another word or clear the filter.",
+      "openPicture": "Open the picture of {{name}}",
+      "details": "Content details",
+      "detailsAria": "Details of {{name}}",
+      "download": "Download",
+      "downloadAria": "Download {{name}}",
+      "source": {
+        "label": "File source",
+        "all": "All",
+        "store": "Store videos",
+        "partners": "Partner content"
+      },
+      "used": {
+        "label": "Use",
+        "any": "All files",
+        "yes": "On a product",
+        "no": "Not on any product"
+      },
+      "share": {
+        "button": "Share with partners",
+        "aria": "Share {{name}} with partners",
+        "title": "Share the video with partners",
+        "help": "Every partner can watch and download it in the knowledge center.",
+        "name": "Title",
+        "nameHelp": "The name partners see. Arabic is required.",
+        "product": "For:",
+        "brand": "Oxxila in general",
+        "choose": "Choose a product",
+        "change": "Change product",
+        "noProduct": "No product",
+        "confirm": "Share",
+        "done": "Partners can now see the video",
+        "stop": "Stop sharing",
+        "stopped": "Partners no longer see the video",
+        "on": "Shared with partners"
+      },
+      "add": {
+        "title": "Add video",
+        "device": "Upload from this device",
+        "library": "Or choose from the library",
+        "suggested": "Suggested for this product",
+        "rest": "All other videos",
+        "empty": "The library has no videos yet. Upload the first one from your device.",
+        "onProduct": "On product",
+        "confirm_zero": "Add to product",
+        "confirm_one": "Add video",
+        "confirm_other": "Add {{count}} videos"
       }
     }
   },

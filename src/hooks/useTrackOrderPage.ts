@@ -8,6 +8,7 @@ import { getMyReturns, type ReturnRequest } from '../api/returns'
 import { LOGIN_PATH, returnRequestPath, SHOP_PATH } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { ApiError } from '../lib/api'
+import { getGuestKey } from '../lib/guestAccess'
 import type { ApiOrder } from '../types/order'
 import { canCancelOrder, canReturnOrder } from '../utils/orderTracking'
 import { getReturnOrderId } from '../utils/returnTracking'
@@ -17,6 +18,9 @@ export function useTrackOrderPage() {
   const { orderId = '' } = useParams<{ orderId: string }>()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
+  // Placed without an account: opened with the key kept in this browser.
+  const isGuestOrder = Boolean(getGuestKey('order', orderId))
+  const canView = isAuthenticated || isGuestOrder
 
   const [order, setOrder] = useState<ApiOrder | null>(null)
   const [customerName, setCustomerName] = useState('')
@@ -30,7 +34,7 @@ export function useTrackOrderPage() {
   const [actionError, setActionError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!isAuthenticated || !orderId) return
+    if (!canView || !orderId) return
 
     let cancelled = false
 
@@ -44,8 +48,8 @@ export function useTrackOrderPage() {
       try {
         const [orderResponse, profileResponse, returnsResponse] = await Promise.all([
           getMyOrder(orderId),
-          getMe(),
-          getMyReturns({ limit: 50 }).catch(() => null),
+          isGuestOrder ? null : getMe(),
+          isGuestOrder ? null : getMyReturns({ limit: 50 }).catch(() => null),
         ])
         if (cancelled) return
 
@@ -59,8 +63,8 @@ export function useTrackOrderPage() {
           .filter((entry) => getReturnOrderId(entry) === loadedOrder._id)
           .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         setExistingReturn(returnsForOrder[0] ?? null)
-        const profile = profileResponse.data as { name?: string; phone?: string } | undefined
-        setCustomerName(profile?.name ?? '')
+        const profile = profileResponse?.data as { name?: string; phone?: string } | undefined
+        setCustomerName(profile?.name ?? loadedOrder.customerName ?? '')
         setCustomerPhone(profile?.phone ?? '')
       } catch (err) {
         if (!cancelled) {
@@ -76,7 +80,7 @@ export function useTrackOrderPage() {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated, orderId, t])
+  }, [canView, isGuestOrder, orderId, t])
 
   /** Confirmed from CancelMyOrderDialog; errors surface in the dialog and above the actions. */
   async function handleCancelOrder(reason?: string) {
@@ -107,7 +111,8 @@ export function useTrackOrderPage() {
   }
 
   return {
-    isAuthenticated,
+    canView,
+    isGuestOrder,
     loginPath: LOGIN_PATH,
     orderId,
     order,

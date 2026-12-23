@@ -1,5 +1,5 @@
 // src/hooks/useFormulaSpecsDrawer.ts
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   archiveProduct,
   createProduct,
@@ -128,6 +128,10 @@ export function useFormulaSpecsDrawer({
   const [removeCatalog, setRemoveCatalog] = useState(false)
   const [slug, setSlug] = useState<string | null>(null)
   const [isActive, setIsActive] = useState(true)
+  /** The product as the server last gave it, for the tabs that save on their own. */
+  const [product, setProduct] = useState<ApiProduct | null>(null)
+  const [reloads, setReloads] = useState(0)
+  const loadedId = useRef<string | null>(null)
   const [errors, setErrors] = useState<AdminProductFormErrors>({})
   const [loadingProduct, setLoadingProduct] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -166,13 +170,18 @@ export function useFormulaSpecsDrawer({
     setRemoveCatalog(false)
     setSlug(null)
     setIsActive(true)
+    setProduct(null)
+    loadedId.current = null
     setErrors({})
     setLoadError(null)
     setBaseline(snapshot(form, [], null, [], null, false))
   }, [snapshot])
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      loadedId.current = null
+      return
+    }
 
     if (mode === 'create') {
       resetCreate()
@@ -183,7 +192,8 @@ export function useFormulaSpecsDrawer({
 
     let cancelled = false
     async function load() {
-      setLoadingProduct(true)
+      // A reload after a tab saved keeps the drawer, and what is typed in the other tabs, on screen.
+      setLoadingProduct(loadedId.current !== productId)
       setLoadError(null)
       try {
         const response = await getAdminProduct(productId!)
@@ -196,6 +206,8 @@ export function useFormulaSpecsDrawer({
         const form = productToForm(product)
         const images = (product.images ?? []).filter(Boolean)
         const catalog = product.catalog ?? null
+        loadedId.current = product._id
+        setProduct(product)
         setValues(form)
         setExistingImages(images)
         setExistingCatalog(catalog)
@@ -220,7 +232,7 @@ export function useFormulaSpecsDrawer({
     return () => {
       cancelled = true
     }
-  }, [open, mode, productId, resetCreate, snapshot])
+  }, [open, mode, productId, resetCreate, snapshot, reloads])
 
   const dirty = useMemo(() => {
     if (!open || loadingProduct) return false
@@ -335,7 +347,7 @@ export function useFormulaSpecsDrawer({
         })
         const product = response.data
         if (!product) throw new ApiError('Product created without payload.')
-        onSaved(product)
+        await onSaved(product)
         return { ok: true as const, product }
       }
 
@@ -401,7 +413,7 @@ export function useFormulaSpecsDrawer({
         saved = cleared.data ?? saved
       }
 
-      onSaved(saved)
+      await onSaved(saved)
       setBaseline(
         snapshot(
           values,
@@ -503,6 +515,8 @@ export function useFormulaSpecsDrawer({
   const canUploadMore = imageSlotsUsed < ADMIN_PRODUCT_IMAGES_MAX
 
   return {
+    product,
+    reload: () => setReloads((count) => count + 1),
     values,
     errors,
     slug,

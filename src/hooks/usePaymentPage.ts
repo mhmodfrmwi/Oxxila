@@ -4,12 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   createCodOrder,
+  createGuestOrder,
+  createGuestPaymentSession,
   createPaymentSession,
   getEnabledPaymentGateways,
   type EnabledPaymentGateway,
   type PaymentGatewayCode,
 } from '../api/orders'
 import { getUserProfile } from '../api/users'
+import { saveGuestKey } from '../lib/guestAccess'
 import { readInviteSource } from '../lib/invite'
 import {
   getShippingCountries,
@@ -19,13 +22,15 @@ import {
   type ShippingDistrict,
   type ShippingGovernorate,
 } from '../api/shipping'
-import { CART_PATH, LOGIN_PATH, orderConfirmationPath } from '../config/routes'
+import { CART_PATH, orderConfirmationPath } from '../config/routes'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useToast } from '../context/ToastContext'
 import { useCartAddresses } from './useCartAddresses'
 import { ApiError } from '../lib/api'
+import { signInFromCheckout } from '../utils/authReturnTo'
+import { adIds, trackInitiateCheckout } from '../lib/tracking'
 import { storePaymentSessionId } from '../utils/paymentSessionStorage'
 import { findDefaultAddress } from '../utils/userAddress'
 
@@ -45,6 +50,9 @@ function sortEnabledMethods(gateways: EnabledPaymentGateway[]): PaymentMethodId[
 }
 
 export interface NewAddressFormState {
+  /** Guests only: who the order is for, and where to email it. */
+  name: string
+  email: string
   label: string
   /** Delivery phone for this order/address (prefilled from the account, editable). */
   phone: string
@@ -56,6 +64,8 @@ export interface NewAddressFormState {
 }
 
 export interface NewAddressFormErrors {
+  name?: string
+  email?: string
   label?: string
   phone?: string
   governorateId?: string
@@ -64,6 +74,8 @@ export interface NewAddressFormErrors {
 }
 
 const emptyNewAddressForm: NewAddressFormState = {
+  name: '',
+  email: '',
   label: '',
   phone: '',
   governorateId: '',
@@ -78,9 +90,14 @@ const isValidPhone = isValidContactPhone
 function validateNewAddressForm(
   form: NewAddressFormState,
   hasDistricts: boolean,
+  isGuest: boolean,
   t: (key: string) => string,
 ): NewAddressFormErrors {
   const errors: NewAddressFormErrors = {}
+  if (isGuest && form.name.trim().length < 2) errors.name = t('checkout.payment.nameRequired')
+  if (isGuest && form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+    errors.email = t('checkout.payment.emailInvalid')
+  }
   if (!form.phone.trim()) {
     errors.phone = t('checkout.payment.phoneRequired')
   } else if (!isValidPhone(form.phone)) {
@@ -133,6 +150,8 @@ export function usePaymentPage() {
     applyCoupon,
     removeCoupon,
     refreshCart,
+    pendingCoupon,
+    couponPreviewError,
   } = useCart()
   const {
     addresses,
@@ -167,8 +186,6 @@ export function usePaymentPage() {
   const submittingRef = useRef(false)
 
   useEffect(() => {
-    if (!isAuthenticated) return
-
     let cancelled = false
 
     async function load() {
@@ -179,7 +196,7 @@ export function usePaymentPage() {
       setSubmitError(null)
       try {
         const [profileResult, countriesResult, gatewaysResult] = await Promise.allSettled([
-          getUserProfile(),
+          isAuthenticated ? getUserProfile() : Promise.resolve({ data: undefined }),
           getShippingCountries(),
           getEnabledPaymentGateways(),
         ])
@@ -280,6 +297,17 @@ export function usePaymentPage() {
       cancelled = true
     }
   }, [shippingGovernorateId, shippingDistrictId])
+
+  // One checkout per visit to this page, once its cart is known.
+  const checkoutReported = useRef(false)
+  useEffect(() => {
+    if (checkoutReported.current || cartLoading || !cart?.items.length) return
+    checkoutReported.current = true
+    trackInitiateCheckout(
+      cart.items.map((item) => ({ product: item.product._id, name: item.product.name, quantity: item.quantity, price: item.price })),
+      cart.totalPrice,
+    )
+  }, [cart, cartLoading])
 
   function selectAddress(addressId: string) {
     setSelectedAddressId(addressId)
@@ -416,7 +444,7 @@ export function usePaymentPage() {
         toast.error(t('checkout.payment.paymentFailed'), zonesError)
         return
       }
-      const validation = validateNewAddressForm(newAddressForm, hasDistricts, t)
+      const validation = validateNewAddressForm(newAddressForm, hasDistricts, !isAuthenticated, t)
       if (Object.keys(validation).length > 0) {
         setNewAddressErrors(validation)
         toast.error(t('checkout.payment.invalidForm'), t('checkout.payment.completeBilling'))
@@ -452,8 +480,40 @@ export function usePaymentPage() {
     submittingRef.current = true
     setSubmitting(true)
     try {
+      if (!isAuthenticated && 'governorateId' in addressPayload) {
+        const { governorateId, districtId, addressLine, phone } = addressPayload
+        const guestPayload = {
+          items: (cart?.items ?? []).map((item) => ({ productId: item.product._id, quantity: item.quantity })),
+          couponCode: cart?.couponCode ?? undefined,
+          name: newAddressForm.name.trim(),
+          email: newAddressForm.email.trim() || undefined,
+          governorateId,
+          districtId,
+          addressLine,
+          phone,
+          locale,
+          ref: readInviteSource(),
+          ad: adIds(),
+        }
+        if (provider === 'cod') {
+          const { data } = await createGuestOrder(guestPayload)
+          if (!data) throw new ApiError(t('checkout.payment.paymentFailed'), 502)
+          saveGuestKey('order', data.orderId, data.key)
+          toast.success(t('checkout.payment.orderPlaced'))
+          navigate(orderConfirmationPath(data.orderId), { state: { bagOrdered: true } })
+          return
+        }
+        const { data } = await createGuestPaymentSession({ provider, ...guestPayload })
+        if (!data?.url) throw new ApiError('Payment provider did not return a checkout URL', 502)
+        saveGuestKey('payment', data.paymentSessionId, data.key)
+        storePaymentSessionId(data.paymentSessionId)
+        toast.info(t('checkout.payment.redirecting'))
+        window.location.assign(data.url)
+        return
+      }
+
       if (provider === 'cod') {
-        const response = await createCodOrder({ paymentMethod: 'cod', locale, ref: readInviteSource(), ...addressPayload })
+        const response = await createCodOrder({ paymentMethod: 'cod', locale, ref: readInviteSource(), ad: adIds(), ...addressPayload })
         const created = response.data
         if (created?._id) {
           toast.success(t('checkout.payment.orderPlaced'))
@@ -464,7 +524,7 @@ export function usePaymentPage() {
         return
       }
 
-      const response = await createPaymentSession({ provider, locale, ref: readInviteSource(), ...addressPayload })
+      const response = await createPaymentSession({ provider, locale, ref: readInviteSource(), ad: adIds(), ...addressPayload })
       const paymentSessionId = String(response.data?.paymentSessionId ?? '').trim()
       const checkoutUrl = response.data?.url?.trim() || ''
       if (!paymentSessionId || !checkoutUrl) {
@@ -484,6 +544,8 @@ export function usePaymentPage() {
       } else if (error instanceof ApiError && error.code === 'COUPON_USED_UP') {
         message = t('cart.checkoutErrors.couponUsedUp')
         void refreshCart()
+      } else if (error instanceof ApiError && error.code === 'COUPON_ALREADY_USED') {
+        message = t('cart.checkoutErrors.couponAlreadyUsed')
       }
       setSubmitError(message)
       toast.error(t('checkout.payment.paymentFailed'), message)
@@ -507,7 +569,9 @@ export function usePaymentPage() {
 
   return {
     isAuthenticated,
-    loginPath: LOGIN_PATH,
+    signIn: () => signInFromCheckout(navigate),
+    pendingCoupon,
+    couponPreviewError,
     cart,
     cartLoading,
     cartLoadError,

@@ -36,6 +36,8 @@ export function mapApiFaqToAdminRow(
     id: String(faq._id),
     question: faq.question ?? '',
     answer: faq.answer ?? '',
+    questionEn: faq.questionEn ?? '',
+    answerEn: faq.answerEn ?? '',
     isActive: faq.isActive !== false,
     productId: resolved.id || fallbackProduct?.id || '',
     productName: resolved.name ?? fallbackProduct?.name ?? null,
@@ -58,6 +60,8 @@ export function emptyFaqFormValues(
   return {
     question: '',
     answer: '',
+    questionEn: '',
+    answerEn: '',
     product: productId,
     isActive: true,
   }
@@ -67,6 +71,8 @@ export function faqToFormValues(faq: AdminFaqRow): AdminFaqFormValues {
   return {
     question: faq.question,
     answer: faq.answer,
+    questionEn: faq.questionEn,
+    answerEn: faq.answerEn,
     product: faq.productId,
     isActive: faq.isActive,
   }
@@ -78,6 +84,8 @@ export function formValuesToWriteFields(
   return {
     question: values.question.trim(),
     answer: values.answer.trim(),
+    questionEn: values.questionEn.trim(),
+    answerEn: values.answerEn.trim(),
     isActive: values.isActive,
   }
 }

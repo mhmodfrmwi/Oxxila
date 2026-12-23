@@ -1637,7 +1637,6 @@
     "savedAlt": "Saved file",
     "ownerUnknown": "Owner unknown",
     "noTask": "Not part of a campaign",
-    "needsPermission": "Not part of a campaign, so it needs permission",
     "linkedTo": "Linked to: {{label}}",
     "openPost": "Open the post",
     "details": "Details",
@@ -1766,8 +1765,6 @@
       "owner": "Partner",
       "link": "Link",
       "postedAt": "Posted",
-      "adsConsent": "Use in ads",
-      "consentYes": "Permission given",
       "note": "Note",
       "goneAt": "Gone on",
       "task": "Linked task",
@@ -1784,11 +1781,13 @@
     },
     "upload": {
       "choose": "Choose a file",
-      "limits": "Video up to 200 MB, image up to 15 MB",
+      "limits": "Video up to 1 GB, picture up to 15 MB",
       "send": "Upload",
       "badType": "This type is not allowed. Use an image or a video.",
-      "tooBigVideo": "The video is larger than 200 MB.",
-      "tooBigImage": "The image is larger than 15 MB."
+      "tooBigVideo": "The video is over 1 GB.",
+      "tooBigImage": "The image is larger than 15 MB.",
+      "started": "Upload started",
+      "startedHelp": "You can carry on working. If the connection drops, it goes on from the same place."
     },
     "deliv": {
       "title": "Deliveries",
@@ -1894,10 +1893,7 @@
       "storyReminder": "Stories get their own reminder before they vanish"
     },
     "library": {
-      "title": "Folders",
       "subtitle": "{{files}} files, {{missing}} missing. Same files, you choose how to group them.",
-      "subtitleLoading": "The same files, grouped the way you choose.",
-      "upload": "Upload a file",
       "by": "Group by",
       "by_task": "By campaign or “Pitch an idea”",
       "by_partner": "By partner",
@@ -1912,7 +1908,6 @@
       "zip": "Download folder",
       "missingTitle": "{{n}} files missing",
       "folderEmpty": "No files in this folder yet.",
-      "adsOk": "OK for ads",
       "pickTitle": "Upload a file for which content?",
       "pickNone": "No content is waiting for a file."
     },
@@ -2012,7 +2007,8 @@
       "META_ERROR": "Meta rejected the request.",
       "BAD_VALUE": "A setting value is not valid.",
       "NOT_FOUND": "Not found.",
-      "NOTHING_TO_SEND": "This campaign has no product to resend"
+      "NOTHING_TO_SEND": "This campaign has no product to resend",
+      "FILE_IN_USE": "This content is on a product page. Take it off the product first."
     }
   },
   "ownPosts": {
@@ -2183,8 +2179,8 @@
       "ingredients": "Each ingredient and what it does, in simple words."
     },
     "media": {
-      "page": "Picture library",
-      "pageHelp": "The pictures partners download. Upload the large original; the sizes are made from it.",
+      "page": "Partner photos and videos",
+      "pageHelp": "What partners download. Upload pictures here; videos are shared from the media library.",
       "add": "Upload pictures",
       "search": "Search pictures",
       "none": "No pictures yet",

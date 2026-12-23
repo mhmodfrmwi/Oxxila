@@ -52,6 +52,8 @@ export interface ApiProduct {
    * Present on list responses only — not on single-product GET.
    */
   performance?: number
+  /** Admin list only. */
+  videoCount?: number
   brand?: ApiBrand
   category?: { _id: string; name: string; nameEn?: string; nameAr?: string; slug: string }
   description?: string
@@ -62,6 +64,17 @@ export interface ApiProduct {
   subCategory?: ApiSubCategory[]
   isSensitiveSkin?: boolean
   isBundle?: boolean
+  /** What a bundle holds; the product inside is filled in on single-product reads. */
+  bundleItems?: ApiBundleItem[]
+  /** The bundle's price is this much off its parts. Empty: the price is fixed. */
+  bundlePercent?: number | null
+  /** Price of a bundle's parts bought one by one. */
+  bundleValue?: number | null
+  /** Shown on the product page (single-product reads only). */
+  videos?: ApiProductVideo[]
+  seo?: Partial<Record<ProductSeoField, string>>
+  catalogId?: string
+  slugHistory?: string[]
   catalog?: string | null
   certificationImage?: string | null
   isCertified?: boolean
@@ -70,6 +83,26 @@ export interface ApiProduct {
   createdAt?: string
   updatedAt?: string
 }
+
+export interface ApiBundleItem {
+  product: Pick<ApiProduct, '_id' | 'name' | 'nameEn' | 'nameAr' | 'slug' | 'images' | 'price' | 'stock' | 'isActive'> | null
+  quantity: number
+}
+
+export interface ApiProductVideo {
+  _id: string
+  kind: 'ugc' | 'promo'
+  titleAr: string
+  titleEn: string
+  /** Relative to the API. */
+  url: string
+  poster: string | null
+  width: number | null
+  height: number | null
+  duration: number | null
+}
+
+export type ProductSeoField = 'titleAr' | 'titleEn' | 'descriptionAr' | 'descriptionEn' | 'h1Ar' | 'h1En'
 
 export interface ApiSubCategory {
   _id: string
@@ -117,6 +150,8 @@ export interface ApiFaq {
   _id: string
   question: string
   answer: string
+  questionEn?: string
+  answerEn?: string
   isActive?: boolean
 }
 

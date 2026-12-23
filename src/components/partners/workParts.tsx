@@ -243,13 +243,13 @@ export function AddressBox({ info, onChange }: { info: PrAddressInfo; onChange: 
   )
 }
 
-export function Consent({ checked, onChange, text }: { checked: boolean; onChange: (value: boolean) => void; text?: string }) {
+export function Consent({ checked, onChange }: { checked: boolean; onChange: (value: boolean) => void }) {
   const { t } = useTranslation('hub')
   const id = useId()
   return (
     <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5">
       <input id={id} type="checkbox" className="pp-check mt-0.5" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{text ?? t('pWork.consent')}</span>
+      <span>{t('pWork.consent')}</span>
     </label>
   )
 }

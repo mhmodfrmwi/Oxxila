@@ -8,6 +8,7 @@ import {
   SUPPORTED_LANGUAGES,
   type AppLanguage,
   isAppLanguage,
+  switchLanguage,
 } from '../../i18n'
 import { cn } from '../../lib/cn'
 import { focusRingClasses } from './interactionStyles'
@@ -55,7 +56,7 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
 
   async function selectLanguage(language: AppLanguage) {
     if (language !== currentLanguage) {
-      await i18n.changeLanguage(language)
+      await switchLanguage(language)
     }
     setOpen(false)
   }

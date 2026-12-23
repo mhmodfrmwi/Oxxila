@@ -16,6 +16,7 @@ import {
 } from '../../utils/categoryBrowseParams'
 import { catalogDisplayName } from '../../utils/catalogDisplayName'
 import { Breadcrumb } from '../ui/Breadcrumb'
+import { SeoHeading } from '../ui/SeoHeading'
 import { Pagination } from '../ui/Pagination'
 import { ContentSection } from '../layout/ContentSection'
 import { Footer } from '../landing/footer/Footer'
@@ -263,6 +264,7 @@ export function CategoryPageContent() {
   return (
     <>
       <div className="catalog-page container-content pb-6 sm:pb-8">
+        <SeoHeading fallback={pageTitle} />
         <Breadcrumb
           className="mb-5 sm:mb-6"
           items={[

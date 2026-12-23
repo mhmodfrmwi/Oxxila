@@ -1,5 +1,5 @@
 // src/components/admin/products/ProductsCatalogTable.tsx
-import { ImageOff, Pencil, TrendingDown, TrendingUp } from 'lucide-react'
+import { ImageOff, Pencil, Play, TrendingDown, TrendingUp } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AdminProductRow } from '../../../types/adminProducts'
@@ -26,6 +26,7 @@ interface ProductsCatalogTableProps {
   totalPages: number
   onPageChange: (page: number) => void
   onEditProduct?: (productId: string) => void
+  onEditVideos?: (productId: string) => void
   togglingBestSellerId?: string | null
   onToggleBestSeller?: (productId: string) => void
 }
@@ -114,6 +115,7 @@ export function ProductsCatalogTable({
   totalPages,
   onPageChange,
   onEditProduct,
+  onEditVideos,
   togglingBestSellerId = null,
   onToggleBestSeller,
 }: ProductsCatalogTableProps) {
@@ -247,6 +249,21 @@ export function ProductsCatalogTable({
         headerClassName: 'text-end',
         className: 'text-end',
         cell: (row) => (
+          <div className="flex items-center justify-end gap-1">
+          <button
+            type="button"
+            className={cn(
+              'inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold tabular-nums transition-colors',
+              row.videoCount ? 'text-accent hover:bg-accent/10' : 'text-secondary-text hover:bg-primary-text/10 hover:text-primary-text',
+              focusRingClasses,
+            )}
+            aria-label={t('admin.products.videosAria', { name: row.name, count: row.videoCount })}
+            title={t('admin.products.formula.videos.heading')}
+            onClick={() => onEditVideos?.(row.id)}
+          >
+            <Play size={14} aria-hidden />
+            {row.videoCount || null}
+          </button>
           <button
             type="button"
             className={cn(
@@ -259,10 +276,11 @@ export function ProductsCatalogTable({
           >
             <Pencil size={15} aria-hidden />
           </button>
+          </div>
         ),
       },
     ],
-    [loading, locale, onEditProduct, onToggleBestSeller, t, togglingBestSellerId],
+    [loading, locale, onEditProduct, onEditVideos, onToggleBestSeller, t, togglingBestSellerId],
   )
 
   return (

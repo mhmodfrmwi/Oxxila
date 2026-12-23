@@ -43,6 +43,7 @@ export interface AdminProductRow {
   isBestSeller: boolean
   /** Period-over-period units-sold trend (%) from list API `performance`. */
   performancePercent: number | null
+  videoCount: number
 }
 
 export type AdminProductSource = ApiProduct

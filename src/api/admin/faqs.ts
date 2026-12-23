@@ -45,25 +45,16 @@ export function createAdminFaq(
   return apiRequest<ApiAdminFaq>(productFaqsPath(productId), {
     method: 'POST',
     auth: true,
-    body: {
-      question: fields.question,
-      answer: fields.answer,
-      ...(fields.isActive !== undefined ? { isActive: fields.isActive } : {}),
-    },
+    body: fields,
   })
 }
 
 /** PUT /api/v1/faqs/:id */
 export function updateAdminFaq(faqId: string, fields: Partial<AdminFaqWriteFields>) {
-  const body: Record<string, unknown> = {}
-  if (fields.question !== undefined) body.question = fields.question
-  if (fields.answer !== undefined) body.answer = fields.answer
-  if (fields.isActive !== undefined) body.isActive = fields.isActive
-
   return apiRequest<ApiAdminFaq>(`/faqs/${encodeURIComponent(faqId)}`, {
     method: 'PUT',
     auth: true,
-    body,
+    body: fields,
   })
 }
 

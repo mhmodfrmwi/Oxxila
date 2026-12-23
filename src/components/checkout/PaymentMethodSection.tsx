@@ -14,6 +14,8 @@ import { PaymentMethodCard } from './PaymentMethodCard'
 type PaymentPageState = ReturnType<typeof usePaymentPage>
 
 interface PaymentMethodSectionProps {
+  /** No account: asks for a name and an optional email, saves nothing. */
+  isGuest?: boolean
   addresses: PaymentPageState['addresses']
   selectedAddressId: PaymentPageState['selectedAddressId']
   addressLoading: PaymentPageState['addressLoading']
@@ -36,6 +38,7 @@ interface PaymentMethodSectionProps {
 }
 
 export function PaymentMethodSection({
+  isGuest = false,
   addresses,
   selectedAddressId,
   addressLoading,
@@ -97,19 +100,33 @@ export function PaymentMethodSection({
 
             {formVisible ? (
               <div className="payment-billing-panel">
-                {!hasSavedAddresses ? (
+                {!hasSavedAddresses && !isGuest ? (
                   <p className="payment-new-address-hint">{t('checkout.payment.newAddressHint')}</p>
                 ) : null}
                 <div className="payment-billing-fields">
-                  <InputField
-                    label={t('checkout.address.label')}
-                    name="label"
-                    value={newAddressForm.label}
-                    onChange={(event) => updateNewAddressField('label', event.target.value)}
-                    placeholder={t('checkout.address.labelPlaceholder')}
-                    error={newAddressErrors.label}
-                    className="payment-field-input"
-                  />
+                  {isGuest ? (
+                    <InputField
+                      label={t('checkout.payment.name')}
+                      name="name"
+                      autoComplete="name"
+                      value={newAddressForm.name}
+                      onChange={(event) => updateNewAddressField('name', event.target.value)}
+                      error={newAddressErrors.name}
+                      required
+                      maxLength={100}
+                      className="payment-field-input"
+                    />
+                  ) : (
+                    <InputField
+                      label={t('checkout.address.label')}
+                      name="label"
+                      value={newAddressForm.label}
+                      onChange={(event) => updateNewAddressField('label', event.target.value)}
+                      placeholder={t('checkout.address.labelPlaceholder')}
+                      error={newAddressErrors.label}
+                      className="payment-field-input"
+                    />
+                  )}
 
                   <InputField
                     label={t('checkout.payment.phoneLabel')}
@@ -190,10 +207,25 @@ export function PaymentMethodSection({
                     required
                     className="payment-field-input payment-field-textarea"
                   />
+
+                  {isGuest ? (
+                    <InputField
+                      label={t('checkout.payment.email')}
+                      name="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      dir="ltr"
+                      value={newAddressForm.email}
+                      onChange={(event) => updateNewAddressField('email', event.target.value)}
+                      error={newAddressErrors.email}
+                      className="payment-field-input"
+                    />
+                  ) : null}
                 </div>
 
                 {/* On by default; unchecking keeps this address for this order only. */}
-                <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-primary-text">
+                {isGuest ? null : <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-primary-text">
                   <input
                     type="checkbox"
                     checked={newAddressForm.saveAddress}
@@ -206,7 +238,7 @@ export function PaymentMethodSection({
                       {t('checkout.payment.saveAddressHint')}
                     </span>
                   </span>
-                </label>
+                </label>}
               </div>
             ) : null}
           </>

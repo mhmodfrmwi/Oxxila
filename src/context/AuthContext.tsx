@@ -19,6 +19,7 @@ import {
 import { getUserProfile } from '../api/users'
 import { AUTH_TOKEN_KEY } from '../config/api'
 import { LOGIN_PATH } from '../config/routes'
+import { currentRoutePath } from '../config/languagePath'
 import { STORAGE_KEYS } from '../config/storage'
 import { ApiError, getAccessToken } from '../lib/api'
 import {
@@ -83,11 +84,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUserState(null)
       setProfileLoading(false)
 
-      if (!isAuthEntryPath(window.location.pathname)) {
-        const { pathname, search } = window.location
+      if (!isAuthEntryPath(currentRoutePath())) {
+        const { search } = window.location
         navigate(LOGIN_PATH, {
           replace: true,
-          state: { sessionExpired: true, from: `${pathname}${search}` },
+          state: { sessionExpired: true, from: `${currentRoutePath()}${search}` },
         })
       }
     })

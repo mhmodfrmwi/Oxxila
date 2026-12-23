@@ -1,16 +1,17 @@
 // src/components/product/ProductHero.tsx
 import { Heart, Share2, ShoppingBag } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { cn } from '../../lib/cn'
-import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useToast } from '../../context/ToastContext'
-import { goToCheckout } from '../../utils/authReturnTo'
-import { ApiError, getAccessToken } from '../../lib/api'
+import { PAYMENT_PATH } from '../../config/routes'
+import { ApiError } from '../../lib/api'
 import { useProductCardActions } from '../../hooks/useProductCardActions'
 import { Button } from '../ui/Button'
+import { BundleContents } from './BundleContents'
+import { StickyBuyBar } from './StickyBuyBar'
 import { ProductBadge } from '../ui/ProductBadge'
 import { ProductRating } from '../ui/ProductRating'
 import { formatProductPriceDetail } from '../../utils/formatProductPrice'
@@ -22,6 +23,8 @@ import { VariantSelector } from './VariantSelector'
 
 interface ProductHeroProps {
   product: ProductDetail
+  /** Page heading written for search; the product's name when there is none. */
+  heading?: string
   /** Prefer reconciled review stats over product denormalized counters. */
   ratingOverride?: number
   reviewCountOverride?: number
@@ -149,6 +152,7 @@ function formatOfferDate(value: string, locale: string) {
 
 export function ProductHero({
   product,
+  heading,
   ratingOverride,
   reviewCountOverride,
   className,
@@ -156,13 +160,13 @@ export function ProductHero({
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const toast = useToast()
-  const { isAuthenticated } = useAuth()
   const { addToCart } = useCart()
   const {
     wishlisted,
     wishlistPending,
     handleWishlistToggle,
   } = useProductCardActions(product.id)
+  const actionsRef = useRef<HTMLDivElement>(null)
   const [cartLoading, setCartLoading] = useState(false)
   const [checkoutLoading, setCheckoutLoading] = useState(false)
   const [cartMessage, setCartMessage] = useState<string | null>(null)
@@ -233,7 +237,7 @@ export function ProductHero({
 
   const badgeLabel = translateBadge(badge, t)
 
-  // Guests can add to cart (localStorage cart); sign-in is only required at checkout.
+  // Works without an account: the guest bag lives in localStorage.
   async function handleAddToCart() {
 
     if (!product.id?.trim()) {
@@ -277,7 +281,7 @@ export function ProductHero({
 
     try {
       await addToCart(product.id, safeQuantity)
-      goToCheckout(navigate, isAuthenticated && Boolean(getAccessToken()))
+      navigate(PAYMENT_PATH)
     } catch (error) {
       setCartMessage(
         error instanceof ApiError ? error.message : t('productDetail.cart.failed'),
@@ -341,7 +345,7 @@ export function ProductHero({
           <article className="product-detail-purchase-card order-2 min-w-0 lg:order-3">
             <BrandMark brand={brand} brandLogo={brandLogo} href={brandHref} />
 
-            <h1 className="product-detail-info-title">{title}</h1>
+            <h1 className="product-detail-info-title">{heading || title}</h1>
 
             {badgeLabel && (
               <div className="mb-2.5">
@@ -388,6 +392,8 @@ export function ProductHero({
 
             <p className="product-detail-info-description">{description}</p>
 
+            <BundleContents parts={product.bundleParts} />
+
             {images.length > 1 && (
               <section
                 className="product-detail-media-section"
@@ -431,7 +437,7 @@ export function ProductHero({
               />
             </div>
 
-            <div className="product-detail-actions">
+            <div ref={actionsRef} className="product-detail-actions">
               <Button
                 variant="primary"
                 pill
@@ -552,6 +558,15 @@ export function ProductHero({
           </article>
         </div>
       </div>
+
+      <StickyBuyBar
+        actionsRef={actionsRef}
+        price={price}
+        originalPrice={originalPrice}
+        outOfStock={isOutOfStock}
+        busy={cartLoading || checkoutLoading}
+        onBuy={() => void handleOneClickCheckout()}
+      />
     </section>
   )
 }

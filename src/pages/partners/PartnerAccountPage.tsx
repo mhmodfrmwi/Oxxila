@@ -2,6 +2,7 @@
 import { BookOpen, AtSign, Check, Clapperboard, Compass, Copy, FileText, Gift, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { switchLanguage } from '../../i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import { changePassword, getPartnerAccount, removePayoutMethod, savePartnerAccount } from '../../api/partnerDash'
 import { resetPartnerTours } from '../../api/partnerHub'
@@ -232,8 +233,8 @@ function Language({ data, onSave }: { data: AccountPayload; onSave: Save }) {
   const current = i18n.language.startsWith('ar') ? 'ar' : 'en'
   async function pick(locale: 'ar' | 'en') {
     if (locale === current && locale === data.locale) return
-    await i18n.changeLanguage(locale)
     await onSave({ locale })
+    await switchLanguage(locale)
   }
   return (
     <Panel title={t('pAcc.language')}>

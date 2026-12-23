@@ -148,7 +148,7 @@ export function mapApiOrderToAdminRow(order: ApiAdminOrder): AdminOrderRow {
     orderNumber: formatAdminOrderNumber(id),
     createdAt: order.createdAt,
     customerName,
-    customerEmail: user?.email?.trim() || null,
+    customerEmail: user?.email?.trim() || order.guest?.email || null,
     customerInitials: customerInitials(customerName === '—' ? '' : customerName),
     totalPrice: order.totalPrice,
     orderStatus: order.orderStatus,
@@ -218,7 +218,7 @@ export function mapApiOrderToAdminDetail(order: ApiAdminOrder): AdminOrderDetail
     createdAt: order.createdAt,
     customerId: user?._id ?? user?.id ?? null,
     customerName,
-    customerEmail: user?.email?.trim() || null,
+    customerEmail: user?.email?.trim() || order.guest?.email || null,
     // The order keeps the phone typed at checkout; the account phone is often empty.
     customerPhone: address?.phone?.trim() || user?.phone?.trim() || null,
     customerAvatar: user?.avatar?.trim() || null,

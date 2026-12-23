@@ -4,6 +4,7 @@ import { getPaymentSessionStatus } from '../api/orders'
 import { CART_PATH, HOME_PATH, LOGIN_PATH, CHECKOUT_PATH, orderConfirmationPath } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { getGuestKey, saveGuestKey } from '../lib/guestAccess'
 import type { ApiOrder } from '../types/order'
 import {
   clearPaymentSessionId,
@@ -35,6 +36,8 @@ export function usePaymentCallbackPage() {
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const { refreshCart } = useCart()
+  const isGuestPayment = Boolean(getGuestKey('payment', sessionId))
+  const canView = isAuthenticated || isGuestPayment
 
   const [status, setStatus] = useState<PaymentCallbackStatus>(() => {
     if (!sessionId) return 'failed'
@@ -45,7 +48,7 @@ export function usePaymentCallbackPage() {
   const [totalPrice, setTotalPrice] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!sessionId || !isAuthenticated) return
+    if (!sessionId || !canView) return
 
     let cancelled = false
     let attempts = 0
@@ -80,10 +83,14 @@ export function usePaymentCallbackPage() {
             setOrderId(resolvedOrderId)
             setStatus('success')
             clearPaymentSessionId()
-            void refreshCart()
+            if (data.orderKey) saveGuestKey('order', resolvedOrderId, data.orderKey)
+            else void refreshCart()
             timer = setTimeout(() => {
               if (!cancelled) {
-                navigate(orderConfirmationPath(resolvedOrderId), { replace: true })
+                navigate(orderConfirmationPath(resolvedOrderId), {
+                  replace: true,
+                  state: isGuestPayment ? { bagOrdered: true } : null,
+                })
               }
             }, SUCCESS_REDIRECT_MS)
             return
@@ -129,7 +136,7 @@ export function usePaymentCallbackPage() {
       cancelled = true
       if (timer) clearTimeout(timer)
     }
-  }, [sessionId, isAuthenticated, navigate, refreshCart, searchParams])
+  }, [sessionId, canView, isGuestPayment, navigate, refreshCart, searchParams])
 
   useEffect(() => {
     const paymobSessionId = searchParams.get('paymentSessionId')?.trim()
@@ -148,7 +155,7 @@ export function usePaymentCallbackPage() {
   }
 
   return {
-    isAuthenticated,
+    canView,
     loginPath: LOGIN_PATH,
     sessionId,
     status,

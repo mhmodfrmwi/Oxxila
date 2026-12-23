@@ -1,13 +1,14 @@
 // src/utils/oauth.ts
 import { API_BASE_URL } from '../config/api'
-import { HOME_PATH, LOGIN_PATH } from '../config/routes'
+import { toUrlPath } from '../config/languagePath'
+import { HOME_PATH, LEGACY_HOME_PATH, LOGIN_PATH } from '../config/routes'
 import type { AuthUser } from '../api/auth'
 import i18n from '../i18n'
 
 export type OAuthProvider = 'google' | 'facebook'
 
 /** Matches backend OAUTH_SUCCESS_REDIRECT (…/home). */
-export const OAUTH_SUCCESS_PATH = HOME_PATH
+export const OAUTH_SUCCESS_PATH = LEGACY_HOME_PATH
 
 /** Matches backend OAUTH_FAILURE_REDIRECT (…/login?error=…). */
 export const OAUTH_FAILURE_PATH = LOGIN_PATH
@@ -51,9 +52,9 @@ export function getOAuthSearchParams(search: string, hash: string) {
   return params
 }
 
-/** Remove OAuth token/error params from the address bar. */
+/** Remove OAuth token/error params from the address bar. `path` is a route path. */
 export function clearOAuthUrl(path = HOME_PATH) {
-  window.history.replaceState({}, document.title, path)
+  window.history.replaceState({}, document.title, toUrlPath(path))
 }
 
 export function parseOAuthUserFromToken(token: string): AuthUser | null {

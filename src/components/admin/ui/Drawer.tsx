@@ -22,8 +22,8 @@ const widthClasses = {
   md: 'max-w-md',
   lg: 'max-w-lg',
   xl: 'max-w-xl',
-  /** Figma Formula Specs drawer is 500px (scaled ×0.8 by scale-admin-ui). */
-  formula: 'max-w-[25rem]',
+  /** Wide enough for the product's photos and videos in a row; the full width on a phone. */
+  formula: 'max-w-[38rem]',
   /** Figma Coupon / Offer drawers are 512px. */
   settings: 'max-w-[25.6rem]',
   /** Figma Order Details drawer is 420px. */
@@ -106,6 +106,9 @@ export function Drawer({
 
       const panel = panelRef.current
       if (!panel) return
+      // A dialog on top of the drawer keeps the focus to itself.
+      const modal = document.activeElement?.closest('[aria-modal="true"]')
+      if (modal && !modal.contains(panel)) return
 
       const focusables = getFocusableElements(panel)
       if (focusables.length === 0) {

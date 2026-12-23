@@ -49,7 +49,6 @@ import {
   ADMIN_PARTNER_CONTENT_PATH,
   ADMIN_PARTNER_DELIVERIES_PATH,
   ADMIN_PARTNER_UPLOADS_PATH,
-  ADMIN_PARTNER_LIBRARY_PATH,
   ADMIN_PARTNER_CONTENT_SETTINGS_PATH,
   ADMIN_PARTNER_RULES_PATH,
   ADMIN_PARTNER_VIEW_PATH,
@@ -60,6 +59,7 @@ import {
   ADMIN_MARKETING_OFFERS_PATH,
   ADMIN_MARKETING_TOP_BAR_PATH,
   ADMIN_ORDERS_PATH,
+  ADMIN_MEDIA_PATH,
   ADMIN_PRODUCTS_PATH,
   ADMIN_PROMOTIONS_PATH,
   ADMIN_REPORTS_COUPONS_PATH,
@@ -92,6 +92,8 @@ export interface AdminNavLeaf {
   to: string
   /** RBAC tab that must be readable. `null` = no tab check. */
   permission: AdminTabKey | null
+  /** This tab opens it too. */
+  orPermission?: AdminTabKey
   /** Exact match only (no nested routes). */
   end?: boolean
   superAdminOnly?: boolean
@@ -146,6 +148,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         icon: Boxes,
         children: [
           leaf('products', 'admin.nav.products', ADMIN_PRODUCTS_PATH, 'products'),
+          leaf('media', 'admin.nav.media', ADMIN_MEDIA_PATH, 'products', { orPermission: 'partnerContent' }),
           leaf('categories', 'admin.nav.categories', ADMIN_CATEGORIES_PATH, 'categories'),
           leaf('subcategories', 'admin.nav.subcategories', ADMIN_SUBCATEGORIES_PATH, 'subcategories'),
           leaf('brands', 'admin.nav.brands', ADMIN_BRANDS_PATH, 'brands'),
@@ -257,7 +260,6 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('partnerContentReview', 'admin.nav.partnerContentReview', ADMIN_PARTNER_CONTENT_PATH, 'partnerContent', { end: true, badge: 'contentReview' }),
           leaf('partnerDeliveries', 'admin.nav.partnerDeliveries', ADMIN_PARTNER_DELIVERIES_PATH, 'partnerContent', { badge: 'contentDeliveries' }),
           leaf('partnerUploads', 'admin.nav.partnerUploads', ADMIN_PARTNER_UPLOADS_PATH, 'partnerContent', { badge: 'contentUploads' }),
-          leaf('partnerLibrary', 'admin.nav.partnerLibrary', ADMIN_PARTNER_LIBRARY_PATH, 'partnerContent'),
           leaf('partnerContentSettings', 'admin.nav.partnerContentSettings', ADMIN_PARTNER_CONTENT_SETTINGS_PATH, 'partnerContent'),
         ],
       },
@@ -323,6 +325,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('howItWorks', 'admin.websiteContent.tabs.howItWorks', adminWebsiteContentTabPath('how-it-works'), 'websiteContent'),
           leaf('instagram', 'admin.websiteContent.tabs.instagram', adminWebsiteContentTabPath('instagram'), 'websiteContent'),
           leaf('certificate', 'admin.websiteContent.tabs.certificate', adminWebsiteContentTabPath('certificate'), 'websiteContent'),
+          leaf('seo', 'admin.websiteContent.tabs.seo', adminWebsiteContentTabPath('seo'), 'websiteContent'),
           leaf('faqs', 'admin.nav.faqs', ADMIN_FAQS_PATH, 'faqs'),
         ],
       },
@@ -403,6 +406,9 @@ export function findActiveNav(
   return null
 }
 
+/** Any one of these, readable, opens the leaf. */
+export const leafPermissions = (leafNode: AdminNavLeaf): AdminTabKey[] => [leafNode.permission, leafNode.orPermission].filter((tab) => tab != null)
+
 function canSeeLeaf(
   leafNode: AdminNavLeaf,
   permissions: AdminPermissionsMap,
@@ -410,7 +416,7 @@ function canSeeLeaf(
 ): boolean {
   if (leafNode.superAdminOnly && !isSuperAdmin) return false
   if (!leafNode.permission) return true
-  return Boolean(permissions[leafNode.permission]?.read)
+  return leafPermissions(leafNode).some((tab) => permissions[tab]?.read)
 }
 
 /** Drops leaves the admin cannot read; drops items/groups left empty. */

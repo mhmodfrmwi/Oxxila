@@ -1,7 +1,7 @@
 // src/api/admin/products.ts
 import { apiRequest } from '../../lib/api'
 import type { ApiResponse } from '../../lib/api'
-import type { ApiProduct } from '../../types/catalog'
+import type { ApiProduct, ProductSeoField } from '../../types/catalog'
 import type {
   AdminProductsListParams,
   AdminProductWriteFields,
@@ -253,6 +253,27 @@ export function restoreProduct(id: string) {
     auth: true,
     body: { isActive: true },
   })
+}
+
+export interface ProductSeoBody extends Partial<Record<ProductSeoField, string>> {
+  catalogId: string
+  slugHistory: string[]
+}
+/** PUT /api/v1/products/:id/seo: search texts, Meta catalogue id, old addresses. */
+export function updateProductSeo(id: string, body: ProductSeoBody) {
+  return apiRequest<Pick<ApiProduct, 'seo' | 'catalogId' | 'slug' | 'slugHistory'>>(`/products/${encodeURIComponent(id)}/seo`, {
+    method: 'PUT',
+    auth: true,
+    body,
+  })
+}
+
+/** PUT /api/v1/products/:id/bundle. No items turns it back into a normal product. */
+export function updateProductBundle(
+  id: string,
+  body: { items: Array<{ product: string; quantity: number }>; price?: number; percent?: number },
+) {
+  return apiRequest<ApiProduct>(`/products/${encodeURIComponent(id)}/bundle`, { method: 'PUT', auth: true, body })
 }
 
 /** Hard-delete product record (admin). */

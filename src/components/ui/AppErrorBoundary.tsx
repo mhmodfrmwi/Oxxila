@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { withTranslation, type WithTranslation } from 'react-i18next'
+import { toUrlPath } from '../../config/languagePath'
 
 interface State {
   failed: boolean
@@ -37,7 +38,7 @@ class Boundary extends Component<WithTranslation & { children: ReactNode }, Stat
             >
               {t('errors.boundary.reload', { defaultValue: 'Reload' })}
             </button>
-            <a href="/" className="rounded-full border border-border-subtle px-5 py-2 text-sm text-primary-text">
+            <a href={toUrlPath('/')} className="rounded-full border border-border-subtle px-5 py-2 text-sm text-primary-text">
               {t('errors.boundary.home', { defaultValue: 'Home' })}
             </a>
           </div>

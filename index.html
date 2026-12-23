@@ -13,11 +13,6 @@
           var theme = localStorage.getItem('oxxila-theme');
           if (theme !== 'dark' && theme !== 'light') theme = 'light';
           document.documentElement.dataset.theme = theme;
-          // Arabic (rtl) is the default; only a saved English choice flips it before paint.
-          if (localStorage.getItem('oxxila-language') === 'en') {
-            document.documentElement.lang = 'en';
-            document.documentElement.dir = 'ltr';
-          }
         } catch (e) {
           document.documentElement.dataset.theme = 'light';
         }
@@ -51,6 +46,25 @@
           } catch (e) {}
           history.replaceState({}, document.title, '/home');
         } catch (e) {}
+      })();
+    </script>
+    <script>
+      // The address decides the language: /en is English, the rest Arabic. Someone who chose English
+      // before goes to the English address; the dashboards have one address and keep the choice.
+      // Runs after the sign-in token above was taken out of the address. Same rules: languagePath.ts.
+      (function () {
+        var path = location.pathname;
+        var english = /^\/en(\/|$)/.test(path);
+        if (!english) {
+          try {
+            english = localStorage.getItem('oxxila-language') === 'en';
+          } catch (e) {}
+          if (english && !/^\/(admin|partners\/app)(\/|$)/.test(path)) {
+            location.replace('/en' + (path === '/' ? '' : path) + location.search + location.hash);
+          }
+        }
+        document.documentElement.lang = english ? 'en' : 'ar';
+        document.documentElement.dir = english ? 'ltr' : 'rtl';
       })();
     </script>
     <style>

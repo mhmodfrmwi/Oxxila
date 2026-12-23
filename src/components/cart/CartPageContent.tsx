@@ -2,9 +2,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { HOME_PATH } from '../../config/routes'
-import { goToCheckout } from '../../utils/authReturnTo'
-import { formatCartPrice } from '../../utils/formatProductPrice'
+import { HOME_PATH, PAYMENT_PATH } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
 import { useBrowsingHistory } from '../../hooks/useBrowsingHistory'
@@ -29,7 +27,7 @@ import { ClearCartDialog } from './ClearCartDialog'
 import { OrderSummaryCard } from './OrderSummaryCard'
 
 export function CartPageContent() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const { isAuthenticated } = useAuth()
   const {
@@ -47,7 +45,6 @@ export function CartPageContent() {
     removeCoupon,
     refreshCart,
     pendingCoupon,
-    couponPreview,
     couponPreviewError,
   } = useCart()
   const { primaryAddress, loading: addressLoading } = useCartAddresses()
@@ -70,31 +67,6 @@ export function CartPageContent() {
   }, [items, selectedOverrides])
 
   const itemCountLabel = t('cart.itemCount', { count: itemCount })
-
-  // Guest with a saved code: show the discount in the summary now. It is only a preview — the
-  // code is recorded as used once an order is actually placed.
-  const guestCouponActive = Boolean(pendingCoupon && couponPreview && couponPreview.discountAmount > 0)
-  const summaryCart =
-    cart && pendingCoupon && couponPreview
-      ? {
-          ...cart,
-          couponCode: null,
-          discountAmount: couponPreview.discountAmount,
-          totalPrice: couponPreview.totalPrice,
-        }
-      : cart
-  const couponNote = pendingCoupon
-    ? couponPreviewError
-      ? couponPreviewError
-      : couponPreview?.freeShipping
-        ? t('cart.summary.couponFreeShipping')
-        : guestCouponActive
-          ? t(couponPreview!.discountType === 'percentage' ? 'cart.summary.couponSavesPercent' : 'cart.summary.couponSaves', {
-              amount: formatCartPrice(couponPreview!.discountAmount, i18n.language),
-              percent: couponPreview!.discountValue,
-            })
-          : null
-    : null
 
   async function handleQuantityChange(itemId: string, quantity: number) {
     setActionError(null)
@@ -190,7 +162,7 @@ export function CartPageContent() {
             {!hasItems ? (
               <CartEmptyState />
             ) : (
-              <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
+              <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-10">
                 <section aria-label={t('cart.itemsAria')} className="min-w-0">
                   {cart?.reward && <CartRewardBanner reward={cart.reward} className="mb-4" />}
                   <div className="cart-items-list">
@@ -217,21 +189,16 @@ export function CartPageContent() {
 
                 {cart && (
                   <OrderSummaryCard
-                    cart={summaryCart ?? cart}
+                    cart={cart}
                     couponLoading={couponLoading}
                     checkoutDisabled={Boolean(updatingItemId)}
                     onApplyCoupon={applyCoupon}
                     onRemoveCoupon={removeCoupon}
-                    // Guests can enter a code too: it is saved and applied after they sign in.
                     showPromo
-                    pendingCoupon={pendingCoupon}
-                    couponNote={couponNote}
-                    discountPercent={
-                      pendingCoupon && couponPreview?.discountType === 'percentage'
-                        ? couponPreview.discountValue
-                        : null
-                    }
-                    onCtaClick={() => goToCheckout(navigate, isAuthenticated)}
+                    // A guest's code that does not fit this bag: kept, with the reason.
+                    pendingCoupon={cart.couponCode ? null : pendingCoupon}
+                    couponNote={couponPreviewError}
+                    onCtaClick={() => navigate(PAYMENT_PATH)}
                   />
                 )}
               </div>

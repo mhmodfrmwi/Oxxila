@@ -360,10 +360,13 @@ export function useProductPageData(slug: string | undefined): ProductPageDataSta
           const faqsResponse = await getProductFaqs(apiProduct._id)
           if (!cancelled) {
             setFaqs(
-              (faqsResponse.data ?? []).map((faq) => ({
-                question: faq.question,
-                answer: faq.answer,
-              })),
+              (faqsResponse.data ?? []).map((faq) => {
+                // English only when both halves are written; otherwise the Arabic pair.
+                const english = localeRef.current.startsWith('en') && faq.questionEn && faq.answerEn
+                return english
+                  ? { question: faq.questionEn as string, answer: faq.answerEn as string }
+                  : { question: faq.question, answer: faq.answer }
+              }),
             )
             setFaqsError(null)
           }

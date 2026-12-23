@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPartnerKnowledgeMediaPage.tsx — the pictures partners download, by product.
-import { ImagePlus, Images, SearchX } from 'lucide-react'
+import { ImagePlus, Images, Play, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { getManagedMedia, updateMedia } from '../../api/partnerKnowledgeAdmin'
 import { useApi, usePT } from '../../components/admin/partners/hub/hooks'
@@ -7,6 +7,7 @@ import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../co
 import { BRAND, matches, useKnowledgeProducts, useKnowledgeRights, useManaged } from '../../components/admin/partners/knowledge/helpers'
 import { MediaDialog, UploadDialog } from '../../components/admin/partners/knowledge/MediaDialogs'
 import { DeleteDialog, EditDelete, MoveButtons, SearchBox, VisibilityMenu, VisibilityTabs } from '../../components/admin/partners/knowledge/parts'
+import { FilePicture } from '../../components/admin/media/VideoTile'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { Select } from '../../components/admin/ui/Select'
@@ -61,8 +62,15 @@ export function AdminPartnerKnowledgeMediaPage() {
                 const name = inLang(lang, m.titleAr, m.titleEn)
                 return (
                   <li key={m._id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-primary-text/10 bg-card">
-                    <button type="button" disabled={!canEdit} onClick={() => setEditing(m)} aria-label={t('kn.edit', { name })} className="block w-full bg-primary-text/[0.04] disabled:cursor-default">
-                      <img src={picturePreview(m, 'original', 480)} alt={name} loading="lazy" className={cn('aspect-square w-full', isStrip(m) ? 'object-contain p-4' : 'object-cover', m.visibility === 'hidden' && 'opacity-45')} />
+                    <button type="button" disabled={!canEdit} onClick={() => setEditing(m)} aria-label={t('kn.edit', { name })} className="relative block w-full bg-primary-text/[0.04] disabled:cursor-default">
+                      {m.video ? (
+                        <span className={cn('relative block aspect-square overflow-hidden bg-black', m.visibility === 'hidden' && 'opacity-45')}>
+                          <FilePicture file={m.video} />
+                          <span className="absolute end-2 bottom-2 grid size-8 place-items-center rounded-full bg-black/65 text-white"><Play size={14} aria-hidden fill="currentColor" /></span>
+                        </span>
+                      ) : (
+                        <img src={picturePreview(m, 'original', 480)} alt={name} loading="lazy" className={cn('aspect-square w-full', isStrip(m) ? 'object-contain p-4' : 'object-cover', m.visibility === 'hidden' && 'opacity-45')} />
+                      )}
                     </button>
                     <div className="flex flex-1 flex-col gap-2 p-2.5">
                       <div className="min-w-0">
