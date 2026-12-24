@@ -6,6 +6,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import { getMyDelivery } from '../../api/partnerDeliveries'
 import mark from '../../assets/oxxila-logo-mark.svg'
 import { ConfirmCard, ContentRow, ResubmitDialog } from '../../components/partners/deliveries/parts'
+import { SendVideoButton } from '../../components/partners/deliveries/SendVideo'
 import { cairoDay } from '../../components/partners/deliveries/helpers'
 import { DashPage, MetaChip } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
@@ -203,7 +204,7 @@ function Body({ d, kind, reload }: { d: TaskDetail; kind: TaskKind; reload: () =
           <section className="pt-card">
             <h2 className="pt-h">{t('deliv.sentTitle')}</h2>
             {d.contents.length ? (
-              <ul className="pp-lines">{d.contents.map((c) => <ContentRow key={c._id} c={c} />)}</ul>
+              <ul className="pp-lines">{d.contents.map((c) => <ContentRow key={c._id} c={c} action={c.file.send ? <SendVideoButton content={c} onDone={reload} /> : undefined} />)}</ul>
             ) : (
               <div className="pt-empty"><span><Inbox size={20} strokeWidth={1.7} aria-hidden /></span><p>{t('deliv.sentEmpty')}</p></div>
             )}

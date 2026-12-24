@@ -330,6 +330,8 @@ export interface ChallengeItem {
   secondsLeft: number
   upcoming: boolean
   ended: boolean
+  /** Its prizes ran out: what was won is paid, nothing new can be. */
+  spent?: boolean
 }
 
 export interface ChallengeWin {
@@ -352,6 +354,15 @@ export interface ChallengesPayload {
   active: ChallengeItem[]
   wonCount: number
   win: null | { count: number; latest: ChallengeWin }
+  /** The best video of the month; null while it is off. */
+  contest?: null | {
+    month: string
+    endsAt: string
+    prize: number
+    /** Their approved videos this month. */
+    entries: number
+    last: null | { month: string; prize: number; name: string; mine: boolean }
+  }
 }
 
 export interface WonPayload {

@@ -79,12 +79,12 @@ export const getUploadState = (upload: string) => apiRequest<PieceResult>(`/medi
 export const cancelMediaUpload = (upload: string) => apiRequest(`/media/uploads/${id(upload)}`, { method: 'DELETE', auth: true })
 
 /** Send one piece. XHR, because fetch cannot tell how much of a body has gone out. */
-export function sendPiece(upload: string, offset: number, piece: Blob, onProgress: (sent: number) => void, signal: AbortSignal): Promise<PieceResult> {
+export function putPiece<T>(path: string, piece: Blob, onProgress: (sent: number) => void, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     const stop = () => xhr.abort()
     const lost = () => reject(new ApiError('Network error', 0))
-    xhr.open('PUT', mediaUrl(`/media/uploads/${id(upload)}?offset=${offset}`))
+    xhr.open('PUT', mediaUrl(path))
     xhr.setRequestHeader('Authorization', `Bearer ${getAccessToken() ?? ''}`)
     xhr.setRequestHeader('Content-Type', 'application/octet-stream')
     xhr.withCredentials = true
@@ -94,7 +94,7 @@ export function sendPiece(upload: string, offset: number, piece: Blob, onProgres
     xhr.ontimeout = lost
     xhr.onabort = () => reject(new DOMException('Stopped', 'AbortError'))
     xhr.onload = () => {
-      let payload: { message?: string; code?: string; details?: Record<string, unknown>; data?: PieceResult } = {}
+      let payload: { message?: string; code?: string; details?: Record<string, unknown>; data?: T } = {}
       try {
         payload = JSON.parse(xhr.responseText)
       } catch {
@@ -108,6 +108,8 @@ export function sendPiece(upload: string, offset: number, piece: Blob, onProgres
     xhr.send(piece)
   })
 }
+export const sendPiece = (upload: string, offset: number, piece: Blob, onProgress: (sent: number) => void, signal: AbortSignal) =>
+  putPiece<PieceResult>(`/media/uploads/${id(upload)}?offset=${offset}`, piece, onProgress, signal)
 
 // ── Videos of a product ──
 export type ProductVideoInput = Pick<AdminProductVideo, 'file' | 'kind' | 'titleAr' | 'titleEn' | 'isVisible'>

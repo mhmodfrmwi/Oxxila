@@ -11,6 +11,7 @@ import { useWork } from './helpers'
 
 const CAMPAIGN_TONE: Record<CampaignStatus, StatusTone> = {
   draft: 'neutral',
+  review: 'warn',
   open: 'info',
   closed: 'warn',
   running: 'info',

@@ -4,11 +4,13 @@ import type {
   BatchesData,
   BatchFull,
   BatchPayload,
+  CampaignBudget,
   CampaignEntriesData,
   CampaignEntryRow,
   CampaignFull,
   CampaignListItem,
   CampaignPayload,
+  FreeProductsData,
   GiftPayload,
   GiftResult,
   InvitePayload,
@@ -19,6 +21,7 @@ import type {
   ProductRef,
   SendResultsData,
   StockData,
+  WorkReviewData,
 } from '../types/partnerWorkAdmin'
 
 const enc = encodeURIComponent
@@ -47,6 +50,10 @@ export const createCampaign = (body: CampaignPayload, open = false) =>
 export const updateCampaign = (id: string, body: Partial<CampaignPayload>) =>
   apiRequest<CampaignFull>(`${C}/${enc(id)}`, { method: 'PUT', auth: true, body })
 export const deleteCampaign = (id: string) => apiRequest<unknown>(`${C}/${enc(id)}`, { method: 'DELETE', auth: true })
+export const returnCampaign = (id: string, note: string) => apiRequest<CampaignFull>(`${C}/${enc(id)}/return`, { method: 'POST', auth: true, body: { note } })
+export const setCampaignBudget = (id: string, body: CampaignBudget) => apiRequest<CampaignFull>(`${C}/${enc(id)}/budget`, { method: 'PUT', auth: true, body })
+export const getWorkReview = (o?: Opt) => apiRequest<WorkReviewData>('/partners/work-review', { auth: true, signal: o?.signal })
+export const getFreeProducts = (page: number, o?: Opt) => apiRequest<FreeProductsData>(`/partners/free-products${qs({ page })}`, { auth: true, signal: o?.signal })
 export type CampaignAction = 'open' | 'close' | 'reopen' | 'cancel' | 'finish'
 export const campaignAction = (id: string, action: CampaignAction) =>
   apiRequest<CampaignFull>(`${C}/${enc(id)}/${action}`, { method: 'POST', auth: true })

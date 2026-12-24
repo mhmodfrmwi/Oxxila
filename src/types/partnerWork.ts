@@ -121,7 +121,6 @@ export interface PrIdea {
 /** The partner's own entry (campaign) or request (batch), in full. */
 export interface WorkMine extends WorkMineRef {
   pitch?: string
-  adsConsent?: boolean
   idea?: PrIdea | null
   format?: PrFormat | null
   product?: string | { _id: string; name: string; image?: string | null } | null
@@ -164,19 +163,16 @@ export interface WorkDetail extends WorkCard {
 
 export interface ApplyCampaignInput {
   pitch?: string
-  adsConsent: true
 }
 
 export interface ApplyBatchInput {
   product: string
   format: PrFormat
   idea: PrIdea
-  adsConsent: true
 }
 
 export interface InviteAnswer {
   accept: boolean
-  adsConsent?: true
   product?: string
 }
 

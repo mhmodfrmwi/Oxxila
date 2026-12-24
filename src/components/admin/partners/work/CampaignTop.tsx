@@ -127,8 +127,12 @@ export function CampaignNumbers({ c }: { c: CampaignFull }) {
     if (hasBundle(c)) tiles.push([num(c.held ?? 0), t('work.nums.held')])
     if (c.cost?.max) tiles.push([money(c.cost.max), t('work.nums.max')])
   }
+  if (c.kind !== 'boost' && c.budget) {
+    const parts = [c.budget.cash != null ? money(c.budget.cash) : '', c.budget.units != null ? t('work.budget.pieces', { n: num(c.budget.units) }) : ''].filter(Boolean)
+    tiles.push([parts.join(' + ') || t('work.budget.none'), t('work.nums.budget')])
+  }
   return (
-    <dl className={cn('grid grid-cols-2 gap-3', tiles.length > 3 ? 'lg:grid-cols-4' : tiles.length === 3 && 'sm:grid-cols-3')}>
+    <dl className={cn('grid grid-cols-2 gap-3', tiles.length > 4 ? 'lg:grid-cols-5' : tiles.length > 3 ? 'lg:grid-cols-4' : tiles.length === 3 && 'sm:grid-cols-3')}>
       {tiles.map(([value, label], i) => (
         <div key={label} className={cn('flex flex-col-reverse rounded-2xl border border-primary-text/10 bg-card px-4 py-3', tiles.length === 3 && i === 2 && 'col-span-2 sm:col-span-1')}>
           <dt className="text-xs text-primary-text/70">{label}</dt>

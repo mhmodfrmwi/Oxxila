@@ -13,12 +13,26 @@ export type TaskKind = 'campaign' | 'batch'
 export type FileState = 'none' | 'task' | 'saved' | 'not_needed'
 export const STAT_KEYS: StatKey[] = ['views', 'reach', 'likes', 'comments', 'shares', 'saves', 'replies', 'linkClicks']
 
+export type FileMark = 'clean' | 'watermark'
+/** Where a saved file came from. */
+export type FileSource = 'partner_upload' | 'meta_download' | 'admin_upload'
+
+export interface ContentFile {
+  state: FileState
+  /** What the team saw on it. null = nobody checked. */
+  mark: FileMark | null
+  /** The partner was asked for the original. */
+  askedAt: string | null
+  mediaFile: FileRef | null
+}
+
 export interface FileRef {
   _id: string
   mime: string
   size: number
   url: string
   name: string
+  source?: FileSource | null
 }
 
 export interface PartnerBrief {
@@ -56,9 +70,10 @@ export interface ContentCard {
   ai: { status: 'off' | 'queued' | 'done' | 'failed'; unclear: StatKey[] }
   screenshot: FileRef | null
   storyFile: FileRef | null
-  adsConsent: boolean
-  file: { state: FileState; mediaFile: FileRef | null }
+  file: ContentFile
   review: { by?: string; at?: string; note?: string } | null
+  /** 1 to 5, for the best video of the month. */
+  rating: number | null
   late: boolean
   gone: { at: string; lastStats?: unknown } | null
   createdAt: string
@@ -72,8 +87,7 @@ export interface ContentLite {
   url: string | null
   status: ContentStatus
   task: ContentTask
-  adsConsent: boolean
-  file: { state: FileState; mediaFile: FileRef | null }
+  file: ContentFile
   expiresAt: string | null
   hoursLeft: number | null
   createdAt: string
@@ -97,6 +111,46 @@ export interface RelinkTask {
 export interface ContentDetail extends ContentCard {
   history: HistoryRow[]
   tasks: RelinkTask[]
+  about: {
+    /** The team chose the products; otherwise they are the task's. */
+    chosen: boolean
+    since: string
+    products: { _id: string; nameAr: string; nameEn: string; image: string | null }[]
+    /** Orders of these products through this partner since the post. */
+    sold: { orders: number; units: number; sales?: number } | null
+  }
+}
+
+// ── The best video of the month ──
+export interface ContestSettings {
+  enabled: boolean
+  prize: number
+  teamWeight: number
+}
+export interface ContestRow {
+  _id: string
+  partner: PartnerBrief | null
+  platform: ContentPlatform
+  url: string | null
+  file: ContentFile
+  stats: Partial<Record<StatKey, number | null>>
+  rating: number | null
+  performance: number
+  engagement: number
+  noStats: boolean
+  score: number
+  rank: number
+  approvedAt: string
+}
+export interface ContestData {
+  month: string
+  endsAt: string
+  over: boolean
+  settings: ContestSettings
+  canApprove: boolean
+  rows: ContestRow[]
+  winner: { content: string; partner: string; prize: number; score: number; paidAt: string | null } | null
+  winners: { month: string; partner: string; prize: number }[]
 }
 
 export interface ReviewCounts {

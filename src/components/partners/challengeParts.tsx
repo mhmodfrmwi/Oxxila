@@ -1,15 +1,16 @@
 // Pieces of the challenges pages: the card, the countdown, the reward line and the "you won" dialog.
-import { CalendarClock, Check, ChevronLeft, Gift, Trophy, Zap, type LucideIcon } from 'lucide-react'
+import { CalendarClock, Check, ChevronLeft, Clapperboard, Gift, Trophy, Zap, type LucideIcon } from 'lucide-react'
 import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { PARTNERS_POINTS_PATH } from '../../config/routes'
+import { PARTNERS_ADD_CONTENT_PATH, PARTNERS_POINTS_PATH } from '../../config/routes'
 import { cn } from '../../lib/cn'
-import type { ChallengeItem, ChallengePeriod, ChallengeState, ChallengeWin, RewardType } from '../../types/partnerDash'
-import { challengeName, challengeUnit, challengePath, dayLabel, egp, lastDayLabel, num, rewardText, timeLeft } from '../../utils/partnerDash'
+import type { ChallengeItem, ChallengePeriod, ChallengesPayload, ChallengeState, ChallengeWin, RewardType } from '../../types/partnerDash'
+import { challengeName, challengeUnit, challengePath, dayLabel, egp, lastDayLabel, monthLabel, num, rewardText, timeLeft } from '../../utils/partnerDash'
 import { Hint } from './help/Hint'
+import { usePartner } from './partnerContext'
 import { useSecondsLeft } from './useSecondsLeft'
 import { REWARD_TINT } from './challengeLook'
-import { Meter, PButton, PDialog, Tag } from './ui'
+import { Meter, PButton, PDialog, PLink, Tag } from './ui'
 
 const REWARD_ICON: Record<RewardType, LucideIcon> = { cash: Gift, boost: Zap, points: Trophy }
 export const RewardIcon = ({ type, size = 18 }: { type: RewardType; size?: number }) => {
@@ -107,6 +108,29 @@ export function WinDialog({ win, onClose, onSee }: { win: { count: number; lates
   )
 }
 
+/** The best video of the month: the prize, when it ends, and whether they are in it. */
+export function ContestCard({ contest }: { contest: NonNullable<ChallengesPayload['contest']> }) {
+  const { t, i18n } = useTranslation('hub')
+  const { shell } = usePartner()
+  const lang = i18n.language
+  const { last } = contest
+  return (
+    <section className="pp-card flex flex-wrap items-center gap-x-4 gap-y-3" aria-labelledby="pc-contest">
+      <span className="pc-ic cash"><Clapperboard size={19} strokeWidth={1.7} aria-hidden /></span>
+      <div className="min-w-0 flex-1 basis-56">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="pc-contest" className="pp-h3 !text-[17px]">{t('pChal.contest.title', { month: monthLabel(contest.month, lang) })}</h2>
+          <Tag tone="ok">{t('pChal.contest.prize', { prize: egp(t, contest.prize) })}</Tag>
+        </div>
+        <p className="pp-m mt-0.5 text-[13.5px]">{t('pChal.contest.text')}</p>
+        <p className="mt-1.5 text-[13.5px]"><b className="font-semibold">{contest.entries ? t('pChal.contest.entries', { count: contest.entries }) : t('pChal.contest.none')}</b><span className="pp-m"> · {t('pChal.contest.ends', { date: lastDayLabel(contest.endsAt, lang) })}</span></p>
+        {last ? <p className="pp-m pp-s mt-0.5">{t(last.mine ? 'pChal.contest.lastMine' : 'pChal.contest.last', { month: monthLabel(last.month, lang), name: last.name })}</p> : null}
+      </div>
+      {shell.tabs.deliveries ? <PLink kind="l" size="sm" to={`${PARTNERS_ADD_CONTENT_PATH}?type=post`}>{t('pChal.contest.add')}</PLink> : null}
+    </section>
+  )
+}
+
 /** The goal as one sentence with the number highlighted, built from what it counts, how many and when. */
 export function GoalSentence({ c }: { c: ChallengeItem }) {
   const { t } = useTranslation('hub')
@@ -167,7 +191,7 @@ export function ChallengeRow({ c }: { c: ChallengeItem }) {
     <Link to={challengePath(c._id)} className="pc-row" aria-label={name}>
       <div className="min-w-0">
         <div className="pc-goal"><GoalSentence c={c} /></div>
-        <div className="pc-name">{t('pChal.nameLine', { name, progress })}</div>
+        <div className="pc-name">{t('pChal.nameLine', { name, progress })}{c.spent && !done ? <> <Tag tone="gr">{t('pChal.spent')}</Tag></> : null}</div>
         <div className={cn('pc-ladder', multi && 'has-mk')}>
           {multi ? c.levels.map((l, i) => (
             <span key={i} className={cn('pc-mk', l.reached && 'hit', l.target >= top && 'last')} style={{ '--at': `${Math.min(100, (l.target / top) * 100)}%` } as React.CSSProperties}>

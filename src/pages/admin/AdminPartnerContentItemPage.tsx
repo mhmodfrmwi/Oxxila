@@ -1,16 +1,19 @@
 // src/pages/admin/AdminPartnerContentItemPage.tsx — one content: everything the team can see and do with it.
-import { ArrowRight, ExternalLink, Sparkles, Trash2, Upload } from 'lucide-react'
+import { ArrowRight, ExternalLink, Film, Sparkles, Trash2, Upload, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { aiRead, deleteContent, getContent, getContentSettings, markGone, noFileNeeded, updateContent } from '../../api/partnerContent.admin'
-import { AdminPageHeader, ErrorBlock, Fact, LoadingBlock, Pill, SectionCard, StatusBadge } from '../../components/admin/partners/hub/kit'
-import { selectLikeClass, useApi } from '../../components/admin/partners/hub/hooks'
+import { aiRead, askOriginal, deleteContent, getContent, getContentSettings, markFile, markGone, noFileNeeded, rateContent, updateContent } from '../../api/partnerContent.admin'
+import { AdminPageHeader, ErrorBlock, Fact, LoadingBlock, Pill, SectionCard, Segmented, StatusBadge } from '../../components/admin/partners/hub/kit'
+import { selectLikeClass, useApi, useMoneyFmt } from '../../components/admin/partners/hub/hooks'
 import { ContentActions, TaskLine, WhoLine } from '../../components/admin/partners/content/ContentView'
 import { useAct, useCT } from '../../components/admin/partners/content/helpers'
 import { Countdown, DownloadButton, MediaThumb, SourcePill, StatsBox, StatusPill, UploadDialog } from '../../components/admin/partners/content/parts'
-import { ConfirmDialog } from '../../components/admin/partners/work/shared'
+import { Stars } from '../../components/admin/partners/content/Stars'
+import { ProductPicker } from '../../components/admin/partners/work/pickers'
+import { ConfirmDialog, ProductThumb } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { ADMIN_PARTNER_CONTENT_PATH } from '../../config/routes'
+import type { ContentDetail } from '../../types/partnerContentAdmin'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 
 export function AdminPartnerContentItemPage() {
@@ -71,6 +74,7 @@ export function AdminPartnerContentItemPage() {
             {c.file.mediaFile && (
               <div className="flex flex-col gap-2">
                 <p className="text-xs font-semibold text-primary-text/60">{t('content.item.saved')}</p>
+                {c.file.mediaFile.source && <p className="flex flex-wrap gap-1.5"><Pill tone={c.file.mediaFile.source === 'partner_upload' ? 'success' : 'neutral'}>{t(`content.item.src_${c.file.mediaFile.source}`)}</Pill>{c.file.mark && <Pill tone={c.file.mark === 'clean' ? 'success' : 'warning'}>{t(`content.item.mark_${c.file.mark}`)}</Pill>}</p>}
                 <MediaThumb file={c.file.mediaFile} alt={t('content.savedAlt')} className="aspect-video w-full" fit="contain" />
                 <DownloadButton file={c.file.mediaFile} />
               </div>
@@ -134,14 +138,31 @@ export function AdminPartnerContentItemPage() {
               }
             >
               <StatsBox hideTitle card={c} canEdit={canUpdate && !['rejected', 'gone'].includes(c.status)} onSaved={reload} />
+              {c.format === 'reel' && c.status === 'approved' && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-primary-text/10 pt-3 text-sm text-primary-text">
+                  <span>{t('content.stars.label')}</span>
+                  <Stars value={c.rating} disabled={busy !== null} onChange={canUpdate ? (stars) => void run('rate', () => rateContent(c._id, stars), t('content.toast.saved')) : undefined} />
+                </div>
+              )}
             </SectionCard>
           )}
 
+          {c.partner && <ProductsCard c={c} canUpdate={canUpdate} onChanged={reload} />}
+
           <SectionCard title={t('content.item.fileTitle')}>
-            <p className="text-sm text-primary-text/70">{t(`content.item.fileState_${fileState}`)}</p>
+            <p className="text-sm text-primary-text/70">{c.file.askedAt ? t('content.item.askedOn', { d: date(c.file.askedAt) }) : t(`content.item.fileState_${fileState}`)}</p>
+            {canUpdate && fileState === 'saved' && (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-xs font-semibold text-primary-text/70">{t('content.item.markTitle')}</span>
+                <Segmented label={t('content.item.markTitle')} disabled={busy !== null} value={c.file.mark ?? 'none'} onChange={(v) => void run('mark', () => markFile(c._id, v === 'none' ? null : v), t('content.toast.saved'))} options={(['none', 'clean', 'watermark'] as const).map((value) => ({ value, label: t(`content.item.mark_${value}`) }))} />
+              </div>
+            )}
             <div className="flex flex-wrap gap-2">
               {canUpdate && canFile && (
                 <AdminButton size="sm" onClick={() => setDlg('upload')}><Upload size={14} aria-hidden /> {t('content.item.upload')}</AdminButton>
+              )}
+              {canUpdate && canFile && c.partner && c.format === 'reel' && !c.file.askedAt && c.file.mediaFile?.source !== 'partner_upload' && (
+                <AdminButton size="sm" variant="secondary" loading={busy === 'ask'} onClick={() => void run('ask', () => askOriginal(c._id), t('content.toast.asked'))}><Film size={14} aria-hidden /> {t('content.item.askOriginal')}</AdminButton>
               )}
               {canUpdate && fileState === 'task' && (
                 <AdminButton size="sm" variant="secondary" loading={busy === 'noFile'} onClick={() => void run('noFile', () => noFileNeeded(c._id), t('content.toast.saved'))}>{t('content.act.notNeeded')}</AdminButton>
@@ -195,5 +216,38 @@ export function AdminPartnerContentItemPage() {
         onConfirm={() => void run('delete', () => deleteContent(c._id), t('content.toast.deleted')).then((ok) => ok && nav(ADMIN_PARTNER_CONTENT_PATH))}
       />
     </div>
+  )
+}
+
+/** The products in it, and what the partner sold of them since it was posted. */
+function ProductsCard({ c, canUpdate, onChanged }: { c: ContentDetail; canUpdate: boolean; onChanged: () => void }) {
+  const { t, ar, num, date } = useCT()
+  const money = useMoneyFmt()
+  const { can } = useAdminPermissions()
+  const { busy, run } = useAct(onChanged)
+  const [adding, setAdding] = useState(false)
+  const { products, sold, since, chosen } = c.about
+  const ids = products.map((p) => p._id)
+  const save = (next: string[] | null) => run('products', () => updateContent(c._id, { products: next }), t('content.toast.saved')).then((ok) => ok && setAdding(false))
+  return (
+    <SectionCard
+      title={t('content.item.products')}
+      subtitle={!products.length ? t('content.item.noProducts') : sold ? t('content.item.sold', { count: sold.orders, n: num(sold.orders), units: num(sold.units), d: date(since) }) + (sold.sales !== undefined ? ` · ${money(sold.sales)}` : '') : undefined}
+      actions={canUpdate && can('partners', 'read') ? <AdminButton size="sm" variant="secondary" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>{t(adding ? 'common.close' : 'content.item.addProduct')}</AdminButton> : undefined}
+    >
+      {products.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {products.map((p) => (
+            <li key={p._id} className="flex items-center gap-3 text-sm text-primary-text">
+              <ProductThumb src={p.image} />
+              <span className="min-w-0 flex-1">{ar ? p.nameAr || p.nameEn : p.nameEn || p.nameAr}</span>
+              {canUpdate && <AdminButton size="sm" variant="ghost" disabled={busy !== null} aria-label={t('content.item.removeProduct', { name: ar ? p.nameAr : p.nameEn })} onClick={() => void save(ids.filter((x) => x !== p._id))}><X size={15} aria-hidden /></AdminButton>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {adding && <ProductPicker exclude={ids} disabled={busy !== null} onPick={(p) => void save([...ids, p._id])} />}
+      {canUpdate && chosen && c.task.kind !== 'none' && <AdminButton size="sm" variant="ghost" className="self-start" disabled={busy !== null} onClick={() => void save(null)}>{t('content.item.taskProducts')}</AdminButton>}
+    </SectionCard>
   )
 }

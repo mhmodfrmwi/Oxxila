@@ -2,7 +2,7 @@
 // Money fields (cash, cost, amount, budget, used) are absent without the "partnerPayouts" permission, so they are optional.
 
 export type CampaignKind = 'content' | 'sales' | 'boost'
-export type CampaignStatus = 'draft' | 'open' | 'closed' | 'running' | 'done' | 'cancelled'
+export type CampaignStatus = 'draft' | 'review' | 'open' | 'closed' | 'running' | 'done' | 'cancelled'
 export type ContentType = 'reel' | 'post' | 'story'
 export type Audience = 'all' | 'minTier' | 'some'
 
@@ -90,6 +90,18 @@ export interface CampaignTasks {
   nextBy: string | null
 }
 
+/** Someone who approves money has to agree before a campaign or a challenge goes live. */
+export interface Approval {
+  state: 'waiting' | 'approved' | 'returned'
+  askedAt?: string | null
+  note?: string
+}
+/** The most it may cost. null = no limit. */
+export interface CampaignBudget {
+  cash: number | null
+  units: number | null
+}
+
 export interface CampaignListItem {
   _id: string
   kind: CampaignKind
@@ -100,6 +112,8 @@ export interface CampaignListItem {
   goalAr?: string
   goalEn?: string
   status: CampaignStatus
+  approval?: Approval | null
+  budget?: CampaignBudget
   places: number | null
   counts: CampaignCounts
   reward?: { cash?: number; bundle: BundleLine[] }
@@ -146,6 +160,8 @@ export interface CampaignFull {
   startsAt?: string | null
   endsAt?: string | null
   status: CampaignStatus
+  approval?: Approval | null
+  budget?: CampaignBudget
   openedAt?: string | null
   resultSentAt?: string | null
   doneAt?: string | null
@@ -173,6 +189,7 @@ export interface CampaignPayload {
   boost?: { products: string[]; extraRate: number; budget?: number | null }
   places?: number | null
   reward?: { cash?: number; bundle: { product: string; qty: number }[] }
+  budget?: CampaignBudget
   audience: Audience
   minTier?: string | null
   partners?: string[]
@@ -391,6 +408,8 @@ export interface StockCampaign extends StockUse {
   titleAr: string
   titleEn: string
   status: CampaignStatus
+  approval?: Approval | null
+  budget?: CampaignBudget
 }
 export interface StockBatch extends StockUse {
   titleAr: string
@@ -428,4 +447,63 @@ export interface GiftPayload {
 export interface GiftResult {
   count: number
   gifts: unknown[]
+}
+
+// ── What is promised to partners now (GET /partners/work-review) ──
+export interface ReviewWorkRow {
+  type: 'campaign' | 'challenge'
+  _id: string
+  kind: string
+  titleAr: string
+  titleEn: string
+  status: CampaignStatus
+  approval: { state: Approval['state']; askedBy: { _id: string; name: string } | null; askedAt: string | null } | null
+  applyUntil?: string | null
+  resultAt?: string | null
+  endsAt?: string | null
+  places?: number | null
+  chosen?: number
+  period?: 'day' | 'week' | 'month' | 'range'
+  levels?: { target: number; rewardType: 'cash' | 'points' | 'boost'; value: number | null }[]
+  budget?: { cash: number | null; units?: number | null; points?: number | null }
+  /** The most a campaign can cost; a challenge has none. */
+  max?: { cash: number | null; units: number } | null
+  used?: { cash: number; points?: number }
+  paid?: number
+  held: number
+  heldCost?: number | null
+  warnings: string[]
+}
+export interface ReviewStockRow {
+  product: ProductRef
+  held: number
+  sent: number
+  store: number
+  heldCost?: number | null
+  by: { kind: string; ref: string; label: string; qty: number }[]
+}
+export interface WorkReviewData {
+  money: boolean
+  canApprove: boolean
+  rows: ReviewWorkRow[]
+  stock: ReviewStockRow[]
+}
+export interface FreeProductRow {
+  _id: string
+  ref: string
+  at: string
+  status: string
+  partner: PartnerRef | null
+  source: { kind: 'gift' | 'campaign' | 'batch'; ref: string | null; label: string }
+  items: { nameAr: string; nameEn: string; qty: number }[]
+  /** null = a product without a cost. Missing without the permission. */
+  cost?: number | null
+  /** null = nothing was asked for. */
+  content: { required: number; textAr: string; textEn: string; approved: number; state: string } | null
+}
+export interface FreeProductsData {
+  rows: FreeProductRow[]
+  page: number
+  pages: number
+  total: number
 }

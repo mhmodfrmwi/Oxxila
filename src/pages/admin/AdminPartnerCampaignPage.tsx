@@ -1,10 +1,11 @@
 // src/pages/admin/AdminPartnerCampaignPage.tsx — one campaign: state, applicants, results.
-import { Ban, Copy, Flag, Lock, LockOpen, Pencil, Send, Trash2, UserPlus } from 'lucide-react'
+import { Ban, Copy, Flag, Lock, LockOpen, MessageSquareWarning, Pencil, Send, Trash2, Undo2, UserPlus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { campaignAction, cloneCampaign, deleteCampaign, getCampaign, sendCampaignResults, type CampaignAction } from '../../api/partnerWork.admin'
+import { campaignAction, cloneCampaign, deleteCampaign, getCampaign, returnCampaign, sendCampaignResults, setCampaignBudget, type CampaignAction } from '../../api/partnerWork.admin'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { Crumbs, ErrorBlock, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
+import { BudgetDialog, ReturnDialog, type BudgetField } from '../../components/admin/partners/work/approval'
 import { nextStep, tasksOf } from '../../components/admin/partners/work/campaignProgress'
 import { CampaignNumbers, CampaignPath, CampaignThumb, FoldCard, MoreMenu, type MoreAction } from '../../components/admin/partners/work/CampaignTop'
 import { CampaignEntries } from '../../components/admin/partners/work/CampaignEntries'
@@ -31,7 +32,9 @@ export function AdminPartnerCampaignPage() {
   const [confirm, setConfirm] = useState<'close' | 'cancel' | 'delete' | 'finish' | null>(null)
   const [invite, setInvite] = useState(false)
   const [results, setResults] = useState(false)
+  const [dialog, setDialog] = useState<'budget' | 'return' | null>(null)
   const canUpdate = can('partners', 'update')
+  const canApprove = can('partnerPayouts', 'update')
   const canDelete = can('partners', 'delete')
   const canCreate = can('partners', 'create')
 
@@ -75,6 +78,7 @@ export function AdminPartnerCampaignPage() {
       case 'send': return t('work.next.sendText', { n: num(accepted), places: num(c.places ?? 0) })
       case 'delivering': return tasks.nextBy ? t('work.next.nearest', { d: date(tasks.nextBy) }) : t('work.next.deliveringText')
       case 'boostRunning': return t('work.strip.boostRunningText', { d: date(c.endsAt) })
+      case 'approval': return t(canApprove ? 'work.next.approvalText' : 'work.next.approvalWait')
       case 'done': return t('work.strip.doneText', { d: date(c.doneAt) })
       default: return t(`work.next.${next}Text`)
     }
@@ -86,7 +90,13 @@ export function AdminPartnerCampaignPage() {
     switch (next) {
       case 'finishDates': return <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({})}>{t('work.next.toDates')}</Link>
       case 'open':
-      case 'startBoost': return <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t(boost ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
+      case 'startBoost': return <AdminButton loading={busy === 'open'} onClick={() => void act('open', canApprove ? 'work.toast.opened' : 'work.toast.asked')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
+      case 'approval': return canApprove ? (
+        <>
+          <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t('work.approval.approve')}</AdminButton>
+          <AdminButton variant="secondary" onClick={() => setDialog('return')}>{t('work.approval.return')}</AdminButton>
+        </>
+      ) : <AdminButton variant="secondary" loading={busy === 'return'} onClick={() => void run('return', () => returnCampaign(c._id, ''), t('work.toast.tookBack'))}><Undo2 size={15} aria-hidden /> {t('work.approval.takeBack')}</AdminButton>
       case 'waitApply': return <AdminButton onClick={() => setInvite(true)}><UserPlus size={15} aria-hidden /> {t('work.actions.invite')}</AdminButton>
       case 'send': return <AdminButton onClick={() => setResults(true)}><Send size={15} aria-hidden /> {t('work.footer.review')}</AdminButton>
       case 'allDone':
@@ -96,13 +106,21 @@ export function AdminPartnerCampaignPage() {
   })()
   // Everything that is not the next step lives in one menu.
   const more: MoreAction[] = [
+    ...(canApprove && !['done', 'cancelled'].includes(c.status) ? [{ key: 'budget', label: t('work.budget.edit'), icon: Wallet, run: () => setDialog('budget') }] : []),
     ...(canUpdate && c.status === 'open' ? [{ key: 'close', label: t('work.card.close'), icon: Lock, run: () => setConfirm('close') }] : []),
     ...(canUpdate && c.status === 'closed' ? [{ key: 'reopen', label: t('work.card.reopen'), icon: LockOpen, run: () => void act('reopen', 'work.toast.reopened') }] : []),
     ...(canUpdate && c.status === 'running' && next !== 'allDone' && next !== 'nobody' ? [{ key: 'finish', label: t('work.strip.finish'), icon: Flag, run: () => setConfirm('finish') }] : []),
     ...(canCreate ? [{ key: 'clone', label: t('work.actions.clone'), icon: Copy, run: () => void doClone() }] : []),
-    ...(canUpdate && choosing ? [{ key: 'cancel', label: t('work.actions.cancel'), icon: Ban, danger: true, run: () => setConfirm('cancel') }] : []),
+    ...(canUpdate && (choosing || c.status === 'review') ? [{ key: 'cancel', label: t('work.actions.cancel'), icon: Ban, danger: true, run: () => setConfirm('cancel') }] : []),
     ...(canDelete && c.status === 'draft' ? [{ key: 'delete', label: t('work.actions.delete'), icon: Trash2, danger: true, run: () => setConfirm('delete') }] : []),
   ]
+
+  const budgetFields: BudgetField[] = boost
+    ? [{ key: 'cash', value: c.boost?.budget ?? null, help: t('work.budget.usedBoost', { v: money(c.boost?.used ?? 0) }) }]
+    : [
+        { key: 'cash', value: c.budget?.cash ?? null, help: t('work.budget.maxCash', { v: money(c.cost?.max ?? 0) }) },
+        ...(bundle.length ? [{ key: 'units' as const, value: c.budget?.units ?? null, help: t('work.budget.maxUnits', { n: num((c.places ?? 0) * bundle.reduce((n, b) => n + b.qty, 0)) }) }] : []),
+      ]
 
   const summary = boost
     ? t('work.summary.boost', { n: c.boost?.extraRate ?? 0 })
@@ -135,6 +153,12 @@ export function AdminPartnerCampaignPage() {
         </div>
       </header>
 
+      {c.status === 'draft' && c.approval?.state === 'returned' && (
+        <p className="flex items-start gap-2.5 rounded-2xl border border-support-warning/35 bg-support-warning/[0.08] px-4 py-3 text-sm text-primary-text">
+          <MessageSquareWarning size={17} aria-hidden className="mt-0.5 shrink-0 text-support-warning" />
+          <span><b className="font-semibold">{t('work.approval.returned')}</b>{c.approval.note ? ` ${c.approval.note}` : ''}</span>
+        </p>
+      )}
       <CampaignPath c={c} title={nextTitle} text={nextText} actions={nextAction} />
       <CampaignNumbers c={c} />
 
@@ -190,6 +214,18 @@ export function AdminPartnerCampaignPage() {
         </div>
       )}
 
+      {dialog === 'budget' && (
+        <BudgetDialog
+          name={pick(c.titleAr, c.titleEn)}
+          fields={budgetFields}
+          busy={busy === 'budget'}
+          onClose={() => setDialog(null)}
+          onSave={(v) => void run('budget', () => setCampaignBudget(c._id, { cash: v.cash ?? null, units: v.units ?? null }), t('work.toast.saved')).then((ok) => ok && setDialog(null))}
+        />
+      )}
+      {dialog === 'return' && (
+        <ReturnDialog name={pick(c.titleAr, c.titleEn)} busy={busy === 'return'} onClose={() => setDialog(null)} onSend={(note) => void run('return', () => returnCampaign(c._id, note), t('work.toast.returned')).then((ok) => ok && setDialog(null))} />
+      )}
       <InviteDialog open={invite} kind="campaign" id={c._id} onClose={() => setInvite(false)} onDone={refresh} />
       <SendResultsDialog open={results} kind="campaign" send={(dry) => sendCampaignResults(c._id, dry)} onClose={() => setResults(false)} onDone={refresh} />
       <ConfirmDialog

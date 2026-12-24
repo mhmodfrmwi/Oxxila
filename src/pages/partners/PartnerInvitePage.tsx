@@ -9,7 +9,7 @@ import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PDialog, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { AddressBox, Consent, Facts, LoadError, ProductPicker, Section } from '../../components/partners/workParts'
+import { AddressBox, Facts, LoadError, ProductPicker, Section } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { useNow } from '../../hooks/useNow'
@@ -54,7 +54,6 @@ function Body({ d, type, reservedUntil, message }: { d: WorkDetail; type: WorkTy
   const batch = type === 'batch'
   const products = d.products.filter((p) => p.available)
   const [product, setProduct] = useState('')
-  const [consent, setConsent] = useState(true)
   const [address, setAddress] = useState<PrAddressInfo>(d.address)
   const [editing, setEditing] = useState(false)
   const [declining, setDeclining] = useState(false)
@@ -67,10 +66,9 @@ function Body({ d, type, reservedUntil, message }: { d: WorkDetail; type: WorkTy
   async function answer(accept: boolean) {
     setProblem('')
     if (accept && batch && !product) return setProblem(t('pWork.idea.errProduct'))
-    if (accept && !consent) return setProblem(t('pWork.consentNeeded'))
     setBusy(accept ? 'yes' : 'no')
     try {
-      const input = accept ? { accept, adsConsent: true as const, ...(batch ? { product } : {}) } : { accept }
+      const input = accept ? { accept, ...(batch ? { product } : {}) } : { accept }
       await (batch ? answerBatchInvite : answerCampaignInvite)(d._id, input)
       toast.success(t(accept ? 'pWork.invite.accepted' : 'pWork.invite.declined'))
       void navigate(accept ? workStatusPath(type, d._id) : PARTNERS_CAMPAIGNS_PATH, { replace: true })
@@ -110,7 +108,6 @@ function Body({ d, type, reservedUntil, message }: { d: WorkDetail; type: WorkTy
             days ? { label: t('pWork.f.deliver'), value: t('pWork.fromReceipt', { days }) } : null,
           ].filter((x): x is { label: string; value: string } => Boolean(x))} />
           {hasBundle(d) ? <AddressBox info={address} onChange={() => setEditing(true)} /> : null}
-          <Consent checked={consent} onChange={setConsent} />
           {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
           {expired ? <p role="alert" className="pp-alert">{t('pWork.err.INVITE_EXPIRED')}</p> : (
             <>

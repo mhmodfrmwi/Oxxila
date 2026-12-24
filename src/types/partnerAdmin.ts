@@ -2,6 +2,7 @@
 import type { RatePlan } from '../utils/ratePlan'
 import type { AttributionRules } from './partner'
 import type { DeliveryState } from './partnerDeliveries'
+import type { Approval } from './partnerWorkAdmin'
 
 export type OverviewPeriod = 'today' | '7d' | 'month' | '90d'
 export type PartnerTabKey = 'campaigns' | 'challenges' | 'pr' | 'deliveries' | 'levels'
@@ -218,6 +219,8 @@ export interface PartnerHub {
     bestContent?: string
     approvedBy?: string | null
     approvedAt?: string | null
+    /** The program terms: accepted when they applied, or told about later. */
+    agreed?: { version: string | null; at: string | null; toldVersion: string | null; toldAt: string | null }
     notes?: string
     locale?: string
   }
@@ -367,7 +370,7 @@ export interface PartnerPreview {
 export type ChPeriod = 'day' | 'week' | 'month' | 'range'
 export type ChMetric = 'orders' | 'sales' | 'newCustomers' | 'content'
 export type ChRewardType = 'cash' | 'boost' | 'points'
-export type ChStatus = 'running' | 'paused' | 'upcoming' | 'ended'
+export type ChStatus = 'waiting' | 'running' | 'paused' | 'upcoming' | 'ended'
 export type ChPartnerStatus = 'reached' | 'close' | 'started' | 'notStarted'
 
 export interface ChLevel {
@@ -418,6 +421,7 @@ export interface ChDef {
   startsAt?: string | null
   endsAt?: string | null
   isActive: boolean
+  approval?: Approval | null
   sortOrder?: number
   createdAt?: string
   status?: ChStatus
@@ -431,6 +435,15 @@ export interface ChListItem extends ChDef {
   hiddenFor: number
   maxCost?: number
   maxPoints?: number
+  /** null = no limit. */
+  budget?: ChBudget
+  used?: { cash: number; points: number }
+  /** Its prizes ran out. */
+  spent: boolean
+}
+export interface ChBudget {
+  cash: number | null
+  points: number | null
 }
 export interface ChListData {
   money: boolean
@@ -455,6 +468,7 @@ export interface ChPayload {
   startsAt?: string
   endsAt?: string
   isActive?: boolean
+  budget?: ChBudget
 }
 export interface ChRankRow {
   rank: number | null

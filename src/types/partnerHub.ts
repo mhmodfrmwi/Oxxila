@@ -101,6 +101,7 @@ export type PartnerNoticeType =
   | 'campaignNew' | 'batchOpen' | 'campaignInvite' | 'batchInvite' | 'campaignResult' | 'batchResult'
   | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid' | 'challengeWon'
   | 'contentFound' | 'contentApproved' | 'contentChanges' | 'contentRejected' | 'deliveryReminder' | 'deliveryLate' | 'extensionAdded' | 'problemAnswered' | 'metaDown'
+  | 'originalAsked' | 'contestWon' | 'termsUpdated'
 
 export interface PartnerNotice {
   _id: string
@@ -113,6 +114,9 @@ export interface PartnerNotice {
     days?: number
     daysLeft?: number
     deliverBy?: string
+    /** The best video of the month. */
+    month?: string
+    prize?: number
     /** Team messages. */
     button?: { label: string; to: string } | null
     important?: boolean

@@ -1,4 +1,5 @@
 // src/api/partnerDeliveries.ts — «تسليماتي»: tasks, adding content, «هو ده؟», extend, problem, quit (phase 5).
+import { putPiece } from './admin/media'
 import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken, type ApiResponse } from '../lib/api'
 import type { AddContentInput, DeliveriesPayload, MyContent, ProblemKind, TaskCard, TaskDetail, TaskKind } from '../types/partnerDeliveries'
@@ -54,7 +55,6 @@ export function addMyContent(input: AddContentInput, onProgress?: (percent: numb
   if (input.url) form.set('url', input.url.trim())
   if (input.type === 'post' && input.format) form.set('format', input.format)
   form.set('task', input.task === 'none' ? 'none' : JSON.stringify(input.task))
-  if (input.adsConsent) form.set('adsConsent', 'true')
   if (input.screenshot) form.set('screenshot', input.screenshot)
   if (input.story) form.set('story', input.story)
   return sendForm<MyContent>('/partners/me/content', form, onProgress)
@@ -83,3 +83,11 @@ export function reportTaskProblem(kind: TaskKind, item: string, input: { kind: P
 
 export const quitMyTask = (kind: TaskKind, item: string, reason: string) =>
   post<{ ok: boolean }>(`/partners/me/deliveries/${kind}/${enc(item)}/quit`, { reason })
+
+// ── The video itself, as it left the phone: in pieces, and it goes on after a cut ──
+export type VideoUpload = { _id: string; done: false; size: number; received: number; pieceSize: number } | { _id: string; done: true }
+export const startVideo = (content: string, body: { name: string; size: number; mime: string; lastModified: number }) =>
+  post<VideoUpload>(`/partners/me/content/${enc(content)}/file`, body)
+export const getVideoUpload = (upload: string) => apiRequest<VideoUpload>(`/partners/me/uploads/${enc(upload)}`, { auth: true })
+export const sendVideoPiece = (upload: string, offset: number, piece: Blob, onProgress: (sent: number) => void, signal: AbortSignal) =>
+  putPiece<VideoUpload>(`/partners/me/uploads/${enc(upload)}?offset=${offset}`, piece, onProgress, signal)

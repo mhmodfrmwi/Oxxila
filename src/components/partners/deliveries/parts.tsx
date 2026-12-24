@@ -12,6 +12,7 @@ import '../../../styles/partners-work.css'
 import { Thumb } from '../workParts'
 import { Field, Meter, PButton, PDialog, PLink, SoftIcon, Tag } from '../ui'
 import { num } from '../../../utils/partnerDash'
+import { SendVideoButton } from './SendVideo'
 import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
 
 export const StateTag = ({ state }: { state: DeliveryState }) => {
@@ -161,7 +162,7 @@ const GLYPH: Record<MyContent['platform'], ReactNode> = {
   other: <Link2 size={14} aria-hidden />,
 }
 
-function PostCard({ c }: { c: MyContent }) {
+function PostCard({ c, onChanged }: { c: MyContent; onChanged: () => void }) {
   const { t, i18n } = useTranslation('hub')
   const free = c.task.kind === 'none'
   const video = c.format === 'reel' || (c.platform === 'tiktok' && c.format !== 'story')
@@ -179,13 +180,19 @@ function PostCard({ c }: { c: MyContent }) {
       </span>
     </>
   )
-  return c.url
+  const card = c.url
     ? <a href={c.url} target="_blank" rel="noopener noreferrer" className="pw-post">{body}</a>
     : <div className="pw-post">{body}</div>
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-2">
+      <div className="w-full">{card}</div>
+      {c.file.send ? <SendVideoButton content={c} onDone={onChanged} /> : c.file.original ? <span className="pp-m pp-s inline-flex items-center gap-1.5"><Check size={14} strokeWidth={2.4} aria-hidden className="pp-okc" />{t('deliv.video.have')}</span> : null}
+    </div>
+  )
 }
 
 /** Everything the partner delivered, as a gallery with a filter by where it stands. */
-export function DeliveredGallery({ items }: { items: MyContent[] }) {
+export function DeliveredGallery({ items, onChanged }: { items: MyContent[]; onChanged: () => void }) {
   const { t } = useTranslation('hub')
   const [filter, setFilter] = useState<'all' | Bucket>('all')
   const counts = BUCKETS.map((b) => [b, items.filter((c) => bucketOf(c.status) === b).length] as const).filter(([, n]) => n > 0)
@@ -204,7 +211,7 @@ export function DeliveredGallery({ items }: { items: MyContent[] }) {
         ) : null}
       </div>
       {items.length ? (
-        <div className="pw-gal">{shown.map((c) => <PostCard key={c._id} c={c} />)}</div>
+        <div className="pw-gal">{shown.map((c) => <PostCard key={c._id} c={c} onChanged={onChanged} />)}</div>
       ) : (
         <p className="pp-m px-5 pb-5">{t('deliv.deliveredEmpty')}</p>
       )}

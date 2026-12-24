@@ -21,6 +21,8 @@ export interface MyContent {
   late: boolean
   authorHandle: string | null
   screenshot: { _id: string; url: string } | null
+  /** The video itself: may it be sent now, did the team ask for it, do they have it as it left the phone. */
+  file: { send: boolean; asked: boolean; original: boolean }
 }
 
 export interface TaskProblem {
@@ -95,7 +97,6 @@ export interface AddContentInput {
   format?: 'post' | 'reel'
   /** 'none' for free content. */
   task: { kind: TaskKind; item: string } | 'none'
-  adsConsent?: boolean
   screenshot?: File | null
   story?: File | null
 }

@@ -24,6 +24,9 @@ export interface Form {
   boostProducts: ProductRef[]
   extraRate: string
   budget: string
+  /** The limit of a content or sales campaign; '' = none. */
+  budgetCash: string
+  budgetUnits: string
   places: string
   withBundle: boolean
   cash: string
@@ -47,7 +50,7 @@ export function emptyForm(kind: CampaignKind = 'content'): Form {
     dos: [], donts: [], coverImage: '', exampleUrl: '',
     types: ['reel'], count: '1', minSeconds: '', maxSeconds: '',
     metric: 'orders', target: '', days: '7',
-    boostProducts: [], extraRate: '5', budget: '',
+    boostProducts: [], extraRate: '5', budget: '', budgetCash: '', budgetUnits: '',
     places: '', withBundle: false, cash: '', bundle: [],
     audience: 'all', minTier: '', partners: [],
     applyUntil: '', resultAt: '', shipAt: '', startsAt: '', endsAt: '',
@@ -65,6 +68,7 @@ export function fromCampaign(c: CampaignFull): Form {
     minSeconds: c.content?.minSeconds ? String(c.content.minSeconds) : '', maxSeconds: c.content?.maxSeconds ? String(c.content.maxSeconds) : '',
     metric: c.sales?.metric ?? 'orders', target: c.sales ? String(c.sales.target) : '', days: String(c.sales?.days ?? 7),
     boostProducts: (c.boost?.products ?? []).map(asRef), extraRate: String(c.boost?.extraRate ?? 5), budget: c.boost?.budget != null ? String(c.boost.budget) : '',
+    budgetCash: c.budget?.cash != null ? String(c.budget.cash) : '', budgetUnits: c.budget?.units != null ? String(c.budget.units) : '',
     places: c.places != null ? String(c.places) : '',
     withBundle: (c.reward?.bundle ?? []).length > 0,
     cash: c.reward?.cash ? String(c.reward.cash) : '',

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { getPartnerChallenges, getPartnerWon, markChallengeSeen } from '../../api/partnerDash'
-import { PeriodGroup, RewardIcon, WinDialog } from '../../components/partners/challengeParts'
+import { ContestCard, PeriodGroup, RewardIcon, WinDialog } from '../../components/partners/challengeParts'
 import { REWARD_TINT } from '../../components/partners/challengeLook'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -66,11 +66,13 @@ export function PartnerChallengesPage() {
 
 function Active({ data }: { data: ChallengesPayload }) {
   const { t } = useTranslation('hub')
-  if (data.active.length === 0) return <Empty art="month" title={t('pChal.emptyTitle')} text={t('pChal.emptyText')} />
+  const contest = data.contest ? <ContestCard contest={data.contest} /> : null
+  if (data.active.length === 0) return <>{contest}<Empty art="month" title={t('pChal.emptyTitle')} text={t('pChal.emptyText')} /></>
   const first = PERIODS.find((p) => data.active.some((c) => c.period === p))
   return (
     <div className="flex flex-col gap-3 lg:gap-4">
       <Legend />
+      {contest}
       <div data-pt="challenges-list" className="flex flex-col gap-3 lg:gap-4">
         {PERIODS.map((p) => {
           const list = data.active.filter((c) => c.period === p)

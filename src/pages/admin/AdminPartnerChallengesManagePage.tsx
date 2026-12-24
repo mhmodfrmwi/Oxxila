@@ -1,12 +1,13 @@
 // src/pages/admin/AdminPartnerChallengesManagePage.tsx — create, edit, copy, pause and remove challenges.
-import { BarChart3, Copy, Gift, Loader2, Pause, Pencil, Play, Plus, Trash2, Trophy, Wallet } from 'lucide-react'
+import { BarChart3, Check, Copy, Gift, Loader2, Pause, Pencil, Play, Plus, Trash2, Trophy, Undo2, Wallet } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { deleteChallenge, getChallengeList, pauseChallenge } from '../../api/partnerAdmin'
+import { deleteChallenge, getChallengeList, pauseChallenge, setChallengeBudget } from '../../api/partnerAdmin'
 import { ChallengeModal } from '../../components/admin/partners/challenges/ChallengeModal'
 import { ProgressBar, TimeLeft } from '../../components/admin/partners/challenges/shared'
 import { useChLabels } from '../../components/admin/partners/challenges/labels'
-import { AdminPageHeader, ErrorBlock, IconTile, KpiCard, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { BudgetDialog, ReturnDialog, type BudgetField } from '../../components/admin/partners/work/approval'
+import { AdminPageHeader, ErrorBlock, IconTile, KpiCard, LoadingBlock, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useDateFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminMenuItem, AdminMenuTrigger } from '../../components/admin/ui/adminMenu'
@@ -21,7 +22,7 @@ import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import type { ChListItem, ChPeriod, ChStatus } from '../../types/partnerAdmin'
 
-const STATUSES: ChStatus[] = ['running', 'upcoming', 'paused', 'ended']
+const STATUSES: ChStatus[] = ['waiting', 'running', 'upcoming', 'paused', 'ended']
 const PERIOD_ORDER: Record<ChPeriod, number> = { day: 0, week: 1, month: 2, range: 3 }
 
 type Editing = { challenge: ChListItem | null; copy?: boolean }
@@ -35,6 +36,8 @@ export function AdminPartnerChallengesManagePage() {
   const [editing, setEditing] = useState<Editing | null>(null)
   const [removing, setRemoving] = useState<ChListItem | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [budgeting, setBudgeting] = useState<ChListItem | null>(null)
+  const [returning, setReturning] = useState<ChListItem | null>(null)
   const canCreate = can('partners', 'create')
 
   async function run(id: string, action: () => Promise<string>) {
@@ -42,6 +45,8 @@ export function AdminPartnerChallengesManagePage() {
     try {
       toast.success(t(await action()))
       setRemoving(null)
+      setBudgeting(null)
+      setReturning(null)
       reload()
     } catch (e) {
       toast.error(t('common.failed'), errMsg(e))
@@ -51,9 +56,12 @@ export function AdminPartnerChallengesManagePage() {
   }
   const togglePause = (c: ChListItem) =>
     run(c._id, async () => {
-      await pauseChallenge(c._id, c.status !== 'paused')
-      return c.status === 'paused' ? 'ch.manage.resumed' : 'ch.manage.pausedDone'
+      const pausing = c.status !== 'paused' && c.status !== 'waiting'
+      const r = await pauseChallenge(c._id, pausing)
+      return pausing ? 'ch.manage.pausedDone' : r.data?.approval?.state === 'waiting' ? 'work.toast.asked' : c.status === 'waiting' ? 'work.toast.approved' : 'ch.manage.resumed'
     })
+  const budgetFields = (c: ChListItem): BudgetField[] =>
+    (['cash', 'points'] as const).filter((k) => c.levels.some((l) => l.rewardType === k)).map((k) => ({ key: k, value: c.budget?.[k] ?? null, help: t('work.budget.usedPrizes', { v: k === 'cash' ? money(c.used?.cash ?? 0) : t('ch.reward.points', { value: num(c.used?.points ?? 0) }) }) }))
   const remove = (c: ChListItem) =>
     run(c._id, async () => ((await deleteChallenge(c._id)).data?.archived ? 'ch.manage.archivedDone' : 'ch.manage.deletedDone'))
 
@@ -63,7 +71,7 @@ export function AdminPartnerChallengesManagePage() {
   const list = data.challenges
   const count = (s: ChStatus) => list.filter((c) => c.status === s).length
   const shown = STATUSES.filter((s) => count(s) > 0)
-  const status = picked && shown.includes(picked) ? picked : (shown[0] ?? 'running')
+  const status = picked && shown.includes(picked) ? picked : (shown.includes('running') ? 'running' : (shown[0] ?? 'running'))
   const rows = list.filter((c) => c.status === status).sort((a, b) => PERIOD_ORDER[a.period] - PERIOD_ORDER[b.period])
   const newButton = canCreate ? (
     <AdminButton onClick={() => setEditing({ challenge: null })}>
@@ -119,6 +127,8 @@ export function AdminPartnerChallengesManagePage() {
                   onCopy={() => setEditing({ challenge: c, copy: true })}
                   onPause={() => void togglePause(c)}
                   onRemove={() => setRemoving(c)}
+                  onBudget={() => setBudgeting(c)}
+                  onReturn={() => setReturning(c)}
                 />
               ))}
             </ul>
@@ -135,6 +145,17 @@ export function AdminPartnerChallengesManagePage() {
         onClose={() => setEditing(null)}
         onSaved={reload}
       />
+
+      {budgeting && (
+        <BudgetDialog
+          name={name(budgeting)}
+          fields={budgetFields(budgeting)}
+          busy={busy !== null}
+          onClose={() => setBudgeting(null)}
+          onSave={(v) => void run(budgeting._id, async () => { await setChallengeBudget(budgeting._id, { cash: v.cash ?? null, points: v.points ?? null }); return 'work.toast.saved' })}
+        />
+      )}
+      {returning && <ReturnDialog name={name(returning)} busy={busy !== null} onClose={() => setReturning(null)} onSend={(note) => void run(returning._id, async () => { await pauseChallenge(returning._id, true, note); return 'work.toast.returned' })} />}
 
       <Dialog
         open={removing !== null}
@@ -167,10 +188,13 @@ interface RowProps {
   onCopy: () => void
   onPause: () => void
   onRemove: () => void
+  onBudget: () => void
+  onReturn: () => void
 }
 
-function Row({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
-  const { t, name, unit, reward, num } = useChLabels()
+function Row(props: RowProps) {
+  const { c, onEdit } = props
+  const { t, name, unit, reward, num, money } = useChLabels()
   const fmtDate = useDateFmt()
   const { can } = useAdminPermissions()
   const Icon = METRIC_ICON[c.metric] ?? Trophy
@@ -182,6 +206,7 @@ function Row({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
     c.audience === 'some' ? t('ch.manage.forSome', { count: c.partners?.length ?? 0 }) : null,
     c.hiddenFor > 0 ? t('ch.manage.hiddenFor', { count: c.hiddenFor }) : null,
   ].filter(Boolean)
+  const limits = [c.budget?.cash != null ? t('work.budget.of', { used: money(c.used?.cash ?? 0), max: money(c.budget.cash) }) : '', c.budget?.points != null ? t('work.budget.of', { used: num(c.used?.points ?? 0), max: t('ch.reward.points', { value: num(c.budget.points) }) }) : ''].filter(Boolean)
   return (
     <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2.5 border-t border-primary-text/10 px-4 py-3.5 lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]">
       <IconTile tone={c.status === 'running' ? 'accent' : 'neutral'}><Icon size={18} /></IconTile>
@@ -195,6 +220,8 @@ function Row({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
           {when.join(' · ')}
           {(c.status === 'running' || c.status === 'upcoming') && <> · <TimeLeft round={c.round} /></>}
         </p>
+        {limits.length > 0 && <p className="text-xs leading-5 text-secondary-text">{t('work.nums.budget')}: {limits.join(' · ')} {c.spent && <Pill tone="warning">{t('work.budget.spent')}</Pill>}</p>}
+        {c.approval?.state === 'returned' && <p className="text-xs leading-5 text-support-warning">{t('work.approval.returned')} {c.approval.note}</p>}
       </div>
       <div className="col-span-3 min-w-0 text-sm text-primary-text max-lg:order-1 lg:col-span-1">
         {c.levels.length === 1 ? (
@@ -210,12 +237,12 @@ function Row({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
         <span>{c.stats.reached ? t('ch.manage.reachedOf', { n: num(c.stats.reached), of: num(c.stats.eligible) }) : t('ch.manage.nobody')}{c.stats.close ? ` · ${t('ch.manage.close', { n: num(c.stats.close) })}` : ''}</span>
         <ProgressBar percent={c.stats.eligible ? (c.stats.reached / c.stats.eligible) * 100 : 0} />
       </div>
-      <RowMenu c={c} busy={busy} onEdit={onEdit} onCopy={onCopy} onPause={onPause} onRemove={onRemove} />
+      <RowMenu {...props} />
     </li>
   )
 }
 
-function RowMenu({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
+function RowMenu({ c, busy, onEdit, onCopy, onPause, onRemove, onBudget, onReturn }: RowProps) {
   const { t, name } = useChLabels()
   const navigate = useNavigate()
   const { can } = useAdminPermissions()
@@ -223,11 +250,16 @@ function RowMenu({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
   const root = useRef<HTMLDivElement>(null)
   useAdminMenuDismiss(open, setOpen, root)
   const paused = c.status === 'paused'
+  const waiting = c.status === 'waiting'
+  const canApprove = can('partnerPayouts', 'update')
   const items = [
+    waiting && canApprove && { key: 'approve', icon: Check, run: onPause },
+    waiting && canApprove && { key: 'return', icon: Undo2, run: onReturn },
     can('partners', 'update') && { key: 'edit', icon: Pencil, run: onEdit },
-    c.status !== 'ended' && { key: 'ranking', icon: BarChart3, run: () => void navigate(`${ADMIN_PARTNER_CHALLENGES_PATH}?challenge=${c._id}`) },
+    c.status !== 'ended' && !waiting && { key: 'ranking', icon: BarChart3, run: () => void navigate(`${ADMIN_PARTNER_CHALLENGES_PATH}?challenge=${c._id}`) },
+    canApprove && c.levels.some((l) => l.rewardType !== 'boost') && { key: 'budget', icon: Wallet, run: onBudget },
     can('partners', 'create') && { key: 'copy', icon: Copy, run: onCopy },
-    can('partners', 'update') && c.status !== 'ended' && { key: paused ? 'resume' : 'pause', icon: paused ? Play : Pause, run: onPause },
+    can('partners', 'update') && c.status !== 'ended' && !waiting && { key: paused ? 'resume' : 'pause', icon: paused ? Play : Pause, run: onPause },
     can('partners', 'delete') && { key: 'delete', icon: Trash2, run: onRemove, danger: true },
   ].filter((x) => x !== false)
   if (!items.length) return <span />

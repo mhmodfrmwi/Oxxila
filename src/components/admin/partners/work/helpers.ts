@@ -30,13 +30,15 @@ export function useWork() {
           .filter(Boolean)
           .join('، ')
       } else if (d && typeof d === 'object') {
-        const o = d as { count?: number; number?: number }
+        const o = d as { count?: number; number?: number; places?: number; used?: number }
         if (code === 'UNDECIDED' && o.count !== undefined) extra = t('work.err.undecidedCount', { count: o.count })
+        if (code === 'OVER_BUDGET' && o.places !== undefined) extra = t('work.err.budgetCovers', { n: num(o.places) })
+        if (code === 'BELOW_USED' && o.used !== undefined) extra = t('work.err.budgetUsed', { v: money(o.used) })
         if (code === 'BATCH_ALREADY_OPEN' && o.number !== undefined) extra = t('work.err.openBatchNo', { n: o.number })
       }
       return extra ? `${t(key)} ${extra}` : t(key)
     },
-    [t, i18n],
+    [t, i18n, num, money],
   )
   return { t, ar, money, num, date, pick, err, lang: i18n.language }
 }
@@ -93,4 +95,11 @@ export function ageText(iso: string, lang: string) {
   const hours = Math.round(mins / 60)
   if (Math.abs(hours) < 48) return rtf.format(hours, 'hour')
   return rtf.format(Math.round(hours / 24), 'day')
+}
+
+/** '' = no limit (null); undefined = not a number the server takes. */
+export const parseBudget = (text: string): number | null | undefined => {
+  if (text.trim() === '') return null
+  const n = Number(text)
+  return Number.isFinite(n) && n >= 0 ? n : undefined
 }

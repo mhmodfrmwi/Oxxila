@@ -4,7 +4,7 @@ import type { CampaignFull, CampaignTasks } from '../../../../types/partnerWorkA
 export type StepKey = 'apply' | 'result' | 'ship' | 'content' | 'selling' | 'reward' | 'start' | 'end'
 
 export type NextKey =
-  | 'finishDates' | 'open' | 'startBoost'
+  | 'finishDates' | 'open' | 'startBoost' | 'approval'
   | 'waitApply' | 'choose' | 'send'
   | 'review' | 'late' | 'shipping' | 'delivering' | 'selling' | 'allDone' | 'nobody' | 'boostRunning'
   | 'done' | 'cancelled'
@@ -21,7 +21,7 @@ export function campaignSteps(c: CampaignFull): StepKey[] {
 /** The step it is on now: -1 before it opens, past the last one when it is over. */
 export function currentStep(c: CampaignFull): number {
   const steps = campaignSteps(c)
-  if (c.status === 'draft' || c.status === 'cancelled') return -1
+  if (['draft', 'review', 'cancelled'].includes(c.status)) return -1
   if (c.status === 'done') return steps.length
   if (c.kind === 'boost') return 1
   if (c.status === 'open') return 0
@@ -39,6 +39,8 @@ export function nextStep(c: CampaignFull): NextKey {
     case 'draft':
       if (c.kind === 'boost') return 'startBoost'
       return c.applyUntil && c.resultAt && (!hasBundle(c) || c.shipAt) ? 'open' : 'finishDates'
+    case 'review':
+      return 'approval'
     case 'open':
     case 'closed':
       if (c.counts.undecided > 0) return 'choose'

@@ -83,23 +83,23 @@ export function onUploadDone(watch: (item: UploadItem) => void) {
 
 const TYPES: Record<string, string> = { mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' }
 /** Some systems give no type for a .mov, so the name decides. */
-const videoType = (file: File) => {
+export const videoType = (file: File) => {
   if (Object.values(TYPES).includes(file.type)) return file.type
   return TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] ?? null
 }
 
 export const isVideoFile = (file: File) => videoType(file) !== null
 
-const isStopped = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
+export const isStopped = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
 /** Worth trying again on its own: the connection, a restart of the server, an access token to renew. */
-const isPassing = (error: unknown) => {
+export const isPassing = (error: unknown) => {
   if (!(error instanceof ApiError)) return error instanceof TypeError // fetch without a connection
   const status = error.statusCode ?? 0
   return status === 0 || status === 408 || status === 429 || (status >= 500 && status !== 507) || ['UPLOAD_BUSY', 'PIECE_AUTH'].includes(error.code ?? '')
 }
 
 /** Wait a while, or until the connection is back. */
-function pause(ms: number, signal: AbortSignal) {
+export function pause(ms: number, signal: AbortSignal) {
   return new Promise<void>((resolve, reject) => {
     const end = () => {
       window.clearTimeout(timer)

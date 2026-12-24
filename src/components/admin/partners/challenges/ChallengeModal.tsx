@@ -16,6 +16,8 @@ import { focusRingClasses } from '../../../ui/interactionStyles'
 import { IconTile, Segmented } from '../hub/kit'
 import { errMsg } from '../hub/hooks'
 import { IDEAS, type ChIdea } from './ideas'
+import { useAdminPermissions } from '../../../../hooks/useAdminPermissions'
+import { parseBudget } from '../work/helpers'
 import { useChLabels } from './labels'
 
 type LevelForm = { target: string; rewardType: ChRewardType; value: string }
@@ -33,6 +35,9 @@ interface Form {
   startsAt: string
   endsAt: string
   isActive: boolean
+  /** '' = no limit. */
+  budgetCash: string
+  budgetPoints: string
 }
 
 const MAX_LEVELS = 8
@@ -63,6 +68,8 @@ function emptyForm(): Form {
     startsAt: '',
     endsAt: '',
     isActive: true,
+    budgetCash: '',
+    budgetPoints: '',
   }
 }
 
@@ -80,7 +87,9 @@ function fromChallenge(c: ChListItem): Form {
     partners: c.partners ?? [],
     startsAt: toLocalInput(c.startsAt),
     endsAt: toLocalInput(c.endsAt),
-    isActive: c.isActive,
+    isActive: c.isActive || c.status === 'waiting',
+    budgetCash: c.budget?.cash != null ? String(c.budget.cash) : '',
+    budgetPoints: c.budget?.points != null ? String(c.budget.points) : '',
   }
 }
 
@@ -116,6 +125,8 @@ export function ChallengeModal({
   onSaved: () => void
 }) {
   const { t, i18n, unit, reward, money, num } = useChLabels()
+  const { can } = useAdminPermissions()
+  const canApprove = can('partnerPayouts', 'update')
   const challenge = copy ? null : source
   const locked = (challenge?.totals.awards ?? 0) > 0
   const toast = useToast()
@@ -175,6 +186,8 @@ export function ChallengeModal({
       if (!form.startsAt || !form.endsAt) e.dates = t('ch.modal.errDates')
       else if (!(en > s)) e.dates = t('ch.modal.errDatesOrder')
     }
+    if (parseBudget(form.budgetCash) === undefined) e.budgetCash = t('work.budget.bad')
+    if (parseBudget(form.budgetPoints) === undefined) e.budgetPoints = t('work.budget.bad')
     if (form.audience === 'some' && form.partners.length === 0) e.partners = t('ch.modal.errPartners')
     const targets = form.levels.map((l) => Number(l.target))
     form.levels.forEach((l, i) => {
@@ -204,12 +217,13 @@ export function ChallengeModal({
       ...(form.audience === 'some' ? { partners: form.partners.map((p) => p._id) } : { partners: [] }),
       ...(form.period === 'range' ? { startsAt: new Date(form.startsAt).toISOString(), endsAt: new Date(form.endsAt).toISOString() } : {}),
       isActive: form.isActive,
+      ...(canApprove ? { budget: { cash: parseBudget(form.budgetCash) ?? null, points: parseBudget(form.budgetPoints) ?? null } } : {}),
     }
     setBusy(true)
     try {
-      if (challenge) await updateChallenge(challenge._id, body)
-      else await createChallenge(body)
-      toast.success(t(challenge ? 'ch.modal.savedEdit' : 'ch.modal.savedNew'))
+      const saved = challenge ? await updateChallenge(challenge._id, body) : await createChallenge(body)
+      const asked = saved.data?.approval?.state === 'waiting'
+      toast.success(t(asked ? 'work.toast.asked' : challenge ? 'ch.modal.savedEdit' : 'ch.modal.savedNew'))
       onSaved()
       onClose()
     } catch (e) {
@@ -335,6 +349,23 @@ export function ChallengeModal({
               )}
             </section>
 
+            {canApprove && form.levels.some((l) => l.rewardType !== 'boost') && (
+              <section className="flex flex-col gap-2.5" aria-label={t('work.budget.heading')}>
+                <h3 className={h3}>{t('work.budget.heading')}</h3>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {(['cash', 'points'] as const).filter((k) => form.levels.some((l) => l.rewardType === k)).map((k) => {
+                    const field = k === 'cash' ? 'budgetCash' : 'budgetPoints'
+                    return (
+                      <AdminField key={k} label={t(`work.budget.${k}`)} error={err(field)}>
+                        {({ id }) => <AdminNumberInput id={id} min={0} placeholder={t('work.budget.none')} value={form[field]} suffix={t(`work.budget.unit_${k}`)} onValueChange={(v) => set(field, v)} />}
+                      </AdminField>
+                    )
+                  })}
+                </div>
+                <p className="text-xs text-secondary-text">{t('work.budget.challengeHelp')}</p>
+              </section>
+            )}
+
             <section className="flex flex-col gap-2.5" aria-label={t('ch.modal.who')}>
               <h3 className={h3}>{t('ch.modal.who')}</h3>
               <div className="self-start"><Segmented<'all' | 'some'>
@@ -362,7 +393,7 @@ export function ChallengeModal({
                   {err('partners') && <p className="text-xs text-support-error" role="alert">{err('partners')}</p>}
                 </div>
               )}
-              <AdminSwitch checked={form.isActive} onChange={(v) => set('isActive', v)} label={t('ch.modal.active')} description={t(form.isActive ? 'ch.modal.activeHelp' : 'ch.modal.pausedHelp')} />
+              <AdminSwitch checked={form.isActive} onChange={(v) => set('isActive', v)} label={t('ch.modal.active')} description={t(form.isActive ? (canApprove ? 'ch.modal.activeHelp' : 'ch.modal.askHelp') : 'ch.modal.pausedHelp')} />
             </section>
 
             <section className="flex flex-col gap-4 border-t border-primary-text/10 pt-3">

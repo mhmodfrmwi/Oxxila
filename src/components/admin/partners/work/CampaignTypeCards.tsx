@@ -72,6 +72,8 @@ function When({ d }: { d: { text: string; late: boolean } | null }) {
 export interface CampaignActions {
   busy: string | null
   canUpdate: boolean
+  /** Without it, opening a campaign asks for the approval. */
+  canApprove: boolean
   onOpen: (c: CampaignListItem) => void
   onReopen: (c: CampaignListItem) => void
   onClose: (c: CampaignListItem) => void
@@ -103,7 +105,7 @@ export function CampaignTypeCard({ c, now, actions }: { c: CampaignListItem; now
     .map((b) => ({ id: b.product._id, name: pick(b.product.nameAr, b.product.nameEn), image: b.product.image, n: b.qty }))
 
   return (
-    <Shell attention={waiting}>
+    <Shell attention={waiting || c.status === 'review'}>
       <div className="flex items-start justify-between gap-2">
         <h3 className="min-w-0 text-base font-bold text-primary-text">{pick(c.titleAr, c.titleEn)}</h3>
         <CampaignStatePill status={c.status} />
@@ -129,7 +131,7 @@ export function CampaignTypeCard({ c, now, actions }: { c: CampaignListItem; now
         {c.status === 'draft' && canUpdate ? (
           <>
             <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({ size: 'sm' })}>{t('work.card.continue')}</Link>
-            <AdminButton size="sm" variant="secondary" loading={busy === `${c._id}:open`} onClick={() => actions.onOpen(c)}>{t(c.kind === 'boost' ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
+            <AdminButton size="sm" variant="secondary" loading={busy === `${c._id}:open`} onClick={() => actions.onOpen(c)}>{t(!actions.canApprove ? 'work.approval.ask' : c.kind === 'boost' ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
           </>
         ) : choosing && c.counts.applied > 0 ? (
           <Link to={adminCampaignPath(c._id)} className={adminButtonClasses({ size: 'sm' })}>{t(c.counts.undecided > 0 ? 'work.card.pick' : 'work.types.sendResults')}</Link>

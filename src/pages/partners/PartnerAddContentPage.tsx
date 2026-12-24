@@ -93,7 +93,6 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
         url: type === 'post' ? url : undefined,
         format: type === 'post' ? format : undefined,
         task: picks ? { kind: picks.kind, item: picks.item } : 'none',
-        adsConsent: !picks,
         screenshot: shot,
         story,
       }, setPercent)
@@ -145,7 +144,6 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
             </span>
           </Choice>
         </div>
-        {!picks ? <p className="pp-m text-[13px] leading-6">{t('deliv.add.ads')}</p> : null}
       </Step>
 
       {type === 'post' ? (

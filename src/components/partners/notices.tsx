@@ -1,5 +1,5 @@
 // One line of the partner's notifications, in the bell and on the notifications page.
-import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CalendarClock, CircleCheck, Clapperboard, Gift, Link2, MapPin, Megaphone, MessageCircle, PartyPopper, PencilLine, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CalendarClock, CircleCheck, Clapperboard, Film, Gift, Link2, MapPin, Megaphone, MessageCircle, PartyPopper, PencilLine, ScrollText, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -39,6 +39,9 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   extensionAdded: CalendarClock,
   problemAnswered: MessageCircle,
   metaDown: Link2,
+  originalAsked: Film,
+  contestWon: Trophy,
+  termsUpdated: ScrollText,
 }
 
 export function NoticeRow({ notice, onOpen }: { notice: PartnerNotice; onOpen?: (notice: PartnerNotice) => void }) {

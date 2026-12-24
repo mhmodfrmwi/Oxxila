@@ -55,7 +55,7 @@ function Body({ c }: { c: ChallengeDetail }) {
   const line = c.levels.length > 1 && c.levels.length <= 5
   return (
     <>
-      {!c.open ? <Banner tone="wa" icon={Lock} title={t('pChal.closed')} /> : null}
+      {!c.open ? <Banner tone="wa" icon={Lock} title={t('pChal.closed')} /> : c.spent && !done ? <Banner tone="wa" icon={Lock} title={t('pChal.spent')} /> : null}
       <section className="pp-hd grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:p-6">
         <div className="min-w-0">
           <div className="flex items-start gap-3">

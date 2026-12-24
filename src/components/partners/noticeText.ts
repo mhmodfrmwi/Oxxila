@@ -1,8 +1,8 @@
 // What a notification says and where it leads.
 import { useTranslation } from 'react-i18next'
-import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
+import { LEGAL_TERMS_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH, PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH, PARTNERS_NOTIFICATIONS_PATH, PARTNERS_PRODUCTS_PATH } from '../../config/routes'
 import type { PartnerNotice } from '../../types/partnerHub'
-import { challengePath, egp, num, rewardText } from '../../utils/partnerDash'
+import { challengePath, egp, monthLabel, num, rewardText } from '../../utils/partnerDash'
 import { formatDay } from '../../utils/partnerHub'
 
 /** Where a line leads when it is opened. */
@@ -21,7 +21,9 @@ export function noticePath(notice: PartnerNotice) {
       return batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${batchId}/status` : PARTNERS_CAMPAIGNS_PATH
     }
     case 'campaignPaid': return PARTNERS_MONEY_PATH
-    case 'contentFound': case 'contentApproved': case 'contentChanges': case 'contentRejected': case 'deliveryReminder': case 'deliveryLate': case 'extensionAdded': case 'problemAnswered': case 'metaDown': return PARTNERS_DELIVERIES_PATH
+    case 'contentFound': case 'contentApproved': case 'contentChanges': case 'contentRejected': case 'deliveryReminder': case 'deliveryLate': case 'extensionAdded': case 'problemAnswered': case 'metaDown': case 'originalAsked': return PARTNERS_DELIVERIES_PATH
+    case 'contestWon': return PARTNERS_MONEY_PATH
+    case 'termsUpdated': return LEGAL_TERMS_PATH
     case 'challengeWon': return params.challengeId ? challengePath(params.challengeId) : PARTNERS_CHALLENGES_PATH
     case 'giftSent': return params.giftId ? `${PARTNERS_PRODUCTS_PATH}/gift/${params.giftId}` : PARTNERS_PRODUCTS_PATH
     case 'productShipped': return params.orderId ? `${PARTNERS_PRODUCTS_PATH}/track/${params.orderId}` : PARTNERS_PRODUCTS_PATH
@@ -60,6 +62,8 @@ export function useNoticeText() {
         reason: p.reason ?? '',
         reference: p.reference ?? '',
         note: p.note ?? '',
+        month: p.month ? monthLabel(p.month, i18n.language) : '',
+        prize: egp(t, p.prize ?? 0),
         amount: egp(t, amount),
         context: p.amount !== undefined && p.amount < 0 ? 'minus' : 'plus',
       }),

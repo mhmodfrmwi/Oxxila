@@ -9,7 +9,7 @@ import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Empty, PButton, PLink, Skeleton } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { AddressBox, Area, Consent, LoadError, ProductPicker, Section, Thumb } from '../../components/partners/workParts'
+import { AddressBox, Area, LoadError, ProductPicker, Section, Thumb } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
@@ -57,7 +57,6 @@ function IdeaForm({ d }: { d: WorkDetail }) {
   const [shows, setShows] = useState('')
   const [why, setWhy] = useState('')
   const [extra, setExtra] = useState('')
-  const [consent, setConsent] = useState(true)
   const [address, setAddress] = useState<PrAddressInfo>(d.address)
   const [editing, setEditing] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -72,7 +71,6 @@ function IdeaForm({ d }: { d: WorkDetail }) {
     if (hook.trim().length < MIN) next.hook = t('pWork.idea.errText')
     if (shows.trim().length < MIN) next.shows = t('pWork.idea.errText')
     if (why.trim().length < MIN) next.why = t('pWork.idea.errText')
-    if (!consent) next.consent = t('pWork.consentNeeded')
     setErrors(next)
     setProblem('')
     if (Object.keys(next).length) return
@@ -82,7 +80,6 @@ function IdeaForm({ d }: { d: WorkDetail }) {
         product,
         format: format as PrFormat,
         idea: { hook: hook.trim(), shows: shows.trim(), why: why.trim(), ...(extra.trim() ? { extra: extra.trim() } : {}) },
-        adsConsent: true,
       })
       toast.success(t('pWork.idea.sent'))
       void navigate(workStatusPath('batch', d._id), { replace: true })
@@ -139,8 +136,6 @@ function IdeaForm({ d }: { d: WorkDetail }) {
         </section>
         <section className="pp-card flex flex-col gap-3.5">
           <AddressBox info={address} onChange={() => setEditing(true)} />
-          <Consent checked={consent} onChange={setConsent} />
-          {errors.consent ? <span role="alert" className="pp-err">{errors.consent}</span> : null}
           {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
           <PButton type="submit" full loading={busy}>{t('pWork.idea.send')}</PButton>
           {d.resultAt ? <p className="pp-m pp-s">{t('pWork.idea.note', { date: dayLabel(d.resultAt, i18n.language) })}</p> : null}

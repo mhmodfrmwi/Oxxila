@@ -10,7 +10,7 @@ import { Hint } from '../../components/partners/help/Hint'
 import { usePartner } from '../../components/partners/partnerContext'
 import { Banner, Empty, PButton, PDialog, PLink, Skeleton, Tag } from '../../components/partners/ui'
 import { useLoad } from '../../components/partners/useLoad'
-import { AddressBox, Bullets, Consent, Facts, LoadError, ProductPicker, Section, WorkTop } from '../../components/partners/workParts'
+import { AddressBox, Bullets, Facts, LoadError, ProductPicker, Section, WorkTop } from '../../components/partners/workParts'
 import { PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
@@ -131,7 +131,6 @@ function ApplyDialog({ d, onClose }: { d: WorkDetail; onClose: () => void }) {
   const lang = i18n.language
   const toast = useToast()
   const navigate = useNavigate()
-  const [consent, setConsent] = useState(true)
   const [address, setAddress] = useState<PrAddressInfo>(d.address)
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -139,11 +138,10 @@ function ApplyDialog({ d, onClose }: { d: WorkDetail; onClose: () => void }) {
   const bundle = hasBundle(d)
 
   async function send() {
-    if (!consent) return setProblem(t('pWork.consentNeeded'))
     setBusy(true)
     setProblem('')
     try {
-      await applyCampaign(d._id, { adsConsent: true })
+      await applyCampaign(d._id, {})
       toast.success(t('pWork.applied'))
       void navigate(MY_WORK_PATH)
     } catch (error) {
@@ -163,7 +161,6 @@ function ApplyDialog({ d, onClose }: { d: WorkDetail; onClose: () => void }) {
     >
       <div className="flex flex-col gap-3.5">
         {bundle ? <AddressBox info={address} onChange={() => setEditing(true)} /> : null}
-        <Consent checked={consent} onChange={setConsent} />
         {d.kind === 'content' && (d.deliverDays ?? d.content?.deliverDays) ? <p className="pp-m pp-s">{t('pWork.confirmNote', { days: d.deliverDays ?? d.content?.deliverDays })}</p> : null}
         {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
       </div>

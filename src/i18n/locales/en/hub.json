@@ -213,8 +213,8 @@
       "honest": "Share your real opinion, and say that you earn a commission or that the product was a gift.",
       "claims": "Don't promise medical results or say a product treats a disease.",
       "code": "The code is yours. Don't post it on coupon sites or in ads under the Oxxila name.",
-      "commission": "Commission is on the products after the discount, and is cancelled if the order is returned or cancelled.",
-      "content": "By uploading or delivering content, you let Oxxila use it in the store and in ads.",
+      "commission": "Commission is on the products after the discount. It is available after the return period, and is cancelled if the order is returned or cancelled.",
+      "content": "We may republish what you post about Oxxila or send us, and use it in our paid ads and store, with no end date. You agree to this once, here.",
       "pause": "If the terms are broken, we may pause the code and tell you why."
     }
   },
@@ -1143,6 +1143,18 @@
       "story": "story",
       "any": "content",
       "task": "Your task"
+    },
+    "originalAsked": {
+      "title": "We need the original video",
+      "text": "Send your {{what}} as it is on your phone."
+    },
+    "contestWon": {
+      "title": "Your video is the best of {{month}}",
+      "text": "{{prize}} is in your wallet."
+    },
+    "termsUpdated": {
+      "title": "We updated the programme terms",
+      "text": "Oxxila may republish your content and use it in its ads, with no end date."
     }
   },
   "pSoon": {
@@ -1315,7 +1327,23 @@
     "prizeAll": "You won every stage",
     "goalPosts_one": "Share <0>{{count}}</0> post of your own {{when}}",
     "goalPosts_other": "Share <0>{{count}}</0> posts of your own {{when}}",
-    "pointsUse": "Swap them for a reward"
+    "pointsUse": "Swap them for a reward",
+    "contest": {
+      "title": "Best video of {{month}}",
+      "text": "Every reel of yours approved this month joins on its own.",
+      "prize": "Prize: {{prize}}",
+      "ends": "Until {{date}}",
+      "none": "You have no video this month yet",
+      "entries_one": "You have 1 video in the contest",
+      "entries_two": "You have 2 videos in the contest",
+      "entries_few": "You have {{count}} videos in the contest",
+      "entries_many": "You have {{count}} videos in the contest",
+      "entries_other": "You have {{count}} videos in the contest",
+      "add": "Add a video",
+      "last": "{{month}} winner: {{name}}",
+      "lastMine": "You won in {{month}}"
+    },
+    "spent": "Prizes ran out"
   },
   "pWork": {
     "todoDeliver": "Deliver {{need}}",
@@ -1504,8 +1532,6 @@
     "back": "No, go back",
     "cancel": "Cancel",
     "optional": "(optional)",
-    "consent": "I agree that Oxxila may use this content in its ads.",
-    "consentNeeded": "You need to agree to the use of the content to apply.",
     "applied": "Applied, we'll get back to you.",
     "goneTitle": "This campaign isn't available",
     "goneText": "It may have closed or not be open to your account.",
@@ -1941,7 +1967,6 @@
       "task": "What is it for?",
       "free": "No campaign",
       "freeHint": "It is reviewed and counts for content challenges if there are any.",
-      "ads": "By uploading this content, you let Oxxila use it in the store and in ads.",
       "sent": "Sent for review.",
       "sendPost": "Send the post",
       "sendStory": "Send the story"
@@ -2019,7 +2044,8 @@
       "BAD_UPLOAD": "The file is not valid. Try again.",
       "NOT_FOUND": "We could not find that.",
       "MUST_CHANGE_PASSWORD": "Choose a new password first.",
-      "NOT_PARTNER": "This account is not a partner."
+      "NOT_PARTNER": "This account is not a partner.",
+      "FILE_SAVED": "We already have this video."
     },
     "todo": {
       "deliver": "Deliver the content",
@@ -2056,7 +2082,24 @@
     },
     "lastDate": "Due {{date}}",
     "daysLeftUnit_one": "day left",
-    "daysLeftUnit_other": "days left"
+    "daysLeftUnit_other": "days left",
+    "video": {
+      "cta": "Send the original video",
+      "have": "We have the original",
+      "which": "See the video",
+      "askedTitle": "We need the original video",
+      "askedText": "Send the video as it is on your phone, with no app logo on it.",
+      "title": "Send the original video",
+      "lead": "Pick it from your photos, not a copy saved from the app.",
+      "limits": "An MP4 or MOV video, up to 1 GB. If the connection drops, it goes on from where it stopped.",
+      "pick": "Choose the video",
+      "stop": "Stop",
+      "waiting": "No connection. We will go on when it is back.",
+      "stay": "Keep this page open until it finishes.",
+      "done": "We got the original, thank you",
+      "notVideo": "This is not a video. Choose an MP4 or MOV.",
+      "tooBig": "The video is larger than 1 GB."
+    }
   },
   "theme": {
     "dark": "Dark mode",

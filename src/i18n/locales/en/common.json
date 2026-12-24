@@ -1625,7 +1625,9 @@
       "knowledgeMedia": "Pictures and videos",
       "knowledgeTemplates": "Ready texts",
       "media": "Media library",
-      "partnerRisk": "Cases to review"
+      "partnerRisk": "Cases to review",
+      "partnerWorkReview": "Budget review",
+      "partnerContest": "Best video"
     },
     "permissionDenied": {
       "title": "Access denied",

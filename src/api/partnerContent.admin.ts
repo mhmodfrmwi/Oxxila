@@ -4,10 +4,13 @@ import { apiRequest, ApiError, getAccessToken, type ApiResponse } from '../lib/a
 import type {
   ContentCard,
   ContentDetail,
+  ContestData,
+  ContestSettings,
   ContentSettings,
   ContentSettingsPatch,
   DeliveriesData,
   DeliveryTaskRow,
+  FileMark,
   FolderData,
   LibraryBy,
   LibraryData,
@@ -37,7 +40,7 @@ export const getReview = (p: { status?: string; source?: string; format?: string
     (r): ApiResponse<ReviewData> => ({ ...r, data: r.data ? { ...r.data, pagination: r.pagination as unknown as ReviewData['pagination'] } : undefined }),
   )
 export const getContent = (id: string, o?: Opt) => apiRequest<ContentDetail>(`${B}/${enc(id)}`, { auth: true, signal: o?.signal })
-export const updateContent = (id: string, body: { stats?: Partial<Record<StatKey, number | null>>; task?: { kind: TaskKind | 'none'; ref?: string; item?: string }; format?: 'reel' | 'post' }) =>
+export const updateContent = (id: string, body: { stats?: Partial<Record<StatKey, number | null>>; task?: { kind: TaskKind | 'none'; ref?: string; item?: string }; format?: 'reel' | 'post'; products?: string[] | null }) =>
   apiRequest<ContentCard>(`${B}/${enc(id)}`, { method: 'PUT', auth: true, body })
 const post = (id: string, action: string, body?: unknown) => apiRequest<ContentCard>(`${B}/${enc(id)}/${action}`, { method: 'POST', auth: true, body })
 export const approveContent = (id: string, saveFile?: boolean) => post(id, 'approve', saveFile === undefined ? {} : { saveFile })
@@ -49,6 +52,12 @@ export const setOwner = (id: string, partner: string, remember: boolean) => post
 export const notPartner = (id: string) => post(id, 'not-partner')
 export const aiRead = (id: string) => post(id, 'ai-read')
 export const deleteContent = (id: string) => apiRequest<unknown>(`${B}/${enc(id)}`, { method: 'DELETE', auth: true })
+export const askOriginal = (id: string) => post(id, 'file/ask-original')
+export const markFile = (id: string, mark: FileMark | null) => post(id, 'file/mark', { mark })
+export const rateContent = (id: string, stars: number | null) => apiRequest<{ rating: number | null }>(`${B}/${enc(id)}/rating`, { method: 'PUT', auth: true, body: { stars } })
+export const getContest = (month: string | null, o?: Opt) => apiRequest<ContestData>(`/partners/contest${qs({ month: month ?? undefined })}`, { auth: true, signal: o?.signal })
+export const saveContest = (body: Partial<ContestSettings>) => apiRequest<ContestSettings>('/partners/contest/settings', { method: 'PUT', auth: true, body })
+export const approveWinner = (month: string, content: string) => apiRequest<{ month: string; prize: number }>(`/partners/contest/${enc(month)}/winner`, { method: 'POST', auth: true, body: { content } })
 export const noFileNeeded = (id: string) => post(id, 'file/not-needed')
 
 // ── deliveries ──

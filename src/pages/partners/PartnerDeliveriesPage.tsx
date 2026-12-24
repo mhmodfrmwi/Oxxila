@@ -3,6 +3,7 @@ import { Camera, Plus, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 import { getMyDeliveries } from '../../api/partnerDeliveries'
+import { AskedVideo } from '../../components/partners/deliveries/SendVideo'
 import { ConfirmCard, DeliveredGallery, TaskCardView } from '../../components/partners/deliveries/parts'
 import { DashPage } from '../../components/partners/DashShell'
 import { Hint } from '../../components/partners/help/Hint'
@@ -33,6 +34,7 @@ export function PartnerDeliveriesPage() {
           {data.meta.igTags && !data.meta.ok ? (
             <Banner tone="wa" icon={TriangleAlert} title={t('deliv.metaDown.title')}>{t('deliv.metaDown.text')}</Banner>
           ) : null}
+          {data.delivered.filter((c) => c.file.asked && c.file.send).map((c) => <AskedVideo key={c._id} content={c} onDone={reload} />)}
           {waiting.map((c) => <ConfirmCard key={c._id} content={c} onDone={reload} />)}
           {data.due.length ? (
             <section data-pt="deliveries-due" className="pw-list" aria-label={t('deliv.dueTitle')}>
@@ -50,7 +52,7 @@ export function PartnerDeliveriesPage() {
               <PLink kind="l" size="sm" to={`${PARTNERS_ADD_CONTENT_PATH}?type=story`}>{t('deliv.story')}</PLink>
             </div>
           </div>
-          <DeliveredGallery items={data.delivered} />
+          <DeliveredGallery items={data.delivered} onChanged={reload} />
         </>
       )}
     </DashPage>

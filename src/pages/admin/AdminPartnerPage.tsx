@@ -311,6 +311,7 @@ export function AdminPartnerPage() {
               {p.contentType && <Fact label={h('admin.applications.contentType')}>{p.contentType}</Fact>}
               <Fact label={t('partner.f.source')}>{t(`source.${p.source}`)}</Fact>
               <Fact label={t('partner.f.approved')}>{p.approvedAt ? `${date(p.approvedAt)}${p.approvedBy ? ` · ${p.approvedBy}` : ''}` : '—'}</Fact>
+              <Fact label={t('partner.f.terms')}>{p.agreed?.at ? t('partner.termsAccepted', { v: p.agreed.version, d: date(p.agreed.at) }) : p.agreed?.toldAt ? t('partner.termsTold', { v: p.agreed.toldVersion, d: date(p.agreed.toldAt) }) : t('partner.termsNone')}</Fact>
               <Fact label={t('partner.f.lastActive')}>{p.lastActiveAt ? date(p.lastActiveAt, true) : t('partner.neverOpened')}</Fact>
               {p.bestContent && <Fact label={t('partner.f.bestContent')}><span dir="ltr" className="break-all">{p.bestContent}</span></Fact>}
               {p.ideas && <Fact label={h('admin.applications.ideas')}><span className="whitespace-pre-line">{p.ideas}</span></Fact>}

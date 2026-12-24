@@ -28,6 +28,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
   const navigate = useNavigate()
   const { can } = useAdminPermissions()
   const canPayouts = can('partnerPayouts', 'read')
+  const canApprove = can('partnerPayouts', 'update')
   const status = campaign?.status
   const locked = !!status && status !== 'draft' // open/closed: text, dates, places, audience only
   const [f, setF] = useState<Form>(() => (campaign ? fromCampaign(campaign) : initial ?? emptyForm()))
@@ -81,13 +82,19 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
       }
       if (f.cash !== '' && !(Number(f.cash) >= 0)) e.cash = t('work.form.errCash')
       if (!f.withBundle && !(cash > 0) && canPayouts) e.cash = t('work.form.errNoReward')
+      if (canApprove && !locked) {
+        const units = f.withBundle ? f.bundle.reduce((n, b) => n + (Number(b.qty) || 0), 0) * (places || 0) : 0
+        const over = (limit: string, need: number) => limit !== '' && need > Number(limit)
+        if (over(f.budgetCash, places * cash)) e.budgetCash = t('work.form.errOverBudget')
+        if (over(f.budgetUnits, units)) e.budgetUnits = t('work.form.errOverBudget')
+      }
       if (f.applyUntil && f.resultAt && new Date(f.resultAt) < new Date(f.applyUntil)) e.resultAt = t('work.form.errResultBefore')
       if (f.withBundle && f.shipAt && f.resultAt && new Date(f.shipAt) < new Date(f.resultAt)) e.shipAt = t('work.form.errShipBefore')
     }
     if (f.audience === 'some' && f.partners.length === 0) e.partners = t('work.form.errPartners')
     if (f.audience === 'minTier' && !f.minTier) e.minTier = t('work.form.errMinTier')
     return e
-  }, [f, t, places, cash, campaign, boost, canPayouts])
+  }, [f, t, places, cash, campaign, boost, canPayouts, canApprove, locked])
   // Stock is held only when the campaign opens, so a short bundle never blocks saving a draft.
   const checkStock = !status || status === 'draft' || status === 'open' || status === 'closed'
   /** In the store for this product, counting what this campaign already holds. */
@@ -136,6 +143,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         bundle: f.withBundle ? f.bundle.map((b) => ({ product: b.product._id, qty: Number(b.qty) })) : [],
       }
     }
+    if (!boost && canApprove && !locked) p.budget = { cash: f.budgetCash === '' ? null : Number(f.budgetCash), units: !f.withBundle || f.budgetUnits === '' ? null : Number(f.budgetUnits) }
     p.coverImage = f.coverImage.trim() || null
     if (f.kind === 'content') {
       p.content = {
@@ -187,7 +195,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
       } else {
         saved = (await createCampaign(payload() as CampaignPayload, mode === 'open')).data
       }
-      toast.success(t(mode === 'open' ? 'work.toast.opened' : 'work.toast.saved'))
+      toast.success(t(mode === 'open' ? (canApprove ? 'work.toast.opened' : 'work.toast.asked') : 'work.toast.saved'))
       navigate(adminCampaignPath(saved?._id ?? campaign?._id ?? ''))
     } catch (e) {
       toast.error(t('common.failed'), err(e))
@@ -453,6 +461,18 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
                     {(err1('bundle') ?? (tried && bundleStockError)) && <p className="text-xs text-support-error" role="alert">{err1('bundle') ?? bundleStockError}</p>}
                   </div>
                 )}
+                {canApprove && !locked && (
+                  <div className="grid gap-4 border-t border-primary-text/10 pt-4 sm:grid-cols-2">
+                    <AdminField label={t('work.budget.cash')} help={t('work.budget.formHelp')} error={err1('budgetCash')}>
+                      {({ id }) => <AdminNumberInput id={id} min={0} placeholder={t('work.budget.none')} value={f.budgetCash} suffix={t('common.egp')} onValueChange={(v) => set('budgetCash', v)} />}
+                    </AdminField>
+                    {f.withBundle && (
+                      <AdminField label={t('work.budget.units')} error={err1('budgetUnits')}>
+                        {({ id }) => <AdminNumberInput id={id} min={0} placeholder={t('work.budget.none')} value={f.budgetUnits} suffix={t('work.budget.unit_units')} onValueChange={(v) => set('budgetUnits', v)} />}
+                      </AdminField>
+                    )}
+                  </div>
+                )}
               </div>
             </SectionCard>
 
@@ -519,7 +539,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         {!campaign || status === 'draft' ? (
           <>
             <AdminButton variant="secondary" loading={busy === 'draft'} disabled={busy !== null} onClick={() => void submit('draft')}>{t('work.form.saveDraft')}</AdminButton>
-            <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(boost ? 'work.form.startBoost' : 'work.form.openNow')}</AdminButton>
+            <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.form.startBoost' : 'work.form.openNow')}</AdminButton>
           </>
         ) : (
           <AdminButton loading={busy === 'save'} disabled={busy !== null || !dirty} onClick={() => void submit('save')}>{t('work.form.saveChanges')}</AdminButton>

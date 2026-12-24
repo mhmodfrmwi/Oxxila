@@ -251,7 +251,8 @@
       "notes": "Notes",
       "level": "Level",
       "rateNow": "Commission now",
-      "discount": "Customer discount"
+      "discount": "Customer discount",
+      "terms": "Programme terms"
     },
     "neverOpened": "Has not opened it yet",
     "terms": "Terms",
@@ -313,7 +314,10 @@
     "badPercent": "Enter a number from 0 to 100",
     "challengesSeen": "Challenges they see",
     "holding": "and {{amount}} in the returns window",
-    "releaseAt": "Available {{date}}"
+    "releaseAt": "Available {{date}}",
+    "termsAccepted": "Accepted version {{v}} on {{d}}",
+    "termsTold": "Told about version {{v}} on {{d}}",
+    "termsNone": "No acceptance on record"
   },
   "preview": {
     "title": "{{name}} as they see it",
@@ -811,7 +815,8 @@
       "running": "Running",
       "paused": "Paused",
       "upcoming": "Upcoming",
-      "ended": "Ended"
+      "ended": "Ended",
+      "waiting": "Waiting for approval"
     },
     "ranking": {
       "title": "Ranking now",
@@ -899,7 +904,10 @@
       "copy": "Copy it",
       "pause": "Pause",
       "resume": "Resume",
-      "actionsFor": "Options for {{name}}"
+      "actionsFor": "Options for {{name}}",
+      "approve": "Approve",
+      "return": "Return for changes",
+      "budget": "Budget"
     },
     "modal": {
       "newTitle": "New challenge",
@@ -963,7 +971,8 @@
         "range": "once"
       },
       "cost_one": "If this partner reaches it",
-      "cost_other": "If all {{n}} partners reach it"
+      "cost_other": "If all {{n}} partners reach it",
+      "askHelp": "It is sent for approval, and starts once approved."
     },
     "live": {
       "card": "{{joined}} of {{eligible}} joined · {{reached}} reached",
@@ -1046,7 +1055,11 @@
       "cancelled": "Campaign cancelled",
       "finished": "Campaign finished",
       "deleted": "Deleted",
-      "saved": "Saved"
+      "saved": "Saved",
+      "asked": "Sent for approval",
+      "approved": "Approved and started",
+      "returned": "Returned for changes",
+      "tookBack": "Back to a draft"
     },
     "kind": {
       "content": "Content",
@@ -1074,7 +1087,8 @@
       "closed": "Closed",
       "running": "Running",
       "done": "Finished",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "review": "Waiting for approval"
     },
     "pitch": {
       "name": "Pitch an idea",
@@ -1316,7 +1330,14 @@
       "UNITS_BELOW_ACCEPTED": "Units are fewer than the partners already accepted for this product.",
       "PRODUCT_REQUIRED": "Choose a product first.",
       "PARTNER_NOT_ACTIVE": "This partner is not active.",
-      "NUMBER_CLASH": "Try again."
+      "NUMBER_CLASH": "Try again.",
+      "OVER_BUDGET": "The budget does not cover the rewards.",
+      "budgetCovers": "(it covers {{n}} places)",
+      "IN_REVIEW": "The campaign waits for approval. Take it back first to edit it.",
+      "NEEDS_APPROVAL": "Someone who approves money has to agree.",
+      "BELOW_USED": "The budget is below what is already used.",
+      "budgetUsed": "({{v}})",
+      "BUSY": "Someone is changing it now. Try again in a few seconds."
     },
     "preview": {
       "partnerSees": "What the partner sees",
@@ -1454,7 +1475,8 @@
       "leaveTitle": "Leave without saving?",
       "leaveText": "The changes you made will be lost.",
       "leaveYes": "Leave without saving",
-      "leaveNo": "Keep editing"
+      "leaveNo": "Keep editing",
+      "errOverBudget": "Less than the places need."
     },
     "batches": {
       "title": "Pitch an idea: offers and requests",
@@ -1723,7 +1745,43 @@
       "boostRunning": "The boost is running",
       "done": "The campaign is finished",
       "cancelled": "The campaign was cancelled",
-      "cancelledText": "You can repeat it as a new campaign from the more menu."
+      "cancelledText": "You can repeat it as a new campaign from the more menu.",
+      "approval": "The campaign is waiting for approval",
+      "approvalText": "Check the reward and the budget. Partners see it once you approve.",
+      "approvalWait": "Partners will not see it until whoever approves money agrees."
+    },
+    "approval": {
+      "ask": "Send for approval",
+      "approve": "Approve",
+      "return": "Return for changes",
+      "takeBack": "Take it back to edit",
+      "returnTitle": "Return “{{name}}” for changes?",
+      "returnHelp": "Partners will not see it. Whoever asked will see your note.",
+      "note": "What should change?",
+      "returned": "Returned for changes."
+    },
+    "budget": {
+      "title": "Budget of “{{name}}”",
+      "help": "Leave a box empty for no limit. What was won is always paid.",
+      "heading": "Budget",
+      "cash": "Most money",
+      "units": "Most free products",
+      "points": "Most points",
+      "unit_cash": "EGP",
+      "unit_units": "pcs",
+      "unit_points": "points",
+      "none": "No limit",
+      "bad": "Write a number from zero up, or leave it empty.",
+      "edit": "Budget",
+      "pieces": "{{n}} pcs",
+      "maxCash": "If every place is taken: {{v}}",
+      "maxUnits": "If every place is taken: {{n}} pcs",
+      "usedBoost": "Used so far: {{v}}",
+      "usedPrizes": "Won so far: {{v}}",
+      "of": "{{used}} of {{max}}",
+      "spent": "Used up",
+      "formHelp": "Partners are not accepted past what the budget covers.",
+      "challengeHelp": "When it is used up, the challenge stops giving new prizes. What was won is paid."
     }
   },
   "content": {
@@ -1876,7 +1934,27 @@
       "fileState_saved": "The file is saved in its folder.",
       "fileState_not_needed": "Marked as not needed.",
       "upload": "Upload the file",
-      "history": "History"
+      "history": "History",
+      "src_partner_upload": "Original from the partner",
+      "src_meta_download": "Taken from the platform",
+      "src_admin_upload": "Uploaded by the team",
+      "markTitle": "Is there an app watermark on it?",
+      "mark_none": "Not checked",
+      "mark_clean": "Clean",
+      "mark_watermark": "Has a watermark",
+      "askOriginal": "Ask for the original",
+      "askedOn": "We asked the partner for the original on {{d}}.",
+      "products": "Products in it",
+      "noProducts": "Not linked to a product yet.",
+      "addProduct": "Add a product",
+      "removeProduct": "Remove {{name}}",
+      "taskProducts": "Use the task’s products",
+      "sold_one": "Sold by the partner since {{d}}: 1 order ({{units}} pcs)",
+      "sold_two": "Sold by the partner since {{d}}: 2 orders ({{units}} pcs)",
+      "sold_few": "Sold by the partner since {{d}}: {{n}} orders ({{units}} pcs)",
+      "sold_many": "Sold by the partner since {{d}}: {{n}} orders ({{units}} pcs)",
+      "sold_other": "Sold by the partner since {{d}}: {{n}} orders ({{units}} pcs)",
+      "sold_zero": "Sold by the partner since {{d}}: No orders ({{units}} pcs)"
     },
     "upload": {
       "choose": "Choose a file",
@@ -2089,7 +2167,8 @@
       "extended": "Extended {{n}} days",
       "missed": "Closed as missed",
       "problem_resend": "A new product is on its way",
-      "problem_cancel": "Task cancelled"
+      "problem_cancel": "Task cancelled",
+      "asked": "We asked the partner for the original"
     },
     "err": {
       "generic": "Something went wrong. Try again.",
@@ -2107,7 +2186,16 @@
       "BAD_VALUE": "A setting value is not valid.",
       "NOT_FOUND": "Not found.",
       "NOTHING_TO_SEND": "This campaign has no product to resend",
-      "FILE_IN_USE": "This content is on a product page. Take it off the product first."
+      "FILE_IN_USE": "This content is on a product page. Take it off the product first.",
+      "MONTH_OPEN": "The month is not over yet.",
+      "ALREADY_WON": "This month already has a winner.",
+      "NOT_AN_ENTRY": "This video is not in this month’s contest.",
+      "NOT_RATED": "Rate the video first."
+    },
+    "stars": {
+      "label": "Team rating",
+      "of": "{{n}} of 5",
+      "none": "Not rated yet"
     }
   },
   "ownPosts": {
@@ -2519,5 +2607,91 @@
     "infoTitle": "For your information",
     "infoHint": "Nothing is held here. Take a look and close them.",
     "scoreShort": "of 100"
+  },
+  "wr": {
+    "title": "Budget review",
+    "subtitle": "What is promised to partners now: campaigns, challenges and free products.",
+    "tab_work": "Rewards",
+    "tab_stock": "Stock",
+    "tab_free": "Free products",
+    "empty": "No campaigns or challenges are running",
+    "g_waiting": "Waiting for approval",
+    "g_flagged": "Need a look",
+    "g_fine": "All good",
+    "challenge": "Challenge",
+    "chosen": "{{n}} of {{of}} accepted",
+    "ends": "Ends {{d}}",
+    "used": "Used and promised",
+    "paid": "Reached partners",
+    "askedBy": "Asked by {{name}} on {{d}}",
+    "review": "Review",
+    "warn": {
+      "noBudget": "No budget",
+      "overBudget": "Over the budget",
+      "applyPassed": "The apply date passed and it is still open",
+      "resultPassed": "The result date passed",
+      "noEnd": "No end date",
+      "spent": "The budget is used up",
+      "endPassed": "The end date passed",
+      "partBudget": "Part of it has no budget"
+    },
+    "noStock": "No stock is on hold for partners",
+    "s_held": "On hold",
+    "s_store": "In the store",
+    "s_cost": "Cost of the hold",
+    "noCost": "Not set",
+    "src": {
+      "campaign": "Campaign",
+      "batch": "Pitch an idea",
+      "gift": "Gift"
+    },
+    "noFree": "No free products sent yet",
+    "nothingAsked": "Nothing asked",
+    "allIn": "Delivered",
+    "gotOf": "{{n}} of {{of}} delivered",
+    "c_partner": "Partner",
+    "c_items": "Products",
+    "c_cost": "Cost",
+    "c_content": "Asked in return"
+  },
+  "contest": {
+    "title": "Best video of the month",
+    "subtitle": "Every reel approved in the month joins on its own. Rate, see the ranking, approve the winner.",
+    "prev": "Previous month",
+    "next": "Next month",
+    "won": "{{name}} won.",
+    "wonText": "{{prize}} is in the wallet, with a score of {{score}} out of 100.",
+    "off": "The contest is off.",
+    "offText": "Partners do not see it, and no prize is paid.",
+    "over": "The month is over.",
+    "overText": "Approve the winner to send the prize to their wallet.",
+    "overWait": "Waiting for whoever approves money to pick the winner.",
+    "running": "The prize is {{prize}}.",
+    "runningText": "You can approve the winner after {{d}}.",
+    "empty": "No videos this month",
+    "emptyText": "A partner’s reel shows here once you approve it.",
+    "winner": "Winner",
+    "details": "Details",
+    "noStats": "No numbers yet",
+    "views": "{{n}} views",
+    "engagement": "{{n}} interactions",
+    "of100": "of 100",
+    "pick": "Approve as winner",
+    "pickTitle": "Approve {{name}} as the winner?",
+    "pick1": "{{prize}} goes to their wallet right away.",
+    "pick2": "One winner a month, and it cannot be changed later.",
+    "pickYes": "Approve and pay",
+    "picked": "Winner approved and paid",
+    "rules": "Contest settings",
+    "rulesText": "They apply to months with no winner yet.",
+    "on": "The contest is on",
+    "onHelp": "Partners see it on the challenges page.",
+    "prize": "Prize",
+    "prizeHelp": "Goes to the winner’s wallet once.",
+    "badPrize": "Write an amount from 1 to 100,000.",
+    "weight": "Weight of the team rating",
+    "weightHelp": "The rest is views and interactions.",
+    "badWeight": "Write a percent from 0 to 100.",
+    "past": "Past winners"
   }
 }

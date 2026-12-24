@@ -27,6 +27,7 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
   const [closing, setClosing] = useState<CampaignListItem | null>(null)
   const [now] = useState(() => Date.now())
   const canUpdate = can('partners', 'update')
+  const canApprove = can('partnerPayouts', 'update')
   const canCreate = can('partners', 'create') && mode === 'active'
 
   const ready = campaigns.data && pitches.data
@@ -42,7 +43,8 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
   const actions: CampaignActions = {
     busy,
     canUpdate,
-    onOpen: (c) => void act(c, 'open', 'work.toast.opened'),
+    canApprove,
+    onOpen: (c) => void act(c, 'open', canApprove ? 'work.toast.opened' : 'work.toast.asked'),
     onReopen: (c) => void act(c, 'reopen', 'work.toast.reopened'),
     onClose: setClosing,
   }

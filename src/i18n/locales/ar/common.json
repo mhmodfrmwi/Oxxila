@@ -1680,7 +1680,9 @@
       "knowledgeMedia": "صور وفيديوهات",
       "knowledgeTemplates": "النماذج",
       "media": "مكتبة الميديا",
-      "partnerRisk": "حالات للمراجعة"
+      "partnerRisk": "حالات للمراجعة",
+      "partnerWorkReview": "مراجعة الميزانيات",
+      "partnerContest": "أفضل فيديو"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",

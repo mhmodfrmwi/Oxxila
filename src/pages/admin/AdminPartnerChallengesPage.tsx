@@ -16,7 +16,7 @@ import { ADMIN_PARTNER_CHALLENGE_MANAGE_PATH, ADMIN_PARTNER_MESSAGES_PATH } from
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import type { ChListItem, ChStatus } from '../../types/partnerAdmin'
 
-const ORDER: Record<ChStatus, number> = { running: 0, upcoming: 1, paused: 2, ended: 3 }
+const ORDER: Record<ChStatus, number> = { waiting: 4, running: 0, upcoming: 1, paused: 2, ended: 3 }
 /** The busiest running challenge comes first, and is the one the page opens on. */
 const byActivity = (a: ChListItem, b: ChListItem) =>
   ORDER[a.status] - ORDER[b.status] || b.stats.joined - a.stats.joined || a.round.secondsLeft - b.round.secondsLeft

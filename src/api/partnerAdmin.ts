@@ -2,6 +2,7 @@
 import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken } from '../lib/api'
 import type {
+  ChBudget,
   ChDef,
   ChListData,
   ChPayload,
@@ -125,8 +126,9 @@ export const getChallengeList = (o?: Opt) => apiRequest<ChListData>(CH, { auth: 
 export const createChallenge = (body: ChPayload) => apiRequest<ChDef>(CH, { method: 'POST', auth: true, body })
 export const updateChallenge = (id: string, body: Partial<ChPayload>) =>
   apiRequest<ChDef>(`${CH}/${enc(id)}`, { method: 'PUT', auth: true, body })
-export const pauseChallenge = (id: string, paused: boolean) =>
-  apiRequest<ChDef>(`${CH}/${enc(id)}/pause`, { method: 'POST', auth: true, body: { paused } })
+export const setChallengeBudget = (id: string, body: ChBudget) => apiRequest<ChDef>(`${CH}/${enc(id)}/budget`, { method: 'PUT', auth: true, body })
+export const pauseChallenge = (id: string, paused: boolean, note?: string) =>
+  apiRequest<ChDef>(`${CH}/${enc(id)}/pause`, { method: 'POST', auth: true, body: { paused, note } })
 export const deleteChallenge = (id: string) =>
   apiRequest<{ archived: boolean }>(`${CH}/${enc(id)}`, { method: 'DELETE', auth: true })
 export const setChallengeHidden = (partnerId: string, challengeId: string, hidden: boolean) =>
