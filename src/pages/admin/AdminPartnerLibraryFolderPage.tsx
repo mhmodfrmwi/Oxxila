@@ -1,10 +1,12 @@
 // src/pages/admin/AdminPartnerLibraryFolderPage.tsx — one folder: the files, what is still missing, download and upload.
-import { ArrowRight, Download, Upload } from 'lucide-react'
+import { Download, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { downloadFolderZip, getFolder } from '../../api/partnerContent.admin'
 import { FileGrid } from '../../components/admin/media/FileGrid'
-import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
+import { LibraryFrame, LibraryPlace } from '../../components/admin/media/LibraryFrame'
+import { useLibraryNav } from '../../components/admin/media/libraryNav'
+import { ErrorBlock, LoadingBlock } from '../../components/admin/partners/hub/kit'
 import { useApi } from '../../components/admin/partners/hub/hooks'
 import { useCT } from '../../components/admin/partners/content/helpers'
 import { MissingPicker } from '../../components/admin/partners/content/MissingPicker'
@@ -20,6 +22,15 @@ import type { ContentLite, LibraryBy } from '../../types/partnerContentAdmin'
 export function AdminPartnerLibraryFolderPage() {
   const { by: byParam = 'task', key = '' } = useParams()
   const by = (['task', 'partner', 'day'].includes(byParam) ? byParam : 'task') as LibraryBy
+  const nav = useLibraryNav()
+  return (
+    <LibraryFrame nav={nav} section="partners" folder={by === 'partner' ? key : undefined}>
+      <FolderContents key={`${by}/${key}`} by={by} folder={key} onChanged={nav.reload} />
+    </LibraryFrame>
+  )
+}
+
+function FolderContents({ by, folder: key, onChanged }: { by: LibraryBy; folder: string; onChanged: () => void }) {
   const { t, err, date } = useCT()
   const toast = useToast()
   const { can } = useAdminPermissions()
@@ -30,13 +41,11 @@ export function AdminPartnerLibraryFolderPage() {
   const [target, setTarget] = useState<ContentLite | null>(null)
   const { data, loading, reload } = useApi((signal) => getFolder(by, key, page, { signal }), [by, key, page])
 
-  const back = (
-    <Link to={`${ADMIN_MEDIA_PATH}?tab=partners`} className="inline-flex items-center gap-1 text-sm text-accent hover:underline">
-      <ArrowRight size={14} className="ltr:rotate-180" aria-hidden /> {t('content.library.back')}
-    </Link>
-  )
-  if (!data && loading) return <LoadingBlock />
-  if (!data) return <div className="flex flex-col gap-4">{back}<SectionCard><ErrorBlock onRetry={reload} /></SectionCard></div>
+  const refresh = () => {
+    reload()
+    onChanged()
+  }
+  if (!data) return loading ? <LoadingBlock /> : <ErrorBlock onRetry={reload} />
   const label = by === 'day' ? date(data.label) : data.label
   const total = data.pagination?.total ?? data.files.length
   async function zip() {
@@ -50,11 +59,11 @@ export function AdminPartnerLibraryFolderPage() {
     }
   }
   return (
-    <div className="pa flex flex-col gap-5">
-      {back}
-      <AdminPageHeader
+    <>
+      <LibraryPlace
         title={label}
-        subtitle={t('content.library.folderSub', { files: total, missing: data.missing.length })}
+        note={t('content.library.folderSub', { files: total, missing: data.missing.length })}
+        back={{ to: `${ADMIN_MEDIA_PATH}?tab=partners`, label: t('content.library.back') }}
         actions={
           <>
             <AdminButton variant="secondary" loading={zipping} disabled={total === 0} onClick={() => void zip()}><Download size={15} aria-hidden /> {t('content.library.zip')}</AdminButton>
@@ -64,7 +73,8 @@ export function AdminPartnerLibraryFolderPage() {
       />
 
       {data.missing.length > 0 && (
-        <SectionCard title={t('content.library.missingTitle', { n: data.missing.length })}>
+        <section className="rounded-2xl bg-support-warning/10 px-4 py-3">
+          <h3 className="text-sm font-bold text-primary-text">{t('content.library.missingTitle', { n: data.missing.length })}</h3>
           <ul className="flex flex-col divide-y divide-primary-text/[0.08]">
             {data.missing.map((m) => (
               <li key={m._id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
@@ -76,18 +86,18 @@ export function AdminPartnerLibraryFolderPage() {
               </li>
             ))}
           </ul>
-        </SectionCard>
+        </section>
       )}
 
       {data.files.length === 0 ? (
-        <SectionCard><EmptyState bare title={t('content.library.folderEmpty')} /></SectionCard>
+        <EmptyState bare title={t('content.library.folderEmpty')} />
       ) : (
-        <FileGrid files={data.files} label={label} loading={loading} onChanged={reload} />
+        <FileGrid files={data.files} label={label} loading={loading} onChanged={refresh} />
       )}
       {data.pagination && data.pagination.pages > 1 && <AdminPagination page={page} totalPages={data.pagination.pages} onPageChange={setPage} loading={loading} />}
 
-      <UploadDialog open={target !== null} contentId={target?._id ?? null} title={t('content.uploads.uploadFor', { name: target?.partner?.name ?? '' })} onClose={() => setTarget(null)} onDone={reload} />
-      <MissingPicker open={pick} onClose={() => setPick(false)} onDone={reload} />
-    </div>
+      <UploadDialog open={target !== null} contentId={target?._id ?? null} title={t('content.uploads.uploadFor', { name: target?.partner?.name ?? '' })} onClose={() => setTarget(null)} onDone={refresh} />
+      <MissingPicker open={pick} partner={by === 'partner' ? key : undefined} onClose={() => setPick(false)} onDone={refresh} />
+    </>
   )
 }

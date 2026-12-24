@@ -2,7 +2,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { } from '../../config/routes'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { ApiError } from '../../lib/api'
@@ -98,7 +97,7 @@ export function LoginForm() {
     setLoading(true)
 
     try {
-      const nextUser = await login({ email, password })
+      const nextUser = await login({ email, password, remember: formData.get('remember') === 'on' })
       toast.success(t('auth.login.successTitle'), t('auth.login.welcomeBack', { name: nextUser.name }))
       consumeReturnTo()
       navigate(
@@ -154,10 +153,14 @@ export function LoginForm() {
               error={fieldErrors.password}
               onChange={() => setFieldErrors((prev) => ({ ...prev, password: undefined }))}
             />
-            <div className="mt-2 text-end">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-secondary-text">
+                <input type="checkbox" name="remember" className="size-[18px] shrink-0 cursor-pointer accent-accent" />
+                {t('auth.login.remember')}
+              </label>
               <Link
                 to="/forgot-password"
-                className="text-sm text-link hover:text-link-hover"
+                className="ms-auto text-sm text-link hover:text-link-hover"
               >
                 {t('auth.login.forgotPassword')}
               </Link>

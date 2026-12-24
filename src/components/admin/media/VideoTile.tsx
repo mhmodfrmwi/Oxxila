@@ -20,7 +20,7 @@ export interface TileVideo {
 export function FilePicture({ file, className }: { file: Pick<TileVideo, 'url' | 'poster' | 'mime'>; className?: string }) {
   const [failed, setFailed] = useState(false)
   const look = cn('size-full object-cover', className)
-  if (failed) return <Film size={26} aria-hidden className="absolute inset-0 m-auto text-white/35" />
+  if (failed) return <Film size={26} aria-hidden className="absolute inset-0 m-auto text-secondary-text" />
   const picture = file.poster ?? (file.mime?.startsWith('image/') ? file.url : null)
   if (picture) return <img src={mediaUrl(picture)} alt="" loading="lazy" className={look} onError={() => setFailed(true)} />
   return <video src={`${mediaUrl(file.url)}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} aria-hidden className={cn(look, 'pointer-events-none')} onError={() => setFailed(true)} />

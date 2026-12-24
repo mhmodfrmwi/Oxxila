@@ -22,6 +22,8 @@ export interface AuthUser {
 export interface LoginPayload {
   email: string
   password: string
+  /** Stay signed in on this device for 30 days. */
+  remember?: boolean
 }
 
 export interface RegisterPayload {

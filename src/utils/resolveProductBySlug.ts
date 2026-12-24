@@ -28,6 +28,22 @@ async function fetchProductDetailById(id: string, auth = false): Promise<ApiProd
   return response.data
 }
 
+let pageProduct: ApiProductDetail | null | undefined
+/**
+ * The product the server put in this page (services/seo). Only for the first moments: the price and stock of a page left
+ * open must come from the API.
+ */
+function productInPage(slug: string): ApiProductDetail | null {
+  if (pageProduct === undefined) {
+    try {
+      pageProduct = JSON.parse(document.getElementById('page-product')?.textContent || 'null') as ApiProductDetail | null
+    } catch {
+      pageProduct = null
+    }
+  }
+  return pageProduct?.slug === slug && performance.now() < 60_000 ? pageProduct : null
+}
+
 async function findProductIdBySlug(
   slug: string,
   seedProducts?: readonly ApiProduct[],
@@ -79,6 +95,13 @@ export async function resolveProductBySlug(
       if (error instanceof ApiError) throw error
       throw new ApiError('Product not found.', 404)
     }
+  }
+
+  const ready = productInPage(normalizedSlug)
+  if (ready) {
+    // Still asked for, so the visit is counted and kept in the shopper's history; the page does not wait for it.
+    void getProductById(ready._id, auth).catch(() => undefined)
+    return ready
   }
 
   const productId = await findProductIdBySlug(normalizedSlug, options?.seedProducts)

@@ -8,11 +8,12 @@ import { useApi } from '../hub/hooks'
 import { useCT } from './helpers'
 import { UploadDialog } from './parts'
 
-export function MissingPicker({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => void }) {
+/** `partner`: only that partner's content. */
+export function MissingPicker({ open, partner, onClose, onDone }: { open: boolean; partner?: string; onClose: () => void; onDone: () => void }) {
   const { t } = useCT()
   const { data, loading } = useApi((signal) => (open ? getUploads({ signal }) : Promise.resolve({ success: true, message: '', data: undefined })), [open])
   const [picked, setPicked] = useState<UploadRow | null>(null)
-  const rows = [...(data?.late ?? []), ...(data?.today ?? [])]
+  const rows = [...(data?.late ?? []), ...(data?.today ?? [])].filter((row) => !partner || row.content.partner?._id === partner)
   if (picked) {
     return <UploadDialog open contentId={picked.content._id} title={t('content.uploads.uploadFor', { name: picked.content.partner?.name ?? '' })} onClose={() => { setPicked(null); onClose() }} onDone={onDone} />
   }
@@ -26,7 +27,7 @@ export function MissingPicker({ open, onClose, onDone }: { open: boolean; onClos
             <li key={r.content._id}>
               <button type="button" onClick={() => setPicked(r)} className="flex w-full flex-col items-start rounded-xl border border-primary-text/10 px-3 py-2 text-start hover:border-accent/40 hover:bg-accent/5">
                 <span className="text-sm font-medium text-primary-text">{r.content.partner?.name ?? '—'} · {t(`content.format.${r.content.format}`)}</span>
-                <span className="text-xs text-primary-text/55">{t('content.uploads.folder', { name: r.folderLabel })}</span>
+                <span className="text-xs text-primary-text/55">{t('content.uploads.folder', { name: r.content.partner?.name ?? '—', task: r.folderLabel })}</span>
               </button>
             </li>
           ))}

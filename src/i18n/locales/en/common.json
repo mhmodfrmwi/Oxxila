@@ -1100,6 +1100,7 @@
       "subtitle": "Happy to see you again",
       "submit": "Login",
       "submitting": "Logging in...",
+      "remember": "Keep me signed in on this device for 30 days",
       "forgotPassword": "Forgot password?",
       "noAccount": "Don't have an account?",
       "createAccount": "Create account",
@@ -5010,6 +5011,33 @@
     "media": {
       "title": "Media library",
       "subtitle": "The store's videos and partners' work in one place. Upload a video once and use it on any product.",
+      "nav": {
+        "label": "Library sections",
+        "all": "All media",
+        "folders": "Store folders",
+        "partnerFolders": "Partner folders",
+        "showAll": "Show all {{n}}",
+        "fewer": "Show fewer"
+      },
+      "select": {
+        "hint": "Select files to add them to a product, move them or delete them together.",
+        "one": "Select {{name}}",
+        "count_one": "{{count}} file selected",
+        "count_other": "{{count}} files selected",
+        "add": "Add to a product",
+        "move": "Move",
+        "moveTitle_one": "Move {{count}} file",
+        "moveTitle_other": "Move {{count}} files",
+        "moveConfirm": "Move",
+        "deleteTitle_one": "Delete {{count}} file?",
+        "deleteTitle_other": "Delete {{count}} files?"
+      },
+      "info": {
+        "from": "From",
+        "size": "Size",
+        "date": "Uploaded"
+      },
+      "open": "Open {{name}}",
       "allFolders": "All folders",
       "folderSummary_one": "{{count}} video · {{size}}",
       "folderSummary_other": "{{count}} videos · {{size}}",
@@ -5027,10 +5055,10 @@
       "play": "Play {{name}}",
       "hevc": "This video is HEVC (H.265) and will not play for many shoppers. Export it as H.264 and upload it again.",
       "shownOn": "Shown on:",
-      "inUse": "This video is in use",
+      "inUse_one": "This video is in use",
+      "inUse_other": "One of the selected videos is in use",
       "inUseHelp": "Take it off the products that show it first.",
       "delete": "Delete",
-      "deleteAria": "Delete {{name}}",
       "deleteTitle": "Delete {{name}}?",
       "deleteHelp": "This is permanent and cannot be undone.",
       "deleteFailed": "Could not delete",
@@ -5066,7 +5094,8 @@
       "addTo": {
         "button": "Add to a product",
         "title": "Add the video to a product",
-        "done": "The video now shows on {{product}}",
+        "done_one": "The video is now on {{product}}",
+        "done_other": "The videos are now on {{product}}",
         "failed": "Could not add the video"
       },
       "upload": {
@@ -5112,11 +5141,8 @@
       "search": "Search by name, partner or campaign",
       "noMatch": "No matching files",
       "noMatchHelp": "Try another word or clear the filter.",
-      "openPicture": "Open the picture of {{name}}",
       "details": "Content details",
-      "detailsAria": "Details of {{name}}",
       "download": "Download",
-      "downloadAria": "Download {{name}}",
       "source": {
         "label": "File source",
         "all": "All",

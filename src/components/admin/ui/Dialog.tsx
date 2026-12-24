@@ -149,7 +149,7 @@ export function Dialog({
             ref={panelRef}
             tabIndex={-1}
             className={cn(
-              'admin-glass-strong relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[var(--admin-radius-xl)] shadow-2xl outline-none',
+              'admin-glass-strong bg-[var(--admin-popover-bg)]! relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[var(--admin-radius-xl)] shadow-2xl outline-none',
               sizeClasses[size],
               className,
             )}

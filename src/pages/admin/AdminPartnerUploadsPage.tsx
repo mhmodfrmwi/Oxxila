@@ -24,7 +24,7 @@ function Row({ r, canUpdate, onUpload, onNotNeeded, busy }: { r: UploadRow; canU
         <p className="text-sm text-primary-text">
           {c.partner ? <PartnerLink id={c.partner._id} name={c.partner.name} /> : '—'} <span className="text-primary-text/60">· {t(`content.format.${c.format}`)}</span>
         </p>
-        <p className="text-xs text-primary-text/55">{t('content.uploads.folder', { name: r.folderLabel })}</p>
+        <p className="text-xs text-primary-text/55">{t('content.uploads.folder', { name: r.content.partner?.name ?? '—', task: r.folderLabel })}</p>
       </div>
       {hours !== null && onUpload && <Countdown hours={hours} />}
       {onUpload ? <span className="text-xs text-primary-text/55">{t('content.uploads.since', { d: date(r.since) })}</span> : <span className="text-xs text-support-success">{t('content.uploads.uploadedBy', { who: `\u2068${r.uploadedBy ?? '—'}\u2069`, t: `\u2068${date(r.uploadedAt, true)}\u2069` })}</span>}
