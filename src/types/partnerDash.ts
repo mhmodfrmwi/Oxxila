@@ -169,7 +169,7 @@ export interface PayoutMethod {
 }
 
 export type MoneyFilter = 'all' | 'onway' | 'holding' | 'available' | 'withdrawals'
-export type WithdrawalState = 'requested' | 'approved' | 'paid' | 'rejected'
+export type WithdrawalState = 'requested' | 'approved' | 'paid' | 'rejected' | 'cancelled'
 
 export type MovementType = 'order' | 'challenge' | 'campaign' | 'bonus' | 'deduction' | 'reversal' | 'withdrawal'
 
@@ -202,6 +202,7 @@ export interface MoneyRow {
   dueAt: string | null
   paidAt: string | null
   canCancel?: boolean
+  hasReceipt?: boolean
 }
 
 /** One line of the statement: what changed the withdrawable balance, and the balance after it. */

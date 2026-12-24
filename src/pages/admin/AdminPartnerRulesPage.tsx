@@ -2,6 +2,8 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
+import { PartnerCapsCard } from '../../components/admin/partners/PartnerCapsCard'
+import { CAP_KEYS, badCap, capsForm, capsPayload, type CapsForm } from '../../components/admin/partners/partnerCaps'
 import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
@@ -30,16 +32,20 @@ export function AdminPartnerRulesPage() {
   const canEdit = can('partners', 'update')
   const { data, error, reload } = useApi(() => getPartnerSettings(), [])
   const [form, setForm] = useState<Rules | null>(null)
+  const [caps, setCaps] = useState<CapsForm>(() => capsForm())
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (data) setForm(data as Rules)
+    if (!data) return
+    setForm(data as Rules)
+    setCaps(capsForm(data.caps))
   }, [data])
 
   if (error && !form) return <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
   if (!form || !data) return <LoadingBlock />
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(data)
+  const dirty = JSON.stringify(form) !== JSON.stringify(data) || JSON.stringify(caps) !== JSON.stringify(capsForm(data.caps))
+  const badCaps = CAP_KEYS.some((key) => badCap(caps[key]))
   const bad = (Object.keys(RANGE) as NumKey[]).filter((k) => {
     const v = Number(form[k])
     return !Number.isFinite(v) || v < RANGE[k][0] || v > RANGE[k][1]
@@ -57,6 +63,7 @@ export function AdminPartnerRulesPage() {
         applicationsOpen: form.applicationsOpen,
         reviewDays: Number(form.reviewDays),
         reapplyDays: Number(form.reapplyDays),
+        caps: capsPayload(caps),
       } as Partial<PartnerSettings>)
       setForm((r.data as Rules) ?? form)
       toast.success(t('common.saved'))
@@ -94,7 +101,7 @@ export function AdminPartnerRulesPage() {
       <AdminPageHeader
         title={t('rules.title')}
         subtitle={t('rules.subtitle')}
-        actions={canEdit ? <AdminButton disabled={!dirty || saving || bad.length > 0} onClick={() => void save()}>{saving && <Loader2 size={14} className="animate-spin" aria-hidden />}{t('common.save')}</AdminButton> : undefined}
+        actions={canEdit ? <AdminButton disabled={!dirty || saving || bad.length > 0 || badCaps} onClick={() => void save()}>{saving && <Loader2 size={14} className="animate-spin" aria-hidden />}{t('common.save')}</AdminButton> : undefined}
       />
       <div className="grid gap-5 lg:grid-cols-2">
         <SectionCard title={t('rules.withdrawals')}>
@@ -112,6 +119,7 @@ export function AdminPartnerRulesPage() {
           <p className="rounded-xl bg-accent/5 px-3 py-2 text-xs text-primary-text/60">{t('rules.discountNote', { value: form.referralDiscountType === 'percentage' ? `${form.referralDiscountValue}%` : form.referralDiscountValue })}</p>
         </SectionCard>
       </div>
+      <PartnerCapsCard form={caps} settings={data} canEdit={canEdit} onChange={setCaps} />
     </div>
   )
 }

@@ -1,8 +1,9 @@
 // src/api/partners.ts — team endpoints around partners: program settings, withdrawals, the report.
 import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken } from '../lib/api'
+import { openPrivateFile } from '../lib/openFile'
 import type { ReportRangeParams } from '../types/loyalty'
-import type { PartnerSettings, PartnersReport, PartnerSummary, WithdrawalRequest, WithdrawalStatus } from '../types/partner'
+import type { LowMarginOrder, PartnerSettings, PartnersReport, PartnerSummary, WithdrawalRequest, WithdrawalStatus } from '../types/partner'
 
 const enc = encodeURIComponent
 
@@ -21,8 +22,21 @@ export const listWithdrawals = (status?: WithdrawalStatus | 'all', options?: { s
   )
 export const approveWithdrawal = (id: string) =>
   apiRequest<WithdrawalRequest>(`/partners/withdrawals/${enc(id)}/approve`, { method: 'POST', auth: true })
-export const payWithdrawal = (id: string, reference: string) =>
-  apiRequest<WithdrawalRequest>(`/partners/withdrawals/${enc(id)}/pay`, { method: 'POST', auth: true, body: { reference } })
+export function payWithdrawal(id: string, reference: string, receipt: File | null) {
+  const body = new FormData()
+  body.append('reference', reference)
+  if (receipt) body.append('receipt', receipt)
+  return apiRequest<WithdrawalRequest>(`/partners/withdrawals/${enc(id)}/pay`, { method: 'POST', auth: true, body })
+}
+/** Add or replace the receipt of a paid request. */
+export function setWithdrawalReceipt(id: string, receipt: File) {
+  const body = new FormData()
+  body.append('receipt', receipt)
+  return apiRequest<{ hasReceipt: boolean }>(`/partners/withdrawals/${enc(id)}/receipt`, { method: 'POST', auth: true, body })
+}
+export const openWithdrawalReceipt = (id: string) => openPrivateFile(`/partners/withdrawals/${enc(id)}/receipt`)
+export const listLowMargin = (options?: { signal?: AbortSignal }) =>
+  apiRequest<{ least: number | null; list: LowMarginOrder[] } | null>('/partners/low-margin', { auth: true, signal: options?.signal })
 export const rejectWithdrawal = (id: string, note: string) =>
   apiRequest<WithdrawalRequest>(`/partners/withdrawals/${enc(id)}/reject`, { method: 'POST', auth: true, body: { note } })
 

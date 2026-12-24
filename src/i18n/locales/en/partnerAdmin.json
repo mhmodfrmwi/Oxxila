@@ -27,7 +27,8 @@
     "pending": "Waiting",
     "approved": "Approved",
     "paid": "Paid",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "cancelled": "Cancelled by partner"
   },
   "source": {
     "legacy": "Existing partner",
@@ -102,7 +103,9 @@
     "levels": "Partners by level",
     "levelsSettings": "Level settings",
     "levelsOff": "Levels are off: everyone is on one rate.",
-    "partnersCount": "{{count}} partners"
+    "partnersCount": "{{count}} partners",
+    "lowMargin": "Low margin orders: {{count}}",
+    "lowMarginSub": "Under the number you set in Rules"
   },
   "directory": {
     "title": "All partners",
@@ -521,7 +524,7 @@
       "due": "Due",
       "result": "Result"
     },
-    "stillAvailable": "{{amount}} available",
+    "stillAvailable": "{{amount}} left after this",
     "copy": "Copy account",
     "late": "{{count}} days late",
     "empty": "No withdrawal requests waiting.",
@@ -532,7 +535,7 @@
     "markPaid": "Mark transferred",
     "reject": "Reject",
     "payTitle": "Transfer to {{name}}",
-    "payHelp": "{{amount}}. Available to them now: {{available}}.",
+    "payHelp": "{{amount}}. Left in their balance after this: {{available}}.",
     "transferTo": "Transfer to",
     "reference": "Transfer reference number",
     "payNote": "The system never moves money. You transfer outside and record the number here; the partner is notified with it.",
@@ -546,7 +549,22 @@
     "statCount": "Waiting requests",
     "statTotal": "Total requested",
     "statLate": "Late",
-    "demo": "Sample, don't transfer"
+    "demo": "Sample, don't transfer",
+    "short": "Balance is {{amount}} short",
+    "approvedBy": "Approved by {{name}}",
+    "waitsApproval": "Waiting for approval",
+    "waitsTransfer": "Waiting for the transfer",
+    "receipt": "Transfer receipt",
+    "receiptPick": "Choose a picture or a PDF",
+    "receiptHelp": "The partner sees it with their request. You can add it later.",
+    "receiptType": "Send a picture (JPG, PNG or WebP) or a PDF.",
+    "receiptBig": "The file is over {{max}} MB.",
+    "receiptRemove": "Remove the file",
+    "receiptOpen": "Receipt",
+    "receiptAdd": "Add receipt",
+    "receiptReplace": "Replace",
+    "receiptSaved": "Receipt saved",
+    "noReceipt": "No receipt"
   },
   "rules": {
     "title": "Rules",
@@ -568,7 +586,32 @@
     "partnerCommissionRateHelp": "For partners with no level and no deal of their own.",
     "self": "Commission on the partner's own orders",
     "selfHelp": "When off, a partner earns nothing using their own code.",
-    "discountNote": "Customer discount with the base code: {{value}}. It follows the level."
+    "discountNote": "Customer discount with the base code: {{value}}. It follows the level.",
+    "caps": {
+      "title": "Discount and commission limits",
+      "subtitle": "For orders with a partner's code. Leave a box empty to keep that limit off.",
+      "off": "Off",
+      "commission": "Highest commission",
+      "commissionHelp": "Of what the customer paid for the products, challenge and campaign extras included.",
+      "discount": "Highest customer discount",
+      "discountHelp": "The code and store promotions together, of the price before discounts. Over it, the code gives less and the promotion stays whole.",
+      "total": "Highest discount + commission",
+      "totalHelp": "Of the price before discounts. The discount is settled first, the commission takes what is left.",
+      "margin": "Alert me when the margin is under",
+      "marginHelp": "What the store keeps after product cost and commission. Only an alert, the order goes through. Products without a cost are not checked.",
+      "overTitle": "These levels promise more than the limits; orders will follow the limit:",
+      "overLine": "{{level}}: {{commission}}% commission, {{discount}}% discount, {{total}}% together",
+      "lowTitle": "Orders with a margin under {{value}}% in the last 30 days",
+      "lowNone": "No orders with a margin under {{value}}% in the last 30 days.",
+      "col": {
+        "order": "Order",
+        "partner": "Partner",
+        "sales": "Sales",
+        "commission": "Commission",
+        "margin": "Margin",
+        "date": "Date"
+      }
+    }
   },
   "messages": {
     "title": "Messages",

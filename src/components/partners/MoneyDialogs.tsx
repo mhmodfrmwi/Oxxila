@@ -1,8 +1,8 @@
 // The windows of the money page: one move in detail, withdrawing, and adding a way to get paid.
-import { Check, Landmark, Smartphone, Zap, type LucideIcon } from 'lucide-react'
+import { Check, FileText, Landmark, Smartphone, Zap, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { addPayoutMethod, cancelWithdrawal, withdrawMoney } from '../../api/partnerDash'
+import { addPayoutMethod, cancelWithdrawal, openMyReceipt, withdrawMoney } from '../../api/partnerDash'
 import { useToast } from '../../context/ToastContext'
 import { cn } from '../../lib/cn'
 import type { MoneyPayload, MoneyRow, PayoutMethod, PayoutType } from '../../types/partnerDash'
@@ -64,6 +64,17 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
     }
   }
 
+  async function receipt() {
+    setBusy(true)
+    try {
+      await openMyReceipt(row._id)
+    } catch (error) {
+      toast.error(dashError(t, error, lang))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (row.type === 'order') {
     const cancelled = row.state === 'cancelled'
     const done = row.deliveredAt ? 2 : 1
@@ -97,7 +108,8 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
   if (row.type === 'withdrawal') {
     const order = ['requested', 'approved', 'paid'] as const
     const rejected = row.state === 'rejected'
-    const at = rejected ? 0 : order.indexOf(row.state as (typeof order)[number]) + (row.state === 'paid' ? 1 : 0)
+    const cancelled = row.state === 'cancelled'
+    const at = rejected || cancelled ? 0 : order.indexOf(row.state as (typeof order)[number]) + (row.state === 'paid' ? 1 : 0)
     return (
       <PDialog
         title={heading}
@@ -106,6 +118,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
         footer={
           <>
             <PButton className="flex-1" onClick={onClose}>{t('pMoney.ok')}</PButton>
+            {row.hasReceipt ? <PButton kind="l" icon={FileText} loading={busy} onClick={() => void receipt()}>{t('pMoney.receipt')}</PButton> : null}
             {row.canCancel ? <PButton kind="l" loading={busy} onClick={() => void cancel()}>{t('pMoney.cancelRequest')}</PButton> : null}
           </>
         }
@@ -116,7 +129,9 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
           ...(row.state === 'paid' && row.paidAt ? [[t('pMoney.paidOn'), dayLabel(row.paidAt, lang)] as [string, ReactNode]] : row.dueAt && !rejected ? [[t('pMoney.dueBy'), dayLabel(row.dueAt, lang)] as [string, ReactNode]] : []),
           ...(row.reference ? [[t('pMoney.reference'), <bdi key="ref" dir="ltr">{row.reference}</bdi>] as [string, ReactNode]] : []),
         ]} />
-        {rejected ? (
+        {cancelled ? (
+          <p className="pp-m mt-3">{t('pMoney.cancelledByYou')}</p>
+        ) : rejected ? (
           <p className="pp-alert mt-3">{t('pMoney.rejectedText')}{row.note ? ` ${row.note}` : ''}</p>
         ) : (
           <Steps at={at} steps={[[t('pMoney.wd.requested'), when], [t('pMoney.wd.approved'), t('pMoney.wd.approvedText')], [t('pMoney.wd.paid'), row.reference ? t('pMoney.wd.paidRef', { ref: row.reference }) : t('pMoney.wd.paidText')]]} />

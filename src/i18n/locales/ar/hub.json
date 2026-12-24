@@ -801,7 +801,8 @@
       "requested": "مستني",
       "approved": "اتوافق عليه",
       "paid": "اتحوّل",
-      "rejected": "اترفض"
+      "rejected": "اترفض",
+      "cancelled": "اتلغى"
     },
     "rowOrder": "عمولة طلب {{ref}}",
     "rowChallenge": "مكافأة «{{name}}»",
@@ -927,7 +928,9 @@
         "reversal": "حركة عكسية",
         "withdrawal": "سحب"
       }
-    }
+    },
+    "cancelledByYou": "إنت لغيت الطلب ده، والمبلغ رجع لرصيدك.",
+    "receipt": "الإيصال"
   },
   "pLevels": {
     "youHere": "إنت هنا",

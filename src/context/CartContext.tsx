@@ -595,14 +595,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!guestCart || !pendingCoupon || couponPreview?.couponCode !== pendingCoupon) return guestCart
     const { discountType, discountValue, freeShipping } = couponPreview
     const discountAmount = Math.min(couponPreview.discountAmount, guestCart.subtotal)
+    const promotionDiscount = couponPreview.promotionDiscount ?? guestCart.promotionDiscount ?? 0
     return {
       ...guestCart,
       couponCode: pendingCoupon,
+      promotionDiscount,
+      promotion: couponPreview.promotion ?? guestCart.promotion,
       discountType,
       discountValue,
       discountAmount,
-      freeShipping: guestCart.freeShipping || freeShipping,
-      totalPrice: Math.max(0, guestCart.subtotal - discountAmount - (guestCart.promotionDiscount ?? 0)),
+      freeShipping: couponPreview.promotion ? freeShipping : guestCart.freeShipping || freeShipping,
+      totalPrice: Math.max(0, guestCart.subtotal - discountAmount - promotionDiscount),
     }
   }, [couponPreview, guestCart, pendingCoupon])
   const resolvedCart = isGuest ? (guestLines.length ? guestCartWithCoupon : EMPTY_CART) : serverCart

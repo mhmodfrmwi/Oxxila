@@ -1,5 +1,6 @@
 // src/api/partnerDash.ts — the partner's own dashboard pages.
 import { apiRequest } from '../lib/api'
+import { openPrivateFile } from '../lib/openFile'
 import type { LoginResponse } from './auth'
 import type {
   AccountPayload,
@@ -29,6 +30,7 @@ export const getPartnerMoney = (filter: MoneyFilter, page: number, limit = 12) =
 export const withdrawMoney = (amount: number, methodId: string) =>
   apiRequest<MoneyRow & { balance: PartnerBalance }>('/partners/me/withdraw', { method: 'POST', auth: true, body: { amount, methodId } })
 export const cancelWithdrawal = (id: string) => apiRequest<null>(`/partners/me/withdrawals/${enc(id)}`, { method: 'DELETE', auth: true })
+export const openMyReceipt = (id: string) => openPrivateFile(`/partners/me/withdrawals/${enc(id)}/receipt`)
 export const addPayoutMethod = (input: PayoutMethodInput) =>
   apiRequest<PayoutMethod>('/partners/me/payout-methods', { method: 'POST', auth: true, body: input })
 export const removePayoutMethod = (id: string) => apiRequest<null>(`/partners/me/payout-methods/${enc(id)}`, { method: 'DELETE', auth: true })

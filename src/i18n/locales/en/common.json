@@ -1883,9 +1883,10 @@
         "loyalty": "Loyalty & Points",
         "partners": "Partners",
         "partnerContent": "Partner content",
-        "partnerPayouts": "Partner payouts",
+        "partnerPayouts": "Partner payouts: approve",
         "knowledge": "Knowledge center",
-        "productCosts": "Product costs"
+        "productCosts": "Product costs",
+        "partnerTransfers": "Partner payouts: transfer"
       },
       "actions": {
         "create": "Create",
@@ -1952,7 +1953,11 @@
         "referralDiscountType": "Code discount type",
         "referralDiscountValue": "Code discount",
         "applicationsOpen": "Applications open",
-        "refundStatus": "Return status"
+        "refundStatus": "Return status",
+        "cap_commission": "Highest commission",
+        "cap_discount": "Highest customer discount",
+        "cap_total": "Highest discount + commission",
+        "cap_margin": "Margin alert"
       }
     },
     "roles": {

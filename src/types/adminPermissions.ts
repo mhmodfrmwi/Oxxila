@@ -18,6 +18,7 @@ export const ADMIN_TAB_KEYS = [
   'partners',
   'partnerContent',
   'partnerPayouts',
+  'partnerTransfers',
   'knowledge',
   'faqs',
   'settings',
@@ -26,10 +27,11 @@ export const ADMIN_TAB_KEYS = [
 ] as const
 
 /** Tabs split out of another tab: a role saved before the split keeps the access it had (same rule as the API). */
-export const TAB_PARENT: Partial<Record<string, 'loyalty' | 'partners'>> = {
+export const TAB_PARENT: Partial<Record<string, 'loyalty' | 'partners' | 'partnerPayouts'>> = {
   partners: 'loyalty',
   partnerContent: 'loyalty',
   partnerPayouts: 'loyalty',
+  partnerTransfers: 'partnerPayouts',
   knowledge: 'partners',
 }
 

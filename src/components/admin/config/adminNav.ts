@@ -281,8 +281,8 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         labelKey: 'admin.nav.partnerMoney',
         icon: Wallet,
         children: [
-          leaf('partnerWithdrawals', 'admin.nav.partnerWithdrawals', ADMIN_PARTNER_WITHDRAWALS_PATH, 'partnerPayouts', { end: true }),
-          leaf('partnerPaid', 'admin.nav.partnerPaid', ADMIN_PARTNER_PAID_PATH, 'partnerPayouts'),
+          leaf('partnerWithdrawals', 'admin.nav.partnerWithdrawals', ADMIN_PARTNER_WITHDRAWALS_PATH, 'partnerPayouts', { end: true, orPermission: 'partnerTransfers' }),
+          leaf('partnerPaid', 'admin.nav.partnerPaid', ADMIN_PARTNER_PAID_PATH, 'partnerPayouts', { orPermission: 'partnerTransfers' }),
         ],
       },
       {

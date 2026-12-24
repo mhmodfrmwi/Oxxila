@@ -1954,9 +1954,10 @@
         "loyalty": "النقاط والمكافآت",
         "partners": "الشركاء",
         "partnerContent": "محتوى الشركاء",
-        "partnerPayouts": "فلوس الشركاء",
+        "partnerPayouts": "فلوس الشركاء: الموافقة",
         "knowledge": "مركز المعرفة",
-        "productCosts": "تكلفة المنتجات"
+        "productCosts": "تكلفة المنتجات",
+        "partnerTransfers": "فلوس الشركاء: التحويل"
       },
       "actions": {
         "create": "إنشاء",
@@ -2023,7 +2024,11 @@
         "referralDiscountType": "نوع خصم الكود",
         "referralDiscountValue": "قيمة خصم الكود",
         "applicationsOpen": "التقديم مفتوح",
-        "refundStatus": "حالة المرتجع"
+        "refundStatus": "حالة المرتجع",
+        "cap_commission": "أقصى عمولة",
+        "cap_discount": "أقصى خصم للعميل",
+        "cap_total": "أقصى خصم وعمولة",
+        "cap_margin": "حد تنبيه الهامش"
       }
     },
     "roles": {

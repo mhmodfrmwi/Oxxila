@@ -1,7 +1,7 @@
 // src/types/partner.ts — program settings, withdrawals and the report (team side).
 
 export type PayoutType = 'wallet' | 'instapay' | 'bank'
-export type WithdrawalStatus = 'pending' | 'approved' | 'paid' | 'rejected'
+export type WithdrawalStatus = 'pending' | 'approved' | 'paid' | 'rejected' | 'cancelled'
 
 export interface WithdrawalRequest {
   _id: string
@@ -18,6 +18,25 @@ export interface WithdrawalRequest {
   demo?: boolean
   partner?: { _id: string; name: string; email: string; phone?: string; referralCode?: string }
   processedBy?: { name: string } | null
+  approvedBy?: { name: string } | null
+  cancelledAt?: string | null
+  hasReceipt?: boolean
+}
+
+export type CapKey = 'commission' | 'discount' | 'total' | 'margin'
+/** Limits of an order with a partner's code, in %; null = off. */
+export type PartnerCaps = Record<CapKey, number | null>
+
+/** An order that left the store less than the margin the owner wrote. */
+export interface LowMarginOrder {
+  _id: string
+  partner: { _id: string; name: string } | null
+  orderId: string | null
+  orderRef: string | null
+  sales: number
+  commission: number
+  margin: number
+  createdAt: string
 }
 
 export interface PartnerSettings {
@@ -28,6 +47,9 @@ export interface PartnerSettings {
   referralDiscountValue: number
   /** "Become a partner" is shown and accepts applications. */
   applicationsOpen?: boolean
+  caps?: PartnerCaps
+  /** Levels whose own numbers pass a limit. */
+  overCaps?: { key: string; nameAr: string; nameEn: string; commission: number; discount: number; total: number }[]
 }
 
 /** A customer's partner facts, for the customer drawer. */

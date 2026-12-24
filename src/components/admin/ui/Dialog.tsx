@@ -58,6 +58,13 @@ export function Dialog({
   const panelRef = useRef<HTMLDivElement>(null)
   const previouslyFocusedRef = useRef<HTMLElement | null>(null)
 
+  // Callers pass a new onClose on every render; the effect below must not run again for it, or each typed letter
+  // would send the focus back to the first button.
+  const onCloseRef = useRef(onClose)
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
   useEffect(() => {
     if (!open) return
 
@@ -82,7 +89,7 @@ export function Dialog({
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
         event.preventDefault()
-        onClose()
+        onCloseRef.current()
         return
       }
 
@@ -122,7 +129,7 @@ export function Dialog({
       previouslyFocusedRef.current?.focus()
       previouslyFocusedRef.current = null
     }
-  }, [open, onClose])
+  }, [open])
 
   return (
     <AnimatePresence>

@@ -38,6 +38,8 @@ export interface PartnerOverview {
       oldestAt: string | null
       items: { name: string; createdAt: string; instagram?: string; governorate?: string }[]
     }
+    /** Orders of the last month under the margin the owner wrote. */
+    lowMargin?: number
     withdrawals?: { count: number; amount: number; oldestAt: string | null; lateCount: number }
   }
   topPartners: { _id: string; name: string; code: string; tier?: { key: string; nameAr: string; nameEn: string } | string; sales: number; orders: number }[]

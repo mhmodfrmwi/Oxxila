@@ -90,6 +90,9 @@ export interface GuestCouponPreview {
   discountValue?: number
   freeShipping: boolean
   discountAmount: number
+  /** The store's promotions priced next to this code, as checkout does. */
+  promotionDiscount?: number
+  promotion?: ApiCart['promotion']
   subtotal: number
   totalPrice: number
 }

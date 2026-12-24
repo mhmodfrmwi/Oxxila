@@ -172,7 +172,7 @@ function Journey() {
 
 function stateTag(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRow) {
   if (row.type === 'withdrawal') {
-    const tone = row.state === 'paid' ? 'ok' : row.state === 'rejected' ? 'no' : 'wa'
+    const tone = row.state === 'paid' ? 'ok' : row.state === 'rejected' ? 'no' : row.state === 'cancelled' ? 'gr' : 'wa'
     return <Tag tone={tone}>{t(`pMoney.wstate.${row.state}`)}</Tag>
   }
   if (row.type === 'reversal') return null
@@ -203,13 +203,14 @@ const signed = (t: TFn, amount: number, sign: '+' | '−' | '') => t('money', { 
 /** The amount and how it should look: available in green, on the way plain, cancelled struck through. */
 function amountOf(t: TFn, row: MoneyRow): { text: string; tone: 'plus' | 'pend' | 'off' | 'out' } {
   if (row.type === 'order' && row.state === 'cancelled') return { text: row.amount > 0 ? signed(t, row.amount, '') : '—', tone: 'off' }
+  if (row.type === 'withdrawal' && (row.state === 'cancelled' || row.state === 'rejected')) return { text: signed(t, row.amount, ''), tone: 'off' }
   if (row.amount < 0) return { text: signed(t, row.amount, '−'), tone: 'out' }
   return { text: signed(t, row.amount, row.amount > 0 ? '+' : ''), tone: row.type === 'order' && row.state !== 'available' ? 'pend' : 'plus' }
 }
 
 /** One icon per kind of move: money in (green), money out (violet), cancelled (grey). */
 function kindOf(row: MoneyRow): { Icon: LucideIcon; tone: 'in' | 'wd' | 'x' } {
-  if (row.type === 'order' && row.state === 'cancelled') return { Icon: X, tone: 'x' }
+  if ((row.type === 'order' || row.type === 'withdrawal') && (row.state === 'cancelled' || row.state === 'rejected')) return { Icon: X, tone: 'x' }
   if (row.type === 'withdrawal' || row.amount < 0) return { Icon: ArrowUp, tone: 'wd' }
   return { Icon: ArrowDown, tone: 'in' }
 }

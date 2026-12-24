@@ -22,7 +22,7 @@ import { customerInitials } from '../../utils/adminOrdersFormat'
 import { formatMoney } from '../../utils/formatProductPrice'
 
 const cardClass = 'flex flex-col gap-4 rounded-[var(--admin-radius-2xl)]'
-const W_TONE: Record<WithdrawalStatus, StatusTone> = { pending: 'warn', approved: 'info', paid: 'ok', rejected: 'danger' }
+const W_TONE: Record<WithdrawalStatus, StatusTone> = { pending: 'warn', approved: 'info', paid: 'ok', rejected: 'danger', cancelled: 'neutral' }
 
 export function AdminPartnersReportPage() {
   const { t, i18n } = useTranslation('partner')

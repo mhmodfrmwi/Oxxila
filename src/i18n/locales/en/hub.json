@@ -769,7 +769,8 @@
       "requested": "Waiting",
       "approved": "Approved",
       "paid": "Transferred",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
     },
     "rowOrder": "Commission, order {{ref}}",
     "rowChallenge": "Reward: {{name}}",
@@ -895,7 +896,9 @@
         "reversal": "Reversal",
         "withdrawal": "Withdrawal"
       }
-    }
+    },
+    "cancelledByYou": "You cancelled this request, and the amount is back in your balance.",
+    "receipt": "Receipt"
   },
   "pLevels": {
     "youHere": "you're here",
