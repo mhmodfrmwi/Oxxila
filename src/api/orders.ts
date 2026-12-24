@@ -31,8 +31,8 @@ export interface CreateCodOrderPayload extends InlineCheckoutAddressPayload {
   paymentMethod: 'cod'
   addressId?: never
   locale?: CheckoutLocale
-  /** The partner link that brought the shopper, if any. */
-  ref?: { code: string; via: string }
+  /** Who a partner's link brought, if any (lib/invite.ts). */
+  ref?: { visitor: string }
   /** Browser ids for the server's purchase event (lib/tracking.ts). */
   ad?: { fbp?: string; fbc?: string }
 }
@@ -41,8 +41,8 @@ export interface CreateCodOrderWithAddressIdPayload {
   paymentMethod: 'cod'
   addressId: string
   locale?: CheckoutLocale
-  /** The partner link that brought the shopper, if any. */
-  ref?: { code: string; via: string }
+  /** Who a partner's link brought, if any (lib/invite.ts). */
+  ref?: { visitor: string }
   /** Browser ids for the server's purchase event (lib/tracking.ts). */
   ad?: { fbp?: string; fbc?: string }
 }
@@ -51,8 +51,8 @@ export interface CreatePaymentSessionPayload extends InlineCheckoutAddressPayloa
   provider: 'stripe' | 'paymob'
   addressId?: never
   locale?: CheckoutLocale
-  /** The partner link that brought the shopper, if any. */
-  ref?: { code: string; via: string }
+  /** Who a partner's link brought, if any (lib/invite.ts). */
+  ref?: { visitor: string }
   /** Browser ids for the server's purchase event (lib/tracking.ts). */
   ad?: { fbp?: string; fbc?: string }
 }
@@ -61,8 +61,8 @@ export interface CreatePaymentSessionWithAddressIdPayload {
   provider: 'stripe' | 'paymob'
   addressId: string
   locale?: CheckoutLocale
-  /** The partner link that brought the shopper, if any. */
-  ref?: { code: string; via: string }
+  /** Who a partner's link brought, if any (lib/invite.ts). */
+  ref?: { visitor: string }
   /** Browser ids for the server's purchase event (lib/tracking.ts). */
   ad?: { fbp?: string; fbc?: string }
 }
@@ -87,7 +87,7 @@ export interface GuestCheckoutPayload {
   districtId?: string | 'other'
   addressLine: string
   locale?: CheckoutLocale
-  ref?: { code: string; via: string }
+  ref?: { visitor: string }
   /** Browser ids for the server's purchase event (lib/tracking.ts). */
   ad?: { fbp?: string; fbc?: string }
 }

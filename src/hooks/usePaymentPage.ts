@@ -13,7 +13,7 @@ import {
 } from '../api/orders'
 import { getUserProfile } from '../api/users'
 import { saveGuestKey } from '../lib/guestAccess'
-import { readInviteSource } from '../lib/invite'
+import { readVisitor } from '../lib/invite'
 import {
   getShippingCountries,
   getShippingGovernorates,
@@ -492,7 +492,7 @@ export function usePaymentPage() {
           addressLine,
           phone,
           locale,
-          ref: readInviteSource(),
+          ref: readVisitor(),
           ad: adIds(),
         }
         if (provider === 'cod') {
@@ -513,7 +513,7 @@ export function usePaymentPage() {
       }
 
       if (provider === 'cod') {
-        const response = await createCodOrder({ paymentMethod: 'cod', locale, ref: readInviteSource(), ad: adIds(), ...addressPayload })
+        const response = await createCodOrder({ paymentMethod: 'cod', locale, ref: readVisitor(), ad: adIds(), ...addressPayload })
         const created = response.data
         if (created?._id) {
           toast.success(t('checkout.payment.orderPlaced'))
@@ -524,7 +524,7 @@ export function usePaymentPage() {
         return
       }
 
-      const response = await createPaymentSession({ provider, locale, ref: readInviteSource(), ad: adIds(), ...addressPayload })
+      const response = await createPaymentSession({ provider, locale, ref: readVisitor(), ad: adIds(), ...addressPayload })
       const paymentSessionId = String(response.data?.paymentSessionId ?? '').trim()
       const checkoutUrl = response.data?.url?.trim() || ''
       if (!paymentSessionId || !checkoutUrl) {

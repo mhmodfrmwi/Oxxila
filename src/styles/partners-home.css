@@ -52,6 +52,9 @@
   .ph-chal a { display: flex; align-items: center; gap: 13px; padding: 10px; border-radius: var(--pp-r2); text-decoration: none; transition: background-color .15s; }
   .ph-chal a:hover { background: var(--pp-tint); }
 
+  .ph-traffic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--pp-line); }
+  .ph-traffic dt { font-size: 12.5px; color: var(--pp-mute); }
+  .ph-traffic dd { font-size: 18px; font-weight: 600; }
   .ph-src { display: flex; flex-direction: column; gap: 12px; }
   .ph-src li { display: flex; align-items: center; gap: 11px; }
   .ph-src b { display: block; font-weight: 600; }

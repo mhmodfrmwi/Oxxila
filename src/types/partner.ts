@@ -39,6 +39,12 @@ export interface LowMarginOrder {
   createdAt: string
 }
 
+/** Whose sale it is: how many days a link counts for, and who wins when a customer has one partner's link and another's code. */
+export interface AttributionRules {
+  windowDays: number
+  winner: 'code' | 'link'
+}
+
 export interface PartnerSettings {
   partnerCommissionRate: number
   partnerMinWithdrawal: number
@@ -48,6 +54,7 @@ export interface PartnerSettings {
   /** "Become a partner" is shown and accepts applications. */
   applicationsOpen?: boolean
   caps?: PartnerCaps
+  attribution?: AttributionRules
   /** Levels whose own numbers pass a limit. */
   overCaps?: { key: string; nameAr: string; nameEn: string; commission: number; discount: number; total: number }[]
 }

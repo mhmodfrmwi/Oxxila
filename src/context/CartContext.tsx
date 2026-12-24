@@ -29,6 +29,7 @@ import { STORAGE_KEYS } from '../config/storage'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { ApiError } from '../lib/api'
+import { countInviteCart } from '../api/loyalty'
 import { trackAddToCart } from '../lib/tracking'
 import type { ApiCart, CartNotice } from '../types/cart'
 
@@ -114,6 +115,7 @@ function writeGuestLines(lines: GuestCartLine[]) {
 /** Fallback pricing for guest lines using `GET /products/:id` (public, always available). */
 /** The live price comes from the priced cart, so ads never see a stale one. */
 function reportAddToCart(cart: ApiCart | null | undefined, productId: string, quantity: number) {
+  countInviteCart()
   const item = cart?.items.find((entry) => entry.product._id === productId)
   if (item) trackAddToCart({ product: productId, name: item.product.name, quantity, price: item.price })
 }

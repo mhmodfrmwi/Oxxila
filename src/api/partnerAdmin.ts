@@ -21,6 +21,7 @@ import type {
   PartnerHub,
   PartnerPreview,
   PartnerTabKey,
+  PartnerTracking,
   SentMessage,
   Tier,
   ViewSettings,
@@ -53,6 +54,8 @@ export const getPartnerDirectory = (p: DirectoryQuery, o?: Opt) => {
 
 export const getPartnerHub = (id: string, o?: Opt) =>
   apiRequest<PartnerHub>(`/partners/users/${enc(id)}/hub`, { auth: true, signal: o?.signal })
+export const getPartnerTracking = (id: string, days: string, o?: Opt) =>
+  apiRequest<PartnerTracking>(`/partners/users/${enc(id)}/tracking?days=${days}`, { auth: true, signal: o?.signal })
 export const getPartnerPreview = (id: string, page: 'home' | 'money' | 'levels' | 'account') =>
   apiRequest<PartnerPreview>(`/partners/users/${enc(id)}/preview/${page}`, { auth: true })
 export const suspendPartner = (id: string, reason: string) =>

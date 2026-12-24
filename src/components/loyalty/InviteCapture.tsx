@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { countInviteVisit, getInvite } from '../../api/loyalty'
 import { useAuth } from '../../context/AuthContext'
 import { useCart } from '../../context/CartContext'
-import { asShareSource, dismissInviteBanner, isInviteBannerDismissed, isNewVisit, readInviteRef, saveInviteRef, saveInviteSource } from '../../lib/invite'
+import { asShareSource, dismissInviteBanner, isInviteBannerDismissed, readInviteRef, saveInviteRef } from '../../lib/invite'
 import type { InviteInfo } from '../../types/loyalty'
 import { InviteBannerCard } from './InviteBannerCard'
 
@@ -39,8 +39,7 @@ export function InviteCapture() {
     if (!CODE_PATTERN.test(code)) return
 
     saveInviteRef(code)
-    saveInviteSource(code, via)
-    if (isNewVisit(code, via)) void countInviteVisit(code, via).catch(() => {})
+    void countInviteVisit(code, via).catch(() => {})
     rememberCoupon(code)
     getInvite(code)
       .then((response) => {

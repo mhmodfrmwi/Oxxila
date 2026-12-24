@@ -170,8 +170,16 @@ export function SourcesCard({ data }: { data: HomePayload }) {
   const { t } = useTranslation('hub')
   const { share } = usePartnerShare()
   const rows = data.sources ?? []
+  const traffic = data.traffic?.visitors ? data.traffic : null
   return (
     <Panel title={t('pHome.sources')} side={rows.length ? <span className="pp-m pp-s">{t('pHome.sinceMonth')}</span> : undefined}>
+      {traffic ? (
+        <dl className="ph-traffic">
+          {(['visitors', 'carts', 'buyers'] as const).map((key) => (
+            <div key={key}><dt>{t(`pHome.traffic.${key}`)}</dt><dd>{num(traffic[key])}</dd></div>
+          ))}
+        </dl>
+      ) : null}
       {rows.length ? (
         <ul className="ph-src">
           {rows.slice(0, 6).map((row) => (

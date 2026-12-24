@@ -1,6 +1,7 @@
 // src/api/loyalty.ts
 import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken } from '../lib/api'
+import { readVisitor, visitorId } from '../lib/invite'
 import type {
   AdminCustomerLoyalty,
   ApiReward,
@@ -29,9 +30,20 @@ export const markRewardsTourSeen = (reset = false) =>
   apiRequest<{ reset: boolean }>('/loyalty/me/onboarding', { method: 'PATCH', auth: true, body: { reset } })
 export const getSignupPerks = () => apiRequest<SignupPerks>('/loyalty/perks')
 export const getInvite = (code: string) => apiRequest<InviteInfo>(`/loyalty/invite/${encodeURIComponent(code)}`)
-/** A partner's link was opened; only a counter per day and source. */
-export const countInviteVisit = (code: string, via: string | null) =>
-  apiRequest<null>(`/loyalty/invite/${encodeURIComponent(code)}/visit`, { method: 'POST', body: { via } })
+/** A partner's link was opened. The server tells a new visit from the same one going on. */
+export function countInviteVisit(code: string, via: string | null) {
+  cartCounted = false
+  return apiRequest<null>(`/loyalty/invite/${encodeURIComponent(code)}/visit`, { method: 'POST', body: { via, visitor: visitorId() } })
+}
+
+let cartCounted = false
+/** Someone a partner's link brought put a product in the bag. Said once per link opened. */
+export function countInviteCart() {
+  const kept = readVisitor()
+  if (!kept || cartCounted) return
+  cartCounted = true
+  void apiRequest<null>('/loyalty/invite/cart', { method: 'POST', body: kept }).catch(() => {})
+}
 
 // ── Admin ──
 

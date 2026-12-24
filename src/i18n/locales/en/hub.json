@@ -722,7 +722,12 @@
     "missing": "{{amount}} more to reach {{tier}}",
     "unitPosts_one": "{{count}} post",
     "unitPosts_other": "{{count}} posts",
-    "holding": "In the returns window"
+    "holding": "In the returns window",
+    "traffic": {
+      "visitors": "Opened your link",
+      "carts": "Added to bag",
+      "buyers": "Bought"
+    }
   },
   "pMoney": {
     "sub": "Your balance, and where every pound came from.",

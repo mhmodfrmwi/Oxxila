@@ -754,7 +754,12 @@
     "unitPosts_few": "{{count}} بوستات",
     "unitPosts_many": "{{count}} بوست",
     "unitPosts_other": "{{count}} بوست",
-    "holding": "في فترة المرتجعات"
+    "holding": "في فترة المرتجعات",
+    "traffic": {
+      "visitors": "زاروا لينكك",
+      "carts": "ضافوا للسلة",
+      "buyers": "اشتروا"
+    }
   },
   "pMoney": {
     "sub": "رصيدك، وكل جنيه جه منين.",

@@ -1,5 +1,6 @@
 // src/types/partnerAdmin.ts — phase 2 admin API (see docs/partners-hub/plans/phase2-api.md, B–F)
 import type { RatePlan } from '../utils/ratePlan'
+import type { AttributionRules } from './partner'
 import type { DeliveryState } from './partnerDeliveries'
 
 export type OverviewPeriod = 'today' | '7d' | 'month' | '90d'
@@ -152,6 +153,41 @@ export interface PartnerBalance {
   withdrawn: number
   inWithdrawal: number
   earned: number
+}
+
+export type SaleReason = 'code' | 'code_and_link' | 'code_over_link' | 'link' | 'link_over_code' | 'link_expired'
+
+interface Traffic {
+  visits: number
+  visitors: number
+  carts: number
+  /** Visitors who bought. */
+  buyers: number
+  /** Every order that is the partner's, by link or code. */
+  orders: number
+  /** Visitors who bought, in %; null before anyone came. */
+  conversion: number | null
+}
+
+export interface PartnerTracking {
+  days: number
+  rules: AttributionRules
+  totals: Traffic
+  sources: (Traffic & { via: string })[]
+  list: {
+    _id: string
+    orderRef: string | null
+    createdAt: string
+    sales: number
+    cancelled: boolean
+    /** False: their link or code was on the order, but it went to someone else or to nobody. */
+    mine: boolean
+    self: boolean
+    reason: SaleReason
+    via: string | null
+    clickAt: string | null
+    other: { _id: string; name: string } | null
+  }[]
 }
 
 export interface PartnerHub {

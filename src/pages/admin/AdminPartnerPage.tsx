@@ -9,6 +9,7 @@ import { ChangeLevel } from '../../components/admin/partners/hub/ChangeLevel'
 import { HiddenChallenges } from '../../components/admin/partners/hub/HiddenChallenges'
 import { PartnerStatement } from '../../components/admin/partners/hub/PartnerStatement'
 import { PartnerTerms } from '../../components/admin/partners/hub/PartnerTerms'
+import { PartnerTrackingTab } from '../../components/admin/partners/hub/PartnerTrackingTab'
 import { PartnerViewEditor } from '../../components/admin/partners/hub/PartnerViewEditor'
 import { Crumbs, DataTable, ErrorBlock, Fact, KpiCard, LoadingBlock, OwnPosts, Pill, SectionCard, StatusBadge, type DataTableColumn } from '../../components/admin/partners/hub/kit'
 import { errMsg, tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
@@ -27,7 +28,7 @@ import { customerInitials, whatsappLinkForPhone } from '../../utils/adminOrdersF
 import { governorateName } from '../../utils/partnerHub'
 import type { PartnerHub, PartnerTask } from '../../types/partnerAdmin'
 
-type Tab = 'sales' | 'work' | 'data' | 'view'
+type Tab = 'sales' | 'tracking' | 'work' | 'data' | 'view'
 type OrderRow = PartnerHub['orders'][number]
 
 const STATE_TONE = { onway: 'warn', holding: 'info', available: 'ok', cancelled: 'danger' } as const
@@ -223,6 +224,7 @@ export function AdminPartnerPage() {
         onChange={setTab}
         items={[
           { value: 'sales', label: t('partner.tabs.sales') },
+          { value: 'tracking', label: t('partner.tabs.tracking') },
           ...(hub.tasks ? [{ value: 'work' as const, label: t('partner.tabs.work'), count: hub.tasks.length }] : []),
           { value: 'data', label: t('partner.tabs.data') },
           { value: 'view', label: t('partner.tabs.view') },
@@ -280,6 +282,8 @@ export function AdminPartnerPage() {
           </div>
         </div>
       )}
+
+      {tab === 'tracking' && <PartnerTrackingTab id={id} />}
 
       {tab === 'work' && hub.tasks && (
         <SectionCard title={t('partner.work.title')} subtitle={t('partner.work.hint')}>

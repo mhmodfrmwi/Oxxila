@@ -144,6 +144,8 @@ export interface HomePayload {
   months: { month: string; sales: number }[]
   /** This month by where the link was shared, the busiest first. */
   sources?: { via: string; visits: number; orders: number }[]
+  /** This month's people from the partner's link. */
+  traffic?: { visitors: number; carts: number; buyers: number; conversion: number | null }
   level: LevelStatus
   levelUp: LevelUp | null
   challenges: DashChallenge[]

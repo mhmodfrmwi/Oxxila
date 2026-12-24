@@ -23,8 +23,8 @@ export const STORAGE_KEYS = {
   guestWishlist: 'oxxila_guest_wishlist',
   /** Promo code a guest entered; applied automatically after they sign in. */
   pendingCoupon: 'oxxila_pending_coupon',
-  /** Where the partner's link that brought this shopper was shared: `{ code, via, at }`. */
-  inviteSource: 'oxxila_invite_source',
+  /** Random number of a browser that opened a partner's link (lib/invite.ts). */
+  visitor: 'oxxila_visitor',
   /** Partner dashboard sidebar: '1' shows icons only. */
   partnerSidebarSlim: 'oxxila_partner_sidebar_slim',
   /** Path to return to after login/register/OAuth (e.g. checkout). */
