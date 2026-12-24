@@ -1,67 +1,46 @@
-// src/pages/admin/AdminPartnerChallengesManagePage.tsx — create, edit, pause and remove challenges.
-import { CalendarDays, CalendarRange, EyeOff, Gift, Loader2, PartyPopper, Pencil, Plus, Sun, Trash2, Trophy } from 'lucide-react'
-import { useState } from 'react'
+// src/pages/admin/AdminPartnerChallengesManagePage.tsx — create, edit, copy, pause and remove challenges.
+import { BarChart3, Copy, Gift, Loader2, Pause, Pencil, Play, Plus, Trash2, Trophy, Wallet } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { deleteChallenge, getChallengeList, pauseChallenge } from '../../api/partnerAdmin'
 import { ChallengeModal } from '../../components/admin/partners/challenges/ChallengeModal'
-import { TimeLeft } from '../../components/admin/partners/challenges/shared'
-import { useChLabels, useRoundLabel } from '../../components/admin/partners/challenges/labels'
-import { AdminPageHeader, ErrorBlock, IconTile, LoadingBlock, SectionCard, StatusBadge, type StatusTone } from '../../components/admin/partners/hub/kit'
+import { ProgressBar, TimeLeft } from '../../components/admin/partners/challenges/shared'
+import { useChLabels } from '../../components/admin/partners/challenges/labels'
+import { AdminPageHeader, ErrorBlock, IconTile, KpiCard, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
 import { errMsg, useApi, useDateFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
-import { AdminSwitch } from '../../components/admin/ui/AdminSwitch'
+import { AdminMenuItem, AdminMenuTrigger } from '../../components/admin/ui/adminMenu'
+import { adminMenuPanelAnchorClass, useAdminMenuDismiss } from '../../components/admin/ui/adminMenuStyles'
 import { Dialog } from '../../components/admin/ui/Dialog'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { METRIC_ICON } from '../../components/partners/challengeLook'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
+import { ADMIN_PARTNER_CHALLENGES_PATH } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
-import type { ChListItem, ChStatus } from '../../types/partnerAdmin'
+import type { ChListItem, ChPeriod, ChStatus } from '../../types/partnerAdmin'
 
-const STATUS_TONE: Record<ChStatus, StatusTone> = { running: 'ok', paused: 'warn', upcoming: 'info', ended: 'neutral' }
+const STATUSES: ChStatus[] = ['running', 'upcoming', 'paused', 'ended']
+const PERIOD_ORDER: Record<ChPeriod, number> = { day: 0, week: 1, month: 2, range: 3 }
 
-/** Same colours the partner sees: day amber, week violet, month green, event rose. */
-const LOOK = {
-  day: [Sun, 'warning', 'bg-support-warning'],
-  week: [CalendarRange, 'accent', 'bg-accent'],
-  month: [CalendarDays, 'success', 'bg-support-success'],
-  range: [PartyPopper, 'danger', 'bg-support-error'],
-} as const
+type Editing = { challenge: ChListItem | null; copy?: boolean }
 
 export function AdminPartnerChallengesManagePage() {
-  const { t, name, levelsText, money, num } = useChLabels()
-  const roundLabel = useRoundLabel()
-  const fmtDate = useDateFmt()
+  const { t, name, money, num } = useChLabels()
   const toast = useToast()
   const { can } = useAdminPermissions()
   const { data, error, reload } = useApi((signal) => getChallengeList({ signal }), [])
-  const [editing, setEditing] = useState<ChListItem | null | 'new'>(null)
+  const [picked, setPicked] = useState<ChStatus | null>(null)
+  const [editing, setEditing] = useState<Editing | null>(null)
   const [removing, setRemoving] = useState<ChListItem | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-
   const canCreate = can('partners', 'create')
-  const canUpdate = can('partners', 'update')
-  const canDelete = can('partners', 'delete')
 
-  async function togglePause(c: ChListItem) {
-    setBusy(c._id)
+  async function run(id: string, action: () => Promise<string>) {
+    setBusy(id)
     try {
-      await pauseChallenge(c._id, c.status !== 'paused')
-      toast.success(t(c.status === 'paused' ? 'ch.manage.resumed' : 'ch.manage.pausedDone'))
-      reload()
-    } catch (e) {
-      toast.error(t('common.failed'), errMsg(e))
-    } finally {
-      setBusy(null)
-    }
-  }
-
-  async function remove() {
-    if (!removing) return
-    setBusy(removing._id)
-    try {
-      const r = await deleteChallenge(removing._id)
-      toast.success(t(r.data?.archived ? 'ch.manage.archivedDone' : 'ch.manage.deletedDone'))
+      toast.success(t(await action()))
       setRemoving(null)
       reload()
     } catch (e) {
@@ -70,138 +49,92 @@ export function AdminPartnerChallengesManagePage() {
       setBusy(null)
     }
   }
+  const togglePause = (c: ChListItem) =>
+    run(c._id, async () => {
+      await pauseChallenge(c._id, c.status !== 'paused')
+      return c.status === 'paused' ? 'ch.manage.resumed' : 'ch.manage.pausedDone'
+    })
+  const remove = (c: ChListItem) =>
+    run(c._id, async () => ((await deleteChallenge(c._id)).data?.archived ? 'ch.manage.archivedDone' : 'ch.manage.deletedDone'))
 
   if (error && !data) return <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
   if (!data) return <LoadingBlock />
-  const list = data.challenges
-  const running = list.filter((c) => c.status === 'running').length
-  const events = list.filter((c) => c.period === 'range')
 
-  const card = (c: ChListItem) => {
-    const Metric = METRIC_ICON[c.metric] ?? Trophy
-    const won = [
-      c.rewards.cash !== undefined && c.rewards.cash > 0 ? money(c.rewards.cash) : null,
-      c.rewards.points !== undefined && c.rewards.points > 0 ? t('ch.reward.points', { value: num(c.rewards.points) }) : null,
-      c.rewards.boosts > 0 ? t('ch.rounds.boosts', { count: c.rewards.boosts }) : null,
-      c.rewards.pending > 0 ? t('ch.rounds.pending', { count: c.rewards.pending }) : null,
-    ].filter(Boolean).join(' · ')
-    const pct = c.stats.eligible ? Math.round((c.stats.reached / c.stats.eligible) * 100) : 0
-    return (
-      <SectionCard key={c._id} className={cn('!gap-3.5', c.status === 'paused' && 'opacity-75')}>
-        <div className="flex items-start gap-3">
-          <IconTile tone={LOOK[c.period][1]}><Metric size={18} /></IconTile>
-          <div className="min-w-0 flex-1">
-            <h3 className="text-sm leading-6 font-bold text-primary-text">{name(c)}</h3>
-            <p className="text-xs text-primary-text/70">
-              {t(`ch.metric.${c.metric}`)} · {c.audience === 'all' ? t('ch.manage.forAll') : t('ch.manage.forSome', { count: c.partners?.length ?? 0 })}
-              {c.period === 'range' && c.startsAt && c.endsAt && ` · ${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}`}
-            </p>
-          </div>
-          {canUpdate && c.status !== 'ended' ? (
-            <AdminSwitch checked={c.status !== 'paused'} disabled={busy === c._id} onChange={() => void togglePause(c)} label={<span className="sr-only">{name(c)}</span>} className="!w-auto" />
-          ) : null}
-        </div>
-        <ul className="flex flex-col gap-1.5" aria-label={t('ch.modal.levels')}>
-          {levelsText(c).map((l, i) => (
-            <li key={i} className="flex items-center gap-2 rounded-xl bg-primary-text/[0.04] px-3 py-2 text-sm font-medium text-primary-text"><Gift size={14} aria-hidden className="shrink-0 text-support-success" />{l}</li>
-          ))}
-        </ul>
-        <div className="flex flex-col gap-1.5">
-          <span className="flex justify-between gap-3 text-xs text-primary-text/60">
-            <span>{t('ch.manage.progress')} {t('ch.manage.joinedOf', { joined: num(c.stats.joined), eligible: num(c.stats.eligible) })}</span>
-            <span>{t('ch.manage.reachedClose', { reached: num(c.stats.reached), close: num(c.stats.close) })}</span>
-          </span>
-          <span className="h-2 overflow-hidden rounded-full bg-primary-text/[0.08]" aria-hidden><span className={cn('block h-full rounded-full', LOOK[c.period][2])} style={{ width: `${pct}%` }} /></span>
-        </div>
-        <p className="text-xs leading-5 text-primary-text/60">
-          {roundLabel(c.period, c.round.start, c.round.end)}
-          {c.status === 'running' && <> · <TimeLeft round={c.round} /></>}
-          <br />
-          {t('ch.rounds.winners', { count: c.rewards.winners })}{won ? ` · ${won}` : ''} · {t('ch.manage.allTime')} {t('ch.manage.awards', { count: num(c.totals.awards) })}{c.totals.paid !== undefined && c.totals.paid > 0 ? ` · ${t('ch.manage.paid', { amount: money(c.totals.paid) })}` : ''}
-          {c.maxCost !== undefined && c.maxCost > 0 && <><br />{t('ch.manage.maxCost', { amount: money(c.maxCost) })}</>}
-          {c.hiddenFor > 0 && <span className="mt-0.5 flex items-center gap-1.5"><EyeOff size={12} aria-hidden />{t('ch.manage.hiddenFor', { count: c.hiddenFor })}</span>}
-        </p>
-        <div className="mt-auto flex items-center gap-1.5 border-t border-primary-text/10 pt-3">
-          <StatusBadge tone={STATUS_TONE[c.status]}>{t(`ch.status.${c.status}`)}</StatusBadge>
-          <span className="flex-1" />
-          {canUpdate && <AdminButton variant="secondary" size="sm" onClick={() => setEditing(c)}><Pencil size={13} aria-hidden /> {t('ch.manage.edit')}</AdminButton>}
-          {canDelete && (
-            <button type="button" aria-label={`${t('ch.manage.delete')} ${name(c)}`} title={t('ch.manage.delete')} onClick={() => setRemoving(c)} className={cn('rounded-lg p-2 text-primary-text/70 hover:bg-support-error/10 hover:text-support-error', focusRingClasses)}>
-              <Trash2 size={15} aria-hidden />
-            </button>
-          )}
-        </div>
-      </SectionCard>
-    )
-  }
+  const list = data.challenges
+  const count = (s: ChStatus) => list.filter((c) => c.status === s).length
+  const shown = STATUSES.filter((s) => count(s) > 0)
+  const status = picked && shown.includes(picked) ? picked : (shown[0] ?? 'running')
+  const rows = list.filter((c) => c.status === status).sort((a, b) => PERIOD_ORDER[a.period] - PERIOD_ORDER[b.period])
+  const newButton = canCreate ? (
+    <AdminButton onClick={() => setEditing({ challenge: null })}>
+      <Plus size={15} aria-hidden />
+      {t('ch.manage.new')}
+    </AdminButton>
+  ) : undefined
 
   return (
     <div className="pa flex flex-col gap-5">
-      <AdminPageHeader
-        title={t('ch.manage.title')}
-        subtitle={t('ch.manage.subtitle', { running: num(running), total: num(list.length), partners: num(data.activePartners) })}
-        actions={
-          canCreate ? (
-            <AdminButton onClick={() => setEditing('new')}>
-              <Plus size={15} aria-hidden />
-              {t('ch.manage.new')}
-            </AdminButton>
-          ) : undefined
-        }
-      />
+      <AdminPageHeader title={t('ch.manage.title')} subtitle={t('ch.manage.subtitle')} actions={newButton} />
 
       {list.length === 0 ? (
         <SectionCard>
-          <EmptyState
-            bare
-            icon={<Trophy size={22} aria-hidden />}
-            title={t('ch.manage.empty')}
-            description={t('ch.manage.emptyHelp')}
-            action={canCreate ? <AdminButton onClick={() => setEditing('new')}>{t('ch.manage.new')}</AdminButton> : undefined}
-          />
+          <EmptyState bare icon={<Trophy size={22} aria-hidden />} title={t('ch.manage.empty')} description={t('ch.manage.emptyHelp')} action={newButton} />
         </SectionCard>
       ) : (
         <>
-          <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {(['day', 'week', 'month'] as const).map((period) => {
-              const items = list.filter((c) => c.period === period)
-              const [Icon, tone] = LOOK[period]
-              return (
-                <section key={period} className="flex min-w-0 flex-col gap-3">
-                  <h2 className="flex items-center gap-2.5 text-base font-bold text-primary-text">
-                    <IconTile tone={tone}><Icon size={17} /></IconTile>
-                    {t(`ch.period.${period}`)}
-                    <span className="text-xs font-normal tabular-nums text-primary-text/70">{num(items.length)}</span>
-                  </h2>
-                  {items.map(card)}
-                  {items.length === 0 && (
-                    <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-primary-text/15 px-4 py-7 text-center text-sm text-primary-text/70">
-                      {t('ch.manage.emptyPeriod')}
-                      {canCreate && <AdminButton size="sm" variant="secondary" onClick={() => setEditing('new')}><Plus size={14} aria-hidden />{t('ch.manage.new')}</AdminButton>}
-                    </div>
-                  )}
-                </section>
-              )
-            })}
-          </div>
-          <section className="flex flex-col gap-3">
-            <h2 className="flex items-center gap-2.5 text-base font-bold text-primary-text">
-              <IconTile tone={LOOK.range[1]}><PartyPopper size={17} /></IconTile>
-              {t('ch.manage.eventTitle')}
-            </h2>
-            {events.length ? (
-              <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">{events.map(card)}</div>
-            ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-primary-text/15 px-4 py-4 text-sm text-primary-text/60">
-                {t('ch.manage.eventHelp')}
-                {canCreate && <AdminButton size="sm" variant="secondary" onClick={() => setEditing('new')}><Plus size={14} aria-hidden />{t('ch.manage.new')}</AdminButton>}
-              </div>
+          <div className={cn('grid grid-cols-2 gap-3', data.month && 'sm:grid-cols-3')}>
+            <KpiCard icon={<Trophy size={16} />} label={t('ch.manage.kpiRunning')} value={t('ch.manage.challenges', { count: count('running'), n: num(count('running')) })} />
+            <KpiCard
+              icon={<Gift size={16} />}
+              label={t('ch.manage.kpiWinners')}
+              value={t('ch.manage.partners', { count: data.winners, n: num(data.winners) })}
+              note={t('ch.manage.ofActive', { n: num(data.activePartners) })}
+            />
+            {data.month && (
+              <KpiCard className="max-sm:col-span-2" icon={<Wallet size={16} />} label={t('ch.manage.kpiMonth')} value={money(data.month.cash)} note={t('ch.manage.andPoints', { count: data.month.points, n: num(data.month.points) })} />
             )}
-          </section>
+          </div>
+
+          <SectionCard className="!gap-0 !p-0">
+            <div role="group" aria-label={t('ch.manage.filter')} className="flex flex-wrap gap-2 p-4">
+              {shown.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={s === status}
+                  onClick={() => setPicked(s)}
+                  className={cn('rounded-full px-3.5 py-1.5 text-sm', focusRingClasses, s === status ? 'bg-accent/12 font-medium text-accent' : 'text-secondary-text hover:bg-primary-text/[0.05]')}
+                >
+                  {t(`ch.status.${s}`)} <span className="tabular-nums">{num(count(s))}</span>
+                </button>
+              ))}
+            </div>
+            <ul>
+              {rows.map((c) => (
+                <Row
+                  key={c._id}
+                  c={c}
+                  busy={busy === c._id}
+                  onEdit={() => setEditing({ challenge: c })}
+                  onCopy={() => setEditing({ challenge: c, copy: true })}
+                  onPause={() => void togglePause(c)}
+                  onRemove={() => setRemoving(c)}
+                />
+              ))}
+            </ul>
+          </SectionCard>
         </>
       )}
 
-      <ChallengeModal open={editing !== null} challenge={editing === 'new' ? null : editing} onClose={() => setEditing(null)} onSaved={reload} />
+      <ChallengeModal
+        open={editing !== null}
+        challenge={editing?.challenge ?? null}
+        copy={editing?.copy}
+        activePartners={data.activePartners}
+        onCopy={() => setEditing((e) => (e ? { ...e, copy: true } : e))}
+        onClose={() => setEditing(null)}
+        onSaved={reload}
+      />
 
       <Dialog
         open={removing !== null}
@@ -211,7 +144,7 @@ export function AdminPartnerChallengesManagePage() {
         footer={
           <>
             <AdminButton variant="secondary" onClick={() => setRemoving(null)}>{t('common.cancel')}</AdminButton>
-            <AdminButton variant="danger" disabled={busy !== null} onClick={() => void remove()}>
+            <AdminButton variant="danger" disabled={busy !== null} onClick={() => { if (removing) void remove(removing) }}>
               {busy && <Loader2 size={14} className="animate-spin" aria-hidden />}
               {t('ch.manage.deleteConfirm')}
             </AdminButton>
@@ -223,6 +156,95 @@ export function AdminPartnerChallengesManagePage() {
           <p className="mt-3 rounded-xl bg-support-warning/10 px-3 py-2 text-sm text-support-warning">{t('ch.manage.deleteUsed', { count: removing.totals.awards })}</p>
         )}
       </Dialog>
+    </div>
+  )
+}
+
+interface RowProps {
+  c: ChListItem
+  busy: boolean
+  onEdit: () => void
+  onCopy: () => void
+  onPause: () => void
+  onRemove: () => void
+}
+
+function Row({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
+  const { t, name, unit, reward, num } = useChLabels()
+  const fmtDate = useDateFmt()
+  const { can } = useAdminPermissions()
+  const Icon = METRIC_ICON[c.metric] ?? Trophy
+  const canUpdate = can('partners', 'update')
+  const first = c.levels[0]
+  const last = c.levels[c.levels.length - 1]
+  const when = [
+    c.period === 'range' && c.startsAt && c.endsAt ? `${fmtDate(c.startsAt)} – ${fmtDate(c.endsAt)}` : t(`ch.periodRepeat.${c.period}`),
+    c.audience === 'some' ? t('ch.manage.forSome', { count: c.partners?.length ?? 0 }) : null,
+    c.hiddenFor > 0 ? t('ch.manage.hiddenFor', { count: c.hiddenFor }) : null,
+  ].filter(Boolean)
+  return (
+    <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2.5 border-t border-primary-text/10 px-4 py-3.5 lg:grid-cols-[auto_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_auto]">
+      <IconTile tone={c.status === 'running' ? 'accent' : 'neutral'}><Icon size={18} /></IconTile>
+      <div className="min-w-0">
+        {canUpdate ? (
+          <button type="button" onClick={onEdit} className={cn('max-w-full truncate rounded text-start text-[15px] font-semibold text-primary-text hover:text-accent', focusRingClasses)}>{name(c)}</button>
+        ) : (
+          <span className="block truncate text-[15px] font-semibold text-primary-text">{name(c)}</span>
+        )}
+        <p className="text-xs leading-5 text-secondary-text">
+          {when.join(' · ')}
+          {(c.status === 'running' || c.status === 'upcoming') && <> · <TimeLeft round={c.round} /></>}
+        </p>
+      </div>
+      <div className="col-span-3 min-w-0 text-sm text-primary-text max-lg:order-1 lg:col-span-1">
+        {c.levels.length === 1 ? (
+          <><span className="text-secondary-text">{unit(c.metric, first.target)}:</span> <b className="font-medium">{reward(first)}</b></>
+        ) : (
+          <>
+            <b className="font-medium">{t('ch.manage.steps', { count: c.levels.length })}</b>
+            <span className="block text-xs text-secondary-text">{t('ch.manage.fromTo', { from: reward(first), to: reward(last) })}</span>
+          </>
+        )}
+      </div>
+      <div className="col-span-3 flex flex-col gap-1.5 text-xs text-secondary-text max-lg:order-1 lg:col-span-1">
+        <span>{c.stats.reached ? t('ch.manage.reachedOf', { n: num(c.stats.reached), of: num(c.stats.eligible) }) : t('ch.manage.nobody')}{c.stats.close ? ` · ${t('ch.manage.close', { n: num(c.stats.close) })}` : ''}</span>
+        <ProgressBar percent={c.stats.eligible ? (c.stats.reached / c.stats.eligible) * 100 : 0} />
+      </div>
+      <RowMenu c={c} busy={busy} onEdit={onEdit} onCopy={onCopy} onPause={onPause} onRemove={onRemove} />
+    </li>
+  )
+}
+
+function RowMenu({ c, busy, onEdit, onCopy, onPause, onRemove }: RowProps) {
+  const { t, name } = useChLabels()
+  const navigate = useNavigate()
+  const { can } = useAdminPermissions()
+  const [open, setOpen] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  useAdminMenuDismiss(open, setOpen, root)
+  const paused = c.status === 'paused'
+  const items = [
+    can('partners', 'update') && { key: 'edit', icon: Pencil, run: onEdit },
+    c.status !== 'ended' && { key: 'ranking', icon: BarChart3, run: () => void navigate(`${ADMIN_PARTNER_CHALLENGES_PATH}?challenge=${c._id}`) },
+    can('partners', 'create') && { key: 'copy', icon: Copy, run: onCopy },
+    can('partners', 'update') && c.status !== 'ended' && { key: paused ? 'resume' : 'pause', icon: paused ? Play : Pause, run: onPause },
+    can('partners', 'delete') && { key: 'delete', icon: Trash2, run: onRemove, danger: true },
+  ].filter((x) => x !== false)
+  if (!items.length) return <span />
+  return (
+    <div ref={root} className="relative">
+      <AdminMenuTrigger open={open} aria-expanded={open} disabled={busy} aria-label={t('ch.manage.actionsFor', { name: name(c) })} onClick={() => setOpen((o) => !o)}>
+        {busy ? <Loader2 size={18} className="animate-spin" aria-hidden /> : undefined}
+      </AdminMenuTrigger>
+      {open && (
+        <div role="menu" className={adminMenuPanelAnchorClass}>
+          {items.map((a) => (
+            <AdminMenuItem key={a.key} role="menuitem" icon={<a.icon size={16} aria-hidden />} variant={'danger' in a ? 'danger' : 'default'} onClick={() => { setOpen(false); a.run() }}>
+              {t(`ch.manage.${a.key}`)}
+            </AdminMenuItem>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
