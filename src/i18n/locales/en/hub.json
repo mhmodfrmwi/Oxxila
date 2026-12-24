@@ -110,7 +110,7 @@
       },
       "when": {
         "q": "When can I withdraw a commission?",
-        "a": "As soon as the order reaches the customer."
+        "a": "When the returns window ends: 14 days after the order reaches the customer."
       }
     },
     "newOrderPaid": "Commission added"
@@ -296,7 +296,7 @@
     "firstSendText": "Every order gets {{discount}} off, and you get {{rate}}%.",
     "send": "Send",
     "when": "When can I withdraw a commission?",
-    "whenText": "As soon as the order reaches the customer. The minimum is EGP {{min}}.",
+    "whenText": "14 days after the order reaches the customer, when the returns window ends. The minimum is EGP {{min}}.",
     "emptyOrders": "Your first order will show here",
     "emptyOrdersText": "When someone buys with your code, you'll see the order and your commission.",
     "notice": {
@@ -639,7 +639,7 @@
     "arrives": "Reaches you within {{days}} days",
     "withdraw": "Withdraw",
     "onTheWay": "On the way",
-    "onTheWayText": "Becomes available when the order arrives",
+    "onTheWayText": "Not delivered yet",
     "monthSales": "{{month}} sales",
     "placed": "{{amount}} ordered this month",
     "moreThan": "{{percent}}% more than last month",
@@ -658,7 +658,7 @@
     "keptUntil": "Your level is safe until {{date}}",
     "yourRate": "Your commission",
     "rateText": "of the products' value in every order with your code.",
-    "discountText": "Anyone who buys with your code gets {{discount}} off. The commission is available as soon as the order arrives.",
+    "discountText": "Anyone who buys with your code gets {{discount}} off. The commission is available after the order arrives and the returns window ends (14 days).",
     "boostText": "It includes a {{boost}}% boost until {{date}}.",
     "challenges": "Challenges",
     "all": "All",
@@ -721,7 +721,8 @@
     "visits_other": "{{count}} visits",
     "missing": "{{amount}} more to reach {{tier}}",
     "unitPosts_one": "{{count}} post",
-    "unitPosts_other": "{{count}} posts"
+    "unitPosts_other": "{{count}} posts",
+    "holding": "In the returns window"
   },
   "pMoney": {
     "sub": "Your balance, and where every pound came from.",
@@ -731,7 +732,7 @@
     "shortBy": "{{amount}} more and you can withdraw. The minimum is {{min}}.",
     "towardMin": "Progress to the minimum",
     "worksFrom": "Works from {{date}}",
-    "onwayNote": "Becomes available when the order arrives",
+    "onwayNote": "Orders not delivered yet",
     "withdrawnBefore": "Withdrawn before",
     "noWithdrawalYet": "No withdrawal yet",
     "openTitle": "We'll transfer {{amount}} by {{date}}",
@@ -744,7 +745,8 @@
       "all": "All",
       "onway": "On the way",
       "available": "Available",
-      "withdrawals": "Withdrawals"
+      "withdrawals": "Withdrawals",
+      "holding": "Returns window"
     },
     "cols": {
       "move": "Move",
@@ -760,7 +762,8 @@
     "state": {
       "onway": "On the way",
       "available": "Available",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "holding": "Returns window"
     },
     "wstate": {
       "requested": "Waiting",
@@ -778,18 +781,20 @@
       "delivered": "Arrived {{date}}",
       "notYet": "The order hasn't arrived yet",
       "ref": "Transfer {{ref}}",
-      "due": "By {{date}}"
+      "due": "By {{date}}",
+      "holding": "Available {{date}}",
+      "takenBack": "The order came back; a reversal deducted it"
     },
     "emptyTitle": "Your balance is empty for now",
-    "emptyText": "Your commission shows up here as soon as someone buys with your code, and becomes available when the order arrives.",
+    "emptyText": "Your commission shows here when someone buys with your code. It becomes available after the order arrives and the returns window ends.",
     "emptyFilter": "No moves here.",
     "prev": "Previous",
     "next": "Next",
     "pageOf": "{{page}} of {{pages}}",
     "howOnway": "Order placed: on the way",
-    "howAvailable": "Reached the customer: available",
+    "howAvailable": "14 days later: available",
     "howPaid": "You withdrew: transferred.",
-    "howCancel": "If an order is cancelled or returned, its commission is cancelled.",
+    "howCancel": "If an order is cancelled or returned, its commission is cancelled. If it was already available, it is deducted from your balance.",
     "ok": "Got it",
     "cancel": "Cancel",
     "orderLead": "{{date}} · with code {{code}}",
@@ -803,7 +808,7 @@
       "delivered": "Reached the customer",
       "deliveredWait": "Not yet",
       "available": "Available to withdraw",
-      "availableWait": "When the order arrives",
+      "availableWait": "14 days after the order arrives",
       "from": "From {{date}}"
     },
     "amount": "Amount",
@@ -861,7 +866,36 @@
     "kindOrder": "Order commission",
     "today": "Today, {{date}}",
     "yesterday": "Yesterday, {{date}}",
-    "range": "{{from}}–{{to}} of {{total}}"
+    "range": "{{from}}–{{to}} of {{total}}",
+    "holdingNote": "Delivered, available after 14 days",
+    "rowCampaign": "Campaign reward \"{{name}}\"",
+    "rowReversal": "Reversal",
+    "howHolding": "Delivered: in the returns window",
+    "takenBack": "The order came back after its commission was available, so a reversal deducted it from your balance.",
+    "st": {
+      "view": "View",
+      "title": "Statement",
+      "from": "From",
+      "to": "To",
+      "kind": "Movement",
+      "opening": "Opening balance",
+      "in": "In",
+      "out": "Out",
+      "closing": "Closing balance",
+      "after": "Balance {{amount}}",
+      "of": "Corrects",
+      "apart": "Not counted here: {{onway}} on the way, and {{holding}} in the returns window.",
+      "excelFailed": "The file didn't download. Try again.",
+      "type": {
+        "order": "Order commission",
+        "challenge": "Challenge reward",
+        "campaign": "Campaign reward",
+        "bonus": "Added by the team",
+        "deduction": "Deducted by the team",
+        "reversal": "Reversal",
+        "withdrawal": "Withdrawal"
+      }
+    }
   },
   "pLevels": {
     "youHere": "you're here",
@@ -1157,7 +1191,7 @@
     "exclusive": "Only for you",
     "pending": "On the way",
     "confirmed": "Received",
-    "reachedPending": "You hit the goal. The reward arrives once the orders are delivered.",
+    "reachedPending": "You hit the goal. The reward is confirmed once the orders are delivered and the returns window ends.",
     "reachedConfirmed": "You hit the goal and got the reward.",
     "emptyTitle": "No challenges running right now",
     "emptyText": "When the team opens a new challenge it will show up here, and we'll notify you.",
@@ -1179,11 +1213,11 @@
     "winMore": "More new rewards: {{count}}.",
     "winNote": {
       "cash": {
-        "pending": "It's added to your wallet once the orders that reached the goal are delivered.",
+        "pending": "It's added to your wallet once the orders that reached the goal are delivered and the returns window ends.",
         "confirmed": "It's been added to your wallet."
       },
       "points": {
-        "pending": "The points are added to your store balance once the orders that reached the goal arrive.",
+        "pending": "The points are added to your store balance once the orders that reached the goal are delivered and the returns window ends.",
         "confirmed": "The points are in your store balance, separate from your commission money."
       },
       "boost": "The boost applies to your commission until {{date}}."
@@ -1198,7 +1232,7 @@
     "rules": "Rules",
     "howTitle": "How it's counted",
     "how1": "Every order placed with your code and not cancelled counts.",
-    "how2": "The reward is added once the orders that reached the goal are delivered.",
+    "how2": "The reward is added once the orders that reached the goal are delivered and the returns window ends (14 days).",
     "how3": "The ranking shows short names; nobody sees your earnings.",
     "past": "Times you won",
     "pastEmpty": "You haven't won this one yet.",
@@ -2045,7 +2079,7 @@
       "title": "How your money reaches you",
       "text": "Every commission goes through three steps, and you see them all in \"My money\".",
       "ordered": "Someone buys with your code: on the way",
-      "delivered": "The order arrives: ready to withdraw",
+      "delivered": "14 days after the order arrives: ready to withdraw",
       "paid": "Withdraw from {{min}} EGP, and it reaches you within {{days}} days",
       "add": "Add a payout method",
       "added": "Payout method added"
@@ -2458,5 +2492,6 @@
     "missing_other": "{{n}} points to go",
     "days_one": "{{count}} day",
     "days_other": "{{count}} days"
-  }
+  },
+  "sample": "Sample data"
 }

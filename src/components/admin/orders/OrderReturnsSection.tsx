@@ -8,6 +8,7 @@ import { ADMIN_RETURNS_PATH } from '../../../config/routes'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { isAbortError } from '../../../lib/isAbortError'
 import { cn } from '../../../lib/cn'
+import type { ApiAdminOrderItem } from '../../../types/adminOrders'
 import type { ApiAdminReturn } from '../../../types/adminReturns'
 import {
   formatAdminReturnDate,
@@ -16,22 +17,30 @@ import {
   returnStatusBadgeTone,
 } from '../../../utils/adminReturnsFormat'
 import { focusRingClasses } from '../../ui/interactionStyles'
+import { AdminButton } from '../ui/AdminButton'
 import { Skeleton } from '../ui/Skeleton'
 import { StatusBadge } from '../ui/StatusBadge'
+import { RecordReturnDialog } from './RecordReturnDialog'
 
 interface OrderReturnsSectionProps {
   orderId: string
+  items: readonly ApiAdminOrderItem[]
+  /** Delivered, in full or after a partial return: goods can come back. */
+  returnable: boolean
 }
 
 /**
  * Order drawer: return requests filed against this order (`GET /returns?order=`).
- * Renders nothing without `returns.read` or when the order has no returns.
+ * Renders nothing without `returns.read`, or when there are no returns and none can be recorded.
  */
-export function OrderReturnsSection({ orderId }: OrderReturnsSectionProps) {
+export function OrderReturnsSection({ orderId, items, returnable }: OrderReturnsSectionProps) {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
   const { can } = useAdminPermissions()
   const allowed = can('returns', 'read')
+  const canRecord = returnable && can('returns', 'create')
+  const [recording, setRecording] = useState(false)
+  const [version, setVersion] = useState(0)
   const [returns, setReturns] = useState<ApiAdminReturn[]>([])
   const [loading, setLoading] = useState(allowed)
 
@@ -50,11 +59,18 @@ export function OrderReturnsSection({ orderId }: OrderReturnsSectionProps) {
       })
 
     return () => controller.abort()
-  }, [allowed, orderId])
+  }, [allowed, orderId, version])
 
   if (!allowed) return null
   if (loading) return <Skeleton className="h-28 w-full rounded-3xl" />
-  if (returns.length === 0) return null
+  const record = canRecord ? (
+    <AdminButton type="button" variant="secondary" className="self-start" onClick={() => setRecording(true)}>
+      <RotateCcw size={14} aria-hidden />
+      {t('admin.orders.details.returns.record.button')}
+    </AdminButton>
+  ) : null
+  const dialog = recording ? <RecordReturnDialog orderId={orderId} items={items} onClose={() => setRecording(false)} onDone={() => setVersion((v) => v + 1)} /> : null
+  if (returns.length === 0) return record ? <>{record}{dialog}</> : null
 
   return (
     <section
@@ -122,6 +138,8 @@ export function OrderReturnsSection({ orderId }: OrderReturnsSectionProps) {
           </li>
         ))}
       </ul>
+      {record}
+      {dialog}
     </section>
   )
 }

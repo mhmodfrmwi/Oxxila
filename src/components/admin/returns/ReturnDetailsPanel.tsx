@@ -465,6 +465,7 @@ export function ReturnDetailsPanel({ returnId, className, onMutated }: ReturnDet
         returnShortId={returnDetail?.shortId}
         refundAmount={returnDetail?.refundAmount ?? 0}
         paymentMethod={returnDetail?.orderPaymentMethod ?? null}
+        hasAccount={returnDetail?.hasAccount}
         submitting={actions.refundSubmitting}
         error={actions.refundError}
         onClose={() => setRefundGatewayOpen(false)}

@@ -67,6 +67,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
   if (row.type === 'order') {
     const cancelled = row.state === 'cancelled'
     const done = row.deliveredAt ? 2 : 1
+    const waits = row.state === 'holding' && row.releaseAt
     return (
       <PDialog title={heading} lead={t('pMoney.orderLead', { date: when, code })} onClose={onClose} footer={<PButton className="flex-1" onClick={onClose}>{t('pMoney.ok')}</PButton>}>
         <Kv rows={[
@@ -74,7 +75,9 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
           [t('pMoney.yourRate'), <bdi key="r" dir="ltr">{(row.rate ?? 0) + row.boost}%</bdi>],
           [t('pMoney.yourCommission'), <span key="c" className={cn('text-lg', cancelled ? 'pp-m' : 'text-[var(--pp-ok)]')}>{egp(t, cancelled ? 0 : row.amount)}</span>],
         ]} />
-        {cancelled ? (
+        {row.takenBack ? (
+          <p className="pp-m mt-3">{t('pMoney.takenBack')}</p>
+        ) : cancelled ? (
           <p className="pp-m mt-3">{t('pMoney.cancelledOrder')}</p>
         ) : (
           <Steps
@@ -82,7 +85,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
             steps={[
               [t('pMoney.step.created'), when],
               [t('pMoney.step.delivered'), row.deliveredAt ? dayLabel(row.deliveredAt, lang) : t('pMoney.step.deliveredWait')],
-              [t('pMoney.step.available'), row.state === 'available' ? t('pMoney.step.from', { date: dayLabel(row.availableAt ?? row.deliveredAt, lang) }) : t('pMoney.step.availableWait')],
+              [t('pMoney.step.available'), row.state === 'available' ? t('pMoney.step.from', { date: dayLabel(row.availableAt ?? row.deliveredAt, lang) }) : waits ? t('pMoney.step.from', { date: dayLabel(row.releaseAt, lang) }) : t('pMoney.step.availableWait')],
             ]}
           />
         )}
@@ -122,12 +125,14 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
     )
   }
 
-  // challenge, bonus, deduction
+  // challenge, campaign, bonus, deduction, reversal
   return (
     <PDialog title={heading} lead={when} onClose={onClose} footer={<PButton className="flex-1" onClick={onClose}>{t('pMoney.ok')}</PButton>}>
       <Kv rows={[
         [t('pMoney.amount'), <span key="a" className={row.amount >= 0 ? 'text-[var(--pp-ok)]' : ''}>{t('money', { amount: `\u2066${row.amount >= 0 ? '+' : '−'}${num(Math.abs(row.amount))}\u2069` })}</span>],
-        ...(row.note ? [[t('pMoney.note'), row.note] as [string, ReactNode]] : []),
+        ...(row.type === 'reversal' && row.of ? [[t('pMoney.st.of'), t(`pMoney.st.type.${row.of}`)] as [string, ReactNode]] : []),
+        ...(row.type === 'reversal' && row.orderRef ? [[t('pMoney.cols.order'), <bdi key="o" dir="ltr">{row.orderRef}</bdi>] as [string, ReactNode]] : []),
+        ...(row.note && row.type !== 'reversal' ? [[t('pMoney.note'), row.note] as [string, ReactNode]] : []),
         ...(row.challenge ? [[t('pMoney.challenge'), isArabic(lang) ? row.challenge.nameAr : row.challenge.nameEn] as [string, ReactNode]] : []),
       ]} />
     </PDialog>

@@ -1,8 +1,9 @@
 // Money: the balance, every move, and withdrawing.
-import { ArrowDown, ArrowDownToLine, ArrowUp, Banknote, Send, ShoppingBag, Truck, Wallet, X, type LucideIcon } from 'lucide-react'
+import { ArrowDown, ArrowDownToLine, ArrowUp, Banknote, Clock, Send, ShoppingBag, Truck, Wallet, X, type LucideIcon } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPartnerMoney } from '../../api/partnerDash'
+import { MoneyStatement } from '../../components/partners/MoneyStatement'
 import { MethodDialog, RowDialog, WithdrawDialog } from '../../components/partners/MoneyDialogs'
 import { Panel, Stat } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -18,7 +19,7 @@ import { useNow } from '../../hooks/useNow'
 import '../../styles/partners-work.css'
 import { dayLabel, egp, isArabic, isWaiting, last4, methodLabel, num, rowHeading, timeOfDay } from '../../utils/partnerDash'
 
-const FILTERS: MoneyFilter[] = ['all', 'onway', 'available', 'withdrawals']
+const FILTERS: MoneyFilter[] = ['all', 'onway', 'holding', 'available', 'withdrawals']
 
 export function PartnerMoneyPage() {
   const { t } = useTranslation('hub')
@@ -29,6 +30,7 @@ export function PartnerMoneyPage() {
   const [dialog, setDialog] = useState<'' | 'withdraw' | 'method'>('')
   const [row, setRow] = useState<MoneyRow | null>(null)
   const [justAdded, setJustAdded] = useState(false)
+  const [view, setView] = useState<'moves' | 'statement'>('moves')
 
   return (
     <DashPage title={t('dash.money')} how="money" sub={t('pMoney.sub')}>
@@ -38,10 +40,16 @@ export function PartnerMoneyPage() {
       {!data && !failed ? <><Skeleton className="h-28" /><Skeleton className="h-72" /></> : null}
       {data ? (
         <>
+          {data.demo ? <div><Tag tone="wa">{t('sample')}</Tag></div> : null}
           {justAdded ? <AddedNotice data={data} onClose={() => setJustAdded(false)} /> : null}
           <Balance data={data} onWithdraw={() => setDialog(data.payoutMethods.length ? 'withdraw' : 'method')} onRow={setRow} />
           <div className="pp-side">
-            <div><Ledger data={data} filter={filter} onFilter={(f) => { setFilter(f); setPage(1) }} onPage={setPage} onRow={setRow} /></div>
+            <div className="flex min-w-0 flex-col gap-3">
+              <div className="pp-seg2 self-start" role="group" aria-label={t('pMoney.st.view')}>
+                {(['moves', 'statement'] as const).map((v) => <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>{t(v === 'moves' ? 'pMoney.moves' : 'pMoney.st.title')}</button>)}
+              </div>
+              {view === 'moves' ? <Ledger data={data} filter={filter} onFilter={(f) => { setFilter(f); setPage(1) }} onPage={setPage} onRow={setRow} /> : <MoneyStatement />}
+            </div>
             <aside><Method data={data} onAdd={() => setDialog('method')} /><Journey /></aside>
           </div>
           {dialog === 'withdraw' ? <WithdrawDialog data={data} onClose={() => setDialog('')} onDone={() => { setPage(1); setFilter('all'); reload() }} onAddMethod={() => setDialog('method')} /> : null}
@@ -113,8 +121,9 @@ function Balance({ data, onWithdraw, onRow }: { data: MoneyPayload; onWithdraw: 
             <PButton kind="w" icon={ArrowDownToLine} className="self-start" onClick={onWithdraw} disabled={!canTry && !noMethodYet}>{noMethodYet ? t('pMoney.addMethodFirst') : t('pHome.withdraw')}</PButton>
           )}
         </section>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:contents lg:gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:col-span-2 lg:gap-4">
           <Stat label={t('pHome.onTheWay')} value={egp(t, balance.onTheWay)} note={t('pMoney.onwayNote')} />
+          <Stat label={t('pHome.holding')} value={egp(t, balance.holding)} note={t('pMoney.holdingNote')} />
           <Stat label={t('pMoney.withdrawnBefore')} value={egp(t, balance.withdrawn)} note={balance.withdrawn ? undefined : t('pMoney.noWithdrawalYet')} />
         </div>
       </div>
@@ -145,13 +154,13 @@ function Method({ data, onAdd }: { data: MoneyPayload; onAdd: () => void }) {
 /** The way of one commission: ordered, delivered, paid. */
 function Journey() {
   const { t } = useTranslation('hub')
-  const steps: [LucideIcon, string][] = [[ShoppingBag, 'howOnway'], [Truck, 'howAvailable'], [Banknote, 'howPaid']]
+  const steps: [LucideIcon, string][] = [[ShoppingBag, 'howOnway'], [Truck, 'howHolding'], [Clock, 'howAvailable'], [Banknote, 'howPaid']]
   return (
     <Panel title={t('pMoney.journey')}>
       <ol className="flex flex-col">
         {steps.map(([Icon, key], i) => (
-          <li key={key} className={cn('relative flex items-center gap-3', i < 2 && 'pb-4')}>
-            {i < 2 ? <span aria-hidden className="absolute start-[18px] top-[38px] bottom-0 w-0.5 bg-[var(--pp-edge)]" /> : null}
+          <li key={key} className={cn('relative flex items-center gap-3', i < steps.length - 1 && 'pb-4')}>
+            {i < steps.length - 1 ? <span aria-hidden className="absolute start-[18px] top-[38px] bottom-0 w-0.5 bg-[var(--pp-edge)]" /> : null}
             <span className="pp-ti"><Icon size={18} strokeWidth={1.8} aria-hidden /></span><span>{t(`pMoney.${key}`)}</span>
           </li>
         ))}
@@ -166,19 +175,23 @@ function stateTag(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRo
     const tone = row.state === 'paid' ? 'ok' : row.state === 'rejected' ? 'no' : 'wa'
     return <Tag tone={tone}>{t(`pMoney.wstate.${row.state}`)}</Tag>
   }
-  const tone = row.state === 'available' ? 'ok' : row.state === 'cancelled' ? 'gr' : undefined
+  if (row.type === 'reversal') return null
+  const tone = row.state === 'available' ? 'ok' : row.state === 'cancelled' ? 'gr' : row.state === 'holding' ? 'wa' : undefined
   return <Tag tone={tone}>{t(`pMoney.state.${row.state}`)}</Tag>
 }
 
 function detail(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRow, lang: string) {
   if (row.type === 'order') {
+    if (row.takenBack) return t('pMoney.d.takenBack')
     if (row.state === 'cancelled') return t('pMoney.d.cancelled')
+    if (row.state === 'holding') return row.releaseAt ? t('pMoney.d.holding', { date: dayLabel(row.releaseAt, lang) }) : t('pMoney.holdingNote')
     return row.state === 'available' ? t('pMoney.d.delivered', { date: dayLabel(row.deliveredAt ?? row.availableAt, lang) }) : t('pMoney.d.notYet')
   }
   if (row.type === 'withdrawal') {
     if (row.reference) return t('pMoney.d.ref', { ref: row.reference })
     return row.dueAt && row.state !== 'rejected' ? t('pMoney.d.due', { date: dayLabel(row.dueAt, lang) }) : ''
   }
+  if (row.type === 'reversal') return [row.of ? t(`pMoney.st.type.${row.of}`) : '', row.orderRef].filter(Boolean).join(' ')
   return row.note
 }
 
@@ -197,7 +210,7 @@ function amountOf(t: TFn, row: MoneyRow): { text: string; tone: 'plus' | 'pend' 
 /** One icon per kind of move: money in (green), money out (violet), cancelled (grey). */
 function kindOf(row: MoneyRow): { Icon: LucideIcon; tone: 'in' | 'wd' | 'x' } {
   if (row.type === 'order' && row.state === 'cancelled') return { Icon: X, tone: 'x' }
-  if (row.type === 'withdrawal' || row.type === 'deduction') return { Icon: ArrowUp, tone: 'wd' }
+  if (row.type === 'withdrawal' || row.amount < 0) return { Icon: ArrowUp, tone: 'wd' }
   return { Icon: ArrowDown, tone: 'in' }
 }
 
@@ -271,7 +284,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
         )
       ) : (
         <>
-          <table className="pw-tb hidden lg:table">
+          <div className="hidden overflow-x-auto lg:block"><table className="pw-tb">
             <thead><tr>
               <th scope="col">{t('pMoney.cols.move')}</th><th scope="col">{t('pMoney.cols.details')}</th>
               <th scope="col">{t('pMoney.cols.state')}</th><th scope="col" className="amt">{t('pMoney.cols.amount')}</th>
@@ -291,7 +304,7 @@ function Ledger({ data, filter, onFilter, onPage, onRow }: { data: MoneyPayload;
                 </Fragment>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <div className="lg:hidden">
             {groups.map((g) => (
               <Fragment key={g.key}>

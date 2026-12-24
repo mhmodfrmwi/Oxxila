@@ -38,6 +38,10 @@ export interface ApiAdminReturnOrderRef {
   paymentMethod?: 'cod' | 'card'
   paymentStatus?: string
   createdAt?: string
+  /** Ordered without an account: the names are here. */
+  customerName?: string | null
+  guest?: { email?: string | null } | null
+  shippingAddress?: { phone?: string }
 }
 
 export interface ApiAdminReturnItem {
@@ -162,6 +166,8 @@ export interface AdminReturnDetail {
   logisticsScheduledAt: string | null
   /** Order's payment method — drives Milestone 3 refund dialog copy (store credit vs gateway). */
   orderPaymentMethod: 'cod' | 'card' | null
+  /** false: placed without an account, so there is no store credit to give. */
+  hasAccount: boolean
   refundedAt: string | null
   pickupAddress: {
     firstLine: string

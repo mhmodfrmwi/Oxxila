@@ -37,7 +37,8 @@
   "orderState": {
     "onway": "On the way",
     "available": "Available",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "holding": "In the returns window"
   },
   "ledger": {
     "order": "Order commission",
@@ -45,7 +46,9 @@
     "bonus": "Bonus",
     "deduction": "Deduction",
     "withdrawal": "Withdrawal",
-    "orderCancelled": "Order cancelled or returned"
+    "orderCancelled": "Order cancelled or returned",
+    "campaign": "Campaign reward",
+    "reversal": "Reversal"
   },
   "methodType": {
     "wallet": "Wallet",
@@ -170,7 +173,8 @@
       "open": "Open partner page"
     },
     "tierChip": "Level: {{name}}",
-    "clearTier": "Remove the level filter"
+    "clearTier": "Remove the level filter",
+    "holding": "and {{amount}} in the returns window"
   },
   "partner": {
     "back": "All partners",
@@ -300,7 +304,9 @@
       "batch": "Pitch an idea"
     },
     "badPercent": "Enter a number from 0 to 100",
-    "challengesSeen": "Challenges they see"
+    "challengesSeen": "Challenges they see",
+    "holding": "and {{amount}} in the returns window",
+    "releaseAt": "Available {{date}}"
   },
   "preview": {
     "title": "{{name}} as they see it",
@@ -335,7 +341,8 @@
     "email": "Email",
     "phone": "Phone",
     "code": "Code",
-    "methods": "Payout methods"
+    "methods": "Payout methods",
+    "holding": "In the returns window"
   },
   "levels": {
     "title": "Levels",
@@ -2269,6 +2276,27 @@
         "money": "Money and withdrawing",
         "levels": "Levels"
       }
+    }
+  },
+  "sample": "Sample",
+  "statement": {
+    "title": "Statement",
+    "hint": "Every movement of the available balance, with the balance after it.",
+    "ref": "Order / transfer no.",
+    "balance": "Balance",
+    "from": "From",
+    "to": "To",
+    "all": "All",
+    "opening": "Opening balance",
+    "in": "In",
+    "out": "Out",
+    "closing": "Closing balance",
+    "by": "by {{name}}",
+    "w": {
+      "requested": "Waiting",
+      "approved": "Approved",
+      "paid": "Transferred",
+      "rejected": "Rejected"
     }
   }
 }

@@ -1860,7 +1860,8 @@
         "action": "Action",
         "module": "Module",
         "resource": "Resource",
-        "summary": "Summary"
+        "summary": "Summary",
+        "changes": "Before → after"
       },
       "tabs": {
         "dashboard": "Dashboard",
@@ -1883,7 +1884,8 @@
         "partners": "Partners",
         "partnerContent": "Partner content",
         "partnerPayouts": "Partner payouts",
-        "knowledge": "Knowledge center"
+        "knowledge": "Knowledge center",
+        "productCosts": "Product costs"
       },
       "actions": {
         "create": "Create",
@@ -1925,7 +1927,32 @@
         "contentPage": "Content page",
         "adminRole": "Admin role",
         "adminUser": "Admin user",
-        "shipment": "Shipment"
+        "shipment": "Shipment",
+        "user": "Partner / user",
+        "withdrawal": "Withdrawal"
+      },
+      "fields": {
+        "status": "Status",
+        "reason": "Reason",
+        "reference": "Transfer no.",
+        "balance": "Balance",
+        "cost": "Cost",
+        "isPartner": "Partner",
+        "level": "Level",
+        "rateMode": "Rate type",
+        "rateBonus": "Extra rate",
+        "commissionRate": "Commission rate",
+        "customerDiscount": "Customer discount",
+        "notes": "Notes",
+        "template": "Partner type",
+        "levelsOn": "Levels on",
+        "partnerCommissionRate": "Base commission rate",
+        "partnerMinWithdrawal": "Minimum withdrawal",
+        "partnerSelfCommission": "Commission on own purchases",
+        "referralDiscountType": "Code discount type",
+        "referralDiscountValue": "Code discount",
+        "applicationsOpen": "Applications open",
+        "refundStatus": "Return status"
       }
     },
     "roles": {
@@ -2770,6 +2797,15 @@
           "removed": "It is a normal product again. Set its stock in the details tab.",
           "turnBack": "Make it a normal product",
           "saveDetailsFirst": "There are changes in the details tab. Save them first."
+        },
+        "cost": {
+          "label": "Your cost per unit (EGP)",
+          "help": "Saved on its own. Customers and partners never see it. Older orders keep the cost they had.",
+          "save": "Save cost",
+          "saved": "Cost saved",
+          "bad": "Enter a valid number, or leave it empty.",
+          "loadFailed": "The cost didn't load.",
+          "margin": "{{value}}% margin"
         }
       },
       "videosAria_zero": "Add a video to {{name}}",
@@ -3057,7 +3093,16 @@
           "title_one": "Return request",
           "title_other": "{{count}} return requests",
           "reason": "Reason",
-          "open": "Open in Returns"
+          "open": "Open in Returns",
+          "record": {
+            "button": "Record a return",
+            "title": "Record a return",
+            "help": "For items you already got back. It is recorded as received; finish the refund from Returns.",
+            "bought": "Bought {{count}}",
+            "note": "Note",
+            "save": "Record",
+            "saved": "Return recorded. Finish the refund from Returns."
+          }
         },
         "coupon": "Coupon",
         "phone": "Phone",
@@ -3274,7 +3319,8 @@
           "confirm": "Confirm refund",
           "copy": {
             "cod": "This order was paid by cash on delivery. Confirming will issue {{amount}} as store credit to the customer's account.",
-            "card": "This order was paid by card. Confirming will trigger a gateway refund of {{amount}} and restock the returned items."
+            "card": "This order was paid by card. Confirming will trigger a gateway refund of {{amount}} and restock the returned items.",
+            "hand": "This order was placed without an account, so there is no store credit to add. Pay {{amount}} back to the customer yourself; confirming restocks the items and corrects the partner commission."
           }
         }
       },

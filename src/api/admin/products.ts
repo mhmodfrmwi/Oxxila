@@ -276,6 +276,19 @@ export function updateProductBundle(
   return apiRequest<ApiProduct>(`/products/${encodeURIComponent(id)}/bundle`, { method: 'PUT', auth: true, body })
 }
 
+/** What one unit costs the store: only with the "productCosts" permission, and never part of the product itself. */
+export interface ProductCost {
+  cost: number | null
+  updatedAt: string | null
+  updatedBy: string | null
+}
+
+export const getProductCost = (id: string, options?: { signal?: AbortSignal }) =>
+  apiRequest<ProductCost>(`/products/${encodeURIComponent(id)}/cost`, { auth: true, signal: options?.signal })
+
+export const saveProductCost = (id: string, cost: number | null) =>
+  apiRequest<{ cost: number | null }>(`/products/${encodeURIComponent(id)}/cost`, { method: 'PUT', auth: true, body: { cost } })
+
 /** Hard-delete product record (admin). */
 export function deleteProduct(id: string) {
   return apiRequest<null>(`/products/${encodeURIComponent(id)}`, {

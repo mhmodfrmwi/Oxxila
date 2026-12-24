@@ -511,7 +511,7 @@ export function OrderDetailsDrawer({
 
             <AuditMeta audit={order.audit} />
 
-            <OrderReturnsSection orderId={order.id} />
+            <OrderReturnsSection orderId={order.id} items={order.items} returnable={['delivered', 'partially_returned'].includes(order.orderStatus)} />
 
             <OrderProgressStepper
               trackingSteps={order.trackingSteps}

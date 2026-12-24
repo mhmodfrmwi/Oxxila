@@ -57,6 +57,7 @@ export interface PartnersReportRow {
   share: number
   commission: number
   challenges: number
+  campaigns: number
   adjustments: number
   total: number
   paid: number
@@ -69,7 +70,7 @@ export interface PartnersReport {
   challengeSummary: { count: number; confirmed: number; cash: number; points: number; boosts: number }
   withdrawalSummary: Record<WithdrawalStatus, { count: number; amount: number }>
   store: { orders: number; sales: number }
-  totals: { partners: number; orders: number; sales: number; commission: number; challenges: number; total: number; paid: number; share: number }
+  totals: { partners: number; orders: number; sales: number; commission: number; challenges: number; campaigns: number; total: number; paid: number; share: number }
   ranking: PartnersReportRow[]
   orders: { partner: string; orderId: string | null; customer: string; base: number; rate: number; amount: number; status: 'pending' | 'holding' | 'available' | 'reversed'; createdAt: string }[]
 }

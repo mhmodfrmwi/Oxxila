@@ -115,6 +115,8 @@
   .pp .pw-tb tr.clickable { cursor: pointer; }
   .pp .pw-tb tr.clickable:hover td { background: var(--pp-tint); }
   .pp .pw-tb .amt { text-align: end; white-space: nowrap; }
+  /* Beside the side column on a small laptop: tighter cells, so the amount stays in view. */
+  @media (max-width: 1279px) { .pp .pw-tb :is(td, thead th) { padding-inline: 11px; } }
   .pp .pw-day { padding: 7px 16px; background: var(--pp-tint); color: var(--pp-mute); font-size: 12.5px; font-weight: 600; }
   .pp .pw-kind { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .pp .pw-k { display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 10px; }

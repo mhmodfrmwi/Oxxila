@@ -98,6 +98,7 @@ export function AdminPartnersReportPage() {
     },
     { id: 'commission', header: t('admin.report.commission'), className: 'tabular-nums', cell: (r) => money(r.commission) },
     { id: 'challenges', header: t('admin.report.challenges'), className: 'tabular-nums', cell: (r) => money(r.challenges) },
+    { id: 'campaigns', header: t('admin.report.campaigns'), className: 'tabular-nums', cell: (r) => money(r.campaigns) },
     { id: 'total', header: t('admin.report.total'), className: 'tabular-nums', cell: (r) => <b className="text-primary-text">{money(r.total)}</b> },
     {
       id: 'excel',
@@ -151,7 +152,7 @@ export function AdminPartnersReportPage() {
             <div className="grid gap-[var(--admin-content-gap-tight)] sm:grid-cols-2 xl:grid-cols-4">
               <KpiCard icon={<ShoppingBag size={16} />} label={t('admin.report.kpi.sales')} value={report.loading ? '…' : money(data?.totals.sales ?? 0)} note={data ? t('admin.report.kpi.share', { value: data.totals.share }) : undefined} />
               <KpiCard icon={<Receipt size={16} />} label={t('admin.report.kpi.orders')} value={report.loading ? '…' : String(data?.totals.orders ?? 0)} note={data ? t('admin.report.kpi.partners', { count: data.totals.partners }) : undefined} />
-              <KpiCard icon={<Wallet size={16} />} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} note={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges) }) : undefined} />
+              <KpiCard icon={<Wallet size={16} />} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} note={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges), campaigns: money(data.totals.campaigns) }) : undefined} />
               <KpiCard icon={<ArrowDownToLine size={16} />} label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
             </div>
 

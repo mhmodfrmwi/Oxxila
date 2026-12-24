@@ -96,6 +96,23 @@ export function ActivityLogTable({
         ),
       },
       {
+        id: 'changes',
+        header: t('admin.audit.table.changes'),
+        cell: (row) =>
+          row.changes.length ? (
+            <ul className="flex min-w-[14rem] flex-col gap-1 text-xs text-primary-text/70">
+              {row.changes.map((c) => (
+                <li key={c.field}>
+                  <span className="text-primary-text/50">{t(`admin.audit.fields.${c.field}`, { defaultValue: c.field })}: </span>
+                  <bdi>{c.from}</bdi> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b className="font-semibold text-primary-text"><bdi>{c.to}</bdi></b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="text-primary-text/30">—</span>
+          ),
+      },
+      {
         id: 'summary',
         header: t('admin.audit.table.summary'),
         cell: (row) =>

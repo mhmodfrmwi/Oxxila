@@ -30,6 +30,7 @@ import { Drawer } from '../ui/Drawer'
 import { Select } from '../ui/Select'
 import { Skeleton } from '../ui/Skeleton'
 import { FormulaSpecsFaqPanel } from './FormulaSpecsFaqPanel'
+import { ProductCostField } from './ProductCostField'
 import { ProductBundlePanel } from './ProductBundlePanel'
 import { ProductSeoPanel } from './ProductSeoPanel'
 import { ProductVideosStrip, QueuedVideosStrip } from './ProductVideosStrip'
@@ -598,6 +599,7 @@ export function FormulaSpecsDrawer({
                     </p>
                   ) : null}
                 </div>
+                {drawer.product ? <ProductCostField key={drawer.product._id} productId={drawer.product._id} price={Number(drawer.values.price) || 0} /> : null}
                 {isSet ? <p className="col-span-2 -mt-1 text-xs leading-5 text-secondary-text">{t('admin.products.formula.bundle.derived')}</p> : null}
                 <div className="space-y-2">
                   <label htmlFor={`${formId}-category`} className={labelClass}>

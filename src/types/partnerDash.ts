@@ -34,7 +34,10 @@ export interface PartnerRate {
 
 export interface PartnerBalance {
   available: number
+  /** Ordered, not delivered yet. */
   onTheWay: number
+  /** Delivered, waiting for the returns window to end. */
+  holding: number
   withdrawn: number
   inWithdrawal: number
   earned: number
@@ -68,7 +71,7 @@ export interface LevelsPayload extends LevelStatus {
   tabs: DashTabs
 }
 
-export type OrderState = 'onway' | 'available' | 'cancelled'
+export type OrderState = 'onway' | 'holding' | 'available' | 'cancelled'
 
 export interface RecentOrder {
   _id: string
@@ -118,6 +121,8 @@ export interface Suspension {
 export interface HomePayload {
   /** Store points, swapped for rewards on the points page. */
   points?: number
+  /** Sample data for a presentation. */
+  demo?: boolean
   unreadMessages?: number
   importantMessage?: { _id: string; title: string } | null
   state: 'active' | 'suspended'
@@ -135,7 +140,7 @@ export interface HomePayload {
     /** This month's orders with the code, by what happened to them. */
     /** Who bought with the code this month, and how many of them for the first time. */
     customers?: { count: number; fresh: number }
-    byState?: Record<'onway' | 'available' | 'cancelled', { count: number; commission: number }> }
+    byState?: Record<OrderState, { count: number; commission: number }> }
   months: { month: string; sales: number }[]
   /** This month by where the link was shared, the busiest first. */
   sources?: { via: string; visits: number; orders: number }[]
@@ -163,12 +168,14 @@ export interface PayoutMethod {
   usableAt: string
 }
 
-export type MoneyFilter = 'all' | 'onway' | 'available' | 'withdrawals'
+export type MoneyFilter = 'all' | 'onway' | 'holding' | 'available' | 'withdrawals'
 export type WithdrawalState = 'requested' | 'approved' | 'paid' | 'rejected'
+
+export type MovementType = 'order' | 'challenge' | 'campaign' | 'bonus' | 'deduction' | 'reversal' | 'withdrawal'
 
 export interface MoneyRow {
   _id: string
-  type: 'order' | 'challenge' | 'bonus' | 'deduction' | 'withdrawal'
+  type: MovementType
   at: string
   amount: number
   state: OrderState | WithdrawalState
@@ -178,6 +185,13 @@ export interface MoneyRow {
   orderState: string | null
   deliveredAt: string | null
   availableAt: string | null
+  /** When it can be withdrawn, while it waits. */
+  releaseAt?: string | null
+  /** The order came back after its commission was available: a reversal row took it. */
+  takenBack?: boolean
+  /** A reversal: what it corrects. */
+  of?: MovementType | null
+  campaign?: { nameAr: string; nameEn: string } | null
   base: number | null
   rate: number | null
   boost: number
@@ -190,7 +204,40 @@ export interface MoneyRow {
   canCancel?: boolean
 }
 
+/** One line of the statement: what changed the withdrawable balance, and the balance after it. */
+export interface StatementRow {
+  _id: string
+  type: MovementType
+  at: string
+  amount: number
+  balance: number
+  orderId: string | null
+  orderRef: string | null
+  reference: string | null
+  of: MovementType | null
+  title: { ar: string; en: string } | null
+  note: string
+  state: WithdrawalState | null
+  /** Who added or deducted it. The team's view only. */
+  by?: string | null
+}
+
+export interface Statement {
+  demo: boolean
+  balance: { available: number; onTheWay: number; holding: number }
+  opening: number
+  closing: number
+  in: number
+  out: number
+  rows: StatementRow[]
+  page: number
+  limit: number | null
+  total: number
+  pages: number
+}
+
 export interface MoneyPayload {
+  demo?: boolean
   state: 'active' | 'suspended'
   balance: PartnerBalance
   minWithdrawal: number

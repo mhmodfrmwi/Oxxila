@@ -101,6 +101,7 @@ export function AdminPartnerDirectoryPage() {
       <span className="flex min-w-0 flex-col items-start">
         <span className="flex max-w-full flex-wrap items-center gap-1.5">
           <PartnerLink id={r._id} name={r.name} className="truncate" />
+          {r.demo && <Pill tone="warning">{t('sample')}</Pill>}
           {r.status === 'suspended' && <StatusBadge tone="danger">{t('status.suspended')}</StatusBadge>}
         </span>
         <span className="flex max-w-full flex-wrap items-center gap-x-1.5 text-xs text-primary-text/70">
@@ -176,6 +177,7 @@ export function AdminPartnerDirectoryPage() {
             cell: (r) => (
               <span className="flex flex-col">
                 <b className="text-primary-text">{money(r.available ?? 0)}</b>
+                {(r.holding ?? 0) > 0 && <span className="text-xs text-primary-text/70">{t('directory.holding', { amount: money(r.holding ?? 0) })}</span>}
                 {(r.onTheWay ?? 0) > 0 && <span className="text-xs text-primary-text/70">{t('directory.onTheWay', { amount: money(r.onTheWay ?? 0) })}</span>}
               </span>
             ),

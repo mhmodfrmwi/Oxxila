@@ -40,6 +40,8 @@ export const rowHeading = (t: TFunction<'hub'>, row: MoneyRow, language: string)
   switch (row.type) {
     case 'order': return t('pMoney.rowOrder', { ref: row.orderRef ?? '' })
     case 'challenge': return t('pMoney.rowChallenge', { name: row.challenge ? (isArabic(language) ? row.challenge.nameAr : row.challenge.nameEn) : '' })
+    case 'campaign': return t('pMoney.rowCampaign', { name: row.campaign ? (isArabic(language) ? row.campaign.nameAr : row.campaign.nameEn) : '' })
+    case 'reversal': return t('pMoney.rowReversal')
     case 'bonus': return t('pMoney.rowBonus')
     case 'deduction': return t('pMoney.rowDeduction')
     default: return t('pMoney.rowWithdrawal')

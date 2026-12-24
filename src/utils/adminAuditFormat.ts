@@ -52,6 +52,12 @@ export function mapApiAuditBlock(input?: ApiAdminAuditBlock | null): AdminAuditB
   return block
 }
 
+const showValue = (value: unknown) => {
+  if (value === null || value === undefined || value === '') return '—'
+  const text = typeof value === 'object' ? JSON.stringify(value) : String(value)
+  return text.length > 80 ? `${text.slice(0, 80)}…` : text
+}
+
 export function mapApiActivityLogToRow(log: ApiAdminActivityLog): AdminActivityLogRow {
   const resourceId = String(log.resourceId ?? '')
   const resourceLabel = formatActivityResourceLabelFallback(
@@ -71,6 +77,7 @@ export function mapApiActivityLogToRow(log: ApiAdminActivityLog): AdminActivityL
     resourceId,
     resourceLabel,
     summary: log.summary?.trim() || '—',
+    changes: Object.entries(log.changes ?? {}).filter(([, c]) => c && typeof c === 'object').map(([field, c]) => ({ field, from: showValue(c.from), to: showValue(c.to) })),
     createdAt: log.createdAt,
     href: resolveAdminActivityHref(log.resourceType, resourceId, {
       productId: log.productId,

@@ -85,7 +85,7 @@
         "orders": "طلبات بأكوادهم",
         "partners": "{{count}} شريك",
         "owed": "مستحق ليهم",
-        "split": "عمولة {{commission}} + تحديات {{challenges}}",
+        "split": "عمولة {{commission}} + تحديات {{challenges}} + حملات {{campaigns}}",
         "paid": "اتحوّل في الفترة"
       },
       "ranking": "ترتيب الشركاء",
@@ -112,7 +112,8 @@
       "withdrawalsTitle": "السحب في الفترة",
       "openWithdrawals": "طلبات السحب ←",
       "wCount": "{{count}} طلب",
-      "exportFailed": "معرفناش نصدّر الملف"
+      "exportFailed": "معرفناش نصدّر الملف",
+      "campaigns": "الحملات"
     },
     "rewardPartnersOnly": "للشركاء المعتمدين بس",
     "rewardPartnersOnlyHelp": "مكافأة حصرية: تظهر وتتستبدل للشركاء المعتمدين بس.",

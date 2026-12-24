@@ -91,12 +91,15 @@ export function AdjustDialog({
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
+  // One key per movement: pressing twice, or trying again after a lost reply, records it once.
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID())
   const value = Number(amount)
   const valid = value > 0 && note.trim().length >= 2
   async function go() {
     setBusy(true)
     try {
-      await adjustPartner(partnerId, kind === 'add' ? value : -value, note.trim())
+      await adjustPartner(partnerId, kind === 'add' ? value : -value, note.trim(), requestKey)
+      setRequestKey(crypto.randomUUID())
       toast.success(t('partner.adjusted'))
       setAmount('')
       setNote('')
@@ -210,6 +213,7 @@ export function PreviewDialog({ open, onClose, partnerId, name }: { open: boolea
               {d.state === 'suspended' && <p className="mb-2 rounded-lg bg-support-error/10 px-3 py-2 text-sm text-support-error">{t('preview.suspended', { reason: d.suspension?.reason ?? '' })}</p>}
               {kv(t('preview.available'), money(bal.available ?? 0))}
               {kv(t('preview.onTheWay'), money(bal.onTheWay ?? 0))}
+              {kv(t('preview.holding'), money(bal.holding ?? 0))}
               {kv(t('preview.rate'), `${d.rate?.total ?? 0}%`)}
               {kv(t('preview.monthSales'), money(d.month?.sales ?? 0))}
               {kv(t('preview.level'), tierLabel(d.level?.current, i18n.language))}
@@ -220,6 +224,7 @@ export function PreviewDialog({ open, onClose, partnerId, name }: { open: boolea
             <>
               {kv(t('preview.available'), money(bal.available ?? 0))}
               {kv(t('preview.onTheWay'), money(bal.onTheWay ?? 0))}
+              {kv(t('preview.holding'), money(bal.holding ?? 0))}
               {kv(t('preview.inWithdrawal'), money(bal.inWithdrawal ?? 0))}
               {kv(t('preview.withdrawn'), money(bal.withdrawn ?? 0))}
               {kv(t('preview.canWithdraw'), d.canWithdraw ? t('common.yes') : t('preview.shortBy', { amount: money(d.shortBy ?? 0) }))}

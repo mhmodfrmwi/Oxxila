@@ -51,12 +51,12 @@ function StatCard({ icon: Icon, tone, label, value, note }: { icon: LucideIcon; 
 export function HomeStats({ data }: { data: HomePayload }) {
   const { t, i18n } = useTranslation('hub')
   const { month } = data
-  const s = month.byState ?? { onway: { count: 0, commission: 0 }, available: { count: month.orders, commission: 0 }, cancelled: { count: 0, commission: 0 } }
+  const s = month.byState ?? { onway: { count: 0, commission: 0 }, holding: { count: 0, commission: 0 }, available: { count: month.orders, commission: 0 }, cancelled: { count: 0, commission: 0 } }
   const customers = month.customers ?? { count: 0, fresh: 0 }
   return (
     <ul aria-label={t('pHome.ordersTitle', { month: monthLabel(month.key, i18n.language) })} className="ph-stats">
-      <StatCard icon={ShoppingBag} tone="v" label={t('pHome.sAll')} value={s.onway.count + s.available.count + s.cancelled.count} note={s.cancelled.count ? t('pHome.sAllOff', { count: s.cancelled.count }) : t('pHome.sAllNote')} />
-      <StatCard icon={CircleCheck} tone="ok" label={t('pHome.sDone')} value={s.available.count} note={t('pHome.sMoney', { amount: egp(t, s.available.commission) })} />
+      <StatCard icon={ShoppingBag} tone="v" label={t('pHome.sAll')} value={s.onway.count + s.holding.count + s.available.count + s.cancelled.count} note={s.cancelled.count ? t('pHome.sAllOff', { count: s.cancelled.count }) : t('pHome.sAllNote')} />
+      <StatCard icon={CircleCheck} tone="ok" label={t('pHome.sDone')} value={s.available.count + s.holding.count} note={t('pHome.sMoney', { amount: egp(t, s.available.commission + s.holding.commission) })} />
       <StatCard icon={Clock} tone="wa" label={t('pHome.sWait')} value={s.onway.count} note={t('pHome.sMoney', { amount: egp(t, s.onway.commission) })} />
       <StatCard icon={Users} tone="bl" label={t('pHome.sPeople')} value={customers.count} note={t('pHome.sFresh', { count: customers.fresh })} />
     </ul>

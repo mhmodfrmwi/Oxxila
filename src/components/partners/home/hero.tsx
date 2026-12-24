@@ -11,7 +11,7 @@ import { discountLabel, firstName } from '../../../utils/partnerHub'
 import { TierIcon } from '../dashParts'
 import { Hint } from '../help/Hint'
 import { PartnersLogo } from '../PartnersLogo'
-import { PButton, PLink } from '../ui'
+import { PButton, PLink, Tag } from '../ui'
 
 export function HomeHero({ data }: { data: HomePayload }) {
   const { t } = useTranslation('hub')
@@ -19,13 +19,14 @@ export function HomeHero({ data }: { data: HomePayload }) {
   const { balance, month, flags } = data
   const stopped = data.state === 'suspended'
   const s = month.byState
-  const orders = s ? s.onway.count + s.available.count + s.cancelled.count : month.orders
+  const orders = s ? s.onway.count + s.holding.count + s.available.count + s.cancelled.count : month.orders
   const line = stopped ? t('pHome.stillYours') : flags.noSales ? t('pHome.heroNew') : orders ? t('pHome.heroOrders', { count: orders }) : t('pHome.heroQuiet')
   return (
     <section className={stopped ? 'pp-lilac ph-hero alone' : 'pp-lilac ph-hero'}>
       <div className="ph-money">
         <h2>{t(hour >= 4 && hour < 12 ? 'pHome.morning' : 'pHome.evening', { name: firstName(data.name) })}</h2>
         <p>{line}</p>
+        {data.demo ? <p><Tag tone="wa">{t('sample')}</Tag></p> : null}
         <div data-pt="balance" className="ph-bal">
           <div className="ph-line">{t('pHome.available')}<Hint topic="money" step="available" about={t('pHome.available')} /></div>
           <div className="ph-amount"><b>{balance.available.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b> <span>{t('egp')}</span></div>
@@ -33,6 +34,7 @@ export function HomeHero({ data }: { data: HomePayload }) {
         <PLink kind={balance.available > 0 ? 'p' : 'w'} to={PARTNERS_MONEY_PATH} icon={ArrowDownToLine} className="ph-take">{t('pHome.takeOut')}</PLink>
         <ul className="ph-chips">
           <li>{t('pHome.onTheWay')} <b>{num(balance.onTheWay)}</b></li>
+          {balance.holding ? <li>{t('pHome.holding')} <b>{num(balance.holding)}</b></li> : null}
           {balance.inWithdrawal ? <li>{t('pHome.inWithdrawal')} <b>{num(balance.inWithdrawal)}</b></li> : null}
           <li>{t('pHome.withdrawnTotal')} <b>{num(balance.withdrawn)}</b></li>
           {data.points !== undefined ? <li className="go"><Link to={PARTNERS_POINTS_PATH} className="pp-plain"><Gift size={14} strokeWidth={1.9} aria-hidden />{t('pPoints.chip')} <b>{num(data.points)}</b></Link></li> : null}

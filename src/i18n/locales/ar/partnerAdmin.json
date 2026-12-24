@@ -37,7 +37,8 @@
   "orderState": {
     "onway": "في الطريق",
     "available": "متاح",
-    "cancelled": "ملغي"
+    "cancelled": "ملغي",
+    "holding": "في فترة المرتجعات"
   },
   "ledger": {
     "order": "عمولة طلب",
@@ -45,7 +46,9 @@
     "bonus": "مكافأة",
     "deduction": "خصم",
     "withdrawal": "سحب",
-    "orderCancelled": "الطلب اتلغى أو رجع"
+    "orderCancelled": "الطلب اتلغى أو رجع",
+    "campaign": "مكافأة حملة",
+    "reversal": "حركة عكسية"
   },
   "methodType": {
     "wallet": "محفظة",
@@ -170,7 +173,8 @@
       "open": "افتح صفحة الشريك"
     },
     "tierChip": "المستوى: {{name}}",
-    "clearTier": "شيل فلتر المستوى"
+    "clearTier": "شيل فلتر المستوى",
+    "holding": "و{{amount}} في فترة المرتجعات"
   },
   "partner": {
     "back": "كل الشركاء",
@@ -300,7 +304,9 @@
       "batch": "قدّم بفكرة"
     },
     "badPercent": "اكتب رقم من 0 لـ 100",
-    "challengesSeen": "التحديات اللي بيشوفها"
+    "challengesSeen": "التحديات اللي بيشوفها",
+    "holding": "و{{amount}} في فترة المرتجعات",
+    "releaseAt": "بتتاح {{date}}"
   },
   "preview": {
     "title": "{{name}} كما يراها",
@@ -335,7 +341,8 @@
     "email": "الإيميل",
     "phone": "الموبايل",
     "code": "الكود",
-    "methods": "طرق الصرف"
+    "methods": "طرق الصرف",
+    "holding": "في فترة المرتجعات"
   },
   "levels": {
     "title": "المستويات",
@@ -2334,6 +2341,27 @@
         "money": "الفلوس والسحب",
         "levels": "المستويات"
       }
+    }
+  },
+  "sample": "تجريبي",
+  "statement": {
+    "title": "كشف الحساب",
+    "hint": "كل حركة غيّرت الرصيد المتاح، والرصيد بعدها.",
+    "ref": "رقم الطلب / التحويل",
+    "balance": "الرصيد",
+    "from": "من",
+    "to": "لحد",
+    "all": "الكل",
+    "opening": "رصيد أول المدة",
+    "in": "داخل",
+    "out": "خارج",
+    "closing": "رصيد آخر المدة",
+    "by": "بواسطة {{name}}",
+    "w": {
+      "requested": "مستني",
+      "approved": "اتوافق عليه",
+      "paid": "اتحوّل",
+      "rejected": "اترفض"
     }
   }
 }

@@ -96,6 +96,7 @@ export interface AdminActivityLogRow {
   resourceId: string
   resourceLabel: string
   summary: string
+  changes: { field: string; from: string; to: string }[]
   createdAt: string
   href: string | null
 }

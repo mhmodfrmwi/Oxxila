@@ -60,7 +60,11 @@ export function statusTabToRefundStatus(
 
 function resolveUser(returnRequest: ApiAdminReturn) {
   const user = returnRequest.user
-  return user && typeof user === 'object' ? user : null
+  if (user && typeof user === 'object') return user
+  // Ordered without an account: the names are on the order.
+  const order = returnRequest.order
+  if (user || !order || typeof order === 'string') return null
+  return { name: order.customerName ?? undefined, email: order.guest?.email ?? undefined, phone: order.shippingAddress?.phone }
 }
 
 function resolveOrderId(returnRequest: ApiAdminReturn): string | null {
@@ -134,6 +138,7 @@ export function mapApiReturnToDetail(returnRequest: ApiAdminReturn): AdminReturn
     bostaStateLabel: returnRequest.bostaStateLabel?.trim() || null,
     logisticsScheduledAt: returnRequest.logisticsScheduledAt ?? null,
     orderPaymentMethod: resolveOrderPaymentMethod(returnRequest),
+    hasAccount: Boolean(returnRequest.user),
     refundedAt: returnRequest.refundedAt ?? null,
     pickupAddress: pickupAddress
       ? {
@@ -169,7 +174,7 @@ export interface ReturnActionAvailability {
 }
 
 export function getReturnActionAvailability(detail: AdminReturnDetail): ReturnActionAvailability {
-  const { refundStatus, logisticsHandler, bostaExternalId, orderPaymentMethod } = detail
+  const { refundStatus, logisticsHandler, bostaExternalId, orderPaymentMethod, hasAccount } = detail
   const received = refundStatus === 'received'
   return {
     canApprove: refundStatus === 'pending',
@@ -180,8 +185,8 @@ export function getReturnActionAvailability(detail: AdminReturnDetail): ReturnAc
       logisticsHandler === 'bosta' &&
       !bostaExternalId &&
       (refundStatus === 'approved' || refundStatus === 'picked_up'),
-    canRefundGateway: received && orderPaymentMethod === 'card',
-    canRefundAsGift: received && orderPaymentMethod === 'cod',
+    canRefundGateway: received && (orderPaymentMethod === 'card' || (orderPaymentMethod === 'cod' && !hasAccount)),
+    canRefundAsGift: received && orderPaymentMethod === 'cod' && hasAccount,
   }
 }
 

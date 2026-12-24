@@ -91,7 +91,7 @@
         "orders": "Orders with their codes",
         "partners": "{{count}} partners",
         "owed": "Owed to them",
-        "split": "commission {{commission}} + challenges {{challenges}}",
+        "split": "commission {{commission}} + challenges {{challenges}} + campaigns {{campaigns}}",
         "paid": "Paid in the period"
       },
       "ranking": "Partner ranking",
@@ -118,7 +118,8 @@
       "withdrawalsTitle": "Withdrawals in the period",
       "openWithdrawals": "Withdrawals →",
       "wCount": "{{count}} requests",
-      "exportFailed": "Couldn't export the file"
+      "exportFailed": "Couldn't export the file",
+      "campaigns": "Campaigns"
     },
     "rewardPartnersOnly": "Certified partners only",
     "rewardPartnersOnlyHelp": "Exclusive: only certified partners see and redeem it.",

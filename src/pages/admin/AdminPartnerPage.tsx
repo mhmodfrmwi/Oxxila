@@ -7,6 +7,7 @@ import { getPartnerHub, reactivatePartner } from '../../api/partnerAdmin'
 import { AdjustDialog, PreviewDialog, SuspendDialog } from '../../components/admin/partners/hub/PartnerDialogs'
 import { ChangeLevel } from '../../components/admin/partners/hub/ChangeLevel'
 import { HiddenChallenges } from '../../components/admin/partners/hub/HiddenChallenges'
+import { PartnerStatement } from '../../components/admin/partners/hub/PartnerStatement'
 import { PartnerTerms } from '../../components/admin/partners/hub/PartnerTerms'
 import { PartnerViewEditor } from '../../components/admin/partners/hub/PartnerViewEditor'
 import { Crumbs, DataTable, ErrorBlock, Fact, KpiCard, LoadingBlock, OwnPosts, Pill, SectionCard, StatusBadge, type DataTableColumn } from '../../components/admin/partners/hub/kit'
@@ -24,12 +25,12 @@ import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import { customerInitials, whatsappLinkForPhone } from '../../utils/adminOrdersFormat'
 import { governorateName } from '../../utils/partnerHub'
-import type { LedgerRow, PartnerHub, PartnerTask } from '../../types/partnerAdmin'
+import type { PartnerHub, PartnerTask } from '../../types/partnerAdmin'
 
 type Tab = 'sales' | 'work' | 'data' | 'view'
 type OrderRow = PartnerHub['orders'][number]
 
-const STATE_TONE = { onway: 'warn', available: 'ok', cancelled: 'danger' } as const
+const STATE_TONE = { onway: 'warn', holding: 'info', available: 'ok', cancelled: 'danger' } as const
 
 const monthName = (key: string, lang: string) => new Date(`${key}-15T00:00:00Z`).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', timeZone: 'UTC' })
 
@@ -149,14 +150,7 @@ export function AdminPartnerPage() {
           { id: 'commission', header: t('partner.orders.commission'), className: 'tabular-nums', cell: (o) => <b>{o.commission !== undefined ? money(o.state === 'cancelled' ? 0 : o.commission) : '—'}</b> },
         ] as DataTableColumn<OrderRow>[])
       : []),
-    { id: 'state', header: t('partner.orders.state'), cell: (o) => <StatusBadge tone={STATE_TONE[o.state]}>{t(`orderState.${o.state}`)}</StatusBadge> },
-  ]
-
-  const ledgerCols: DataTableColumn<LedgerRow>[] = [
-    { id: 'at', header: t('partner.orders.date'), cell: (r) => <span className="text-sm text-primary-text/75">{date(r.at)}</span> },
-    { id: 'type', header: t('partner.ledger.type'), cell: (r) => <span className="text-sm">{t(`ledger.${r.type}`, { defaultValue: r.type })}{r.orderRef ? <span className="pa-mono ms-2 text-primary-text/70">{r.orderRef}</span> : null}</span> },
-    { id: 'note', header: t('partner.ledger.note'), cell: (r) => <span className="text-xs text-primary-text/60">{r.type === 'order' && r.state === 'cancelled' ? t('ledger.orderCancelled') : r.note || r.reference || ''}</span> },
-    { id: 'amount', header: t('partner.ledger.amount'), className: 'tabular-nums text-end', cell: (r) => (r.state === 'cancelled' ? <b className="text-primary-text/70">{money(0)}</b> : <b dir="ltr" className={r.amount < 0 ? 'text-support-error' : 'text-primary-text'}>{r.amount > 0 ? '+' : ''}{money(r.amount)}</b>) },
+    { id: 'state', header: t('partner.orders.state'), cell: (o) => <span className="flex flex-col items-start gap-1"><StatusBadge tone={STATE_TONE[o.state]}>{t(`orderState.${o.state}`)}</StatusBadge>{o.state === 'holding' && o.releaseAt ? <span className="text-xs text-primary-text/60">{t('partner.releaseAt', { date: date(o.releaseAt) })}</span> : null}</span> },
   ]
 
   return (
@@ -171,6 +165,7 @@ export function AdminPartnerPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="admin-page-title truncate">{p.name}</h1>
                 <StatusBadge tone={suspended ? 'danger' : 'ok'}>{t(`status.${p.status}`)}</StatusBadge>
+                {hub.demo && <Pill tone="warning">{t('sample')}</Pill>}
                 <Pill tone="accent">{tierLabel(hub.level.current, lang)}</Pill>
                 <Pill>{t('partner.rateNow', { rate: hub.terms.rate })}</Pill>
               </div>
@@ -214,7 +209,7 @@ export function AdminPartnerPage() {
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         <KpiCard icon={<TrendingUp size={16} />} label={t('partner.monthSales', { month: monthName(hub.sales.month.key, lang) })} value={money(hub.sales.month.placed)} note={t('partner.monthOrders', { orders: num(hub.sales.month.orders), delivered: money(hub.sales.month.delivered) })} />
         {m ? (
-          <KpiCard icon={<Wallet size={16} />} label={t('partner.available')} value={money(m.balance.available)} note={t('partner.onTheWay', { amount: money(m.balance.onTheWay) })} />
+          <KpiCard icon={<Wallet size={16} />} label={t('partner.available')} value={money(m.balance.available)} note={<><span className="block">{t('partner.holding', { amount: money(m.balance.holding) })}</span><span className="block">{t('partner.onTheWay', { amount: money(m.balance.onTheWay) })}</span></>} />
         ) : (
           <KpiCard icon={<Trophy size={16} />} label={t('partner.wins')} value={num(hub.sales.challengeWins)} />
         )}
@@ -240,11 +235,7 @@ export function AdminPartnerPage() {
             <SectionCard title={t('partner.ordersTitle')} subtitle={t('partner.ordersHint')}>
               <DataTable flat columns={orderCols} rows={hub.orders} getRowId={(o) => o._id} emptyTitle={t('partner.noOrders')} minWidth="640px" />
             </SectionCard>
-            {m && (
-              <SectionCard title={t('partner.ledgerTitle')}>
-                <DataTable flat columns={ledgerCols} rows={m.ledger} getRowId={(r) => r._id} emptyTitle={t('partner.noLedger')} minWidth="560px" />
-              </SectionCard>
-            )}
+            {m && <PartnerStatement partnerId={id} version={`${m.balance.available}:${m.balance.earned}`} />}
           </div>
           <div className="flex min-w-0 flex-col gap-5">
             <SectionCard title={t('partner.months')} subtitle={t('partner.monthsHint')}>

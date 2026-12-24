@@ -11,6 +11,8 @@ interface RefundReturnDialogProps {
   refundAmount: number
   /** Order's payment method — drives which refund copy (store credit vs gateway) is shown. */
   paymentMethod: 'cod' | 'card' | null
+  /** false: ordered without an account, so the money is paid back by hand. */
+  hasAccount?: boolean
   /** Gift card flow uses dedicated copy for the COD refund-as-gift action. */
   variant?: 'gateway' | 'gift'
   submitting: boolean
@@ -24,6 +26,7 @@ export function RefundReturnDialog({
   returnShortId,
   refundAmount,
   paymentMethod,
+  hasAccount = true,
   variant = 'gateway',
   submitting,
   error,
@@ -33,7 +36,7 @@ export function RefundReturnDialog({
   const { t, i18n } = useTranslation()
   const amount = formatAdminReturnMoney(refundAmount, i18n.language)
   const isGift = variant === 'gift'
-  const copyKey = paymentMethod === 'card' ? 'card' : 'cod'
+  const copyKey = paymentMethod === 'card' ? 'card' : hasAccount ? 'cod' : 'hand'
 
   const handleClose = () => {
     if (submitting) return

@@ -2,6 +2,7 @@
 import { apiRequest } from '../../lib/api'
 import { clearCached } from '../../lib/requestCache'
 import type {
+  AdminReturnReason,
   AdminReturnsListParams,
   ApiAdminReturn,
   ApiRefundReturnResult,
@@ -40,6 +41,10 @@ export function getAdminReturns(
     signal: options?.signal,
   })
 }
+
+/** POST /api/v1/returns/record — goods that already came back; works for orders placed without an account. */
+export const recordAdminReturn = (body: { order: string; items: { orderItemId: string; quantity: number }[]; reason: AdminReturnReason; note?: string }) =>
+  apiRequest<ApiAdminReturn>('/returns/record', { method: 'POST', auth: true, body })
 
 /** GET /api/v1/returns/:id — admin return request detail. */
 export function getAdminReturn(returnId: string, options?: { signal?: AbortSignal }) {

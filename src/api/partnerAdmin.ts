@@ -59,8 +59,8 @@ export const suspendPartner = (id: string, reason: string) =>
   apiRequest<unknown>(`/partners/users/${enc(id)}/suspend`, { method: 'POST', auth: true, body: { reason } })
 export const reactivatePartner = (id: string) =>
   apiRequest<unknown>(`/partners/users/${enc(id)}/reactivate`, { method: 'POST', auth: true })
-export const adjustPartner = (id: string, amount: number, note: string) =>
-  apiRequest<unknown>(`/partners/users/${enc(id)}/adjust`, { method: 'POST', auth: true, body: { amount, note } })
+export const adjustPartner = (id: string, amount: number, note: string, requestKey: string) =>
+  apiRequest<unknown>(`/partners/users/${enc(id)}/adjust`, { method: 'POST', auth: true, body: { amount, note, requestKey } })
 export const setPartnerView = (
   id: string,
   body: { view?: ViewTemplate; tabs?: Partial<Record<PartnerTabKey, boolean | null>>; resetTabs?: boolean },

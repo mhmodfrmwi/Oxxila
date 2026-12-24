@@ -4,6 +4,7 @@ export const ADMIN_TAB_KEYS = [
   'dashboard',
   'reports',
   'products',
+  'productCosts',
   'categories',
   'brands',
   'subcategories',

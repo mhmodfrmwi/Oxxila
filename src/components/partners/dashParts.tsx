@@ -60,7 +60,7 @@ export function MoreLink({ to, children }: { to: string; children: ReactNode }) 
 
 export function OrderStateTag({ state }: { state: OrderState }) {
   const { t } = useTranslation('hub')
-  return <Tag tone={state === 'available' ? 'ok' : state === 'cancelled' ? 'gr' : undefined}>{t(`pMoney.state.${state}`)}</Tag>
+  return <Tag tone={state === 'available' ? 'ok' : state === 'cancelled' ? 'gr' : state === 'holding' ? 'wa' : undefined}>{t(`pMoney.state.${state}`)}</Tag>
 }
 
 /** Six months of delivered sales; the dashed line is the next level's number. */

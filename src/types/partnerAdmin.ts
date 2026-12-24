@@ -86,6 +86,9 @@ export interface DirectoryRow {
   opened?: boolean
   available?: number
   onTheWay?: number
+  holding?: number
+  /** Shows sample data; never counted in the team's numbers. */
+  demo?: boolean
   openWithdrawal?: number | null
   commitment?: Commitment | null
   /** Posts on their own (no campaign) the team approved in the last 90 days. */
@@ -131,7 +134,7 @@ export interface LevelInfo {
 
 export interface LedgerRow {
   _id: string
-  type: 'order' | 'challenge' | 'bonus' | 'deduction' | 'withdrawal'
+  type: string
   at: string
   amount: number
   state: string
@@ -143,12 +146,14 @@ export interface LedgerRow {
 export interface PartnerBalance {
   available: number
   onTheWay: number
+  holding: number
   withdrawn: number
   inWithdrawal: number
   earned: number
 }
 
 export interface PartnerHub {
+  demo?: boolean
   profile: {
     _id: string
     name: string
@@ -198,7 +203,8 @@ export interface PartnerHub {
     deliveredAt?: string | null
     customer: string
     base: number
-    state: 'onway' | 'available' | 'cancelled'
+    state: 'onway' | 'holding' | 'available' | 'cancelled'
+    releaseAt?: string | null
     rate?: number
     boost?: number
     commission?: number
