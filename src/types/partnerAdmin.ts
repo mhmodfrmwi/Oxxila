@@ -381,10 +381,15 @@ export interface ChListItem extends ChDef {
   totals: { awards: number; paid?: number }
   hiddenFor: number
   maxCost?: number
+  maxPoints?: number
 }
 export interface ChListData {
   money: boolean
   activePartners: number
+  /** Partners who won something in the rounds running now. */
+  winners: number
+  /** Prizes paid this month. */
+  month?: { cash: number; points: number }
   challenges: ChListItem[]
 }
 export interface ChPayload {

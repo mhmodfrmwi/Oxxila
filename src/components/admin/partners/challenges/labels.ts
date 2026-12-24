@@ -14,9 +14,9 @@ export function useChLabels() {
   const unit = useCallback(
     (metric: ChMetric, n: number) => {
       if (metric === 'sales') return money(n)
-      if (metric === 'newCustomers') return t(n === 1 ? 'ch.unit.customer' : 'ch.unit.customers', { n: num(n) })
-      if (metric === 'content') return t(n === 1 ? 'ch.unit.contentOne' : 'ch.unit.content', { n: num(n) })
-      return t(n === 1 ? 'ch.unit.order' : 'ch.unit.orders', { n: num(n) })
+      if (metric === 'newCustomers') return t('ch.unit.customers', { count: n, n: num(n) })
+      if (metric === 'content') return t('ch.unit.posts', { count: n, n: num(n) })
+      return t('ch.unit.orders', { count: n, n: num(n) })
     },
     [t, money, num],
   )
@@ -28,7 +28,7 @@ export function useChLabels() {
     (d: Pick<ChDef, 'levels' | 'metric'>) => d.levels.map((l) => `${unit(d.metric, l.target)} ← ${reward(l)}`),
     [unit, reward],
   )
-  return { t, name, unit, reward, levelsText, money, num }
+  return { t, i18n, name, unit, reward, levelsText, money, num }
 }
 
 

@@ -98,7 +98,7 @@ export function AdminPartnerChallengesPage() {
         </>
       )}
 
-      <ChallengeModal open={editing !== null} challenge={editing} onClose={() => setEditing(null)} onSaved={reload} />
+      <ChallengeModal activePartners={data?.activePartners} open={editing !== null} challenge={editing} onClose={() => setEditing(null)} onSaved={reload} />
     </div>
   )
 }
