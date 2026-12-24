@@ -25,6 +25,9 @@ const AdminPartnerMessagesPage = lazy(() =>
 const AdminPartnerRulesPage = lazy(() =>
   import('../pages/admin/AdminPartnerRulesPage').then((module) => ({ default: module.AdminPartnerRulesPage })),
 )
+const AdminPartnerRiskPage = lazy(() =>
+  import('../pages/admin/AdminPartnerRiskPage').then((module) => ({ default: module.AdminPartnerRiskPage })),
+)
 const AdminPartnerMoneyPage = lazy(() =>
   import('../pages/admin/AdminPartnerMoneyPage').then((module) => ({ default: module.AdminPartnerMoneyPage })),
 )
@@ -159,6 +162,7 @@ export function adminPartnerRoutes() {
       <Route path="partners/knowledge/media" element={<AdminPartnerKnowledgeMediaPage />} />
       <Route path="partners/withdrawals" element={<AdminPartnerMoneyPage mode="open" />} />
       <Route path="partners/withdrawals/paid" element={<AdminPartnerMoneyPage mode="paid" />} />
+      <Route path="partners/review" element={<AdminPartnerRiskPage />} />
       <Route path="partners/rules" element={<AdminPartnerRulesPage />} />
     </>
   )

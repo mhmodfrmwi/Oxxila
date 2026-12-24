@@ -41,6 +41,8 @@ export interface PartnerOverview {
     }
     /** Orders of the last month under the margin the owner wrote. */
     lowMargin?: number
+    /** Orders and partners reported for a review; `held` of them hold a commission. */
+    risk?: { count: number; held: number }
     withdrawals?: { count: number; amount: number; oldestAt: string | null; lateCount: number }
   }
   topPartners: { _id: string; name: string; code: string; tier?: { key: string; nameAr: string; nameEn: string } | string; sales: number; orders: number }[]
@@ -222,6 +224,8 @@ export interface PartnerHub {
   suspension: null | { reason: string; at: string }
   commitment?: Commitment | null
   ownPosts?: number
+  /** Cases waiting for the team about them or their orders. */
+  risk?: { count: number; held: number }
   /** The last 20 deliveries; null without the content permission. */
   tasks?: PartnerTask[] | null
   /** `normalRate`: what they would get with no deal of their own. */
@@ -242,6 +246,7 @@ export interface PartnerHub {
     customer: string
     base: number
     state: 'onway' | 'holding' | 'available' | 'cancelled'
+    review?: 'open' | 'refused' | null
     releaseAt?: string | null
     rate?: number
     boost?: number

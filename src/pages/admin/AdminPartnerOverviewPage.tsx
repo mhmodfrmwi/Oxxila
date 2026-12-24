@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPartnerOverviewPage.tsx — partners programme: the numbers and what waits for the team.
-import { Banknote, CircleCheck, Clapperboard, PackageX, ShoppingBag, Store, TrendingDown, TrendingUp, Upload, UserPlus, type LucideIcon } from 'lucide-react'
+import { Banknote, CircleCheck, Clapperboard, PackageX, ShieldAlert, ShoppingBag, Store, TrendingDown, TrendingUp, Upload, UserPlus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getPartnerOverview } from '../../api/partnerAdmin'
@@ -12,6 +12,7 @@ import {
   ADMIN_PARTNER_DELIVERIES_PATH,
   ADMIN_PARTNER_LEVELS_PATH,
   ADMIN_PARTNER_LIST_PATH,
+  ADMIN_PARTNER_RISK_PATH,
   ADMIN_PARTNER_RULES_PATH,
   ADMIN_PARTNER_UPLOADS_PATH,
   ADMIN_PARTNER_WITHDRAWALS_PATH,
@@ -142,10 +143,11 @@ export function AdminPartnerOverviewPage() {
                     late={w.withdrawals.lateCount > 0}
                   />
                 ) : null}
+                {w?.risk?.count ? <TaskRow to={ADMIN_PARTNER_RISK_PATH} icon={<ShieldAlert size={17} />} title={t('overview.risk', { count: w.risk.count })} sub={w.risk.held > 0 ? t('overview.riskHeld', { count: w.risk.held }) : undefined} late={w.risk.held > 0} /> : null}
                 {w?.lowMargin ? <TaskRow to={ADMIN_PARTNER_RULES_PATH} icon={<TrendingDown size={17} />} title={t('overview.lowMargin', { count: w.lowMargin })} sub={t('overview.lowMarginSub')} late /> : null}
                 {work.map((x) => <TaskRow key={x.to} to={x.to} icon={<x.icon size={17} />} title={x.title} late={x.late} />)}
               </TaskList>
-              {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0) && !w.lowMargin)) && !work.length && (
+              {(!w || (w.applications.count === 0 && !(w.withdrawals && w.withdrawals.count > 0) && !w.lowMargin && !w.risk?.count)) && !work.length && (
                 <p className="flex items-center gap-2 rounded-xl bg-support-success/10 px-4 py-3 text-sm text-support-success"><CircleCheck size={16} aria-hidden />{t('overview.allClear')}</p>
               )}
               {w && w.applications.items.length > 0 && (

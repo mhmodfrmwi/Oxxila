@@ -3,7 +3,7 @@ import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken } from '../lib/api'
 import { openPrivateFile } from '../lib/openFile'
 import type { ReportRangeParams } from '../types/loyalty'
-import type { LowMarginOrder, PartnerSettings, PartnersReport, PartnerSummary, WithdrawalRequest, WithdrawalStatus } from '../types/partner'
+import type { LowMarginOrder, PartnerSettings, PartnersReport, PartnerSummary, RiskCases, WithdrawalRequest, WithdrawalStatus } from '../types/partner'
 
 const enc = encodeURIComponent
 
@@ -37,6 +37,11 @@ export function setWithdrawalReceipt(id: string, receipt: File) {
 export const openWithdrawalReceipt = (id: string) => openPrivateFile(`/partners/withdrawals/${enc(id)}/receipt`)
 export const listLowMargin = (options?: { signal?: AbortSignal }) =>
   apiRequest<{ least: number | null; list: LowMarginOrder[] } | null>('/partners/low-margin', { auth: true, signal: options?.signal })
+export const listRiskCases = (params: { status: 'open' | 'closed'; partner?: string; page?: number }, options?: { signal?: AbortSignal }) =>
+  apiRequest<RiskCases>(`/partners/risk${query(params)}`, { auth: true, signal: options?.signal })
+export const countRiskCases = () => apiRequest<{ count: number; held: number }>('/partners/risk/count', { auth: true })
+export const decideRiskCase = (id: string, decision: 'released' | 'refused', note: string) =>
+  apiRequest<{ _id: string; status: string }>(`/partners/risk/${enc(id)}/decide`, { method: 'POST', auth: true, body: { decision, note } })
 export const rejectWithdrawal = (id: string, note: string) =>
   apiRequest<WithdrawalRequest>(`/partners/withdrawals/${enc(id)}/reject`, { method: 'POST', auth: true, body: { note } })
 

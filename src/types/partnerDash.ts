@@ -191,6 +191,8 @@ export interface MoneyRow {
   releaseAt?: string | null
   /** The order came back after its commission was available: a reversal row took it. */
   takenBack?: boolean
+  /** open = the team is reviewing the order · refused = its commission was cancelled after the review. */
+  review?: 'open' | 'refused' | null
   /** A reversal: what it corrects. */
   of?: MovementType | null
   campaign?: { nameAr: string; nameEn: string } | null

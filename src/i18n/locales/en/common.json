@@ -1624,7 +1624,8 @@
       "knowledgeGuides": "Product guides",
       "knowledgeMedia": "Pictures and videos",
       "knowledgeTemplates": "Ready texts",
-      "media": "Media library"
+      "media": "Media library",
+      "partnerRisk": "Cases to review"
     },
     "permissionDenied": {
       "title": "Access denied",

@@ -45,6 +45,48 @@ export interface AttributionRules {
   winner: 'code' | 'link'
 }
 
+export type RiskNumber = 'sameCustomerOrders' | 'partnerOrders' | 'burstHours' | 'minOrders' | 'cancelRate' | 'refuseRate' | 'returnRate'
+/** When an order or a partner is reported to the team; null = that rule is off. */
+export type RiskRules = Record<RiskNumber, number | null> & { hold: boolean }
+
+export interface RiskSignal {
+  rule: 'phone' | 'phoneUsed' | 'wallet' | 'address' | 'repeat' | 'burst' | 'cancelRate' | 'refuseRate' | 'returnRate'
+  score: number
+  value?: number
+  limit?: number
+  count?: number
+  total?: number
+  hours?: number
+}
+
+export interface RiskCase {
+  _id: string
+  kind: 'order' | 'partner'
+  partner: { _id: string; name: string } | null
+  /** The second partner, when two share something. */
+  other: { _id: string; name: string } | null
+  /** `phone` only with the payouts permission. */
+  order: { _id: string; ref: string; createdAt: string; state: string; customer: string; phone?: string; sales: number } | null
+  level: 'high' | 'medium'
+  score: number
+  signals: RiskSignal[]
+  held: boolean
+  status: 'open' | 'released' | 'refused' | 'moot'
+  note: string
+  decidedBy: { name: string } | null
+  decidedAt: string | null
+  createdAt: string
+  commission?: number
+}
+
+export interface RiskCases {
+  list: RiskCase[]
+  open: { count: number; held: number }
+  total: number
+  page: number
+  pages: number
+}
+
 export interface PartnerSettings {
   partnerCommissionRate: number
   partnerMinWithdrawal: number
@@ -55,6 +97,7 @@ export interface PartnerSettings {
   applicationsOpen?: boolean
   caps?: PartnerCaps
   attribution?: AttributionRules
+  risk?: RiskRules
   /** Levels whose own numbers pass a limit. */
   overCaps?: { key: string; nameAr: string; nameEn: string; commission: number; discount: number; total: number }[]
 }

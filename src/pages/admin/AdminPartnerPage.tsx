@@ -10,6 +10,7 @@ import { HiddenChallenges } from '../../components/admin/partners/hub/HiddenChal
 import { PartnerStatement } from '../../components/admin/partners/hub/PartnerStatement'
 import { PartnerTerms } from '../../components/admin/partners/hub/PartnerTerms'
 import { PartnerTrackingTab } from '../../components/admin/partners/hub/PartnerTrackingTab'
+import { RiskCases } from '../../components/admin/partners/hub/RiskCases'
 import { PartnerViewEditor } from '../../components/admin/partners/hub/PartnerViewEditor'
 import { Crumbs, DataTable, ErrorBlock, Fact, KpiCard, LoadingBlock, OwnPosts, Pill, SectionCard, StatusBadge, type DataTableColumn } from '../../components/admin/partners/hub/kit'
 import { errMsg, tierLabel, useApi, useDateFmt, useMoneyFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
@@ -28,7 +29,7 @@ import { customerInitials, whatsappLinkForPhone } from '../../utils/adminOrdersF
 import { governorateName } from '../../utils/partnerHub'
 import type { PartnerHub, PartnerTask } from '../../types/partnerAdmin'
 
-type Tab = 'sales' | 'tracking' | 'work' | 'data' | 'view'
+type Tab = 'sales' | 'tracking' | 'review' | 'work' | 'data' | 'view'
 type OrderRow = PartnerHub['orders'][number]
 
 const STATE_TONE = { onway: 'warn', holding: 'info', available: 'ok', cancelled: 'danger' } as const
@@ -151,7 +152,7 @@ export function AdminPartnerPage() {
           { id: 'commission', header: t('partner.orders.commission'), className: 'tabular-nums', cell: (o) => <b>{o.commission !== undefined ? money(o.state === 'cancelled' ? 0 : o.commission) : '—'}</b> },
         ] as DataTableColumn<OrderRow>[])
       : []),
-    { id: 'state', header: t('partner.orders.state'), cell: (o) => <span className="flex flex-col items-start gap-1"><StatusBadge tone={STATE_TONE[o.state]}>{t(`orderState.${o.state}`)}</StatusBadge>{o.state === 'holding' && o.releaseAt ? <span className="text-xs text-primary-text/60">{t('partner.releaseAt', { date: date(o.releaseAt) })}</span> : null}</span> },
+    { id: 'state', header: t('partner.orders.state'), cell: (o) => <span className="flex flex-col items-start gap-1"><StatusBadge tone={STATE_TONE[o.state]}>{t(`orderState.${o.state}`)}</StatusBadge>{o.review ? <StatusBadge tone={o.review === 'open' ? 'warn' : 'neutral'}>{t(`risk.order.${o.review}`)}</StatusBadge> : null}{o.state === 'holding' && o.releaseAt && o.review !== 'open' ? <span className="text-xs text-primary-text/60">{t('partner.releaseAt', { date: date(o.releaseAt) })}</span> : null}</span> },
   ]
 
   return (
@@ -167,6 +168,7 @@ export function AdminPartnerPage() {
                 <h1 className="admin-page-title truncate">{p.name}</h1>
                 <StatusBadge tone={suspended ? 'danger' : 'ok'}>{t(`status.${p.status}`)}</StatusBadge>
                 {hub.demo && <Pill tone="warning">{t('sample')}</Pill>}
+                {hub.risk?.count ? <button type="button" onClick={() => setTab('review')}><Pill tone="warning">{t('risk.pill', { count: hub.risk.count })}</Pill></button> : null}
                 <Pill tone="accent">{tierLabel(hub.level.current, lang)}</Pill>
                 <Pill>{t('partner.rateNow', { rate: hub.terms.rate })}</Pill>
               </div>
@@ -225,6 +227,7 @@ export function AdminPartnerPage() {
         items={[
           { value: 'sales', label: t('partner.tabs.sales') },
           { value: 'tracking', label: t('partner.tabs.tracking') },
+          { value: 'review', label: t('partner.tabs.review'), ...(hub.risk?.count ? { count: hub.risk.count } : {}) },
           ...(hub.tasks ? [{ value: 'work' as const, label: t('partner.tabs.work'), count: hub.tasks.length }] : []),
           { value: 'data', label: t('partner.tabs.data') },
           { value: 'view', label: t('partner.tabs.view') },
@@ -284,6 +287,8 @@ export function AdminPartnerPage() {
       )}
 
       {tab === 'tracking' && <PartnerTrackingTab id={id} />}
+
+      {tab === 'review' && <RiskCases partner={id} onChanged={reload} />}
 
       {tab === 'work' && hub.tasks && (
         <SectionCard title={t('partner.work.title')} subtitle={t('partner.work.hint')}>

@@ -78,7 +78,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
   if (row.type === 'order') {
     const cancelled = row.state === 'cancelled'
     const done = row.deliveredAt ? 2 : 1
-    const waits = row.state === 'holding' && row.releaseAt
+    const waits = row.state === 'holding' && row.releaseAt && row.review !== 'open'
     return (
       <PDialog title={heading} lead={t('pMoney.orderLead', { date: when, code })} onClose={onClose} footer={<PButton className="flex-1" onClick={onClose}>{t('pMoney.ok')}</PButton>}>
         <Kv rows={[
@@ -86,7 +86,10 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
           [t('pMoney.yourRate'), <bdi key="r" dir="ltr">{(row.rate ?? 0) + row.boost}%</bdi>],
           [t('pMoney.yourCommission'), <span key="c" className={cn('text-lg', cancelled ? 'pp-m' : 'text-[var(--pp-ok)]')}>{egp(t, cancelled ? 0 : row.amount)}</span>],
         ]} />
-        {row.takenBack ? (
+        {row.review === 'open' && !cancelled ? <p className="pp-m mt-3">{t('pMoney.review.openLong')}</p> : null}
+        {row.review === 'refused' ? (
+          <p className="pp-m mt-3">{t('pMoney.review.refusedLong')}</p>
+        ) : row.takenBack ? (
           <p className="pp-m mt-3">{t('pMoney.takenBack')}</p>
         ) : cancelled ? (
           <p className="pp-m mt-3">{t('pMoney.cancelledOrder')}</p>
@@ -96,7 +99,7 @@ export function RowDialog({ row, code, onClose, onChanged }: { row: MoneyRow; co
             steps={[
               [t('pMoney.step.created'), when],
               [t('pMoney.step.delivered'), row.deliveredAt ? dayLabel(row.deliveredAt, lang) : t('pMoney.step.deliveredWait')],
-              [t('pMoney.step.available'), row.state === 'available' ? t('pMoney.step.from', { date: dayLabel(row.availableAt ?? row.deliveredAt, lang) }) : waits ? t('pMoney.step.from', { date: dayLabel(row.releaseAt, lang) }) : t('pMoney.step.availableWait')],
+              [t('pMoney.step.available'), row.state === 'available' ? t('pMoney.step.from', { date: dayLabel(row.availableAt ?? row.deliveredAt, lang) }) : waits ? t('pMoney.step.from', { date: dayLabel(row.releaseAt, lang) }) : t(row.review === 'open' ? 'pMoney.review.step' : 'pMoney.step.availableWait')],
             ]}
           />
         )}

@@ -105,7 +105,9 @@
     "levelsOff": "Levels are off: everyone is on one rate.",
     "partnersCount": "{{count}} partners",
     "lowMargin": "Low margin orders: {{count}}",
-    "lowMarginSub": "Under the number you set in Rules"
+    "lowMarginSub": "Under the number you set in Rules",
+    "risk": "Cases to review: {{count}}",
+    "riskHeld": "Commissions held until you decide: {{count}}"
   },
   "directory": {
     "title": "All partners",
@@ -196,7 +198,8 @@
       "data": "Details",
       "view": "What they see",
       "work": "Campaigns and content",
-      "tracking": "Tracking"
+      "tracking": "Tracking",
+      "review": "Review"
     },
     "monthSales": "Sales {{month}}",
     "monthOrders": "{{orders}} orders · {{delivered}} delivered",
@@ -2410,6 +2413,91 @@
     "lost": {
       "code_over_link": "Another partner’s code won over their link",
       "link_over_code": "Another partner’s link won over their code"
+    }
+  },
+  "risk": {
+    "title": "Cases to review",
+    "subtitle": "Orders and partners that need your eye. The order itself goes on, and the customer never notices.",
+    "listTitle": "Cases",
+    "listHint": "A serious case holds the commission of its own order only, until you decide.",
+    "filter": "Review status",
+    "open": "Waiting",
+    "closed": "Decided",
+    "summary_one": "1 case waiting, commissions held: {{held}}",
+    "summary_other": "{{count}} cases waiting, commissions held: {{held}}",
+    "none": "Nothing is waiting for you",
+    "noneClosed": "No decided cases yet",
+    "level": {
+      "high": "Serious",
+      "medium": "Worth a look"
+    },
+    "score": "Score {{score}} of 100",
+    "held": "Commission held",
+    "status": {
+      "open": "Waiting",
+      "released": "Nothing wrong",
+      "refused": "Commission cancelled",
+      "moot": "Order cancelled or returned"
+    },
+    "and": "and",
+    "customer": "Customer",
+    "sales": "Sales",
+    "commission": "Commission",
+    "release": "Fine, release commission",
+    "reviewed": "Mark as reviewed",
+    "refuse": "Cancel commission",
+    "releaseHelp": "The commission carries on as usual and becomes available after the returns window.",
+    "reviewedHelp": "The case is closed. No money changes.",
+    "refuseHelp": "Only this order’s commission is cancelled; if it was already available it is deducted from the balance. The order itself does not change. You can change this later.",
+    "reason": "Reason",
+    "note": "Note (optional)",
+    "noteHelp": "For the team only, the partner does not see it.",
+    "saved": "Decision saved",
+    "prev": "Previous",
+    "next": "Next",
+    "pill": "To review: {{count}}",
+    "order": {
+      "open": "Commission held for review",
+      "refused": "Commission cancelled after review"
+    },
+    "signal": {
+      "phone": "The customer’s phone is the partner’s phone",
+      "phoneUsed": "The customer and the partner share a phone one of them ordered with before",
+      "wallet": "The customer’s phone or account is the one the partner withdraws to",
+      "address": "The order goes to one of the partner’s addresses",
+      "repeat": "The same customer ordered {{count}} times within {{hours}} hours",
+      "burst": "{{count}} orders with the partner’s code or link within {{hours}} hours",
+      "cancelRate": "{{value}}% of their orders were cancelled ({{count}} of {{total}}), limit {{limit}}%",
+      "refuseRate": "{{value}}% of their orders were not accepted at the door ({{count}} of {{total}}), limit {{limit}}%",
+      "returnRate": "{{value}}% of their orders came back after delivery ({{count}} of {{total}}), limit {{limit}}%"
+    },
+    "pair": {
+      "wallet": "Both partners withdraw to the same account",
+      "phone": "Both partners have the same phone",
+      "address": "Both partners have the same address"
+    },
+    "rules": {
+      "title": "When to ask you for a review",
+      "subtitle": "A shared phone, address or wallet is always reported. These numbers are for the rest; leave a box empty to turn its rule off.",
+      "hold": "Hold the commission of a serious order until I decide",
+      "holdHelp": "When off, you get the alert and the commission carries on.",
+      "off": "Off",
+      "orders": "orders",
+      "hours": "hours",
+      "sameCustomerOrders": "Same customer ordered",
+      "sameCustomerOrdersHelp": "Orders within the period below.",
+      "partnerOrders": "Partner brought",
+      "partnerOrdersHelp": "All orders within the same period. An alert only, nothing is held.",
+      "burstHours": "Period",
+      "burstHoursHelp": "Used by the two boxes before it.",
+      "minOrders": "Rates start after",
+      "minOrdersHelp": "Finished orders in the last 90 days, so two cancelled orders are unfair to no one.",
+      "cancelRate": "Cancelled",
+      "cancelRateHelp": "Cancelled before shipping.",
+      "refuseRate": "Not accepted",
+      "refuseRateHelp": "Went out with the courier and came back.",
+      "returnRate": "Returned",
+      "returnRateHelp": "Came back, fully or partly, after delivery."
     }
   }
 }

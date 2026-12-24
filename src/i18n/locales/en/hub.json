@@ -903,7 +903,15 @@
       }
     },
     "cancelledByYou": "You cancelled this request, and the amount is back in your balance.",
-    "receipt": "Receipt"
+    "receipt": "Receipt",
+    "review": {
+      "tag": "Under review",
+      "open": "The team is reviewing the order; the commission follows",
+      "refused": "Commission cancelled after a review",
+      "openLong": "The team is reviewing this order. This is routine and you don’t need to do anything. The commission becomes available once the review is done and the returns window has passed.",
+      "refusedLong": "This order’s commission was cancelled after the team reviewed it. If you have a question, contact us.",
+      "step": "After the review"
+    }
   },
   "pLevels": {
     "youHere": "you're here",

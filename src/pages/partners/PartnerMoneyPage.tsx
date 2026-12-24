@@ -176,13 +176,16 @@ function stateTag(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRo
     return <Tag tone={tone}>{t(`pMoney.wstate.${row.state}`)}</Tag>
   }
   if (row.type === 'reversal') return null
+  if (row.review === 'open' && row.state !== 'cancelled') return <Tag tone="wa">{t('pMoney.review.tag')}</Tag>
   const tone = row.state === 'available' ? 'ok' : row.state === 'cancelled' ? 'gr' : row.state === 'holding' ? 'wa' : undefined
   return <Tag tone={tone}>{t(`pMoney.state.${row.state}`)}</Tag>
 }
 
 function detail(t: ReturnType<typeof useTranslation<'hub'>>['t'], row: MoneyRow, lang: string) {
   if (row.type === 'order') {
+    if (row.review === 'refused') return t('pMoney.review.refused')
     if (row.takenBack) return t('pMoney.d.takenBack')
+    if (row.review === 'open' && row.state === 'holding') return t('pMoney.review.open')
     if (row.state === 'cancelled') return t('pMoney.d.cancelled')
     if (row.state === 'holding') return row.releaseAt ? t('pMoney.d.holding', { date: dayLabel(row.releaseAt, lang) }) : t('pMoney.holdingNote')
     return row.state === 'available' ? t('pMoney.d.delivered', { date: dayLabel(row.deliveredAt ?? row.availableAt, lang) }) : t('pMoney.d.notYet')

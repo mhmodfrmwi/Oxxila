@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { apiRequest } from '../lib/api'
+import { countRiskCases } from '../api/partners'
 import { countPartnerApplications } from '../api/partnerHub'
 import type { AdminNavBadge } from '../components/admin/config/adminNav'
 import { clearCached, fetchCached, peekCached } from '../lib/requestCache'
@@ -18,13 +19,13 @@ export function refreshPendingApplications() {
   window.dispatchEvent(new Event(CHANGED))
 }
 
-/** Partner applications waiting for an answer; refetched on navigation and window focus. */
-function usePendingApplications() {
+/** One count for people who can read partners; refetched on navigation and window focus. */
+function usePartnersCount(key: string, load: () => Promise<number>) {
   const { can } = useAdminPermissions()
   const allowed = can('partners', 'read')
   const { pathname } = useLocation()
   const [tick, setTick] = useState(0)
-  const [count, setCount] = useState(() => peekCached<number>(KEY) ?? 0)
+  const [count, setCount] = useState(() => peekCached<number>(key) ?? 0)
 
   useEffect(() => {
     const again = () => setTick((n) => n + 1)
@@ -39,16 +40,19 @@ function usePendingApplications() {
   useEffect(() => {
     if (!allowed) return
     let active = true
-    fetchCached(KEY, async () => (await countPartnerApplications()).data?.pending ?? 0, MAX_AGE_MS)
+    fetchCached(key, load, MAX_AGE_MS)
       .then((next) => active && setCount(next))
       .catch(() => {})
     return () => {
       active = false
     }
-  }, [allowed, pathname, tick])
+  }, [allowed, pathname, tick, key, load])
 
   return count
 }
+
+const loadApplications = async () => (await countPartnerApplications()).data?.pending ?? 0
+const loadRisk = async () => (await countRiskCases()).data?.count ?? 0
 
 type ContentBadges = { review: number; deliveries: number; uploads: number }
 const CONTENT_KEY = 'admin-content-badges'
@@ -99,10 +103,19 @@ function useContentBadges() {
   return counts
 }
 
+const RISK_KEY = 'admin-partner-risk'
+
+/** Call after deciding a case, so the count next to the menu is right at once. */
+export function refreshRiskBadge() {
+  clearCached(RISK_KEY)
+  window.dispatchEvent(new Event(CHANGED))
+}
+
 /** Counts shown next to items in the admin menu and its tabs. */
 export function useAdminNavBadges() {
   const { count: pendingReturns } = useAdminPendingReturns()
-  const pendingApplications = usePendingApplications()
+  const pendingApplications = usePartnersCount(KEY, loadApplications)
+  const partnerRisk = usePartnersCount(RISK_KEY, loadRisk)
   const content = useContentBadges()
   const counts: Record<AdminNavBadge, number> = {
     pendingReturns,
@@ -110,6 +123,7 @@ export function useAdminNavBadges() {
     contentReview: content.review,
     contentDeliveries: content.deliveries,
     contentUploads: content.uploads,
+    partnerRisk,
   }
   return (badge?: AdminNavBadge) => (badge ? counts[badge] : 0)
 }

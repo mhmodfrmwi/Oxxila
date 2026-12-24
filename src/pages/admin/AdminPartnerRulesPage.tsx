@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react'
 import { getPartnerSettings, updatePartnerSettings } from '../../api/partners'
 import { AttributionCard } from '../../components/admin/partners/AttributionCard'
 import { PartnerCapsCard } from '../../components/admin/partners/PartnerCapsCard'
+import { RiskCard } from '../../components/admin/partners/RiskCard'
+import { RISK_FIELDS, badRisk, riskForm, riskPayload, type RiskForm } from '../../components/admin/partners/risk'
 import { attributionForm, attributionPayload, badWindow, type AttributionForm } from '../../components/admin/partners/attribution'
 import { CAP_KEYS, badCap, capsForm, capsPayload, type CapsForm } from '../../components/admin/partners/partnerCaps'
 import { AdminPageHeader, ErrorBlock, LoadingBlock, SectionCard } from '../../components/admin/partners/hub/kit'
@@ -36,6 +38,7 @@ export function AdminPartnerRulesPage() {
   const [form, setForm] = useState<Rules | null>(null)
   const [caps, setCaps] = useState<CapsForm>(() => capsForm())
   const [attribution, setAttribution] = useState<AttributionForm>(() => attributionForm())
+  const [risk, setRisk] = useState<RiskForm>(() => riskForm())
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -43,12 +46,13 @@ export function AdminPartnerRulesPage() {
     setForm(data as Rules)
     setCaps(capsForm(data.caps))
     setAttribution(attributionForm(data.attribution))
+    setRisk(riskForm(data.risk))
   }, [data])
 
   if (error && !form) return <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
   if (!form || !data) return <LoadingBlock />
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(data) || JSON.stringify(caps) !== JSON.stringify(capsForm(data.caps)) || JSON.stringify(attribution) !== JSON.stringify(attributionForm(data.attribution))
+  const dirty = JSON.stringify(form) !== JSON.stringify(data) || JSON.stringify(caps) !== JSON.stringify(capsForm(data.caps)) || JSON.stringify(attribution) !== JSON.stringify(attributionForm(data.attribution)) || JSON.stringify(risk) !== JSON.stringify(riskForm(data.risk))
   const badCaps = CAP_KEYS.some((key) => badCap(caps[key]))
   const bad = (Object.keys(RANGE) as NumKey[]).filter((k) => {
     const v = Number(form[k])
@@ -69,6 +73,7 @@ export function AdminPartnerRulesPage() {
         reapplyDays: Number(form.reapplyDays),
         caps: capsPayload(caps),
         attribution: attributionPayload(attribution),
+        risk: riskPayload(risk),
       } as Partial<PartnerSettings>)
       setForm((r.data as Rules) ?? form)
       toast.success(t('common.saved'))
@@ -106,7 +111,7 @@ export function AdminPartnerRulesPage() {
       <AdminPageHeader
         title={t('rules.title')}
         subtitle={t('rules.subtitle')}
-        actions={canEdit ? <AdminButton disabled={!dirty || saving || bad.length > 0 || badCaps || badWindow(attribution)} onClick={() => void save()}>{saving && <Loader2 size={14} className="animate-spin" aria-hidden />}{t('common.save')}</AdminButton> : undefined}
+        actions={canEdit ? <AdminButton disabled={!dirty || saving || bad.length > 0 || badCaps || badWindow(attribution) || RISK_FIELDS.some((field) => badRisk(risk, field))} onClick={() => void save()}>{saving && <Loader2 size={14} className="animate-spin" aria-hidden />}{t('common.save')}</AdminButton> : undefined}
       />
       <div className="grid gap-5 lg:grid-cols-2">
         <SectionCard title={t('rules.withdrawals')}>
@@ -126,6 +131,7 @@ export function AdminPartnerRulesPage() {
         <AttributionCard form={attribution} canEdit={canEdit} onChange={setAttribution} />
       </div>
       <PartnerCapsCard form={caps} settings={data} canEdit={canEdit} onChange={setCaps} />
+      <RiskCard form={risk} canEdit={canEdit} onChange={setRisk} />
     </div>
   )
 }

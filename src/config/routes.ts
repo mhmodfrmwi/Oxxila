@@ -175,6 +175,7 @@ export const ADMIN_PARTNER_LIST_PATH = `${ADMIN_PARTNERS_PATH}/list`
 export const ADMIN_PARTNER_LEVELS_PATH = `${ADMIN_PARTNERS_PATH}/levels`
 export const ADMIN_PARTNER_VIEW_PATH = `${ADMIN_PARTNERS_PATH}/view`
 export const ADMIN_PARTNER_MESSAGES_PATH = `${ADMIN_PARTNERS_PATH}/messages`
+export const ADMIN_PARTNER_RISK_PATH = `${ADMIN_PARTNERS_PATH}/review`
 export const ADMIN_PARTNER_RULES_PATH = `${ADMIN_PARTNERS_PATH}/rules`
 /** One partner's page. */
 export const adminPartnerPath = (id: string) => `${ADMIN_PARTNER_LIST_PATH}/${id}`
