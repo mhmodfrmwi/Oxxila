@@ -139,6 +139,7 @@ async function track(name: EventName, lines: TrackedLine[], value: number, event
   const idOf = (line: TrackedLine) => settings.catalogIds[line.product] ?? line.product
 
   if (settings.metaPixelId) {
+    // Meta accepts a fixed list of fields on this pixel. A product name is not on it and raises a warning.
     window.fbq?.(
       'track',
       name,
@@ -149,7 +150,6 @@ async function track(name: EventName, lines: TrackedLine[], value: number, event
         content_ids: lines.map(idOf),
         contents: lines.map((line) => ({ id: idOf(line), quantity: line.quantity, item_price: line.price })),
         num_items: lines.reduce((sum, line) => sum + line.quantity, 0),
-        ...(lines.length === 1 && lines[0].name ? { content_name: lines[0].name } : {}),
         ...(orderId ? { order_id: orderId } : {}),
       },
       { eventID: eventId },
