@@ -1,12 +1,10 @@
 // The owner's limits for an order with a partner's code, the levels that promise more, and the orders under the margin.
-import { useId } from 'react'
 import { listLowMargin } from '../../../api/partners'
 import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
-import { cn } from '../../../lib/cn'
-import type { CapKey, LowMarginOrder, PartnerSettings } from '../../../types/partner'
-import { adminInputClass } from '../ui/adminInputStyles'
-import { DataTable, PartnerLink, SectionCard, type DataTableColumn } from './hub/kit'
+import type { LowMarginOrder, PartnerSettings } from '../../../types/partner'
+import { DataTable, PartnerLink, type DataTableColumn } from './hub/kit'
 import { tierLabel, useApi, useDateFmt, useMoneyFmt, usePT } from './hub/hooks'
+import { NumberRow, SettingsSection } from './SettingsParts'
 import { CAP_KEYS, badCap, type CapsForm } from './partnerCaps'
 
 interface PartnerCapsCardProps {
@@ -18,38 +16,35 @@ interface PartnerCapsCardProps {
 
 export function PartnerCapsCard({ form, settings, canEdit, onChange }: PartnerCapsCardProps) {
   const { t, i18n } = usePT()
-  const id = useId()
   const over = settings.overCaps ?? []
-  const field = (key: CapKey) => (
-    <label key={key} className="grid content-start gap-1.5 text-sm font-medium text-primary-text">
-      {t(`rules.caps.${key}`)}
-      <span className="relative">
-        <input
-          type="number" dir="ltr" min={0} max={100} step="0.5" disabled={!canEdit}
-          value={form[key]} placeholder={t('rules.caps.off')} aria-describedby={`${id}-${key}`} aria-invalid={badCap(form[key]) || undefined}
-          onChange={(e) => onChange({ ...form, [key]: e.target.value })}
-          className={cn(adminInputClass, 'tabular-nums pe-10', badCap(form[key]) && 'border-support-error/60')}
-        />
-        <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-primary-text/45">%</span>
-      </span>
-      <span id={`${id}-${key}`} className="text-xs font-normal text-primary-text/55">{t(`rules.caps.${key}Help`)}</span>
-    </label>
-  )
   return (
-    <SectionCard title={t('rules.caps.title')} subtitle={t('rules.caps.subtitle')}>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{CAP_KEYS.map(field)}</div>
-      {over.length > 0 && (
-        <div className="rounded-xl bg-support-warning/10 px-3 py-2.5 text-sm text-primary-text">
-          <p className="font-semibold">{t('rules.caps.overTitle')}</p>
-          <ul className="mt-1 list-disc ps-5 text-primary-text/80">
-            {over.map((level) => (
-              <li key={level.key}>{t('rules.caps.overLine', { level: tierLabel(level, i18n.language), commission: level.commission, discount: level.discount, total: level.total })}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <LowMarginOrders least={settings.caps?.margin ?? null} />
-    </SectionCard>
+    <SettingsSection
+      title={t('rules.caps.title')}
+      subtitle={t('rules.caps.subtitle')}
+      footer={
+        <>
+          {over.length > 0 && (
+            <div className="rounded-xl bg-support-warning/10 px-3 py-2.5 text-sm text-primary-text">
+              <p className="font-semibold">{t('rules.caps.overTitle')}</p>
+              <ul className="mt-1 list-disc ps-5 text-primary-text/80">
+                {over.map((level) => (
+                  <li key={level.key}>{t('rules.caps.overLine', { level: tierLabel(level, i18n.language), commission: level.commission, discount: level.discount, total: level.total })}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <LowMarginOrders least={settings.caps?.margin ?? null} />
+        </>
+      }
+    >
+      {CAP_KEYS.map((key) => (
+        <NumberRow
+          key={key} label={t(`rules.caps.${key}`)} help={t(`rules.caps.${key}Help`)} unit="%" min={0} max={100} step="0.5" disabled={!canEdit}
+          value={form[key]} placeholder={t('rules.caps.off')} error={badCap(form[key]) ? t('rules.range', { min: 0, max: 100 }) : undefined}
+          onChange={(value) => onChange({ ...form, [key]: value })}
+        />
+      ))}
+    </SettingsSection>
   )
 }
 

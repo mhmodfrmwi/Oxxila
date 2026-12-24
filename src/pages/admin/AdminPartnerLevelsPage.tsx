@@ -319,7 +319,7 @@ export function AdminPartnerLevelsPage() {
           </SectionCard>
 
           {canEdit && dirty && (
-            <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-primary-text/10 bg-card p-4 shadow-xl sm:flex-row sm:items-center sm:justify-between">
+            <div className="sticky bottom-4 z-20 flex flex-col gap-3 rounded-2xl border border-primary-text/10 bg-[var(--admin-popover-bg)] p-4 shadow-xl sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0 text-sm">
                 <p className="font-bold text-primary-text">{t('levels.pending')}</p>
                 <ul className="mt-1 flex flex-col gap-0.5 text-xs text-primary-text/70">

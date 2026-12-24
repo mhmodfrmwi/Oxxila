@@ -105,7 +105,7 @@
     "levelsOff": "Levels are off: everyone is on one rate.",
     "partnersCount": "{{count}} partners",
     "lowMargin": "Low margin orders: {{count}}",
-    "lowMarginSub": "Under the number you set in Rules",
+    "lowMarginSub": "Under the number you set in Settings",
     "risk": "Cases to review: {{count}}",
     "riskHeld": "Commissions held until you decide: {{count}}"
   },
@@ -571,8 +571,8 @@
     "noReceipt": "No receipt"
   },
   "rules": {
-    "title": "Rules",
-    "subtitle": "The numbers the system runs on.",
+    "title": "Settings",
+    "subtitle": "The numbers the partners programme runs on.",
     "withdrawals": "Withdrawals",
     "joining": "Joining",
     "commission": "Commission",
@@ -590,7 +590,6 @@
     "partnerCommissionRateHelp": "For partners with no level and no deal of their own.",
     "self": "Commission on the partner's own orders",
     "selfHelp": "When off, a partner earns nothing using their own code.",
-    "discountNote": "Customer discount with the base code: {{value}}. It follows the level.",
     "caps": {
       "title": "Discount and commission limits",
       "subtitle": "For orders with a partner's code. Leave a box empty to keep that limit off.",
@@ -625,7 +624,14 @@
       "code": "Code owner",
       "link": "Link owner",
       "winnerHelp": "Applies to new orders only."
-    }
+    },
+    "range": "Write a number from {{min}} to {{max}}.",
+    "commissionHint": "What a partner earns from each order. The customer’s discount with the base code is {{value}} and follows the level.",
+    "withdrawalsHint": "When a partner can ask for their money, and how soon it arrives.",
+    "joiningHint": "Who can apply, and when they hear back.",
+    "unsaved": "You have unsaved changes.",
+    "fixFirst": "One number needs fixing before you save.",
+    "discard": "Undo"
   },
   "messages": {
     "title": "Messages",
@@ -2395,7 +2401,8 @@
       "sales": "Value",
       "click": "Link opened",
       "winner": "Counted for",
-      "reason": "Reason"
+      "reason": "Reason",
+      "result": "Result"
     },
     "mine": "This partner",
     "nobody": "Nobody",
@@ -2413,7 +2420,12 @@
     "lost": {
       "code_over_link": "Another partner’s code won over their link",
       "link_over_code": "Another partner’s link won over their code"
-    }
+    },
+    "funnel": "From visit to purchase",
+    "ofVisitors": "{{value}}% of visitors",
+    "visitsLine": "{{count}} visits",
+    "ordersTotal": "Partner’s orders",
+    "openedAt": "Link opened {{date}}"
   },
   "risk": {
     "title": "Cases to review",
@@ -2498,6 +2510,14 @@
       "refuseRateHelp": "Went out with the courier and came back.",
       "returnRate": "Returned",
       "returnRateHelp": "Came back, fully or partly, after delivery."
-    }
+    },
+    "ok": "Release",
+    "done": "Mark reviewed",
+    "change": "Change decision",
+    "heldTitle": "Commissions held until you decide",
+    "heldHint": "The orders carry on; only the commission waits.",
+    "infoTitle": "For your information",
+    "infoHint": "Nothing is held here. Take a look and close them.",
+    "scoreShort": "of 100"
   }
 }
