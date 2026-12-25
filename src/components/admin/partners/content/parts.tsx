@@ -90,6 +90,7 @@ export function NoteDialog({
   open,
   title,
   help,
+  quick,
   required,
   confirm,
   danger,
@@ -100,6 +101,8 @@ export function NoteDialog({
   open: boolean
   title: string
   help?: string
+  /** Ready answers: a press writes one in the box, and it can be edited. */
+  quick?: { label: string; text: string }[]
   required?: boolean
   confirm: string
   danger?: boolean
@@ -125,6 +128,11 @@ export function NoteDialog({
     >
       <div className="flex flex-col gap-2">
         {help && <p className="text-sm text-primary-text/70">{help}</p>}
+        {quick ? (
+          <div className="flex flex-wrap gap-2 py-1">
+            {quick.map((x) => <AdminButton key={x.label} size="sm" variant="secondary" onClick={() => setNote((old) => (old.includes(x.text) ? old : [old.trim(), x.text].filter(Boolean).join('\n').slice(0, 500)))}>{x.label}</AdminButton>)}
+          </div>
+        ) : null}
         <textarea className={textArea} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} aria-label={title} placeholder={t('content.noteHint')} />
       </div>
     </Dialog>

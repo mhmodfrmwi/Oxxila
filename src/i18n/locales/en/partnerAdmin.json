@@ -2412,7 +2412,9 @@
       "onTime": "Delivered on time",
       "late": "Delivered late",
       "noFile": "We don't have the file yet",
-      "otherAccount": "Posted from an account other than the one this partner saved."
+      "otherAccount": "Posted from an account other than the one this partner saved.",
+      "shot": "The partner sent a screenshot of the post",
+      "shotNone": "No screenshot of the post from the partner"
     },
     "effect": {
       "lead": "If you approve it:",
@@ -2595,6 +2597,14 @@
       "done": "Finished {{d}}",
       "views": "{{n}} views",
       "cash": "Earned {{amount}}"
+    },
+    "quick": {
+      "shot": "Post screenshot unclear",
+      "shotText": "The screenshot of the post is not clear. Take it again on your phone with the whole post showing: account name, picture, text and tag.",
+      "numbers": "Numbers screenshot unclear",
+      "numbersText": "The screenshot of the numbers is not clear. Send a new one with all the numbers showing.",
+      "tag": "Tag missing",
+      "tagText": "Our tag is missing. Add @oxxila.pharma and send again."
     }
   },
   "ownPosts": {

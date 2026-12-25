@@ -2011,7 +2011,7 @@
       "sendStory": "Send the story",
       "proofStep": "Screenshots of the post",
       "postShot": "The post itself",
-      "postShotHint": "As people see it, with the tag showing.",
+      "postShotHint": "As people see it. The team reviews and approves by it.",
       "stats": "The numbers",
       "statsHint": "Up to 4 pictures, if the numbers are on more than one screen.",
       "statsAuto": "Your numbers come from Instagram by themselves, so no screenshot is needed.",
@@ -2109,7 +2109,8 @@
       "ACCOUNTS_REQUIRED": "Add your Instagram and Facebook accounts first.",
       "POST_SHOT": "Add a screenshot of the post itself.",
       "FILE_REQUIRED": "Add the original file, or press “I don't have the file”.",
-      "NOTE_REQUIRED": "Write the reason in one line."
+      "NOTE_REQUIRED": "Write the reason in one line.",
+      "SHOT_SMALL": "The screenshot is small and its words cannot be read. Take it again on your phone and upload it straight away."
     },
     "todo": {
       "deliver": "Deliver the content",
@@ -2176,6 +2177,15 @@
       "vanished": "The story is over",
       "other": "Another reason",
       "note": "What is the reason?"
+    },
+    "shot": {
+      "account": "Your account",
+      "caption": "My routine with Oxxila",
+      "sample": "A good screenshot",
+      "yours": "This is what the team gets",
+      "whole": "The whole post shows: your account name, the picture, the text and the tag.",
+      "clean": "No notifications or keyboard over the post.",
+      "original": "Take it on your phone and upload it straight away. WhatsApp lowers the quality."
     }
   },
   "theme": {

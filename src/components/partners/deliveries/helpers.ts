@@ -29,11 +29,26 @@ export function checkFile(file: File, kind: PickKind): 'BAD_FILE_TYPE' | 'FILE_T
   return file.size > limit * 1024 * 1024 ? 'FILE_TOO_BIG' : null
 }
 
+/** Narrower than any phone's screen: the words in it cannot be read. */
+const MIN_SHOT_WIDTH = 640
+
+/** A picture the browser cannot open (an iPhone's HEIC) is let through: the team sees it. */
+export async function shotTooSmall(file: File) {
+  try {
+    const picture = await createImageBitmap(file)
+    const small = picture.width < MIN_SHOT_WIDTH
+    picture.close()
+    return small
+  } catch {
+    return false
+  }
+}
+
 export const fileSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`)
 
 const CODES = [
   'BAD_LINK', 'SCREENSHOT_REQUIRED', 'FILE_REQUIRED', 'NOTE_REQUIRED', 'TASK_NOT_OPEN', 'FILE_TOO_BIG', 'BAD_FILE_TYPE', 'DISK_FULL', 'ALREADY_EXTENDED', 'TOO_LATE',
-  'PROBLEM_OPEN', 'NOT_RECEIVED', 'BAD_STATE', 'TASK_REQUIRED', 'SUSPENDED', 'TAB_OFF', 'BAD_UPLOAD', 'NOT_FOUND', 'NOT_PARTNER', 'FILE_SAVED', 'ACCOUNTS_REQUIRED',
+  'PROBLEM_OPEN', 'NOT_RECEIVED', 'BAD_STATE', 'TASK_REQUIRED', 'SUSPENDED', 'TAB_OFF', 'BAD_UPLOAD', 'NOT_FOUND', 'NOT_PARTNER', 'FILE_SAVED', 'POST_SHOT', 'ACCOUNTS_REQUIRED',
 ] as const
 
 /** A friendly line for an API error of the deliveries endpoints. */

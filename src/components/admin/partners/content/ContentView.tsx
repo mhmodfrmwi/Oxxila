@@ -30,9 +30,13 @@ export function WhoLine({ card }: { card: Pick<ContentCard, 'partner' | 'authorH
 
 function stageOf(card: ContentCard, t: (k: string, v?: Record<string, unknown>) => string): StageItem[] {
   const files: StageItem[] = []
+  // The partner's own screenshot shows the post as people see it: it comes first. A still from Meta comes after the video.
+  const post = card.postShot ? { key: 'post', label: t('content.stage.post'), file: card.postShot } : null
+  const first = card.postShot?.source === 'partner_upload'
+  if (post && first) files.push(post)
   if (card.file.mediaFile) files.push({ key: 'file', label: t('content.stage.video'), file: card.file.mediaFile })
   if (card.storyFile && card.storyFile._id !== card.file.mediaFile?._id) files.push({ key: 'story', label: t('content.format.story'), file: card.storyFile })
-  if (card.postShot) files.push({ key: 'post', label: t('content.stage.post'), file: card.postShot })
+  if (post && !first) files.push(post)
   card.statShots.forEach((file, i) => files.push({ key: file._id, label: card.statShots.length > 1 ? t('content.stage.numbersN', { n: i + 1 }) : t('content.stage.numbers'), file }))
   return files
 }
@@ -54,6 +58,7 @@ function Checks({ card }: { card: ContentCard }) {
     <ul className="flex flex-col gap-1">
       <CheckRow state={card.tag ? 'ok' : 'look'}>{t(card.tag ? 'content.checks.tag' : card.format === 'story' ? 'content.checks.tagStory' : 'content.checks.tagLook')}</CheckRow>
       {card.task.kind !== 'none' ? <CheckRow state={card.late ? 'bad' : 'ok'}>{t(card.late ? 'content.checks.late' : 'content.checks.onTime')}</CheckRow> : null}
+      {card.partner && card.format !== 'story' ? <CheckRow state={card.postShot?.source === 'partner_upload' ? 'ok' : 'look'}>{t(card.postShot?.source === 'partner_upload' ? 'content.checks.shot' : 'content.checks.shotNone')}</CheckRow> : null}
       <CheckRow state={file.tone === 'ok' ? 'ok' : file.tone === 'warn' ? 'bad' : 'look'}>{file.text}</CheckRow>
     </ul>
   )
@@ -100,6 +105,7 @@ export function Decision({ card, onDecided }: { card: ContentDetail; onDecided: 
         open={dlg === 'changes'}
         title={t('content.dlg.changesTitle')}
         help={t('content.dlg.changesHelp')}
+        quick={(card.format === 'story' ? (['numbers', 'tag'] as const) : (['shot', 'numbers', 'tag'] as const)).map((k) => ({ label: t(`content.quick.${k}`), text: t(`content.quick.${k}Text`) }))}
         required
         confirm={t('content.act.sendChanges')}
         busy={busy === 'changes'}

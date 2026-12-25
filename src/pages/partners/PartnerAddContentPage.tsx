@@ -6,6 +6,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { addMyContent, getMyDeliveries } from '../../api/partnerDeliveries'
 import { FilePick, PlatformIcon, UploadBar } from '../../components/partners/deliveries/parts'
 import { cairoDay, deliveryError, fileSize, tasksFor } from '../../components/partners/deliveries/helpers'
+import { PostShotPick } from '../../components/partners/deliveries/PostShotPick'
 import { ShotsPick } from '../../components/partners/deliveries/ShotsPick'
 import { AccountsGate } from '../../components/partners/setup/Accounts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -81,7 +82,7 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
   const valid = picked === 'none' || tasks.some((x) => `${x.kind}:${x.item}` === picked)
   const choice = valid ? picked : first ? `${first.kind}:${first.item}` : 'none'
   const picks = tasks.find((x) => `${x.kind}:${x.item}` === choice)
-  // Instagram gives this account's numbers and pictures by itself.
+  // Instagram gives this account's numbers by itself.
   const auto = type === 'post' && data.autoNumbers && platform === 'instagram' && !/facebook|fb\.|tiktok/i.test(url)
   const mayVideo = type === 'post' && (format === 'reel' || platform === 'tiktok')
   // The video of a task is part of the delivery; for free content it is a favour.
@@ -104,7 +105,7 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
     setPostError('')
     setFileError('')
     if (type === 'post' && !url.trim()) return setLinkError(t('deliv.err.BAD_LINK'))
-    if (type === 'post' && !auto && !postShot) return setPostError(t('deliv.err.POST_SHOT'))
+    if (type === 'post' && !postShot) return setPostError(t('deliv.err.POST_SHOT'))
     if (type === 'post' && !auto && !stats.length) return setStatsError(t('deliv.err.SCREENSHOT_REQUIRED'))
     if (missing && !missing.reason) return setFileError(t('deliv.noFile.pick'))
     if (missing?.reason === 'other' && !missing.note.trim()) return setFileError(t('deliv.err.NOTE_REQUIRED'))
@@ -134,6 +135,7 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
       const code = (error as { code?: string }).code
       if (code === 'BAD_LINK' || code === 'DUPLICATE_LINK') setLinkError(text)
       else if (code === 'SCREENSHOT_REQUIRED') setStatsError(text)
+      else if (code === 'POST_SHOT') setPostError(text)
       else if (code === 'FILE_REQUIRED' || code === 'NOTE_REQUIRED') {
         // The link itself is a reel: show the video step it needs.
         if (type === 'post') setFormat('reel')
@@ -217,8 +219,8 @@ function Form({ type, start, data }: { type: 'post' | 'story'; start: string; da
             )}
           </Step>
           <Step n={4} title={t('deliv.add.proofStep')}>
-            <div className="grid items-start gap-4 sm:grid-cols-2">
-              <FilePick label={t('deliv.add.postShot')} hint={t('deliv.add.postShotHint')} kind="screenshot" accept="image/*" file={postShot} onPick={(f) => { setPostShot(f); setPostError('') }} error={postError} optional={auto} />
+            <PostShotPick file={postShot} onPick={(f) => { setPostShot(f); setPostError('') }} error={postError} image={picks?.product?.image} />
+            <div className="border-t border-[var(--pp-line)] pt-4">
               <ShotsPick label={t('deliv.add.stats')} hint={t(auto ? 'deliv.add.statsAuto' : 'deliv.add.statsHint')} files={stats} onPick={(f) => { setStats(f); setStatsError('') }} error={statsError} optional={auto} />
             </div>
             <WhereNumbers text={t(platform === 'tiktok' ? 'deliv.add.whereTiktok' : platform === 'facebook' ? 'deliv.add.whereFacebook' : 'deliv.add.whereInstagram')} />

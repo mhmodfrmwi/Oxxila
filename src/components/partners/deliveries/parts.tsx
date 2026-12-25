@@ -14,7 +14,7 @@ import { Field, Meter, PButton, PDialog, PLink, SoftIcon, Tag } from '../ui'
 import { num } from '../../../utils/partnerDash'
 import { ShotsPick } from './ShotsPick'
 import { SendVideoButton } from './SendVideo'
-import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
+import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, shotTooSmall, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
 
 export const StateTag = ({ state }: { state: DeliveryState }) => {
   const { t } = useTranslation('hub')
@@ -246,7 +246,7 @@ export function ContentRow({ c, action }: { c: MyContent; action?: ReactNode }) 
 
 // ── Files ──
 
-export function FilePick({ label, hint, kind, accept, file, onPick, error, optional, big }: {
+export function FilePick({ label, hint, kind, accept, file, onPick, error, optional, big, sharp }: {
   label: string
   hint?: string
   kind: PickKind
@@ -256,6 +256,8 @@ export function FilePick({ label, hint, kind, accept, file, onPick, error, optio
   error?: string
   optional?: boolean
   big?: boolean
+  /** A screenshot people have to read: a tiny one is refused at once. */
+  sharp?: boolean
 }) {
   const { t } = useTranslation('hub')
   const id = useId()
@@ -267,9 +269,9 @@ export function FilePick({ label, hint, kind, accept, file, onPick, error, optio
     if (preview) URL.revokeObjectURL(preview)
   }, [preview])
 
-  function take(next: File | undefined) {
+  async function take(next: File | undefined) {
     if (!next) return
-    const code = checkFile(next, kind)
+    const code = checkFile(next, kind) ?? (sharp && await shotTooSmall(next) ? 'SHOT_SMALL' : null)
     if (code) {
       setProblem(t(`deliv.err.${code}`))
       return
@@ -280,14 +282,14 @@ export function FilePick({ label, hint, kind, accept, file, onPick, error, optio
   const drop = (event: DragEvent) => {
     event.preventDefault()
     setOver(false)
-    take(event.dataTransfer.files[0])
+    void take(event.dataTransfer.files[0])
   }
   const shown = problem || error
   return (
     <div className="pp-f">
       <label htmlFor={id}>{label}{optional ? <span className="pp-m ms-1 font-normal">{t('deliv.optional')}</span> : null}</label>
       {hint ? <span className="pp-m pp-s font-normal">{hint}</span> : null}
-      <input ref={input} id={id} type="file" accept={accept} className="sr-only" onChange={(e) => { take(e.target.files?.[0]); e.target.value = '' }} />
+      <input ref={input} id={id} type="file" accept={accept} className="sr-only" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
       {file ? (
         <div className="flex items-center gap-3 rounded-[var(--pp-r2,14px)] border border-[var(--pp-line)] bg-[var(--pp-card)] p-3">
           {preview ? <img src={preview} alt="" className="size-14 flex-none rounded-[var(--pp-r2,14px)] object-cover" /> : <SoftIcon icon={ImagePlus} on size={56} />}
@@ -461,7 +463,7 @@ export function ResubmitDialog({ content, onClose, onDone }: { content: MyConten
       <div className="flex flex-col gap-4">
         {content.note ? <div className="pp-ex"><b>{t('deliv.teamNote')}</b><p>{content.note}</p></div> : null}
         <Field label={`${t('deliv.resubmit.newLink')} ${t('deliv.optional')}`} ltr inputMode="url" placeholder="https://" value={url} error={linkError} onChange={(e) => setUrl(e.target.value)} />
-        <FilePick label={t('deliv.resubmit.newPostShot')} kind="screenshot" accept="image/*" file={postShot} onPick={setPostShot} optional />
+        <FilePick label={t('deliv.resubmit.newPostShot')} kind="screenshot" accept="image/*" file={postShot} onPick={setPostShot} optional sharp />
         <ShotsPick label={t('deliv.resubmit.newShot')} files={shots} onPick={setShots} optional />
         {busy && (shots.length || postShot) ? <UploadBar percent={percent} /> : null}
         {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
