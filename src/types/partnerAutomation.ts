@@ -29,4 +29,4 @@ export interface GroupRules {
   followUp: boolean
 }
 export interface GroupMember { _id: string; name: string; code: string; avatar: string }
-export interface PartnerGroup { _id: string; name: string; rules: GroupRules; count: number; members: GroupMember[] }
+export interface PartnerGroup { _id: string; name: string; rules: GroupRules; /** Added by hand, whatever the rules say. */ people: GroupMember[]; count: number; members: GroupMember[] }

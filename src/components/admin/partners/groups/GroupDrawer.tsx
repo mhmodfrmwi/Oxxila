@@ -1,5 +1,5 @@
 // Make or change a saved group: its name, its rules, and who is in it right now.
-import { CalendarDays, Clapperboard, TrendingUp, UserRound, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Clapperboard, TrendingUp, UserPlus, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { previewGroup, saveGroup } from '../../../../api/partnerAutomation'
 import { cn } from '../../../../lib/cn'
@@ -14,6 +14,8 @@ import { Drawer } from '../../ui/Drawer'
 import { useAct, useCT } from '../content/helpers'
 import { tierLabel } from '../hub/hooks'
 import { AvatarStack } from '../messages/MessageParts'
+import type { PickedPartner } from '../work/helpers'
+import { PartnerPicker } from '../work/pickers'
 import { groupLook, STARTS, type Start } from './look'
 import { hasRule, NO_RULES } from './rules'
 
@@ -57,6 +59,7 @@ export function GroupDrawer({ group, start, tiers, onClose, onSaved }: { group: 
   const { busy, run } = useAct(onSaved)
   const [name, setName] = useState(group?.name ?? (start ? t(`groups.start.${start.key}`) : ''))
   const [f, setF] = useState<Form>(formOf(group?.rules ?? start?.rules ?? NO_RULES))
+  const [people, setPeople] = useState<PickedPartner[]>(group?.people ?? [])
   const [who, setWho] = useState<{ count: number; members: GroupMember[] } | null>(null)
   const [tried, setTried] = useState(false)
   const set = (patch: Partial<Form>) => setF((old) => ({ ...old, ...patch }))
@@ -69,7 +72,8 @@ export function GroupDrawer({ group, start, tiers, onClose, onSaved }: { group: 
   const valid = !errors.days && !errors.joined && !errors.sales
   const rules: GroupRules = { ...f, days: Number(f.days), joinedDays: number(f.joinedDays), salesMin: number(f.salesMin), salesMax: number(f.salesMax) }
   const key = JSON.stringify(rules)
-  const some = hasRule(rules)
+  const some = hasRule(rules) || people.length > 0
+  const body = JSON.stringify({ rules, people: people.map((p) => p._id) })
   /** The period only matters to rules that count something in it. */
   const timed = f.activity === 'selling' || f.activity === 'sleeping' || f.content !== 'any' || f.salesMin !== '' || f.salesMax !== ''
 
@@ -77,19 +81,19 @@ export function GroupDrawer({ group, start, tiers, onClose, onSaved }: { group: 
     if (!valid || !some) return setWho(null)
     const c = new AbortController()
     const id = window.setTimeout(() => {
-      previewGroup(JSON.parse(key) as GroupRules, c.signal).then((r) => setWho(r.data ?? null)).catch(() => undefined)
+      previewGroup(JSON.parse(body) as { rules: GroupRules; people: string[] }, c.signal).then((r) => setWho(r.data ?? null)).catch(() => undefined)
     }, 300)
     return () => {
       window.clearTimeout(id)
       c.abort()
     }
-  }, [key, valid, some])
+  }, [body, valid, some])
 
   const nameError = tried && name.trim().length < 2 ? t('groups.badName') : undefined
   const save = () => {
     setTried(true)
     if (name.trim().length < 2 || !valid || !some) return
-    void run('save', () => saveGroup(group?._id ?? null, { name: name.trim(), rules }), t('groups.saved')).then((ok) => ok && onClose())
+    void run('save', () => saveGroup(group?._id ?? null, { name: name.trim(), rules, people: people.map((p) => p._id) }), t('groups.saved')).then((ok) => ok && onClose())
   }
   const unit = 'flex items-center gap-2 text-sm text-primary-text/70'
 
@@ -170,6 +174,11 @@ export function GroupDrawer({ group, start, tiers, onClose, onSaved }: { group: 
             {({ id }) => <div className={unit}><SmallNumber id={id} min={1} max={365} value={f.joinedDays} onChange={(e) => set({ joinedDays: e.target.value })} />{t('common.days')}</div>}
           </AdminField>
           <AdminSwitch checked={f.followUp} onChange={(followUp) => set({ followUp })} label={t('groups.followUp')} description={t('groups.followUpHelp')} className="flex-row-reverse justify-between" />
+        </Block>
+
+        <Block icon={UserPlus} title={t('groups.people')}>
+          <p className="-mt-2 text-xs leading-5 text-secondary-text">{t('groups.peopleHelp')}</p>
+          <PartnerPicker value={people} onChange={setPeople} max={500} />
         </Block>
       </div>
     </Drawer>

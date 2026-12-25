@@ -2735,7 +2735,7 @@
   },
   "groups": {
     "title": "Groups",
-    "subtitle": "Save a group by rules, and use it in messages, campaigns and challenges. Who is in it updates on its own.",
+    "subtitle": "Save a group by rules or by names you pick, and use it in messages, campaigns and challenges.",
     "new": "New group",
     "edit": "Edit the group",
     "empty": "No groups yet",
@@ -2768,7 +2768,7 @@
     "badDays": "Write a number of days from 1 to 365.",
     "badAmount": "Write a valid amount.",
     "badRange": "\"From\" must be less than \"to\".",
-    "noRule": "Choose at least one rule.",
+    "noRule": "Choose a rule or add a partner.",
     "counting": "Counting…",
     "saved": "Group saved",
     "message": "Send a message",
@@ -2814,6 +2814,14 @@
       "newcomers": "New partners"
     },
     "partner": "The partner",
-    "lastDays": "Last {{days}} days"
+    "lastDays": "Last {{days}} days",
+    "byHand_one": "1 added by hand",
+    "byHand_other": "{{n}} added by hand",
+    "people": "Add partners by hand",
+    "peopleHelp": "They stay in the group even when the rules do not fit them.",
+    "byHand_zero": "{{n}} added by hand",
+    "byHand_many": "{{n}} added by hand",
+    "byHand_few": "{{n}} added by hand",
+    "byHand_two": "{{n}} added by hand"
   }
 }

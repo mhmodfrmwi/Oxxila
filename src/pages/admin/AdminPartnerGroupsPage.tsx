@@ -74,6 +74,7 @@ export function AdminPartnerGroupsPage() {
                   </div>
                   <ul className="flex flex-wrap gap-1.5">
                     {ruleLines(t, g.rules, tierName, money).map((line) => <li key={line} className="rounded-lg bg-primary-text/[0.06] px-2.5 py-1 text-sm leading-6 text-primary-text">{line}</li>)}
+                    {g.people.length > 0 && <li className="rounded-lg bg-accent/10 px-2.5 py-1 text-sm leading-6 text-accent">{t('groups.byHand', { count: g.people.length, n: num(g.people.length) })}</li>}
                   </ul>
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary-text/[0.07] px-4 py-3 sm:px-5">
