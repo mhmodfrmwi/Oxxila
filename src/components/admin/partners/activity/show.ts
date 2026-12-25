@@ -2,8 +2,8 @@
 import type { TFunction } from 'i18next'
 import { Ban, Check, Eye, EyeOff, Megaphone, Pencil, Plus, Trash2, X, type LucideIcon } from 'lucide-react'
 import {
-  ADMIN_PARTNER_AUTOMATION_PATH, ADMIN_PARTNER_CHALLENGE_MANAGE_PATH, ADMIN_PARTNER_CONTEST_PATH, ADMIN_PARTNER_CONTENT_PATH, ADMIN_PARTNER_CONTENT_SETTINGS_PATH, ADMIN_PARTNER_GROUPS_PATH,
-  ADMIN_PARTNER_LEVELS_PATH, ADMIN_PARTNER_RISK_PATH, ADMIN_PARTNER_RULES_PATH, ADMIN_PARTNER_VIEW_PATH, ADMIN_PARTNER_WITHDRAWALS_PATH, adminCampaignPath, adminPartnerPath,
+  ADMIN_PARTNER_AUTOMATION_PATH, ADMIN_PARTNER_CONTEST_PATH, ADMIN_PARTNER_CONTENT_PATH, ADMIN_PARTNER_CONTENT_SETTINGS_PATH, ADMIN_PARTNER_GROUPS_PATH,
+  ADMIN_PARTNER_LEVELS_PATH, ADMIN_PARTNER_RISK_PATH, ADMIN_PARTNER_RULES_PATH, ADMIN_PARTNER_VIEW_PATH, ADMIN_PARTNER_WITHDRAWALS_PATH, adminCampaignPath, adminChallengePath, adminPartnerPath,
 } from '../../../../config/routes'
 import type { PartnerActivity } from '../../../../api/partnerActivity'
 import type { TileTone } from '../hub/kit'
@@ -46,7 +46,7 @@ export function linkOf(row: LogRow): string | null {
   switch (row.resourceType) {
     case 'user': return adminPartnerPath(row.resourceId)
     case 'partnerCampaign': return adminCampaignPath(row.resourceId)
-    case 'partnerChallenge': return ADMIN_PARTNER_CHALLENGE_MANAGE_PATH
+    case 'partnerChallenge': return adminChallengePath(row.resourceId)
     case 'partnerGroup': return ADMIN_PARTNER_GROUPS_PATH
     case 'partnerCase': return ADMIN_PARTNER_RISK_PATH
     case 'partnerContent': return ADMIN_PARTNER_CONTENT_PATH

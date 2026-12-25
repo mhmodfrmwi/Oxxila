@@ -1,8 +1,9 @@
 // The top of a campaign page: who it is, how far it got, what to do next, and its numbers.
-import { Check, ChevronDown, MoreHorizontal, type LucideIcon } from 'lucide-react'
+import { Check, ChevronDown, Loader2, MoreHorizontal, type LucideIcon } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../../../lib/cn'
 import type { CampaignFull } from '../../../../types/partnerWorkAdmin'
+import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminMenuItem } from '../../ui/adminMenu'
 import { adminMenuPanelAnchorClass, useAdminMenuDismiss } from '../../ui/adminMenuStyles'
 import { AdminButton } from '../../ui/AdminButton'
@@ -32,17 +33,25 @@ export interface MoreAction {
   run: () => void
 }
 
-export function MoreMenu({ items }: { items: MoreAction[] }) {
+/** `plain` is the small dots of a card or a row; its label then names what it is about. */
+export function MoreMenu({ items, label, busy, plain }: { items: MoreAction[]; label?: string; busy?: boolean; plain?: boolean }) {
   const { t } = useWork()
   const [open, setOpen] = useState(false)
   const root = useRef<HTMLDivElement>(null)
   useAdminMenuDismiss(open, setOpen, root)
+  const button = { 'aria-label': label ?? t('work.actions.more'), 'aria-haspopup': 'menu' as const, 'aria-expanded': open, disabled: busy, onClick: () => setOpen((v) => !v) }
   if (items.length === 0) return null
   return (
-    <div ref={root} className="relative">
-      <AdminButton variant="secondary" aria-label={t('work.actions.more')} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <MoreHorizontal size={18} aria-hidden />
-      </AdminButton>
+    <div ref={root} className={cn('relative', open ? 'z-30' : 'z-10')}>
+      {plain ? (
+        <button type="button" {...button} className={cn('flex size-9 items-center justify-center rounded-full text-primary-text/60 transition-colors hover:bg-primary-text/[0.08] hover:text-primary-text disabled:opacity-60', focusRingClasses)}>
+          {busy ? <Loader2 size={17} className="animate-spin" aria-hidden /> : <MoreHorizontal size={18} aria-hidden />}
+        </button>
+      ) : (
+        <AdminButton variant="secondary" {...button}>
+          <MoreHorizontal size={18} aria-hidden />
+        </AdminButton>
+      )}
       {open && (
         <div role="menu" className={adminMenuPanelAnchorClass}>
           {items.map((a) => (

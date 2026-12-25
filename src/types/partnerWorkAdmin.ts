@@ -1,6 +1,9 @@
 // src/types/partnerWorkAdmin.ts — admin side of phase 4: campaigns, PR batches, PR stock, gifts (contract: phase4-api.md §6).
 // Money fields (cash, cost, amount, budget, used) are absent without the "partnerPayouts" permission, so they are optional.
 
+import type { PanelPartner, PersonTier } from './partnerAdmin'
+import type { ContentStatus } from './partnerContentAdmin'
+
 export type CampaignKind = 'content' | 'sales' | 'boost'
 export type CampaignStatus = 'draft' | 'review' | 'open' | 'closed' | 'running' | 'done' | 'cancelled'
 export type ContentType = 'reel' | 'post' | 'story'
@@ -122,6 +125,10 @@ export interface CampaignListItem {
     sales?: { metric: 'orders' | 'sales'; target: number; days: number }
     boost?: { extraRate: number }
   }
+  coverImage?: string | null
+  doneAt?: string | null
+  /** Prizes that reached partners' wallets. */
+  paid?: number
   /** Units held from the store for it now. */
   held?: number
   /** Chosen partners, and those who delivered (or reached the sales target). */
@@ -170,6 +177,47 @@ export interface CampaignFull {
   tasks?: CampaignTasks
   preview?: CampaignCard
   cost?: { max?: number; chosen?: number; bundleUnits: number }
+}
+
+interface CampaignPerson {
+  partner: string
+  name: string
+  code: string | null
+  avatar?: string
+  tier: PersonTier
+  deliverBy?: string | null
+  needsAddress?: boolean
+}
+/** Someone who started: posts delivered, or sales so far, out of `goal` (a boost has none: the top seller's sales). */
+export interface CampaignPersonRow extends CampaignPerson {
+  rank: number | null
+  state: 'reached' | 'close' | 'started'
+  value: number
+  goal: number
+  late?: boolean
+  /** Posts waiting for the team's review. */
+  waiting: number
+  lastAt: string | null
+  earned?: number
+  orders?: number
+}
+export interface CampaignIdleRow extends CampaignPerson {
+  group: 'late' | 'toDeliver' | 'noProduct' | 'noSales' | 'sells' | 'never' | 'quit'
+}
+export interface CampaignPeopleData {
+  rows: CampaignPersonRow[]
+  idle: CampaignIdleRow[]
+}
+export interface CampaignPartnerData {
+  money: boolean
+  partner: PanelPartner
+  /** Over every campaign they joined. */
+  record: { joined: number; done: number; cash?: number }
+  posts: { _id: string; format: ContentType; platform: string; status: ContentStatus; createdAt: string }[]
+  recent: { _id: string; titleAr: string; titleEn: string; done: boolean }[]
+  needsAddress: boolean
+  receivedAt: string | null
+  deliverBy: string | null
 }
 
 export interface CampaignPayload {
@@ -293,6 +341,7 @@ export interface BatchListItem {
   titleEn: string
   status: BatchStatus
   units: number
+  coverImage?: string | null
   counts: BatchCounts
   products?: { _id: string; nameAr: string; nameEn?: string; image?: string | null; units: number }[]
   closesAt?: string | null
@@ -472,6 +521,9 @@ export interface ReviewWorkRow {
   paid?: number
   held: number
   heldCost?: number | null
+  /** Everything it gives has a limit. */
+  limited: boolean
+  /** What needs a decision. */
   warnings: string[]
 }
 export interface ReviewStockRow {

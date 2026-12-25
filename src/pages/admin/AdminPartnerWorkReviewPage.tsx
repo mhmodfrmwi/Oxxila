@@ -1,19 +1,15 @@
 // src/pages/admin/AdminPartnerWorkReviewPage.tsx — what is promised to partners now: campaigns, challenges, stock on hold, free products.
-import { CircleCheck, TriangleAlert } from 'lucide-react'
+import { CircleCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { getFreeProducts, getWorkReview } from '../../api/partnerWork.admin'
-import { useChLabels } from '../../components/admin/partners/challenges/labels'
 import { useApi, useDateFmt } from '../../components/admin/partners/hub/hooks'
-import { AdminPageHeader, DataTable, ErrorBlock, LoadingBlock, PartnerLink, Pill, SectionCard, Segmented, StatusBadge } from '../../components/admin/partners/hub/kit'
+import { AdminPageHeader, DataTable, ErrorBlock, LoadingBlock, PartnerLink, SectionCard, Segmented, StatusBadge } from '../../components/admin/partners/hub/kit'
+import { BudgetRows } from '../../components/admin/partners/work/BudgetRows'
 import { useWork } from '../../components/admin/partners/work/helpers'
-import { CampaignStatePill, ProductThumb } from '../../components/admin/partners/work/shared'
+import { ProductThumb } from '../../components/admin/partners/work/shared'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
-import { adminButtonClasses } from '../../components/admin/ui/adminButtonStyles'
-import { ADMIN_PARTNER_CHALLENGE_MANAGE_PATH, adminCampaignPath } from '../../config/routes'
-import { cn } from '../../lib/cn'
-import type { FreeProductRow, ReviewStockRow, ReviewWorkRow } from '../../types/partnerWorkAdmin'
+import type { FreeProductRow, ReviewStockRow } from '../../types/partnerWorkAdmin'
 
 export function AdminPartnerWorkReviewPage() {
   const { t } = useWork()
@@ -23,66 +19,8 @@ export function AdminPartnerWorkReviewPage() {
     <div className="pa flex flex-col gap-5">
       <AdminPageHeader title={t('wr.title')} subtitle={t('wr.subtitle')} />
       <Segmented label={t('wr.title')} value={tab} onChange={setTab} options={(['work', 'stock', 'free'] as const).map((value) => ({ value, label: t(`wr.tab_${value}`) }))} />
-      {tab === 'free' ? <FreeProducts /> : !data ? (error && !loading ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : <LoadingBlock />) : tab === 'work' ? <Work rows={data.rows} money={data.money} canApprove={data.canApprove} /> : <Stock rows={data.stock} />}
+      {tab === 'free' ? <FreeProducts /> : !data ? (error && !loading ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : <LoadingBlock />) : tab === 'work' ? <BudgetRows rows={data.rows} money={data.money} canApprove={data.canApprove} onChanged={reload} /> : <Stock rows={data.stock} />}
     </div>
-  )
-}
-
-function Work({ rows, money, canApprove }: { rows: ReviewWorkRow[]; money: boolean; canApprove: boolean }) {
-  const { t } = useWork()
-  if (!rows.length) return <GlassCard strong><EmptyState title={t('wr.empty')} /></GlassCard>
-  const waiting = rows.filter((r) => r.approval?.state === 'waiting')
-  const flagged = rows.filter((r) => !waiting.includes(r) && r.warnings.length)
-  const fine = rows.filter((r) => !waiting.includes(r) && !r.warnings.length)
-  return (
-    <>
-      {([['waiting', waiting], ['flagged', flagged], ['fine', fine]] as const).map(([key, list]) =>
-        list.length ? (
-          <section key={key} className="flex flex-col gap-2.5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-primary-text">{t(`wr.g_${key}`)}<Pill>{list.length}</Pill></h2>
-            <GlassCard strong padding="none"><ul className="divide-y divide-primary-text/[0.07]">{list.map((r) => <WorkRow key={r._id} r={r} money={money} canApprove={canApprove} />)}</ul></GlassCard>
-          </section>
-        ) : null,
-      )}
-    </>
-  )
-}
-
-function WorkRow({ r, money: showMoney, canApprove }: { r: ReviewWorkRow; money: boolean; canApprove: boolean }) {
-  const { t, pick, money, num } = useWork()
-  const { reward } = useChLabels()
-  const date = useDateFmt()
-  const campaign = r.type === 'campaign'
-  const waiting = r.approval?.state === 'waiting'
-  const facts = [
-    t(campaign ? `work.kind.${r.kind}` : 'wr.challenge'),
-    campaign && r.places ? t('wr.chosen', { n: num(r.chosen ?? 0), of: num(r.places) }) : '',
-    ...(r.levels ?? []).filter((l) => l.value !== null).map((l) => reward({ rewardType: l.rewardType, value: l.value! })),
-    r.held ? t('work.types.held', { n: num(r.held) }) : '',
-    r.endsAt ? t('wr.ends', { d: date(r.endsAt) }) : '',
-  ].filter(Boolean)
-  const limit = [r.budget?.cash != null ? money(r.budget.cash) : '', r.budget?.units != null ? t('work.budget.pieces', { n: num(r.budget.units) }) : '', r.budget?.points != null ? t('ch.reward.points', { value: num(r.budget.points) }) : ''].filter(Boolean).join(' + ')
-  const cash: [string, string][] = showMoney
-    ? [
-        [t('work.nums.budget'), limit || t('work.budget.none')],
-        ...(r.max?.cash ? [[t('work.nums.max'), money(r.max.cash)] as [string, string]] : []),
-        [t('wr.used'), money(r.used?.cash ?? 0)],
-        [t('wr.paid'), money(r.paid ?? 0)],
-      ]
-    : []
-  return (
-    <li className="grid items-center gap-x-6 gap-y-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_7.5rem]">
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary-text">{pick(r.titleAr, r.titleEn)}<CampaignStatePill status={r.status} /></p>
-        <p className="text-xs leading-5 text-primary-text/70">{facts.join(' · ')}</p>
-        {waiting && r.approval?.askedBy && <p className="text-xs text-primary-text/70">{t('wr.askedBy', { name: r.approval.askedBy.name, d: date(r.approval.askedAt) })}</p>}
-        {r.warnings.map((w) => <p key={w} className="flex items-center gap-1.5 text-xs font-medium text-support-warning"><TriangleAlert size={13} aria-hidden />{t(`wr.warn.${w === 'noBudget' && limit ? 'partBudget' : w}`)}</p>)}
-      </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
-        {cash.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-xs text-primary-text/70">{label}</dt><dd className="text-sm font-semibold tabular-nums text-primary-text">{value}</dd></div>)}
-      </dl>
-      <Link to={campaign ? adminCampaignPath(r._id) : ADMIN_PARTNER_CHALLENGE_MANAGE_PATH} className={cn(adminButtonClasses({ size: 'sm', variant: waiting && canApprove ? 'primary' : 'secondary' }), 'justify-self-start lg:justify-self-end')}>{t(waiting && canApprove ? 'wr.review' : 'work.card.view')}</Link>
-    </li>
   )
 }
 

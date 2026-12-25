@@ -9,7 +9,9 @@ import type {
   CampaignEntryRow,
   CampaignFull,
   CampaignListItem,
+  CampaignPartnerData,
   CampaignPayload,
+  CampaignPeopleData,
   FreeProductsData,
   GiftPayload,
   GiftResult,
@@ -45,6 +47,10 @@ const C = '/partners/campaigns'
 export const listCampaigns = (p: { status: 'active' | 'done' | 'all'; kind?: string }, o?: Opt) =>
   apiRequest<{ rows: CampaignListItem[] }>(`${C}${qs({ status: p.status, kind: p.kind })}`, { auth: true, signal: o?.signal })
 export const getCampaign = (id: string, o?: Opt) => apiRequest<CampaignFull>(`${C}/${enc(id)}`, { auth: true, signal: o?.signal })
+/** Who worked on it, and who hasn't started. */
+export const listCampaignPeople = (id: string, o?: Opt) => apiRequest<CampaignPeopleData>(`${C}/${enc(id)}/people`, { auth: true, signal: o?.signal })
+export const getCampaignPartner = (id: string, partner: string, o?: Opt) =>
+  apiRequest<CampaignPartnerData>(`${C}/${enc(id)}/partners/${enc(partner)}`, { auth: true, signal: o?.signal })
 export const createCampaign = (body: CampaignPayload, open = false) =>
   apiRequest<CampaignFull>(`${C}${open ? '?open=1' : ''}`, { method: 'POST', auth: true, body })
 export const updateCampaign = (id: string, body: Partial<CampaignPayload>) =>

@@ -1,4 +1,4 @@
-import { Check, Package, Play, Share2 } from 'lucide-react'
+import { Check, Image as ImageIcon, Package, Play, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 import type { MediaFile } from '../../../types/mediaLibrary'
@@ -36,6 +36,7 @@ export function FileTile({ file, onOpen, selected, selecting, onSelect }: FileTi
         <span className="absolute inset-x-2 bottom-2 flex flex-wrap items-center gap-1.5">
           {file.mime.startsWith('video/') ? <span className={badge}><Play size={10} aria-hidden fill="currentColor" />{file.duration ? <span dir="ltr">{lengthText(file.duration)}</span> : null}</span> : null}
           {file.products.length ? <span className={badge} title={t('admin.media.used.yes')}><Package size={11} aria-hidden /><span className="sr-only">{t('admin.media.used.yes')}</span>{file.products.length}</span> : null}
+          {file.covers.length ? <span className={badge} title={t('admin.media.cover.on')}><ImageIcon size={11} aria-hidden /><span className="sr-only">{t('admin.media.cover.on')}</span>{file.covers.length}</span> : null}
           {file.shared ? <span className={badge} title={t('admin.media.share.on')}><Share2 size={11} aria-hidden /><span className="sr-only">{t('admin.media.share.on')}</span></span> : null}
         </span>
       </button>

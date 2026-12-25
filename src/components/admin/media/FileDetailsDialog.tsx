@@ -2,7 +2,7 @@ import { AlertTriangle, Download, FileText, Pencil, Plus, Share2, Trash2 } from 
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { mediaDownloadUrl, mediaUrl } from '../../../api/admin/media'
-import { ADMIN_PRODUCTS_PATH, adminContentPath } from '../../../config/routes'
+import { ADMIN_PRODUCTS_PATH, adminBatchPath, adminCampaignPath, adminContentPath } from '../../../config/routes'
 import type { MediaFile } from '../../../types/mediaLibrary'
 import { catalogDisplayName } from '../../../utils/catalogDisplayName'
 import { useDateFmt } from '../partners/hub/hooks'
@@ -54,9 +54,10 @@ export function FileDetailsDialog({ file, folderName, onClose, onAdd, onShare, o
             <div>
               <dt className="text-xs text-secondary-text">{t('admin.media.shownOn')}</dt>
               <dd className="mt-0.5 flex flex-col gap-1 text-primary-text">
+                {file.covers.map((cover) => <Link key={cover._id} to={(cover.kind === 'batch' ? adminBatchPath : adminCampaignPath)(cover._id)} className="font-medium text-accent hover:underline">{t('admin.media.cover.of', { name: (i18n.language.startsWith('ar') ? cover.titleAr : cover.titleEn) || cover.titleAr })}</Link>)}
                 {file.products.length
                   ? file.products.map((product) => <Link key={product._id} to={`${ADMIN_PRODUCTS_PATH}?open=${product._id}&section=videos`} className="font-medium text-accent hover:underline">{catalogDisplayName(product, i18n.language, 'product')}</Link>)
-                  : t('admin.media.used.no')}
+                  : file.covers.length ? null : t(video ? 'admin.media.used.no' : 'admin.media.cover.none')}
               </dd>
             </div>
           </dl>

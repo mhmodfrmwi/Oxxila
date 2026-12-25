@@ -8,6 +8,9 @@ const id = encodeURIComponent
 
 export const mediaUrl = (path: string) => `${API_BASE_URL}${path}`
 
+/** A store picture at an address that never expires. */
+export const pictureAddress = (file: string) => mediaUrl(`/media/pictures/${id(file)}`)
+
 export const getMediaFolders = (o?: Opt) => apiRequest<MediaFolder[]>('/media/folders', { auth: true, signal: o?.signal })
 /** A name that already exists gives that folder; with `product`, the folder that product already has. */
 export const createMediaFolder = (name: string, product?: string) =>
@@ -23,13 +26,14 @@ export interface MediaFilesQuery {
   /** Only files made for this product. */
   product?: string
   used?: 'yes' | 'no'
+  type?: 'picture' | 'video'
   /** Only videos a product can take. */
   pick?: boolean
   page?: number
 }
 export function getMediaFiles(params: MediaFilesQuery, o?: Opt) {
   const query = new URLSearchParams()
-  for (const key of ['source', 'folder', 'product', 'used'] as const) if (params[key]) query.set(key, params[key])
+  for (const key of ['source', 'folder', 'product', 'used', 'type'] as const) if (params[key]) query.set(key, params[key])
   if (params.keyword?.trim()) query.set('keyword', params.keyword.trim())
   if (params.pick) query.set('pick', '1')
   query.set('page', String(params.page ?? 1))

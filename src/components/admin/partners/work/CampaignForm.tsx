@@ -21,6 +21,7 @@ import { fromLocalInput, textArea, useWork } from './helpers'
 import { PartnerPicker, ProductPicker } from './pickers'
 import { SaveBar } from './SaveBar'
 import { PartnerCardPreview, ProductThumb, StockLine } from './shared'
+import { CoverField } from './CoverField'
 
 export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | null; initial?: Form }) {
   const { t, pick, money, err } = useWork()
@@ -362,10 +363,8 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
                 <BilingualList label={t('work.form.donts')} rows={f.donts} onChange={(r) => set('donts', r)} />
               </>
             )}
-            <div className="grid gap-4 sm:grid-cols-2">
-              <AdminField label={t('work.form.cover')} help={t('work.form.coverHelp')}>
-                {({ id }) => <input id={id} dir="ltr" type="url" className={adminInputClass} placeholder="https://" value={f.coverImage} onChange={(e) => set('coverImage', e.target.value)} />}
-              </AdminField>
+            <CoverField value={f.coverImage} onChange={(url) => set('coverImage', url)} />
+            <div className="grid gap-4 empty:hidden sm:grid-cols-2">
               {!boost && (
                 <AdminField label={t('work.form.example')} help={t('work.form.exampleHelp')}>
                   {({ id }) => <input id={id} dir="ltr" type="url" className={adminInputClass} placeholder="https://" value={f.exampleUrl} onChange={(e) => set('exampleUrl', e.target.value)} />}

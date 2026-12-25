@@ -166,7 +166,8 @@ export const ADMIN_PARTNERS_PATH = `${ADMIN_PATH}/partners`
 export const ADMIN_PARTNER_APPLICATIONS_PATH = `${ADMIN_PARTNERS_PATH}/applications`
 export const ADMIN_PARTNER_CHALLENGES_PATH = `${ADMIN_PARTNERS_PATH}/challenges`
 export const ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH = `${ADMIN_PARTNER_CHALLENGES_PATH}/rounds`
-export const ADMIN_PARTNER_CHALLENGE_MANAGE_PATH = `${ADMIN_PARTNER_CHALLENGES_PATH}/manage`
+/** One challenge; `tab` = now | past | best. */
+export const adminChallengePath = (id: string, tab?: string) => `${ADMIN_PARTNER_CHALLENGES_PATH}/${id}${tab ? `?tab=${tab}` : ''}`
 /** One finished round. */
 export const adminChallengeRoundPath = (id: string) => `${ADMIN_PARTNER_CHALLENGE_ROUNDS_PATH}/${id}`
 export const ADMIN_PARTNER_WITHDRAWALS_PATH = `${ADMIN_PARTNERS_PATH}/withdrawals`

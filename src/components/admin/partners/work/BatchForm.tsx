@@ -14,6 +14,8 @@ import { SectionCard } from '../hub/kit'
 import { fromLocalInput, textArea, toLocalInput, useWork } from './helpers'
 import { ProductPicker } from './pickers'
 import { PartnerCardPreview, StockLine } from './shared'
+import { CoverField } from './CoverField'
+import { COVER_FOR } from './covers'
 
 interface Row {
   product: ProductRef
@@ -57,7 +59,7 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
   const [f, setF] = useState<Form>(() =>
     batch
       ? fromBatch(batch)
-      : { titleAr: '', titleEn: '', descAr: '', descEn: '', ideas: [], coverImage: '', products: [], min: 'reel', closesAt: '', resultAt: '', shipAt: '' },
+      : { titleAr: '', titleEn: '', descAr: '', descEn: '', ideas: [], coverImage: COVER_FOR.pitch, products: [], min: 'reel', closesAt: '', resultAt: '', shipAt: '' },
   )
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState<'draft' | 'open' | 'save' | null>(null)
@@ -205,9 +207,7 @@ export function BatchForm({ batch }: { batch: BatchFull | null }) {
               )}
               {e1('ideas') && <p className="text-xs text-support-error" role="alert">{e1('ideas')}</p>}
             </div>
-            <AdminField label={t('work.form.cover')} help={t('work.form.coverHelp')}>
-              {({ id }) => <input id={id} dir="ltr" type="url" className={adminInputClass} placeholder="https://" value={f.coverImage} onChange={(e) => set('coverImage', e.target.value)} />}
-            </AdminField>
+            <CoverField value={f.coverImage} onChange={(url) => set('coverImage', url)} />
           </div>
         </SectionCard>
 

@@ -40,14 +40,14 @@ export type OfferKind = 'content' | 'sales' | 'product' | 'boost'
 const offerKind = (card: Pick<WorkCard, 'type' | 'kind'>): OfferKind => (card.type === 'batch' ? 'product' : card.kind)
 const KIND_ICON = { content: Clapperboard, sales: ShoppingBag, product: Gift, boost: Zap } as const
 
-/** The start block of an offer row: the kind and a gently tinted icon. */
-function OfferLead({ kind }: { kind: OfferKind }) {
+/** The start block of an offer row: the kind over the cover, or a gently tinted icon. */
+function OfferLead({ kind, cover }: { kind: OfferKind; cover?: string | null }) {
   const { t } = useTranslation('hub')
   const Icon = KIND_ICON[kind]
   return (
-    <div className={cn('pc-ov', `k-${kind}`)}>
+    <div className={cn('pc-ov', `k-${kind}`, cover && 'pic')}>
       <span className="pc-kt">{t(`pWork.kind.${kind}`)}</span>
-      <Icon size={34} strokeWidth={1.5} aria-hidden />
+      {cover ? <img src={cover} alt="" loading="lazy" /> : <Icon size={34} strokeWidth={1.5} aria-hidden />}
     </div>
   )
 }
@@ -67,7 +67,7 @@ function CampaignRow({ card }: { card: WorkCard }) {
   const kind = offerKind(card)
   return (
     <article className="pc-offer">
-      <OfferLead kind={kind} />
+      <OfferLead kind={kind} cover={card.coverImage} />
       <div className="pc-oc">
         <h3>{workTitle(t, card, lang)}</h3>
         <p className="line-clamp-2">{workDesc(t, card, lang)}</p>
@@ -166,7 +166,7 @@ export function BoostCard({ card, onShare }: { card: WorkCard; onShare: () => vo
   const b = card.boost
   return (
     <article className="pc-offer">
-      <OfferLead kind="boost" />
+      <OfferLead kind="boost" cover={card.coverImage} />
       <div className="pc-oc">
         <h3>{cardTitle(card, i18n.language)}</h3>
         {b ? <p className="line-clamp-2">{t('pWork.boost.text', { products: b.products.map((p) => p.name).join(t('listSep')), rate: b.rate, base: b.baseRate })}</p> : null}

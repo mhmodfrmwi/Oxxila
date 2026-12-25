@@ -14,7 +14,7 @@ import {
 } from '../api/admin/media'
 import type { MediaFile, ProductVideoKind } from '../types/mediaLibrary'
 import { ApiError } from './api'
-import { readVideo } from './videoFrame'
+import { readPicture, readVideo } from './videoFrame'
 
 export type UploadStatus = 'waiting' | 'uploading' | 'reconnecting' | 'paused' | 'needsFile' | 'failed' | 'done'
 
@@ -47,6 +47,9 @@ export interface UploadItem {
 
 const PIECE = 2 * 1024 * 1024
 const MAX_WAIT = 30_000
+/** The store's folders take pictures too: campaign covers. */
+export const LIBRARY_ACCEPT = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm,image/jpeg,image/png,image/webp'
+export const PICTURE_ACCEPT = 'image/jpeg,image/png,image/webp'
 export const VIDEO_ACCEPT = 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm'
 
 let items: readonly UploadItem[] = []
@@ -88,6 +91,11 @@ export const videoType = (file: File) => {
   return TYPES[file.name.split('.').pop()?.toLowerCase() ?? ''] ?? null
 }
 
+const PICTURES = PICTURE_ACCEPT.split(',')
+export const isPictureFile = (file: File) => PICTURES.includes(file.type)
+/** The type a file is sent as, or null when it cannot go there: only a folder of the store takes pictures. */
+const typeFor = (file: File, place: UploadPlace, target?: UploadTarget) => ('folder' in place && !target && isPictureFile(file) ? file.type : videoType(file))
+
 export const isVideoFile = (file: File) => videoType(file) !== null
 
 export const isStopped = (error: unknown) => error instanceof DOMException && error.name === 'AbortError'
@@ -122,7 +130,7 @@ export function pause(ms: number, signal: AbortSignal) {
 }
 
 async function send(key: string, file: File, signal: AbortSignal): Promise<MediaFile> {
-  const facts = await readVideo(file)
+  const facts = await (isPictureFile(file) ? readPicture(file) : readVideo(file))
   let uploadId: string | undefined
   let pieceBytes = PIECE
   let sent = 0
@@ -137,7 +145,7 @@ async function send(key: string, file: File, signal: AbortSignal): Promise<Media
           ...find(key)!.place,
           name: file.name.slice(0, 200),
           size: file.size,
-          mime: videoType(file)!,
+          mime: isPictureFile(file) ? file.type : videoType(file)!,
           lastModified: file.lastModified,
           width: facts.width,
           height: facts.height,
@@ -237,10 +245,10 @@ async function run() {
 }
 
 let nextKey = 0
-/** Queue files. Returns the names that are not videos we take. */
+/** Queue files. Returns the names of those this place does not take. */
 export function addUploads(list: readonly File[], place: UploadPlace, target?: UploadTarget): string[] {
-  const refused = list.filter((file) => !videoType(file)).map((file) => file.name)
-  const added = list.filter(videoType).map((file): UploadItem => {
+  const refused = list.filter((file) => !typeFor(file, place, target)).map((file) => file.name)
+  const added = list.filter((file) => typeFor(file, place, target)).map((file): UploadItem => {
     const key = `upload-${(nextKey += 1)}`
     files.set(key, file)
     return { key, name: file.name, size: file.size, sent: 0, status: 'waiting', speed: 0, place, target }
@@ -270,7 +278,7 @@ export function resumeUpload(key: string) {
 /** Give an unfinished upload from an earlier visit its file back. False when it is not the same file. */
 export function giveFile(key: string, file: File): boolean {
   const item = find(key)
-  if (!item || file.size !== item.size || file.name.slice(0, 200) !== item.name || !videoType(file)) return false
+  if (!item || file.size !== item.size || file.name.slice(0, 200) !== item.name || !typeFor(file, item.place, item.target)) return false
   files.set(key, file)
   resumeUpload(key)
   return true

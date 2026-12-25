@@ -1,64 +1,106 @@
-// Finished rounds: the list of them, and who got what in one.
-import { ChevronLeft, Send } from 'lucide-react'
+// Results of finished rounds: one line each, and the rounds nobody joined folded in one line.
+import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getChallengeRounds } from '../../../../api/partnerAdmin'
 import { adminChallengeRoundPath } from '../../../../config/routes'
 import { cn } from '../../../../lib/cn'
-import type { ChLevel, ChMetric, ChPastRound, ChRewards, ChRoundAward, ChRoundRow } from '../../../../types/partnerAdmin'
+import type { ChPastRound, ChPeriod, ChRewards } from '../../../../types/partnerAdmin'
 import { focusRingClasses } from '../../../ui/interactionStyles'
-import { AdminButton } from '../../ui/AdminButton'
+import { AdminPagination } from '../../ui/AdminPagination'
+import { EmptyState } from '../../ui/EmptyState'
 import { useApi } from '../hub/hooks'
-import { ErrorBlock, LoadingBlock, PartnerLink, StatusBadge } from '../hub/kit'
+import { ErrorBlock, LoadingBlock, SectionCard } from '../hub/kit'
 import { RankBadge } from './RankBadge'
 import { useChLabels, useRoundLabel } from './labels'
-import { PartnerStatePill, ProgressBar } from './shared'
 
 const textButton = cn('rounded-lg text-accent hover:underline', focusRingClasses)
 
 /** "750 EGP · 30 points to 3 partners". Without the right to see money it only says how many got a reward. */
 function RewardsGiven({ rewards: r }: { rewards: ChRewards }) {
   const { t, money, num } = useChLabels()
-  if (r.winners === 0) return <span className="text-primary-text/70">{t('ch.rounds.noRewards')}</span>
+  if (r.winners === 0) return <span>{t('ch.rounds.noRewards')}</span>
   const what = [r.cash ? money(r.cash) : null, r.points ? t('ch.reward.points', { value: num(r.points) }) : null, r.boosts ? t('ch.rounds.boosts', { count: r.boosts }) : null].filter(Boolean)
   return (
     <>
-      <span className="text-primary-text/70">{t(r.winners === 1 ? 'ch.rounds.givenOne' : 'ch.rounds.given', { what: what.join(' · ') || t('ch.rounds.aReward'), count: r.winners })}</span>
+      <span>{t(r.winners === 1 ? 'ch.rounds.givenOne' : 'ch.rounds.given', { what: what.join(' · ') || t('ch.rounds.aReward'), count: r.winners })}</span>
       {r.pending > 0 && <span className="text-support-warning">{t('ch.rounds.pending', { count: r.pending })}</span>}
     </>
   )
 }
 
-export function RoundRow({ round: r }: { round: ChPastRound }) {
+/** The date first: that is what people look for. The challenge's name only where several are mixed. */
+function RoundRow({ round: r, named }: { round: ChPastRound; named: boolean }) {
   const { t, name, unit, num } = useChLabels()
   const roundLabel = useRoundLabel()
-  const { joined, reached } = r.stats
   return (
     <li className="border-t border-primary-text/10 first:border-t-0">
-      <Link to={adminChallengeRoundPath(r._id)} className={cn('-mx-3 flex items-center gap-3 rounded-xl px-3 py-4 transition-colors hover:bg-primary-text/[0.04]', focusRingClasses)}>
-        <span className="grid min-w-0 flex-1 gap-x-6 gap-y-3 md:grid-cols-3 md:items-center">
+      <Link to={adminChallengeRoundPath(r._id)} className={cn('group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-primary-text/[0.03] sm:px-5', focusRingClasses)}>
+        <span className="grid min-w-0 flex-1 gap-x-6 gap-y-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)] md:items-center">
           <span className="flex min-w-0 flex-col gap-0.5">
-            <b className="text-sm text-primary-text">{name(r.challenge)}</b>
-            <span className="text-xs text-primary-text/70">
-              {t(`ch.period.${r.challenge.period}`)} · {roundLabel(r.challenge.period, r.start, r.end)}
-            </span>
+            <b className="text-[15px] font-semibold text-primary-text group-hover:text-accent">{roundLabel(r.challenge.period, r.start, r.end)}</b>
+            {named && <span className="text-xs text-primary-text/70">{name(r.challenge)} · {t(`ch.period.${r.challenge.period}`)}</span>}
           </span>
-          <span className="flex min-w-0 flex-col gap-1.5 text-sm tabular-nums text-primary-text">
-            {t(reached > 0 ? 'ch.rounds.reachedOf' : 'ch.rounds.nobodyReached', { reached: num(reached), joined: num(joined) })}
-            <ProgressBar percent={(reached / joined) * 100} tone="reached" />
-          </span>
-          <span className="flex min-w-0 flex-col gap-0.5 text-xs tabular-nums">
-            {r.first && (
-              <span className="text-sm text-primary-text">
-                {t('ch.rounds.firstIs', { name: r.first.name })} <span className="text-xs text-primary-text/70">({unit(r.challenge.metric, r.first.value)})</span>
-              </span>
-            )}
+          <ol className="flex min-w-0 flex-col gap-1.5">
+            {r.top3.map((p) => (
+              <li key={p.partner} className="flex min-w-0 items-center gap-2 text-sm">
+                <RankBadge rank={p.rank} />
+                <span className="truncate text-primary-text">{p.name}</span>
+                <span className="shrink-0 text-xs tabular-nums text-primary-text/65">{unit(r.challenge.metric, p.value)}</span>
+              </li>
+            ))}
+          </ol>
+          <span className="flex min-w-0 flex-col gap-0.5 text-xs tabular-nums text-primary-text/70">
+            <b className="text-sm font-medium text-primary-text">{t('ch.rounds.joinedReached', { joined: num(r.stats.joined), reached: num(r.stats.reached) })}</b>
             <RewardsGiven rewards={r.rewards} />
           </span>
         </span>
-        <ChevronLeft size={16} className="shrink-0 text-primary-text/50 ltr:rotate-180" aria-hidden />
+        <ChevronLeft size={16} className="shrink-0 text-primary-text/45 ltr:rotate-180" aria-hidden />
       </Link>
     </li>
+  )
+}
+
+interface Scope {
+  challenge?: string
+  period?: ChPeriod
+}
+
+/** Give it a key when what it covers changes, so it starts from the first page. */
+export function PastRounds({ challenge, period }: Scope) {
+  const { t, num } = useChLabels()
+  const roundLabel = useRoundLabel()
+  const [page, setPage] = useState(1)
+  const { data, loading, error, reload } = useApi((signal) => getChallengeRounds({ challenge, period, page }, { signal }), [challenge, period, page])
+  if (!data) return error ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : <LoadingBlock />
+
+  // A round belongs to the month of its last day. Monthly rounds are named after it already.
+  const months: { label: string; rows: ChPastRound[] }[] = []
+  for (const r of data.rows) {
+    const lastDay = new Date(new Date(r.end).getTime() - 1).toISOString()
+    const label = roundLabel('month', lastDay, r.end)
+    if (months.at(-1)?.label === label) months.at(-1)!.rows.push(r)
+    else months.push({ label, rows: [r] })
+  }
+
+  return (
+    <div className="flex flex-col gap-5" aria-busy={loading}>
+      {data.pagination.total === 0 && (
+        <SectionCard>
+          <EmptyState bare title={t(data.empty > 0 ? 'ch.rounds.nobodyJoined' : 'ch.rounds.empty')} description={t(data.empty > 0 ? 'ch.rounds.nobodyJoinedHelp' : 'ch.rounds.emptyHelp')} />
+        </SectionCard>
+      )}
+      {months.map((m) => (
+        <section key={m.label} className="flex flex-col gap-2.5">
+          <h2 className="text-base font-bold text-primary-text">{m.label}</h2>
+          <SectionCard className="!gap-0 !p-0"><ul>{m.rows.map((r) => <RoundRow key={r._id} round={r} named={!challenge} />)}</ul></SectionCard>
+        </section>
+      ))}
+      {data.pagination.pages > 1 && (
+        <AdminPagination page={data.pagination.page} totalPages={data.pagination.pages} onPageChange={setPage} summary={t('ch.rounds.count', { count: num(data.pagination.total) })} />
+      )}
+      {data.empty > 0 && <EmptyRounds count={data.empty} challenge={challenge} period={period} />}
+    </div>
   )
 }
 
@@ -66,7 +108,7 @@ const STEP = 20
 const MAX = 100
 
 /** The rounds nobody joined: one line, opened on request so daily challenges don't bury the rest. */
-export function EmptyRounds({ count, challenge }: { count: number; challenge: string }) {
+function EmptyRounds({ count, ...scope }: Scope & { count: number }) {
   const { t, num } = useChLabels()
   const [open, setOpen] = useState(false)
   return (
@@ -75,16 +117,16 @@ export function EmptyRounds({ count, challenge }: { count: number; challenge: st
         {t(count === 1 ? 'ch.rounds.emptyOne' : 'ch.rounds.emptyMany', { count: num(count) })}
         <button type="button" aria-expanded={open} className={textButton} onClick={() => setOpen(!open)}>{t(open ? 'ch.rounds.hideEmpty' : 'ch.rounds.showEmpty')}</button>
       </p>
-      {open && <EmptyList challenge={challenge} />}
+      {open && <EmptyList {...scope} />}
     </div>
   )
 }
 
-function EmptyList({ challenge }: { challenge: string }) {
+function EmptyList({ challenge, period }: Scope) {
   const { t, name } = useChLabels()
   const roundLabel = useRoundLabel()
   const [limit, setLimit] = useState(STEP)
-  const { data, error, reload } = useApi((signal) => getChallengeRounds({ challenge: challenge || undefined, empty: true, limit }, { signal }), [challenge, limit])
+  const { data, error, reload } = useApi((signal) => getChallengeRounds({ challenge, period, empty: true, limit }, { signal }), [challenge, period, limit])
   if (!data) return error ? <ErrorBlock onRetry={reload} /> : <LoadingBlock />
   const left = Math.min(MAX, data.pagination.total) - data.rows.length
   return (
@@ -92,78 +134,12 @@ function EmptyList({ challenge }: { challenge: string }) {
       <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
         {data.rows.map((r) => (
           <li key={r._id} className="min-w-0">
-            <span className="text-primary-text">{name(r.challenge)}</span>{' '}
-            <span className="text-xs text-primary-text/70">{roundLabel(r.challenge.period, r.start, r.end)}</span>
+            <span className="text-primary-text">{roundLabel(r.challenge.period, r.start, r.end)}</span>
+            {!challenge && <span className="text-xs text-primary-text/70"> · {name(r.challenge)}</span>}
           </li>
         ))}
       </ul>
       {left > 0 && <button type="button" className={cn(textButton, 'self-start')} onClick={() => setLimit(Math.min(MAX, limit + STEP))}>{t('ch.showMore', { count: Math.min(STEP, left) })}</button>}
     </>
-  )
-}
-
-const AWARD_TONE = { confirmed: 'ok', pending: 'warn', cancelled: 'neutral' } as const
-
-function AwardLine({ award: a }: { award: ChRoundAward }) {
-  const { t, reward } = useChLabels()
-  return (
-    <span className="flex flex-wrap items-center gap-2 text-sm text-primary-text">
-      {a.value === undefined ? t('ch.rounds.aReward') : reward({ rewardType: a.rewardType, value: a.value })}
-      <StatusBadge tone={AWARD_TONE[a.status]}>{t(`ch.round.award.${a.status}`)}</StatusBadge>
-    </span>
-  )
-}
-
-const PAGE = 15
-
-/** One group of a finished round: those who reached the goal, or those who didn't. */
-export function RoundGroup({ title, rows, metric, levels, onMessage }: { title: string; rows: ChRoundRow[]; metric: ChMetric; levels: ChLevel[]; onMessage?: (rows: ChRoundRow[]) => void }) {
-  const { t, unit, num } = useChLabels()
-  const [shown, setShown] = useState(PAGE)
-  if (rows.length === 0) return null
-  return (
-    <section>
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-        <h3 className="text-sm font-bold text-primary-text">
-          {title} <span className="font-normal tabular-nums text-primary-text/70">({num(rows.length)})</span>
-        </h3>
-        {onMessage && (
-          <AdminButton variant="secondary" size="sm" onClick={() => onMessage(rows)}>
-            <Send size={14} className="rtl:-scale-x-100" aria-hidden />
-            {t('ch.live.message')}
-          </AdminButton>
-        )}
-      </div>
-      <ol>
-        {rows.slice(0, shown).map((r) => {
-          const missing = Math.max(0, r.goal - r.value)
-          return (
-            <li key={r.partner} className="flex items-start gap-3 border-t border-primary-text/10 py-3 md:items-center">
-              <RankBadge rank={r.rank} />
-              <div className="grid min-w-0 flex-1 gap-x-5 gap-y-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)] md:items-center">
-                <span className="flex min-w-0 flex-wrap items-center gap-2">
-                  <PartnerLink id={r.partner} name={r.name} />
-                  {(r.status === 'close' || (r.status === 'reached' && levels.length > 1)) && <PartnerStatePill status={r.status} levelsReached={r.levelsReached} levels={levels.length} />}
-                </span>
-                <span className="flex min-w-0 flex-col gap-1.5 text-sm tabular-nums text-primary-text">
-                  <span>
-                    {unit(metric, r.value)}
-                    {missing > 0 && <span className="text-primary-text/70"> {t('ch.table.ofGoal', { goal: unit(metric, r.goal) })}</span>}
-                  </span>
-                  <ProgressBar percent={r.percent} tone={missing === 0 ? 'reached' : r.status === 'close' ? 'close' : 'started'} />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  {r.awards.map((a) => <AwardLine key={a.level} award={a} />)}
-                  {r.awards.length === 0 && (
-                    <span className="text-sm text-primary-text/70">{r.status === 'reached' ? t('ch.round.noAward') : t('ch.round.missed', { missing: unit(metric, missing) })}</span>
-                  )}
-                </span>
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      {rows.length > shown && <button type="button" className={cn(textButton, 'px-3 py-1.5 text-sm')} onClick={() => setShown(shown + PAGE)}>{t('ch.showMore', { count: rows.length - shown })}</button>}
-    </section>
   )
 }

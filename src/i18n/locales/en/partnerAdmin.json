@@ -822,13 +822,8 @@
       "ended": "Ended",
       "waiting": "Waiting for approval"
     },
-    "ranking": {
-      "title": "Ranking now",
-      "subtitle": "Who joined, who reached, who is close. Updates with every order.",
-      "noneHelp": "Create one in “Manage” and its ranking shows up here."
-    },
     "rounds": {
-      "title": "Past rounds",
+      "title": "Past results",
       "allChallenges": "All challenges",
       "boosts": "{{count}} boosts",
       "pending": "{{count}} waiting for delivery",
@@ -836,7 +831,7 @@
       "emptyHelp": "Finished rounds show up here with their numbers.",
       "count": "{{count}} rounds",
       "back": "All rounds",
-      "subtitle": "Every finished round: who reached the goal, who came first, and the rewards.",
+      "subtitle": "Every finished round: who came first, how many joined and how many reached the goal.",
       "removed": "Removed",
       "reachedOf": "{{reached}} of {{joined}} who joined reached",
       "nobodyReached": "None of the {{joined}} who joined reached",
@@ -851,7 +846,10 @@
       "hideEmpty": "Hide them",
       "nobodyJoined": "Nobody joined any finished round",
       "nobodyJoinedHelp": "Once a partner makes progress in a round, it shows here when it ends.",
-      "winners": "{{count}} won"
+      "winners": "{{count}} won",
+      "filter": "Kind of challenge",
+      "all": "All",
+      "joinedReached": "{{joined}} joined · {{reached}} reached"
     },
     "round": {
       "noRanking": "Nobody had progress in this round.",
@@ -867,7 +865,13 @@
       "idleOne": "One partner did not join",
       "idle": "{{count}} partners did not join",
       "previous": "Previous",
-      "next": "Next"
+      "next": "Next",
+      "title": "Result of {{d}}",
+      "joined": "Joined",
+      "didNotJoin": "Didn’t join",
+      "rewards": "Rewards",
+      "notExact": "These names are close, not exact: this round ended before we kept who didn’t join.",
+      "allJoined": "Every partner joined"
     },
     "manage": {
       "title": "Manage challenges",
@@ -994,12 +998,70 @@
       "lastMove": "Last move {{ago}}",
       "message": "Message them",
       "noPartners": "No partners in this challenge."
+    },
+    "page": {
+      "title": "Challenges",
+      "subtitle": "An open goal, no applying. It repeats every day, week or month; each time is a “round” and counting starts over.",
+      "group": {
+        "waiting": "Waiting for approval",
+        "running": "Running now",
+        "upcoming": "Not started yet",
+        "paused": "Paused",
+        "over": "Over for good"
+      },
+      "archived": "Archived",
+      "lastResult_one": "1 result, on {{d}}",
+      "lastResult_other": "{{n}} results, the last on {{d}}",
+      "removedHelp": "This challenge was archived. Its results and what partners won stay here.",
+      "waiting": "Waiting for whoever approves money. Partners can’t see it yet.",
+      "waitingYou": "Waiting for your approval. Partners can’t see it until you approve.",
+      "spent": "The prize budget ran out. Whoever reaches the goal now gets nothing until you raise it.",
+      "now": {
+        "day": "Today",
+        "week": "This week",
+        "month": "This month",
+        "range": "Now"
+      },
+      "past": "Past results",
+      "best": "Best partners",
+      "bestHelp_zero": "No finished rounds yet.",
+      "bestHelp_one": "Over 1 finished round.",
+      "bestHelp_other": "Over {{n}} finished rounds.",
+      "noBest": "Once a partner joins a round and it ends, they show here.",
+      "ranking": "Ranking",
+      "rankingHelp": "Click a partner to see their details.",
+      "nobodyYet": "Nobody started this round yet. These are the likeliest to.",
+      "allStarted": "Every partner has started"
+    },
+    "people": {
+      "won": "Won {{what}}",
+      "left": "{{missing}} to go",
+      "leftNext": "{{missing}} to the next reward",
+      "lastJoined": "Last joined {{ago}}",
+      "reachedTimes_zero": "Not reached yet",
+      "reachedTimes_one": "Reached once",
+      "reachedTimes_other": "Reached {{n}} times",
+      "ofJoined_one": "of 1 joined",
+      "ofJoined_other": "of {{n}} joined",
+      "firstTimes_one": "First once",
+      "firstTimes_other": "First {{n}} times",
+      "cameBefore_one": "Joined once, {{ago}}",
+      "cameBefore_other": "Joined {{n}} times, last {{ago}}",
+      "place": "Place {{n}}",
+      "didNotJoin": "Didn’t join this round",
+      "joined": "Joined",
+      "first": "Came first",
+      "earned": "Won",
+      "nothingYet": "Nothing yet",
+      "nothing": "None",
+      "lastRounds": "Their last rounds",
+      "times_zero": "Never",
+      "times_one": "Once",
+      "times_other": "{{n}} times"
     }
   },
   "work": {
     "types": {
-      "filter": "Campaign type",
-      "name_all": "All",
       "name_content": "Content",
       "name_sales": "Sales",
       "name_boost": "Commission boost",
@@ -1009,9 +1071,7 @@
       "help_boost": "Higher commission on chosen products, no applying",
       "help_pitch": "Free products for the ideas you like",
       "startFrom": "Start from an example:",
-      "blank": "Blank",
       "newPitch": "New offer",
-      "none": "None right now",
       "ex_beforeAfter": "Before and after reel",
       "ex_weekRoutine": "A week of stories",
       "ex_review": "Honest review",
@@ -1023,23 +1083,33 @@
       "need_orders": "{{target}} orders in {{days}} days",
       "need_sales": "{{target}} EGP in {{days}} days",
       "needBoost": "+{{n}}% commission",
-      "gives": "Gets {{what}}",
-      "givesOnReach": "Reaching it gets {{what}}",
       "chosen": "{{n}} of {{places}} places chosen",
       "delivered": "{{n}} of {{total}} partners delivered",
       "reached": "{{n}} of {{total}} partners reached it",
       "budget": "{{used}} of {{budget}} spent",
       "held": "{{n}} units held",
       "ideas": "{{n}} ideas for {{units}} units",
-      "invite": "Invite partners",
-      "sendResults": "Send the results",
       "applyIn": "{{n}} days left to apply",
       "applySoon": "Last day to apply",
       "resultIn": "Result in {{n}} days",
       "resultSoon": "Result within a day",
       "resultLate": "Result is {{n}} days late",
       "endIn": "{{n}} days left",
-      "endSoon": "Last day"
+      "endSoon": "Last day",
+      "lineNeed": "Asked for",
+      "lineGives": "Gets",
+      "lineReach": "Whoever reaches it gets",
+      "lineBoost": "Extra",
+      "needPitch": "A content idea for a product they pick",
+      "applied": "Received",
+      "another": "Another one",
+      "first": "Make the first campaign",
+      "firstPitch": "Make the first offer",
+      "notTried": "Other kinds you can run",
+      "startOne": "Start with any kind",
+      "spent": "Spent {{v}}",
+      "doneOn": "Finished {{d}}",
+      "cancelledOn": "Cancelled {{d}}"
     },
     "actions": {
       "cancel": "Cancel campaign",
@@ -1047,7 +1117,8 @@
       "delete": "Delete draft",
       "edit": "Edit",
       "invite": "Invite partners",
-      "more": "More actions"
+      "more": "More actions",
+      "moreFor": "Options for {{name}}"
     },
     "back": {
       "campaigns": "All campaigns"
@@ -1118,11 +1189,13 @@
     },
     "campaigns": {
       "title": "Campaigns",
-      "subtitle": "Paid work with limited places: the partner applies, you choose.",
+      "subtitle": "Set work with a start and an end. Partners apply and you choose; a commission boost runs without applying.",
       "new": "New",
-      "doneTitle": "Finished campaigns",
       "doneSubtitle": "Campaigns that finished or were cancelled.",
-      "doneEmpty": "No finished campaigns yet"
+      "doneEmpty": "No finished campaigns yet",
+      "now": "Now",
+      "over": "Finished",
+      "empty": "No campaigns now"
     },
     "card": {
       "noBudget": "No cap",
@@ -1404,8 +1477,6 @@
       "dos": "Do this",
       "donts": "Do not do this",
       "addRow": "Add a line",
-      "cover": "Campaign image link",
-      "coverHelp": "A link to a ready image.",
       "example": "Link to an example of the look",
       "exampleHelp": "A post you like, for example.",
       "rewardTitle": "Reward and places",
@@ -1786,6 +1857,77 @@
       "spent": "Used up",
       "formHelp": "Partners are not accepted past what the budget covers.",
       "challengeHelp": "When it is used up, the challenge stops giving new prizes. What was won is paid."
+    },
+    "todo": {
+      "approve": "Waiting for your approval",
+      "waitApproval": "Waiting for approval",
+      "send": "Partners chosen. Send the results",
+      "finish": "Everyone finished. Close it",
+      "choose_one": "1 partner waits for your choice",
+      "choose_other": "{{n}} partners wait for your choice",
+      "review_one": "1 post waits for your review",
+      "review_other": "{{n}} posts wait for your review",
+      "late_one": "1 partner is late",
+      "late_other": "{{n}} partners are late",
+      "ideas_one": "1 idea waits for your choice",
+      "ideas_other": "{{n}} ideas wait for your choice"
+    },
+    "people": {
+      "title": "Who worked on it",
+      "titleBoost": "Who sold these products",
+      "extra": "Won {{v}} extra",
+      "won": "Won {{v}}",
+      "finished": "Finished",
+      "notFinished": "Not finished",
+      "left": "{{v}} to go",
+      "wasLeft": "Was {{v}} short",
+      "by": "Until {{d}}",
+      "late": "Late",
+      "sold": "Sold {{v}}",
+      "delivered": "{{n}} delivered",
+      "waiting_one": "1 to review",
+      "waiting_other": "{{n}} to review",
+      "needsAddress": "Waiting for their address",
+      "onTheWay": "Package on its way",
+      "due": "Due {{d}}",
+      "wasDue": "Was due {{d}}",
+      "got": "Got the product {{d}}",
+      "idleOver": "Didn’t finish",
+      "nobodyYet": "Nobody started yet. These are the ones to start.",
+      "joined": "Campaigns joined",
+      "done": "Campaigns finished",
+      "cash": "Won from campaigns",
+      "posts": "What they delivered",
+      "recent": "Their other campaigns",
+      "table": "Orders and shipping per partner"
+    },
+    "cover": {
+      "label": "Campaign cover",
+      "help": "The first thing a partner sees on the campaign card. Use a wide picture.",
+      "pick": "Choose a cover",
+      "change": "Change cover",
+      "remove": "No cover",
+      "title": "Campaign cover",
+      "titleHelp": "Choose a ready picture, or one from the media library.",
+      "upload": "Upload a picture from your device",
+      "types": "JPG, PNG or WebP up to 15 MB. Best wide, 1200×600 or larger.",
+      "sending": "Uploading the picture…",
+      "failed": "Could not upload the picture",
+      "notPicture": "This file is not a picture",
+      "ready": "Ready covers",
+      "library": "From the media library",
+      "libraryEmpty": "No pictures in the library yet. What you upload here is kept in the “كفرز الحملات” folder.",
+      "names": {
+        "sunscreen": "Sunscreen",
+        "routine": "Full routine",
+        "serum": "Serum",
+        "cleanser": "Cleanser",
+        "cream": "Hydrating cream",
+        "acne": "Acne cream",
+        "night": "Night routine",
+        "woman-cleanser": "Woman using the cleanser",
+        "woman-serum": "Woman using the serum"
+      }
     }
   },
   "content": {
@@ -2613,14 +2755,13 @@
     "scoreShort": "of 100"
   },
   "wr": {
-    "title": "Budget review",
-    "subtitle": "What is promised to partners now: campaigns, challenges and free products.",
+    "title": "Budgets",
+    "subtitle": "Rewards promised to partners now: what is spent, the limit, and what needs your decision.",
     "tab_work": "Rewards",
     "tab_stock": "Stock",
     "tab_free": "Free products",
     "empty": "No campaigns or challenges are running",
-    "g_waiting": "Waiting for approval",
-    "g_flagged": "Need a look",
+    "g_waiting": "Needs your decision",
     "g_fine": "All good",
     "challenge": "Challenge",
     "chosen": "{{n}} of {{of}} accepted",
@@ -2628,16 +2769,13 @@
     "used": "Used and promised",
     "paid": "Reached partners",
     "askedBy": "Asked by {{name}} on {{d}}",
-    "review": "Review",
     "warn": {
-      "noBudget": "No budget",
-      "overBudget": "Over the budget",
-      "applyPassed": "The apply date passed and it is still open",
-      "resultPassed": "The result date passed",
-      "noEnd": "No end date",
-      "spent": "The budget is used up",
-      "endPassed": "The end date passed",
-      "partBudget": "Part of it has no budget"
+      "overBudget": "The rewards it can give are over the limit.",
+      "applyPassed": "The apply date passed and it is still open.",
+      "resultPassed": "The result date passed and partners got no answer.",
+      "noEnd": "The boost runs with no end date, and keeps costing until you close it.",
+      "spent": "The budget is used up. Whoever reaches the goal now gets nothing.",
+      "endPassed": "The end date of the challenge passed."
     },
     "noStock": "No stock is on hold for partners",
     "s_held": "On hold",
@@ -2656,7 +2794,24 @@
     "c_partner": "Partner",
     "c_items": "Products",
     "c_cost": "Cost",
-    "c_content": "Asked in return"
+    "c_content": "Asked in return",
+    "paidLine": "{{v}} reached partners",
+    "usedLine": "{{v}} spent and reserved",
+    "noLimit": "No spending limit.",
+    "noLimitMax": "No spending limit. It can cost up to {{v}}.",
+    "noCash": "No cash, only products.",
+    "onlyBoost": "Extra commission only, no cash or points.",
+    "setLimit": "Set a limit",
+    "fix": {
+      "waiting": "Review and approve",
+      "look": "Open",
+      "overBudget": "Change the limit",
+      "applyPassed": "Close or extend applying",
+      "resultPassed": "Choose and send results",
+      "noEnd": "Open and close it",
+      "spent": "Raise the budget",
+      "endPassed": "Open the challenge"
+    }
   },
   "contest": {
     "title": "Best video of the month",
@@ -3100,6 +3255,37 @@
       "risk_cancelRate": "Cancelled limit %",
       "risk_refuseRate": "Refused limit %",
       "risk_returnRate": "Returned limit %"
+    }
+  },
+  "people": {
+    "more": "Show {{n}} more",
+    "message_one": "Message 1 partner",
+    "message_other": "Message these {{n}}",
+    "messageOne": "Send a message",
+    "search": "Search by name or code",
+    "notFound": "Nobody by that name here.",
+    "since": "Partner since {{d}}",
+    "profile": "Open full profile",
+    "monthSales": "Sales this month",
+    "group": {
+      "before": "Joined before",
+      "sells": "Sell, but not started here",
+      "never": "Never sold",
+      "late": "Late",
+      "toDeliver": "Has it, hasn’t delivered",
+      "noProduct": "Product not received",
+      "noSales": "No sales yet",
+      "quit": "Left"
+    },
+    "groupHelp": {
+      "before": "They know this challenge and tried it. A short message may bring them back.",
+      "sells": "They sell with their code but haven’t started here.",
+      "never": "They still need their first order with their code.",
+      "late": "The delivery date passed and nothing came in.",
+      "toDeliver": "They have the product; the content is awaited.",
+      "noProduct": "The package is on its way, or waits for their address.",
+      "noSales": "Accepted, with no order on their code yet.",
+      "quit": "Accepted, then left or were cancelled."
     }
   }
 }

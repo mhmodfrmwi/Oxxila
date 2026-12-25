@@ -9,6 +9,7 @@ import { BudgetDialog, ReturnDialog, type BudgetField } from '../../components/a
 import { nextStep, tasksOf } from '../../components/admin/partners/work/campaignProgress'
 import { CampaignNumbers, CampaignPath, CampaignThumb, FoldCard, MoreMenu, type MoreAction } from '../../components/admin/partners/work/CampaignTop'
 import { CampaignEntries } from '../../components/admin/partners/work/CampaignEntries'
+import { CampaignPeople } from '../../components/admin/partners/work/CampaignPeople'
 import { InviteDialog, SendResultsDialog } from '../../components/admin/partners/work/dialogs'
 import { useDo, useWork } from '../../components/admin/partners/work/helpers'
 import { CampaignStatePill, ConfirmDialog, PartnerCardPreview, ProductThumb } from '../../components/admin/partners/work/shared'
@@ -56,6 +57,7 @@ export function AdminPartnerCampaignPage() {
   const rewardText = [c.reward?.cash ? money(c.reward.cash) : '', ...bundle.map((b) => `${b.qty > 1 ? `${b.qty} × ` : ''}${b.name}`)].filter(Boolean).join(' + ')
   const accepted = c.counts.accepted
   const choosing = c.status === 'open' || c.status === 'closed'
+  const worked = ['running', 'done', 'cancelled'].includes(c.status)
   const editable = canUpdate && ['draft', 'open', 'closed'].includes(c.status)
 
   async function doClone() {
@@ -175,12 +177,14 @@ export function AdminPartnerCampaignPage() {
         </SectionCard>
       )}
 
+      {worked && <CampaignPeople c={c} tick={tick} />}
+
       {!boost && (
         <div id="campaign-partners" className="flex scroll-mt-28 flex-col gap-5">
-          <SectionCard
-            title={t(choosing ? 'work.entries.title' : 'work.entries.titleChosen')}
-            subtitle={choosing ? t('work.entries.hint') : undefined}
-            actions={choosing && c.counts.applied > 0 ? (
+          {choosing && <SectionCard
+            title={t('work.entries.title')}
+            subtitle={t('work.entries.hint')}
+            actions={c.counts.applied > 0 ? (
               <div className="flex flex-wrap gap-2">
                 <Pill tone="success">{t('work.entries.accepted')} {num(c.counts.accepted)}</Pill>
                 <Pill tone="danger">{t('work.entries.declined')} {num(c.counts.declined)}</Pill>
@@ -189,7 +193,7 @@ export function AdminPartnerCampaignPage() {
             ) : undefined}
           >
             <CampaignEntries campaign={c} tick={tick} onChanged={reload} />
-            {choosing && c.counts.applied > 0 && (
+            {c.counts.applied > 0 && (
               <div className="flex flex-col gap-3 border-t border-primary-text/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-sm">
                   <p className="font-medium text-primary-text">
@@ -205,7 +209,12 @@ export function AdminPartnerCampaignPage() {
                 )}
               </div>
             )}
-          </SectionCard>
+          </SectionCard>}
+          {worked && (
+            <FoldCard title={t('work.people.table')}>
+              <CampaignEntries campaign={c} tick={tick} onChanged={refresh} />
+            </FoldCard>
+          )}
           {c.preview && (
             <FoldCard title={t('work.preview.partnerSees')}>
               <PartnerCardPreview card={c.preview} className="max-w-sm" />

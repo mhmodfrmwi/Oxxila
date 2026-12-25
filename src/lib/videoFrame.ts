@@ -54,3 +54,15 @@ export function readVideo(file: File): Promise<VideoFacts> {
     video.src = url
   })
 }
+
+/** The size of a picked picture. The server looks at the bytes itself, so one the browser cannot open is still sent. */
+export async function readPicture(file: File): Promise<VideoFacts> {
+  try {
+    const picture = await createImageBitmap(file)
+    const { width, height } = picture
+    picture.close()
+    return { ...NOTHING, width, height }
+  } catch {
+    return NOTHING
+  }
+}

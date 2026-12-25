@@ -1,10 +1,10 @@
-// Pick videos, choose the folder they are kept in, and send them. The uploads then go on in <UploadsPanel>.
-import { Film, UploadCloud, X } from 'lucide-react'
+// Pick videos and pictures, choose the folder they are kept in, and send them. The uploads then go on in <UploadsPanel>.
+import { Film, Image as ImageIcon, UploadCloud, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useToast } from '../../../context/ToastContext'
 import { cn } from '../../../lib/cn'
-import { VIDEO_ACCEPT, addUploads } from '../../../lib/mediaUploads'
+import { LIBRARY_ACCEPT, addUploads, isPictureFile } from '../../../lib/mediaUploads'
 import type { MediaFolder } from '../../../types/mediaLibrary'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { AdminButton } from '../ui/AdminButton'
@@ -85,7 +85,7 @@ export function UploadDialog({ folders, folder, onClose, onStarted }: UploadDial
             id={inputId}
             type="file"
             multiple
-            accept={VIDEO_ACCEPT}
+            accept={LIBRARY_ACCEPT}
             className="sr-only"
             onChange={(event) => {
               add(event.target.files)
@@ -100,7 +100,7 @@ export function UploadDialog({ folders, folder, onClose, onStarted }: UploadDial
           <ul className="flex flex-col gap-1.5">
             {files.map((file) => (
               <li key={`${file.name}-${file.size}`} className="flex items-center gap-2 text-sm text-primary-text">
-                <Film size={15} aria-hidden className="shrink-0 text-secondary-text" />
+                {isPictureFile(file) ? <ImageIcon size={15} aria-hidden className="shrink-0 text-secondary-text" /> : <Film size={15} aria-hidden className="shrink-0 text-secondary-text" />}
                 <bdi className="min-w-0 flex-1 truncate">{file.name}</bdi>
                 <span dir="ltr" className="shrink-0 text-xs text-secondary-text">{sizeText(file.size)}</span>
                 <button type="button" onClick={() => setFiles(files.filter((row) => row !== file))} aria-label={t('admin.media.upload.remove', { name: file.name })} className={cn('flex size-8 items-center justify-center rounded-lg text-secondary-text hover:bg-primary-text/[0.06]', focusRingClasses)}>

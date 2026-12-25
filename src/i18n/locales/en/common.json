@@ -1585,9 +1585,7 @@
       "partnerPaid": "Paid",
       "partnerSettings": "Settings",
       "partnerChallenges": "Campaigns & challenges",
-      "partnerRanking": "Ranking now",
-      "partnerRounds": "Past rounds",
-      "partnerManage": "Manage",
+      "partnerRanking": "Challenges",
       "partnerWithdrawals": "Withdrawals",
       "settingsGeneral": "General",
       "roles": "Admin roles",
@@ -1608,7 +1606,6 @@
       },
       "topBar": "Top bar",
       "partnerCampaigns": "Campaigns",
-      "partnerCampaignsDone": "Finished campaigns",
       "partnerPr": "PR products",
       "partnerPrBatches": "Batches and requests",
       "partnerPrStock": "Stock and distribution",
@@ -1626,7 +1623,7 @@
       "knowledgeTemplates": "Ready texts",
       "media": "Media library",
       "partnerRisk": "Cases to review",
-      "partnerWorkReview": "Budget review",
+      "partnerWorkReview": "Budgets",
       "partnerContest": "Best video",
       "partnerAutomation": "Automatic messages",
       "partnerGroups": "Groups",
@@ -5067,7 +5064,7 @@
     },
     "media": {
       "title": "Media library",
-      "subtitle": "The store's videos and partners' work in one place. Upload a video once and use it on any product.",
+      "subtitle": "The store's videos and pictures, and partners' work, in one place. Upload once and use it on any product or campaign.",
       "nav": {
         "label": "Library sections",
         "all": "All media",
@@ -5096,13 +5093,13 @@
       },
       "open": "Open {{name}}",
       "allFolders": "All folders",
-      "folderSummary_one": "{{count}} video · {{size}}",
-      "folderSummary_other": "{{count}} videos · {{size}}",
+      "folderSummary_one": "{{count}} file · {{size}}",
+      "folderSummary_other": "{{count}} files · {{size}}",
       "folderSummary_zero": "Empty",
       "emptyTitle": "The library is empty",
-      "emptyHelp": "Upload the first video and choose the folder to keep it in.",
+      "emptyHelp": "Upload the first video or picture and choose its folder.",
       "folderEmpty": "This folder is empty",
-      "folderEmptyHelp": "Videos you upload here show up as soon as the upload ends.",
+      "folderEmptyHelp": "Files you upload here show up as soon as the upload ends.",
       "loadFailed": "Could not open the library",
       "loading": "Loading",
       "retry": "Try again",
@@ -5112,9 +5109,9 @@
       "play": "Play {{name}}",
       "hevc": "This video is HEVC (H.265) and will not play for many shoppers. Export it as H.264 and upload it again.",
       "shownOn": "Shown on:",
-      "inUse_one": "This video is in use",
-      "inUse_other": "One of the selected videos is in use",
-      "inUseHelp": "Take it off the products that show it first.",
+      "inUse_one": "This file is in use",
+      "inUse_other": "One of the selected files is in use",
+      "inUseHelp": "Take it off the products or campaigns that show it first.",
       "delete": "Delete",
       "deleteTitle": "Delete {{name}}?",
       "deleteHelp": "This is permanent and cannot be undone.",
@@ -5130,7 +5127,7 @@
         "deleteTitle": "Delete the folder {{name}}?"
       },
       "edit": {
-        "title": "Edit video",
+        "title": "Edit file",
         "name": "Name",
         "aria": "Edit {{name}}"
       },
@@ -5156,22 +5153,22 @@
         "failed": "Could not add the video"
       },
       "upload": {
-        "title": "Upload video",
+        "title": "Upload files",
         "help": "If the connection drops, the upload goes on from the same place.",
-        "drop": "Choose videos or drop them here",
-        "types": "MP4, MOV or WebM, up to 1 GB each",
+        "drop": "Choose videos or pictures, or drop them here",
+        "types": "MP4, MOV or WebM videos up to 1 GB, and JPG, PNG or WebP pictures up to 15 MB",
         "remove": "Remove {{name}}",
         "start_zero": "Start upload",
-        "start_one": "Upload video",
-        "start_other": "Upload {{count}} videos",
+        "start_one": "Upload file",
+        "start_other": "Upload {{count}} files",
         "startFailed": "Could not start the upload",
-        "notVideos": "These files are not videos",
+        "notVideos": "These files are not videos or pictures",
         "partner": "Upload partner file"
       },
       "uploads": {
         "title": "Uploads",
-        "left_one": "{{count}} video left",
-        "left_other": "{{count}} videos left",
+        "left_one": "{{count}} file left",
+        "left_other": "{{count}} files left",
         "allDone": "Uploads finished",
         "clear": "Hide finished",
         "pause": "Pause {{name}}",
@@ -5189,10 +5186,10 @@
           "uploading": "Uploading",
           "reconnecting": "Waiting for the connection, then it goes on by itself",
           "paused": "Paused",
-          "needsFile": "Choose the same video to go on"
+          "needsFile": "Choose the same file to go on"
         },
-        "pickAgain": "Choose the video and continue",
-        "otherFile": "That is a different video",
+        "pickAgain": "Choose the file and continue",
+        "otherFile": "That is a different file",
         "otherFileHelp": "Choose {{name}} with the same size."
       },
       "search": "Search by name, partner or campaign",
@@ -5203,14 +5200,14 @@
       "source": {
         "label": "File source",
         "all": "All",
-        "store": "Store videos",
+        "store": "Store files",
         "partners": "Partner content"
       },
       "used": {
         "label": "Use",
         "any": "All files",
-        "yes": "On a product",
-        "no": "Not on any product"
+        "yes": "In use",
+        "no": "Not in use"
       },
       "share": {
         "button": "Share with partners",
@@ -5241,6 +5238,11 @@
         "confirm_zero": "Add to product",
         "confirm_one": "Add video",
         "confirm_other": "Add {{count}} videos"
+      },
+      "cover": {
+        "on": "Campaign cover",
+        "of": "Cover of {{name}}",
+        "none": "Not used anywhere"
       }
     }
   },

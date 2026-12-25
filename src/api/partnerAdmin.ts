@@ -4,10 +4,11 @@ import { ApiError, apiRequest, getAccessToken } from '../lib/api'
 import type {
   ChBudget,
   ChDef,
+  ChDetail,
   ChListData,
+  ChPartnerData,
   ChPayload,
   ChPeriod,
-  ChRankingData,
   ChRoundDetail,
   ChRoundsData,
   DirectoryData,
@@ -133,15 +134,13 @@ export const deleteChallenge = (id: string) =>
   apiRequest<{ archived: boolean }>(`${CH}/${enc(id)}`, { method: 'DELETE', auth: true })
 export const setChallengeHidden = (partnerId: string, challengeId: string, hidden: boolean) =>
   apiRequest<{ hidden: boolean }>(`/partners/users/${enc(partnerId)}/challenges/${enc(challengeId)}`, { method: 'PUT', auth: true, body: { hidden } })
-export const getChallengeRanking = (p: { period?: ChPeriod; challenge?: string }, o?: Opt) => {
-  const qs = new URLSearchParams()
-  if (p.period) qs.set('period', p.period)
-  if (p.challenge) qs.set('challenge', p.challenge)
-  return apiRequest<ChRankingData>(`${CH}/ranking?${qs}`, { auth: true, signal: o?.signal })
-}
-export const getChallengeRounds = (p: { challenge?: string; empty?: boolean; page?: number; limit?: number }, o?: Opt) => {
+export const getChallenge = (id: string, o?: Opt) => apiRequest<ChDetail>(`${CH}/${enc(id)}`, { auth: true, signal: o?.signal })
+export const getChallengePartner = (id: string, partner: string, o?: Opt) =>
+  apiRequest<ChPartnerData>(`${CH}/${enc(id)}/partners/${enc(partner)}`, { auth: true, signal: o?.signal })
+export const getChallengeRounds = (p: { challenge?: string; period?: ChPeriod; empty?: boolean; page?: number; limit?: number }, o?: Opt) => {
   const qs = new URLSearchParams({ page: String(p.page ?? 1), limit: String(p.limit ?? 15) })
   if (p.challenge) qs.set('challenge', p.challenge)
+  if (p.period) qs.set('period', p.period)
   if (p.empty) qs.set('empty', 'true')
   return apiRequest<ChRoundsData>(`${CH}/rounds?${qs}`, { auth: true, signal: o?.signal }).then((r) => ({
     ...r,

@@ -2,7 +2,7 @@
 /* eslint-disable react-refresh/only-export-components -- a list of routes called from App, not a component to hot-reload */
 import { lazy } from 'react'
 import { Navigate, Route, useParams } from 'react-router-dom'
-import { ADMIN_MEDIA_PATH, ADMIN_PARTNER_PR_PATH, adminLibraryFolderPath } from '../config/routes'
+import { ADMIN_MEDIA_PATH, ADMIN_PARTNER_CHALLENGES_PATH, ADMIN_PARTNER_PR_PATH, adminLibraryFolderPath } from '../config/routes'
 
 const AdminPartnerOverviewPage = lazy(() =>
   import('../pages/admin/AdminPartnerOverviewPage').then((module) => ({ default: module.AdminPartnerOverviewPage })),
@@ -52,14 +52,11 @@ const AdminPartnerApplicationsPage = lazy(() =>
 const AdminPartnerChallengesPage = lazy(() =>
   import('../pages/admin/AdminPartnerChallengesPage').then((module) => ({ default: module.AdminPartnerChallengesPage })),
 )
-const AdminPartnerChallengesRoundsPage = lazy(() =>
-  import('../pages/admin/AdminPartnerChallengesRoundsPage').then((module) => ({ default: module.AdminPartnerChallengesRoundsPage })),
-)
 const AdminPartnerChallengesRoundPage = lazy(() =>
   import('../pages/admin/AdminPartnerChallengesRoundPage').then((module) => ({ default: module.AdminPartnerChallengesRoundPage })),
 )
-const AdminPartnerChallengesManagePage = lazy(() =>
-  import('../pages/admin/AdminPartnerChallengesManagePage').then((module) => ({ default: module.AdminPartnerChallengesManagePage })),
+const AdminPartnerChallengePage = lazy(() =>
+  import('../pages/admin/AdminPartnerChallengePage').then((module) => ({ default: module.AdminPartnerChallengePage })),
 )
 const AdminPartnerCampaignsPage = lazy(() =>
   import('../pages/admin/AdminPartnerCampaignsPage').then((module) => ({ default: module.AdminPartnerCampaignsPage })),
@@ -142,10 +139,11 @@ export function adminPartnerRoutes() {
       <Route path="partners/levels" element={<AdminPartnerLevelsPage />} />
       <Route path="partners/view" element={<AdminPartnerViewPage />} />
       <Route path="partners/messages" element={<AdminPartnerMessagesPage />} />
-      <Route path="partners/challenges" element={<AdminPartnerChallengesPage />} />
-      <Route path="partners/challenges/rounds" element={<AdminPartnerChallengesRoundsPage />} />
+      <Route path="partners/challenges" element={<AdminPartnerChallengesPage mode="list" />} />
+      <Route path="partners/challenges/rounds" element={<AdminPartnerChallengesPage key="past" mode="past" />} />
       <Route path="partners/challenges/rounds/:id" element={<AdminPartnerChallengesRoundPage />} />
-      <Route path="partners/challenges/manage" element={<AdminPartnerChallengesManagePage />} />
+      <Route path="partners/challenges/manage" element={<Navigate to={ADMIN_PARTNER_CHALLENGES_PATH} replace />} />
+      <Route path="partners/challenges/:id" element={<AdminPartnerChallengePage />} />
       <Route path="partners/campaigns" element={<AdminPartnerCampaignsPage mode="active" />} />
       <Route path="partners/campaigns/done" element={<AdminPartnerCampaignsPage mode="done" />} />
       <Route path="partners/campaigns/new" element={<AdminPartnerCampaignFormPage />} />

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useToast } from '../../../context/ToastContext'
 import { cn } from '../../../lib/cn'
 import {
-  VIDEO_ACCEPT,
+  LIBRARY_ACCEPT,
   cancelUpload,
   clearFinishedUploads,
   giveFile,
@@ -104,7 +104,7 @@ export function UploadRow({ item }: { item: UploadItem }) {
           <input
             ref={input}
             type="file"
-            accept={VIDEO_ACCEPT}
+            accept={LIBRARY_ACCEPT}
             className="sr-only"
             tabIndex={-1}
             aria-hidden

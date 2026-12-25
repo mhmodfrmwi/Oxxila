@@ -46,6 +46,8 @@ export interface MediaFile {
   url: string
   poster: string | null
   products: MediaFileProduct[]
+  /** Campaigns and batches this picture is the cover of. */
+  covers: { _id: string; kind: 'campaign' | 'batch'; titleAr: string; titleEn: string }[]
   shared: MediaShare | null
 }
 

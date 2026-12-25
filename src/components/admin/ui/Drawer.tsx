@@ -172,6 +172,8 @@ export function Drawer({
               widthClasses[width],
               className,
             )}
+            // Solid in the dark theme too: the glass alone let the page show through the text.
+            style={{ backgroundColor: 'var(--background)', backgroundImage: 'linear-gradient(var(--admin-glass-bg-strong), var(--admin-glass-bg-strong))' }}
             initial={{ x: enterX }}
             animate={{ x: 0 }}
             exit={{ x: enterX }}

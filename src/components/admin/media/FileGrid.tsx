@@ -45,7 +45,7 @@ export function FileGrid({ files, folders, loading, label, onChanged }: FileGrid
     onChanged()
   }
   const askDelete = (rows: readonly MediaFile[]) => {
-    if (rows.some((file) => file.products.length)) toast.error(t('admin.media.inUse', { count: rows.length }), t('admin.media.inUseHelp'))
+    if (rows.some((file) => file.products.length || file.covers.length)) toast.error(t('admin.media.inUse', { count: rows.length }), t('admin.media.inUseHelp'))
     else setOpen({ what: 'delete', files: rows })
   }
   async function remove(rows: readonly MediaFile[]) {
@@ -97,7 +97,7 @@ export function FileGrid({ files, folders, loading, label, onChanged }: FileGrid
           folderName={folders?.find((row) => row._id === file.folder)?.name}
           onClose={close}
           onAdd={canAdd ? () => setOpen({ what: 'add', files: [file] }) : undefined}
-          onShare={store && can('knowledge', 'update') ? () => setOpen({ what: 'share', files: [file] }) : undefined}
+          onShare={store && file.mime.startsWith('video/') && can('knowledge', 'update') ? () => setOpen({ what: 'share', files: [file] }) : undefined}
           onEdit={store && folders && canAdd ? () => setOpen({ what: 'edit', files: [file] }) : undefined}
           onDelete={store && canDelete ? () => askDelete([file]) : undefined}
         />

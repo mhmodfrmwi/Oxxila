@@ -43,8 +43,12 @@
   [data-theme='dark'] .pp .pc-ov.k-sales { background: linear-gradient(160deg, #1c2540, #1f2b4d); color: #8fb0ff; }
   [data-theme='dark'] .pp .pc-ov.k-product { background: linear-gradient(160deg, #35231f, #3d2823); color: #ff9f86; }
   [data-theme='dark'] .pp .pc-ov.k-boost { background: linear-gradient(160deg, #332a17, #3a2f18); color: #f0c26a; }
+  .pp .pc-ov.pic > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .pp .pc-ov.pic > .pc-kt { z-index: 1; }
   .pp .pc-kt { position: absolute; top: 10px; inset-inline-start: 10px; padding: 3px 10px; border-radius: 99px; background: var(--pp-card); color: var(--pp-body); font-size: 12px; font-weight: 500; }
   @media (max-width: 767px) { .pp .pc-kt { position: static; } .pp .pc-ov { gap: 10px; justify-content: space-between; padding: 12px 16px; flex-direction: row-reverse; } .pp .pc-ov svg { width: 26px; height: 26px; } }
+  @media (max-width: 767px) { .pp .pc-ov.pic { aspect-ratio: 2 / 1; } .pp .pc-ov.pic > .pc-kt { position: absolute; } }
+  @media (min-width: 1024px) { .pp .pc-offer:has(.pc-ov.pic) { grid-template-columns: 300px minmax(0, 1fr) 236px; } }
   .pp .pc-oc { min-width: 0; padding: 16px 20px; }
   .pp .pc-oc h3 { font-size: 16px; line-height: 1.5; font-weight: 600; color: var(--pp-ink); }
   .pp .pc-oc p { margin-top: 2px; font-size: 14px; color: var(--pp-mute); }

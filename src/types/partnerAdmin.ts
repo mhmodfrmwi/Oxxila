@@ -441,6 +441,28 @@ export interface ChListItem extends ChDef {
   used?: { cash: number; points: number }
   /** Its prizes ran out. */
   spent: boolean
+  /** Archived: only its results are left. */
+  removed: boolean
+  top3: ChTop[]
+}
+export interface ChTop {
+  partner: string
+  name: string
+  avatar?: string
+  rank: number
+  value: number
+  status?: ChPartnerStatus
+}
+/** A removed challenge that left results behind. */
+export interface ChRemoved {
+  _id: string
+  nameAr: string
+  nameEn: string
+  period: ChPeriod
+  metric: ChMetric
+  levels: ChLevel[]
+  rounds: number
+  last: string
 }
 export interface ChBudget {
   cash: number | null
@@ -454,6 +476,7 @@ export interface ChListData {
   /** Prizes paid this month. */
   month?: { cash: number; points: number }
   challenges: ChListItem[]
+  removed: ChRemoved[]
 }
 export interface ChPayload {
   nameAr: string
@@ -476,7 +499,8 @@ export interface ChRankRow {
   partner: string
   name: string
   code: string
-  tier?: { key: string; nameAr: string; nameEn: string } | string | null
+  avatar?: string
+  tier: PersonTier
   value: number
   delivered: number
   levelsReached: number
@@ -485,16 +509,61 @@ export interface ChRankRow {
   status: ChPartnerStatus
   lastAt?: string | null
 }
-export interface ChRankingData {
+export type PersonTier = { key: string; nameAr: string; nameEn: string } | string | null | undefined
+/** Someone who hasn't started, and how close they are to it. */
+export interface ChIdleRow {
+  partner: string
+  name: string
+  code: string | null
+  avatar?: string
+  tier: PersonTier
+  group: 'before' | 'sells' | 'never'
+  /** Finished rounds they joined, and the start of the latest one. */
+  times: number
+  lastRound: string | null
+}
+/** A partner over every finished round of a challenge. */
+export interface ChLeader {
+  partner: string
+  name: string
+  code: string | null
+  avatar?: string
+  tier: PersonTier
+  rank: number
+  joined: number
+  reached: number
+  firsts: number
+  lastRound: string
+  boosts: number
+  cash?: number
+  points?: number
+}
+export interface ChDetail {
   money: boolean
-  period: ChPeriod
-  challenges: { _id: string; nameAr: string; nameEn: string; period: ChPeriod; isActive: boolean }[]
-  selected: ChDef | null
-  round: ChRoundInfo | null
-  stats: ChStats
-  top3: ChRankRow[]
-  rows: ChRankRow[]
-  rewards: ChRewards
+  activePartners: number
+  challenge: ChListItem
+  /** Those who started, in order. */
+  rows: ChRoundRow[]
+  idle: ChIdleRow[]
+  leaders: ChLeader[]
+  /** Finished rounds, empty ones included. */
+  rounds: number
+}
+/** Who the side panel is about. */
+export interface PanelPartner {
+  _id: string
+  name: string
+  code: string | null
+  avatar?: string
+  tier: PersonTier
+  monthSales: number
+  since: string | null
+}
+export interface ChPartnerData {
+  money: boolean
+  partner: PanelPartner
+  record: Omit<ChLeader, 'avatar' | 'tier'> | null
+  rounds: { _id: string; start: string; end: string; joined: number; rank: number; value: number; goal: number; status: ChPartnerStatus; awards: ChRoundAward[] }[]
 }
 export interface ChPastRound {
   _id: string
@@ -503,7 +572,7 @@ export interface ChPastRound {
   start: string
   end: string
   stats: ChStats
-  first: { partner: string; name: string; code: string; value: number } | null
+  top3: ChTop[]
   rewards: ChRewards
 }
 export interface ChRoundsData {
@@ -528,6 +597,9 @@ export interface ChRoundDetail extends ChPastRound {
   money: boolean
   levels: ChLevel[]
   ranking: ChRoundRow[]
+  idle: ChIdleRow[]
+  /** false = close, not exact: the round was saved before names were kept. */
+  idleExact: boolean
   /** The neighbouring rounds of the same challenge. */
   previous: string | null
   next: string | null

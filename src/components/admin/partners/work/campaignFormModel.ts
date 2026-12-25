@@ -1,5 +1,6 @@
 // The campaign form's state: an empty form, a form from a saved campaign.
 import type { Audience, Bilingual, CampaignFull, CampaignKind, ContentType, ProductRef } from '../../../../types/partnerWorkAdmin'
+import { COVER_FOR } from './covers'
 import { toLocalInput, type PickedPartner } from './helpers'
 
 export interface Form {
@@ -47,7 +48,7 @@ export function emptyForm(kind: CampaignKind = 'content'): Form {
   return {
     kind,
     titleAr: '', titleEn: '', descAr: '', descEn: '', goalAr: '', goalEn: '',
-    dos: [], donts: [], coverImage: '', exampleUrl: '',
+    dos: [], donts: [], coverImage: COVER_FOR[kind], exampleUrl: '',
     types: ['reel'], count: '1', minSeconds: '', maxSeconds: '',
     metric: 'orders', target: '', days: '7',
     boostProducts: [], extraRate: '5', budget: '', budgetCash: '', budgetUnits: '',
