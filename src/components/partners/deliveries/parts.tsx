@@ -12,6 +12,7 @@ import '../../../styles/partners-work.css'
 import { Thumb } from '../workParts'
 import { Field, Meter, PButton, PDialog, PLink, SoftIcon, Tag } from '../ui'
 import { num } from '../../../utils/partnerDash'
+import { ShotsPick } from './ShotsPick'
 import { SendVideoButton } from './SendVideo'
 import { cairoDay, checkFile, contentLabel, contentTone, deliveryError, fileSize, isImageFile, stateTone, tasksFor, urlHost, type PickKind } from './helpers'
 
@@ -163,16 +164,17 @@ const GLYPH: Record<MyContent['platform'], ReactNode> = {
 }
 
 function PostCard({ c, onChanged }: { c: MyContent; onChanged: () => void }) {
+  const picture = c.postShot ?? c.shots[0]
   const { t, i18n } = useTranslation('hub')
   const free = c.task.kind === 'none'
   const video = c.format === 'reel' || (c.platform === 'tiktok' && c.format !== 'story')
   const title = `${contentLabel(t, c.format)} · ${free || !c.task.label ? t('deliv.ownLabel') : c.task.label}`
   const body = (
     <>
-      <span className={cn('pw-img', c.platform, !c.screenshot?.url && 'none')}>
-        {c.screenshot?.url ? <img src={c.screenshot.url} alt="" loading="lazy" /> : null}
+      <span className={cn('pw-img', c.platform, !picture && 'none')}>
+        {picture ? <img src={picture.url} alt="" loading="lazy" /> : null}
         <span className="pw-pf">{GLYPH[c.platform] ?? GLYPH.other}</span>
-        {video ? <span className="pw-play"><Play size={18} fill="currentColor" aria-hidden /></span> : c.screenshot?.url ? null : <span className="pw-play"><ImageIcon size={18} aria-hidden /></span>}
+        {video ? <span className="pw-play"><Play size={18} fill="currentColor" aria-hidden /></span> : picture ? null : <span className="pw-play"><ImageIcon size={18} aria-hidden /></span>}
       </span>
       <span className="pw-meta">
         <b>{title}</b>
@@ -427,7 +429,8 @@ export function ResubmitDialog({ content, onClose, onDone }: { content: MyConten
   const { t } = useTranslation('hub')
   const toast = useToast()
   const [url, setUrl] = useState('')
-  const [shot, setShot] = useState<File | null>(null)
+  const [shots, setShots] = useState<File[]>([])
+  const [postShot, setPostShot] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
   const [percent, setPercent] = useState(0)
   const [problem, setProblem] = useState('')
@@ -438,7 +441,7 @@ export function ResubmitDialog({ content, onClose, onDone }: { content: MyConten
     setProblem('')
     setLinkError('')
     try {
-      await resubmitMyContent(content._id, { url: url.trim() || undefined, screenshot: shot }, setPercent)
+      await resubmitMyContent(content._id, { url: url.trim() || undefined, statShots: shots, postShot }, setPercent)
       toast.success(t('deliv.resubmit.sent'))
       onDone()
     } catch (error) {
@@ -458,8 +461,9 @@ export function ResubmitDialog({ content, onClose, onDone }: { content: MyConten
       <div className="flex flex-col gap-4">
         {content.note ? <div className="pp-ex"><b>{t('deliv.teamNote')}</b><p>{content.note}</p></div> : null}
         <Field label={`${t('deliv.resubmit.newLink')} ${t('deliv.optional')}`} ltr inputMode="url" placeholder="https://" value={url} error={linkError} onChange={(e) => setUrl(e.target.value)} />
-        <FilePick label={t('deliv.resubmit.newShot')} kind="screenshot" accept="image/*" file={shot} onPick={setShot} optional />
-        {busy && shot ? <UploadBar percent={percent} /> : null}
+        <FilePick label={t('deliv.resubmit.newPostShot')} kind="screenshot" accept="image/*" file={postShot} onPick={setPostShot} optional />
+        <ShotsPick label={t('deliv.resubmit.newShot')} files={shots} onPick={setShots} optional />
+        {busy && (shots.length || postShot) ? <UploadBar percent={percent} /> : null}
         {problem ? <p role="alert" className="pp-alert">{problem}</p> : null}
       </div>
     </PDialog>

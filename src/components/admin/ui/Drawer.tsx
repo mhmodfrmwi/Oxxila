@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
@@ -14,7 +15,7 @@ interface DrawerProps {
   children: ReactNode
   footer?: ReactNode
   className?: string
-  width?: 'md' | 'lg' | 'xl' | 'formula' | 'settings' | 'order' | 'customer'
+  width?: 'post' | 'md' | 'lg' | 'xl' | 'formula' | 'settings' | 'order' | 'customer'
   /** When true, Escape / backdrop still call onClose (parent may confirm first). */
 }
 
@@ -30,6 +31,8 @@ const widthClasses = {
   order: 'max-w-[21rem]',
   /** Customer details drawer is 480px. */
   customer: 'max-w-[24rem]',
+  /** One post with its picture, its numbers and the decision. */
+  post: 'max-w-[68rem]',
 } as const
 
 const FOCUSABLE_SELECTOR = [
@@ -143,7 +146,8 @@ export function Drawer({
     }
   }, [open])
 
-  return (
+  // Out of the page: a card with blur behind it would hold a fixed box inside itself.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <div
@@ -218,6 +222,7 @@ export function Drawer({
           </motion.aside>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.querySelector('.admin-shell') ?? document.body,
   )
 }

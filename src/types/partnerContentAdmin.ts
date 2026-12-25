@@ -17,12 +17,24 @@ export type FileMark = 'clean' | 'watermark'
 /** Where a saved file came from. */
 export type FileSource = 'partner_upload' | 'meta_download' | 'admin_upload'
 
+export interface Person {
+  _id: string
+  name: string
+}
+
 export interface ContentFile {
   state: FileState
+  /** Who of the team is bringing it. */
+  claimedBy: Person | null
+  claimedAt: string | null
   /** What the team saw on it. null = nobody checked. */
   mark: FileMark | null
   /** The partner was asked for the original. */
   askedAt: string | null
+  /** The partner said the video follows. */
+  expectedAt: string | null
+  /** The partner no longer has it. */
+  noFile: { reason: 'deleted' | 'vanished' | 'other'; note: string; at: string } | null
   mediaFile: FileRef | null
 }
 
@@ -33,7 +45,16 @@ export interface FileRef {
   url: string
   name: string
   source?: FileSource | null
+  /** A signed address that opens without the sign-in header, for img and video. */
+  watch: string
+  poster: string | null
+  /** iPhone's HEVC: some browsers cannot play it. */
+  hevc?: boolean
 }
+
+/** Why a number is missing (services/partners/content/stats.js). */
+export type MissingWhy = 'tiktok' | 'facebook' | 'other' | 'story' | 'private' | 'personal' | 'no_handle' | 'not_found' | 'hidden' | 'off' | 'waiting'
+export type AiReason = 'unclear' | 'not_stats' | 'bad_key' | 'daily_limit' | 'bad_model' | 'network' | 'busy' | 'no_file' | 'bad_answer'
 
 export interface PartnerBrief {
   _id: string
@@ -67,8 +88,21 @@ export interface ContentCard {
   stats: Record<StatKey, number | null>
   statsSource: Partial<Record<StatKey, StatSource>>
   statsAt: string | null
-  ai: { status: 'off' | 'queued' | 'done' | 'failed'; unclear: StatKey[] }
-  screenshot: FileRef | null
+  missing: Partial<Record<StatKey, MissingWhy>>
+  /** `proposed`: what it read and nobody took yet. */
+  ai: { status: 'off' | 'queued' | 'done' | 'failed'; unclear: StatKey[]; proposed: Partial<Record<StatKey, number>> | null; reason: AiReason | null; readAt: string | null }
+  /** Screenshots of the numbers, and of the post itself. */
+  statShots: FileRef[]
+  postShot: FileRef | null
+  caption: string
+  /** Posted from another account than the one this partner saved. */
+  otherAccount: boolean
+  /** The team said this account is this partner's: its next posts go to them. */
+  linked: boolean
+  /** Meta stopped showing it. */
+  missingAt: string | null
+  /** true: Meta saw our tag. null: open the post to know. */
+  tag: true | null
   storyFile: FileRef | null
   file: ContentFile
   review: { by?: string; at?: string; note?: string } | null
@@ -88,6 +122,9 @@ export interface ContentLite {
   status: ContentStatus
   task: ContentTask
   file: ContentFile
+  postShot: FileRef | null
+  storyFile: FileRef | null
+  authorHandle: string | null
   expiresAt: string | null
   hoursLeft: number | null
   createdAt: string
@@ -105,10 +142,20 @@ export interface RelinkTask {
   ref: string
   item: string
   label: string
-  format: ContentFormat
+  /** What the task takes. */
+  formats: ContentFormat[]
+}
+
+/** What approving it will do. `cash`: only for who may see money. */
+export interface ApprovalEffect {
+  task: { label: string; approved: number; count: number; completes: boolean } | null
+  cash: number | null
+  file: 'saved' | 'story' | 'meta' | 'task'
 }
 
 export interface ContentDetail extends ContentCard {
+  effect: ApprovalEffect
+  can: { ai: boolean; meta: boolean }
   history: HistoryRow[]
   tasks: RelinkTask[]
   about: {
@@ -124,7 +171,8 @@ export interface ContentDetail extends ContentCard {
 // ── The best video of the month ──
 export interface ContestSettings {
   enabled: boolean
-  prize: number
+  /** Absent for who may not see money. */
+  prize?: number
   teamWeight: number
 }
 export interface ContestRow {
@@ -133,6 +181,7 @@ export interface ContestRow {
   platform: ContentPlatform
   url: string | null
   file: ContentFile
+  postShot: FileRef | null
   stats: Partial<Record<StatKey, number | null>>
   rating: number | null
   performance: number
@@ -149,15 +198,16 @@ export interface ContestData {
   settings: ContestSettings
   canApprove: boolean
   rows: ContestRow[]
-  winner: { content: string; partner: string; prize: number; score: number; paidAt: string | null } | null
-  winners: { month: string; partner: string; prize: number }[]
+  winner: { content: string; partner: string; prize?: number; score: number; paidAt: string | null } | null
+  winners: { month: string; partner: string; prize?: number }[]
 }
 
 export interface ReviewCounts {
+  /** Approved, and its video is still not here. */
+  files: number
   in_review: number
-  owner_unknown: number
-  awaiting_partner: number
   changes: number
+  missing: number
 }
 
 export interface ReviewData {
@@ -166,15 +216,47 @@ export interface ReviewData {
   pagination?: { page: number; limit: number; total: number; pages: number }
 }
 
-export type ReviewStatus = 'queue' | 'changes' | 'approved' | 'rejected' | 'all'
+export type ReviewStatus = 'queue' | 'changes' | 'approved' | 'rejected' | 'missing' | 'files' | 'all'
+
+// ── content without a task ──
+export interface LooseGroup {
+  key: string
+  platform: ContentPlatform
+  handle: string | null
+  partner: PartnerBrief | null
+  suggestion: PartnerBrief | null
+  posts: ContentCard[]
+}
+export interface LooseData {
+  known: (LooseGroup & { partner: PartnerBrief; tasks: RelinkTask[] })[]
+  unknown: LooseGroup[]
+  waiting: number
+  metaOn: boolean
+  lastSyncAt: string | null
+}
 
 // ── deliveries ──
+export interface ProductPicture {
+  id: string
+  name: string
+  image: string | null
+}
+
+export interface DeliveryPost extends ContentLite {
+  views: number | null
+  late: boolean
+}
+
 export interface DeliveryTaskRow {
   kind: TaskKind
   ref: string
   label: string
   status: string
-  counts: { review: number; done: number; missing: number; notJoined: number }
+  counts: { review: number; done: number; missing: number; late: number; problems: number }
+  picture: string | null
+  products: ProductPicture[]
+  /** The last posts sent for it. */
+  posts: DeliveryPost[]
   dueAt: string | null
 }
 
@@ -209,8 +291,12 @@ export interface DeliveryRow {
     extension: { days: number; by: string } | null
     problem: ProblemInfo | null
     quit: { at: string; reason: string; afterReceipt?: boolean } | null
+    doneAt: string | null
   }
-  contents: { _id: string; status: ContentStatus; format: ContentFormat; url: string | null }[]
+  /** How many posts the task asks for, and how many count. */
+  count: number
+  sent: number
+  contents: DeliveryPost[]
   checks: { content: boolean; tag: boolean | null; stats: boolean; file: boolean }
   order: { _id: string; orderRef?: string; status?: string; trackingNo?: string | null } | null
   receivedAt: string | null
@@ -219,6 +305,9 @@ export interface DeliveryRow {
 export interface DeliveriesData {
   head: {
     label: string
+    status: string
+    picture: string | null
+    products: ProductPicture[]
     required: string
     tag: string
     deadline: string
@@ -245,6 +334,8 @@ export interface ProblemRow {
 export interface UploadRow {
   content: ContentLite
   folderLabel: string
+  /** Meta may have the file: ask for it before doing it by hand. */
+  canFetch: boolean
   since: string
   storyVanishAt: string | null
   uploadedBy?: string | null
@@ -257,6 +348,7 @@ export interface UploadsData {
   doneToday: UploadRow[]
   days: { day: string; missing: number; total: number; allDone: boolean }[]
   reminder: { hour: number }
+  metaOn: boolean
 }
 
 export type LibraryBy = 'task' | 'partner' | 'day'
@@ -266,7 +358,10 @@ export interface LibraryFolderRow {
   label: string
   count: number
   missing: number
+  /** Files of work nobody reviewed yet. */
+  waiting: number
   last: string | null
+  pictures: string[]
 }
 
 export interface LibraryData {
@@ -313,10 +408,14 @@ export interface ContentSettingsPatch {
   limits?: Partial<ContentSettings['limits']>
 }
 
-export interface MetaTestResult {
+export type TestWhat = 'instagram' | 'facebook' | 'ai'
+export interface TestResult {
+  what: TestWhat
   ok: boolean
-  account: { username: string; followers: number | null } | null
-  tagsVisible: number
+  reason?: 'no_key' | 'network' | 'bad_key' | 'no_permission' | 'daily_limit' | 'bad_model' | 'busy' | 'other'
+  name?: string
+  followers?: number | null
+  posts?: number
   error?: string
 }
 
@@ -324,6 +423,7 @@ export interface MetaSyncResult {
   found: number
   new: number
   updated: number
+  missing: number
 }
 
 export interface ContentOverview {

@@ -27,6 +27,8 @@ export const STORAGE_KEYS = {
   visitor: 'oxxila_visitor',
   /** Partner dashboard sidebar: '1' shows icons only. */
   partnerSidebarSlim: 'oxxila_partner_sidebar_slim',
+  /** «Later» on the «how you want to be paid» card, until the tab closes. */
+  partnerPayLater: 'oxxila_partner_pay_later',
   /** Path to return to after login/register/OAuth (e.g. checkout). */
   authReturnTo: 'oxxila_auth_return_to',
   /** Last dashboard page an admin had open; the storefront "Dashboard" button returns there. */

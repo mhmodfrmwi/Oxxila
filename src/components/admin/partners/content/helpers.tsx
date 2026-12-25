@@ -4,6 +4,7 @@ import { fetchBlobUrl } from '../../../../api/partnerContent.admin'
 import { useToast } from '../../../../context/ToastContext'
 import { refreshContentBadges } from '../../../../hooks/useAdminNavBadges'
 import { ApiError } from '../../../../lib/api'
+import type { ContentCard, ContentPlatform } from '../../../../types/partnerContentAdmin'
 import { useDateFmt, useNumFmt, usePT } from '../hub/hooks'
 
 /** Labels, formatting and API error text for the phase-5 pages. */
@@ -23,6 +24,25 @@ export function useCT() {
     [t, i18n],
   )
   return { t, ar, num, date, err, lang: i18n.language }
+}
+
+/** How an account is written: @name, or for Facebook (which gives a number only) the end of its number. */
+export function useAccountName() {
+  const { t } = useCT()
+  return useCallback((platform: ContentPlatform, handle: string | null | undefined) => (!handle ? null : platform === 'facebook' ? t('content.fbAccount', { n: `\u2066${handle.slice(-4)}\u2069` }) : `\u2066@${handle.replace(/^@/, '')}\u2069`), [t])
+}
+
+/** Where the file of a post stands, in words: here, on its way, or why the partner has none. */
+export function useFileSay() {
+  const { t } = useCT()
+  return (c: Pick<ContentCard, 'file' | 'storyFile' | 'format' | 'status'>): { tone: 'ok' | 'warn' | 'wait'; text: string } => {
+    const { state, noFile, expectedAt } = c.file
+    if (state === 'saved' || c.storyFile) return { tone: 'ok', text: t('content.fileSay.saved') }
+    if (noFile) return { tone: 'warn', text: t('content.fileSay.noFile', { why: noFile.note || t(`content.fileSay.${noFile.reason}`) }) }
+    if (expectedAt) return { tone: 'wait', text: t('content.fileSay.coming') }
+    if (state === 'not_needed') return { tone: 'ok', text: t('content.fileSay.not_needed') }
+    return state === 'task' ? { tone: 'warn', text: t('content.fileSay.task') } : { tone: 'wait', text: t('content.checks.noFile') }
+  }
 }
 
 /** Runs an API call with a busy key, a success toast, readable errors; refreshes the menu badges. */

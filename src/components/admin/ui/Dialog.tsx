@@ -2,6 +2,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../../lib/cn'
 import { focusRingClasses } from '../../ui/interactionStyles'
@@ -131,7 +132,8 @@ export function Dialog({
     }
   }, [open])
 
-  return (
+  // Out of the page: a card with blur behind it would hold a fixed box inside itself.
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -197,6 +199,7 @@ export function Dialog({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.querySelector('.admin-shell') ?? document.body,
   )
 }

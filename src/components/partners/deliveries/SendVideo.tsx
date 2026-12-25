@@ -16,18 +16,18 @@ export function SendVideoButton({ content, onDone, kind = 'l' }: { content: MyCo
   const [open, setOpen] = useState(false)
   return (
     <>
-      <PButton kind={kind} size="sm" icon={Film} onClick={() => setOpen(true)}>{t('deliv.video.cta')}</PButton>
+      <PButton kind={kind} size="sm" icon={Film} onClick={() => setOpen(true)}>{t(content.file.owed ? 'deliv.video.finish' : 'deliv.video.cta')}</PButton>
       {open ? <SendVideoDialog content={content} onClose={() => setOpen(false)} onDone={() => { setOpen(false); onDone() }} /> : null}
     </>
   )
 }
 
-/** The team asked for the original of this one. */
+/** The team asked for the original of this one, or its upload stopped half way. */
 export function AskedVideo({ content, onDone }: { content: MyContent; onDone: () => void }) {
   const { t } = useTranslation('hub')
   return (
-    <Banner tone="wa" icon={Film} title={t('deliv.video.askedTitle')} actions={<SendVideoButton kind="p" content={content} onDone={onDone} />}>
-      {t('deliv.video.askedText')}{content.url ? <> <a href={content.url} target="_blank" rel="noopener noreferrer" className="pp-uline">{t('deliv.video.which')}</a></> : null}
+    <Banner tone="wa" icon={Film} title={t(content.file.owed ? 'deliv.video.owedTitle' : 'deliv.video.askedTitle')} actions={<SendVideoButton kind="p" content={content} onDone={onDone} />}>
+      {t(content.file.owed ? 'deliv.video.owedText' : 'deliv.video.askedText')}{content.url ? <> <a href={content.url} target="_blank" rel="noopener noreferrer" className="pp-uline">{t('deliv.video.which')}</a></> : null}
     </Banner>
   )
 }

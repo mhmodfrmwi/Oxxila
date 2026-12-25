@@ -85,6 +85,8 @@ export const cancelMediaUpload = (upload: string) => apiRequest(`/media/uploads/
 /** Send one piece. XHR, because fetch cannot tell how much of a body has gone out. */
 export function putPiece<T>(path: string, piece: Blob, onProgress: (sent: number) => void, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
+    // Stopped while the upload was still being opened: nothing would hear it later.
+    if (signal.aborted) return reject(new DOMException('Stopped', 'AbortError'))
     const xhr = new XMLHttpRequest()
     const stop = () => xhr.abort()
     const lost = () => reject(new ApiError('Network error', 0))

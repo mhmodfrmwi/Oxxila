@@ -33,6 +33,7 @@ export function FileTile({ file, onOpen, selected, selecting, onSelect }: FileTi
         className={cn('relative block aspect-[4/5] w-full overflow-hidden rounded-2xl bg-primary-text/[0.07] ring-offset-2 ring-offset-card', selected && 'ring-2 ring-accent', focusRingClasses)}
       >
         <FilePicture file={file} className="transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+        {file.waiting ? <span className="absolute end-2 top-2 rounded-full bg-amber-300 px-2 py-1 text-xs leading-none font-semibold text-black">{t('admin.media.waiting')}</span> : null}
         <span className="absolute inset-x-2 bottom-2 flex flex-wrap items-center gap-1.5">
           {file.mime.startsWith('video/') ? <span className={badge}><Play size={10} aria-hidden fill="currentColor" />{file.duration ? <span dir="ltr">{lengthText(file.duration)}</span> : null}</span> : null}
           {file.products.length ? <span className={badge} title={t('admin.media.used.yes')}><Package size={11} aria-hidden /><span className="sr-only">{t('admin.media.used.yes')}</span>{file.products.length}</span> : null}

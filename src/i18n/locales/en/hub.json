@@ -983,7 +983,8 @@
     "password": "Password",
     "socials": "My social accounts",
     "mailTips": "Tips and reminders",
-    "mailTipsText": "First steps, and a reminder if you are away for a while"
+    "mailTipsText": "First steps, and a reminder if you are away for a while",
+    "tiktok": "TikTok"
   },
   "pNews": {
     "new": "New",
@@ -1212,7 +1213,9 @@
     "NOT_PARTNER": "This account isn't a partner.",
     "MUST_CHANGE_PASSWORD": "Choose a new password first.",
     "amountBad": "Enter the amount in numbers.",
-    "invalid": "Something in the details isn't right. Check it and try again."
+    "invalid": "Something in the details isn't right. Check it and try again.",
+    "BAD_ACCOUNT": "This is not an account name or link. Open your profile and copy its link.",
+    "ACCOUNT_TAKEN": "This account belongs to another partner. If it is yours, talk to us."
   },
   "pChal": {
     "rankTitle": "Ranking",
@@ -1750,7 +1753,8 @@
       "PR_STOCK_SHORT": "The units just ran out. Try again in a bit.",
       "NO_ADDRESS": "Add your address first.",
       "MUST_CHANGE_PASSWORD": "Choose a new password first.",
-      "NOT_PARTNER": "This account isn't a partner."
+      "NOT_PARTNER": "This account isn't a partner.",
+      "ACCOUNTS_REQUIRED": "Add your Instagram and Facebook accounts first."
     },
     "mineNow": "You are working on",
     "howTitle": "How it works",
@@ -1910,11 +1914,12 @@
     "resubmit": {
       "cta": "I fixed it, send again",
       "title": "Send again after the fix",
-      "text": "If you changed the link or the picture, add them here. If you edited the same post, just press send.",
+      "text": "If the link or the pictures changed, add them here. If you edited the same post, just send.",
       "newLink": "New link",
       "newShot": "New screenshot of the numbers",
       "send": "Send again",
-      "sent": "Sent for review again."
+      "sent": "Sent for review again.",
+      "newPostShot": "New screenshot of the post"
     },
     "goneTitle": "This task is not available",
     "goneText": "It may have been cancelled or it is not yours.",
@@ -1982,7 +1987,6 @@
       "freeSub": "Not for a campaign. You made it about our products.",
       "where": "Where did you post it?",
       "linkStep": "Content link",
-      "shotStep": "Screenshot with the numbers",
       "storyStep": "The story and a screenshot",
       "optional": "optional",
       "video": "video",
@@ -1990,24 +1994,43 @@
       "submit": "Send the content",
       "postTitle": "Send content",
       "storyTitle": "Send a story",
-      "postSub": "Pick what it is for, then add the link and a screenshot with the numbers.",
+      "postSub": "Everything on one page: the link, a screenshot of the post, and one of its numbers.",
       "storySub": "A story vanishes after 24 hours, so send it before.",
       "kindAria": "Kind of content",
       "link": "Post link",
       "formatAria": "Reel or post",
-      "shot": "A screenshot of the post and its numbers",
-      "shotHint": "The picture should be clear with the numbers visible. You do not type the numbers, we read them from the picture.",
-      "shotHintIg": "A screenshot is not required on Instagram, but it helps us if you send one.",
       "storyFile": "The video or picture",
       "storyFileHint": "The story itself, before it vanishes.",
       "storyShot": "Screenshot of the numbers",
-      "storyShotHint": "Send the file or the screenshot, at least one of them.",
+      "storyShotHint": "If you already have the numbers.",
       "task": "What is it for?",
       "free": "No campaign",
       "freeHint": "It is reviewed and counts for content challenges if there are any.",
       "sent": "Sent for review.",
       "sendPost": "Send the post",
-      "sendStory": "Send the story"
+      "sendStory": "Send the story",
+      "proofStep": "Screenshots of the post",
+      "postShot": "The post itself",
+      "postShotHint": "As people see it, with the tag showing.",
+      "stats": "The numbers",
+      "statsHint": "Up to 4 pictures, if the numbers are on more than one screen.",
+      "statsAuto": "Your numbers come from Instagram by themselves, so no screenshot is needed.",
+      "statsMore": "Add a picture",
+      "statsCount": "{{n}} of {{max}}",
+      "whereTitle": "Where do I find the numbers?",
+      "whereInstagram": "Open the post on Instagram, tap “View insights” under it, and take a screenshot of the whole screen. The account must be Creator or Business.",
+      "whereTiktok": "Open the video on TikTok, tap ⋯ then “Analytics”, and take a screenshot.",
+      "whereFacebook": "Open the post on Facebook, tap “View insights”, and take a screenshot. If it is not there, a screenshot showing the views and likes is enough.",
+      "whereStory": "Open the story and swipe up to see its views and reach. Take the screenshot before the story is gone.",
+      "videoStep": "The original video",
+      "videoLead": "As it is on your phone, with no app watermark. MP4 or MOV, up to 1 GB.",
+      "videoPick": "Choose the video",
+      "sending": "Sending your content…",
+      "sendingVideo": "Your content arrived. Uploading the original video…",
+      "skipVideo": "Finish without the video",
+      "sentNoVideo": "Your delivery is in, but the video did not finish. Finish it from your deliveries.",
+      "storyShotMust": "Needed, because you don't have the file.",
+      "laterVideo": "I'll finish it later"
     },
     "extend": {
       "title": "Need more time?",
@@ -2065,8 +2088,7 @@
       "BAD_LINK": "The link is not valid. Copy it in full from Instagram, Facebook or TikTok.",
       "DUPLICATE_MINE": "You already sent this link.",
       "DUPLICATE_OTHER": "This link was already sent by someone else.",
-      "SCREENSHOT_REQUIRED": "Add a screenshot with the numbers.",
-      "STORY_NEEDS": "Send the story file or a screenshot of the numbers, at least one.",
+      "SCREENSHOT_REQUIRED": "Add a screenshot of the post's numbers.",
       "TASK_NOT_OPEN": "This task is not open for this kind of content. Pick another task or \"No campaign\".",
       "FILE_TOO_BIG": "The file is too big. Video up to 200 MB, pictures up to 15 (screenshots 10).",
       "BAD_FILE_TYPE": "This file type is not accepted. Send a picture or an mp4 / mov video.",
@@ -2083,7 +2105,11 @@
       "NOT_FOUND": "We could not find that.",
       "MUST_CHANGE_PASSWORD": "Choose a new password first.",
       "NOT_PARTNER": "This account is not a partner.",
-      "FILE_SAVED": "We already have this video."
+      "FILE_SAVED": "We already have this video.",
+      "ACCOUNTS_REQUIRED": "Add your Instagram and Facebook accounts first.",
+      "POST_SHOT": "Add a screenshot of the post itself.",
+      "FILE_REQUIRED": "Add the original file, or press “I don't have the file”.",
+      "NOTE_REQUIRED": "Write the reason in one line."
     },
     "todo": {
       "deliver": "Deliver the content",
@@ -2136,7 +2162,20 @@
       "stay": "Keep this page open until it finishes.",
       "done": "We got the original, thank you",
       "notVideo": "This is not a video. Choose an MP4 or MOV.",
-      "tooBig": "The video is larger than 1 GB."
+      "tooBig": "The video is larger than 1 GB.",
+      "finish": "Finish the upload",
+      "owedTitle": "The original video is still missing",
+      "owedText": "Your delivery is in, but the video did not finish. Pick it again and it goes on from where it stopped."
+    },
+    "noFile": {
+      "link": "I don't have the file",
+      "back": "I do have it",
+      "title": "What happened to it?",
+      "pick": "Pick the reason.",
+      "deleted": "I deleted it",
+      "vanished": "The story is over",
+      "other": "Another reason",
+      "note": "What is the reason?"
     }
   },
   "theme": {
@@ -2590,5 +2629,22 @@
     "days_one": "{{count}} day",
     "days_other": "{{count}} days"
   },
-  "sample": "Sample data"
+  "sample": "Sample data",
+  "setup": {
+    "title": "Add your accounts so your work counts",
+    "text": "We need {{list}}. Without them you can't apply to a campaign or send content. Your sales and money are not affected.",
+    "cta": "Add my accounts",
+    "and": " and ",
+    "dialogTitle": "Your social accounts",
+    "dialogText": "This is how we know a post is yours and count it. Write the name or paste the link of the account.",
+    "gateTitle": "One step before you go on",
+    "facebookHint": "On your Facebook profile: ⋯ then “Copy link”.",
+    "required": "Add this account.",
+    "save": "Save and continue",
+    "saved": "Your accounts are saved",
+    "payTitle": "Add how you want to be paid",
+    "payText": "A wallet, InstaPay or a bank. A new one starts working after 24 hours, so add it now.",
+    "payCta": "Add it",
+    "later": "Later"
+  }
 }

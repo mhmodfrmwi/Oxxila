@@ -52,7 +52,7 @@ export const sortTiers = (tiers: LevelTier[]) => [...tiers].sort((a, b) => a.min
 
 const CODES = [
   'NO_METHOD', 'METHOD_NEW', 'BELOW_MINIMUM', 'ABOVE_BALANCE', 'OPEN_REQUEST', 'WRONG_PASSWORD', 'SAME_PASSWORD',
-  'NO_PASSWORD', 'TOO_MANY', 'NOT_PARTNER',
+  'NO_PASSWORD', 'TOO_MANY', 'NOT_PARTNER', 'BAD_ACCOUNT', 'ACCOUNT_TAKEN',
 ] as const
 
 /** A friendly line for what the dashboard API said no to. */

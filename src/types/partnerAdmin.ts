@@ -83,6 +83,8 @@ export interface DirectoryRow {
   tier: { key: string; nameAr: string; nameEn: string } | null
   rate: number
   customRate: number | null
+  /** Which of the accounts they must have are not saved. */
+  missingAccounts?: ('instagram' | 'facebook')[]
   monthSales: number
   monthOrders: number
   monthDelivered: number
@@ -111,7 +113,7 @@ export interface DirectoryData {
   rows: DirectoryRow[]
   /** The level the list is narrowed to, when one was asked for. */
   tier?: { key: string; nameAr: string; nameEn: string } | null
-  counts: Partial<Record<DirectorySegment, number>> & { active?: number }
+  counts: Partial<Record<DirectorySegment | 'noAccounts', number>> & { active?: number }
   total: number
   page: number
   limit: number
@@ -209,6 +211,7 @@ export interface PartnerHub {
     invitedAt?: string | null
     instagram?: string
     facebook?: string
+    missingAccounts?: ('instagram' | 'facebook')[]
     governorate?: string
     area?: string
     tiktok?: string

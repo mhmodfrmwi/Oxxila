@@ -34,7 +34,7 @@ export function PartnerDeliveriesPage() {
           {data.meta.igTags && !data.meta.ok ? (
             <Banner tone="wa" icon={TriangleAlert} title={t('deliv.metaDown.title')}>{t('deliv.metaDown.text')}</Banner>
           ) : null}
-          {data.delivered.filter((c) => c.file.asked && c.file.send).map((c) => <AskedVideo key={c._id} content={c} onDone={reload} />)}
+          {data.delivered.filter((c) => (c.file.asked || c.file.owed) && c.file.send).map((c) => <AskedVideo key={c._id} content={c} onDone={reload} />)}
           {waiting.map((c) => <ConfirmCard key={c._id} content={c} onDone={reload} />)}
           {data.due.length ? (
             <section data-pt="deliveries-due" className="pw-list" aria-label={t('deliv.dueTitle')}>

@@ -22,12 +22,12 @@ interface Picture {
 }
 
 /** The cover, else pictures of its products, else the icon of its kind on its colour. */
-function Cover({ type, cover, products }: { type: CampaignType; cover?: string | null; products: Picture[] }) {
+export function Cover({ type, className, cover, products }: { type: CampaignType; cover?: string | null; products: Picture[]; className?: string }) {
   const { icon: Icon, tile } = CAMPAIGN_TYPES.find((x) => x.key === type)!
   const pictures = products.filter((p) => p.image)
-  if (cover) return <img src={cover} alt="" loading="lazy" className="aspect-[2/1] w-full rounded-t-2xl bg-surface-muted object-cover" />
+  if (cover) return <img src={cover} alt="" loading="lazy" className={cn('aspect-[2/1] w-full rounded-t-2xl bg-surface-muted object-cover', className)} />
   return (
-    <div className={cn('flex aspect-[2/1] items-center justify-center gap-2.5 rounded-t-2xl', tile)}>
+    <div className={cn('flex aspect-[2/1] items-center justify-center gap-2.5 rounded-t-2xl', tile, className)}>
       {pictures.length === 0 ? (
         <Icon size={36} strokeWidth={1.6} aria-hidden />
       ) : (
@@ -68,7 +68,8 @@ interface CardProps {
   children: ReactNode
 }
 
-function Card({ to, type, title, state, cover, products, menu, todo, children }: CardProps) {
+/** A card with its picture on top; the whole of it is the link. */
+export function WorkCard({ to, type, title, state, cover, products, menu, todo, children }: CardProps) {
   return (
     <article className="relative flex min-w-0 flex-col rounded-2xl border border-primary-text/10 bg-card transition-[border-color,box-shadow] hover:border-accent/40 hover:shadow-[0_8px_24px_rgba(84,63,160,0.08)] has-[[aria-expanded=true]]:z-30">
       <Cover type={type} cover={cover} products={products} />
@@ -177,7 +178,7 @@ export function CampaignCard({ c, now, actions }: { c: CampaignListItem; now: nu
   ]
 
   return (
-    <Card
+    <WorkCard
       to={adminCampaignPath(c._id)}
       type={c.kind}
       title={title}
@@ -200,7 +201,7 @@ export function CampaignCard({ c, now, actions }: { c: CampaignListItem; now: nu
         {!over && when && !when.late && <When>{when.text}</When>}
         {(c.held ?? 0) > 0 && <span className="inline-flex items-center gap-1"><Package size={13} aria-hidden /> {t('work.types.held', { n: num(c.held ?? 0) })}</span>}
       </Foot>
-    </Card>
+    </WorkCard>
   )
 }
 
@@ -211,7 +212,7 @@ export function PitchCard({ b, now }: { b: BatchListItem; now: number }) {
   const result = choosing ? deadline(b.resultAt, 'result') : null
   const when = b.status === 'open' ? deadline(b.closesAt, 'apply') : result
   return (
-    <Card
+    <WorkCard
       to={adminBatchPath(b._id)}
       type="pitch"
       title={pick(b.titleAr, b.titleEn)}
@@ -228,7 +229,7 @@ export function PitchCard({ b, now }: { b: BatchListItem; now: number }) {
         {b.status === 'done' && b.doneAt && <When>{t('work.types.doneOn', { d: date(b.doneAt) })}</When>}
         {when && !when.late && <When>{when.text}</When>}
       </Foot>
-    </Card>
+    </WorkCard>
   )
 }
 

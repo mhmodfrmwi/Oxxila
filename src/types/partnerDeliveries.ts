@@ -20,9 +20,12 @@ export interface MyContent {
   note: string
   late: boolean
   authorHandle: string | null
-  screenshot: { _id: string; url: string } | null
-  /** The video itself: may it be sent now, did the team ask for it, do they have it as it left the phone. */
-  file: { send: boolean; asked: boolean; original: boolean }
+  /** Screenshots of the numbers, and of the post itself. */
+  shots: { _id: string; url: string }[]
+  postShot: { _id: string; url: string } | null
+  /** The video itself: may it be sent now, did the team ask for it, do they have it as it left the phone,
+   *  and did the partner start sending it and not finish. */
+  file: { send: boolean; asked: boolean; original: boolean; owed: boolean }
 }
 
 export interface TaskProblem {
@@ -89,16 +92,28 @@ export interface DeliveriesPayload {
   delivered: MyContent[]
   counts: { due: number; review: number; done: number }
   meta: { ok: boolean; igTags: boolean }
+  /** The numbers of this partner's Instagram posts come by themselves. */
+  autoNumbers: boolean
 }
 
-export interface AddContentInput {
+export interface ShotFiles {
+  statShots?: File[]
+  postShot?: File | null
+}
+
+export interface AddContentInput extends ShotFiles {
   type: 'post' | 'story'
   url?: string
   format?: 'post' | 'reel'
   /** 'none' for free content. */
   task: { kind: TaskKind; item: string } | 'none'
-  screenshot?: File | null
   story?: File | null
+  /** The video goes after the form, in pieces. */
+  videoNext?: boolean
+  /** They no longer have the file, and why. */
+  noFile?: { reason: NoFileReason; note: string } | null
 }
+
+export type NoFileReason = 'deleted' | 'vanished' | 'other'
 
 export type ProblemKind = 'not_arrived' | 'broken' | 'wrong'

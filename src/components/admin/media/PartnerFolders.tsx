@@ -8,7 +8,7 @@ import { useCT } from '../partners/content/helpers'
 import { useApi } from '../partners/hub/hooks'
 import { ErrorBlock, LoadingBlock, Pill, SectionCard, Segmented } from '../partners/hub/kit'
 import { EmptyState } from '../ui/EmptyState'
-import { FolderCard, FolderCards } from './FolderCard'
+import { FolderCards, PictureFolder } from './FolderCard'
 
 const BYS: LibraryBy[] = ['partner', 'task', 'day']
 
@@ -25,16 +25,18 @@ export function PartnerFolders() {
       {!data ? (
         loading ? <LoadingBlock /> : error ? <SectionCard><ErrorBlock onRetry={reload} /></SectionCard> : null
       ) : data.folders.length ? (
-        <FolderCards key={by} rows={data.folders} label={t(`content.library.by_${by}`)}>
+        <FolderCards key={by} rows={[...data.folders].sort((a, b) => Number(b.count > 0) - Number(a.count > 0))} label={t(`content.library.by_${by}`)}>
           {(folder) => (
-            <FolderCard
+            <PictureFolder
               key={folder.key}
               to={adminLibraryFolderPath(by, folder.key)}
+              pictures={folder.pictures}
               name={by === 'day' ? date(folder.label) : folder.label}
               summary={`${t('content.library.files', { n: folder.count })}${folder.last ? ` · ${t('content.library.last', { d: date(folder.last) })}` : ''}`}
             >
+              {folder.waiting > 0 ? <Pill tone="accent">{t('content.library.waiting', { n: folder.waiting })}</Pill> : null}
               {folder.missing > 0 ? <Pill tone="warning">{t('content.library.missing', { n: folder.missing })}</Pill> : null}
-            </FolderCard>
+            </PictureFolder>
           )}
         </FolderCards>
       ) : (

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { applyBatch, getWorkBatch } from '../../api/partnerWork'
+import { AccountsGate } from '../../components/partners/setup/Accounts'
 import { AddressDialog } from '../../components/partners/AddressDialog'
 import { DashPage } from '../../components/partners/DashShell'
 import { usePartner } from '../../components/partners/partnerContext'
@@ -28,9 +29,10 @@ export function PartnerIdeaPage() {
   const { data, failed, error, reload } = useLoad(() => getWorkBatch(id), [id])
   if (shell.suspended) return <Navigate to={PARTNERS_APP_PATH} replace />
   if (data?.mine && data.mine.status !== 'invited') return <Navigate to={workStatusPath('batch', id)} replace />
+  const gated = Boolean(shell.social.missing?.length)
   const gone = failed && !data && isGone(error)
   return (
-    <DashPage title={t('pWork.idea.title')} how="campaigns" sub={t('pWork.batch.title')} back={workPath('batch', id)}>
+    <DashPage title={t('pWork.idea.title')} how="campaigns" sub={t('pWork.batch.title')} back={workPath('batch', id)} gated={gated}>
       {gone || (data && data.state !== 'open') ? (
         <Empty icon={Lock} title={t('pWork.goneTitle')} text={t('pWork.goneText')}>
           <PLink kind="l" to={PARTNERS_CAMPAIGNS_PATH}>{t('pWork.seeOpen')}</PLink>
@@ -39,6 +41,8 @@ export function PartnerIdeaPage() {
         <LoadError onRetry={reload} />
       ) : !data ? (
         <><Skeleton className="h-40" /><Skeleton className="h-64" /></>
+      ) : gated ? (
+        <AccountsGate />
       ) : (
         <IdeaForm d={data} />
       )}

@@ -33,6 +33,8 @@ export interface MediaFile {
   partner: { _id: string; name: string } | null
   /** Name of the campaign or batch the work was for. */
   task: string | null
+  /** The team has not reviewed this work yet. */
+  waiting: boolean
   name: string
   mime: string
   size: number

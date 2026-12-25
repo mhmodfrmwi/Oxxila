@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { applyCampaign, getWorkBatch, getWorkCampaign, setRemind } from '../../api/partnerWork'
+import { AccountsDialog } from '../../components/partners/setup/Accounts'
 import { AddressDialog } from '../../components/partners/AddressDialog'
 import { DashPage } from '../../components/partners/DashShell'
 import { Hint } from '../../components/partners/help/Hint'
@@ -131,6 +132,7 @@ function ApplyDialog({ d, onClose }: { d: WorkDetail; onClose: () => void }) {
   const lang = i18n.language
   const toast = useToast()
   const navigate = useNavigate()
+  const { shell } = usePartner()
   const [address, setAddress] = useState<PrAddressInfo>(d.address)
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -151,6 +153,7 @@ function ApplyDialog({ d, onClose }: { d: WorkDetail; onClose: () => void }) {
     }
   }
 
+  if (shell.social.missing?.length) return <AccountsDialog onClose={onClose} onDone={() => undefined} />
   if (editing) return <AddressDialog onClose={() => setEditing(false)} onSaved={(info) => { setAddress(info); setEditing(false) }} />
   return (
     <PDialog

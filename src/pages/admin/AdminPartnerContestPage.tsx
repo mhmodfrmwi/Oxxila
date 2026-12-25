@@ -3,7 +3,9 @@ import { ChevronLeft, ChevronRight, ExternalLink, Trophy } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { approveWinner, getContest, rateContent, saveContest } from '../../api/partnerContent.admin'
+import { RankBadge } from '../../components/admin/partners/challenges/RankBadge'
 import { useAct, useCT } from '../../components/admin/partners/content/helpers'
+import { PostPicture } from '../../components/admin/partners/content/Media'
 import { Stars } from '../../components/admin/partners/content/Stars'
 import { useApi, useMoneyFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminPageHeader, ErrorBlock, IconTile, LoadingBlock, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
@@ -12,10 +14,14 @@ import { ConfirmDialog } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
+import { focusRingClasses } from '../../components/ui/interactionStyles'
 import { adminContentPath } from '../../config/routes'
 import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import type { ContestData, ContestRow, ContestSettings } from '../../types/partnerContentAdmin'
+
+/** Shown big. */
+const TOP = 3
 
 /** '2026-12' moved by some months. */
 const moveMonth = (key: string, by: number) => new Date(Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5)) - 1 + by, 1)).toISOString().slice(0, 7)
@@ -39,6 +45,14 @@ export function AdminPartnerContestPage() {
   if (!data) return <div className="pa flex flex-col gap-5"><AdminPageHeader title={t('contest.title')} subtitle={t('contest.subtitle')} />{loading || !error ? <LoadingBlock /> : <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}</div>
 
   const { winner, settings } = data
+  const entry = (r: ContestRow): EntryProps => ({
+    r,
+    won: winner?.content === r._id,
+    teamWeight: settings.teamWeight,
+    busy: busy !== null,
+    onRate: canRate && !winner ? (stars) => void run(`rate:${r._id}`, () => rateContent(r._id, stars), t('content.toast.saved')) : undefined,
+    onPick: data.canApprove && data.over && settings.enabled && !winner && r.rating ? () => setPicked(r) : undefined,
+  })
   return (
     <div className="pa flex flex-col gap-6">
       <AdminPageHeader
@@ -57,56 +71,27 @@ export function AdminPartnerContestPage() {
         <IconTile tone={winner ? 'success' : settings.enabled ? 'accent' : 'neutral'}><Trophy size={18} aria-hidden /></IconTile>
         <p className="min-w-0 flex-1 text-sm text-primary-text">
           {winner ? (
-            <><b className="font-semibold">{t('contest.won', { name: winner.partner })}</b> {t('contest.wonText', { prize: money(winner.prize), score: num(Math.round(winner.score)) })}</>
+            <><b className="font-semibold">{t('contest.won', { name: winner.partner })}</b> {t(winner.prize == null ? 'contest.wonScore' : 'contest.wonText', { prize: money(winner.prize ?? 0), score: num(Math.round(winner.score)) })}</>
           ) : !settings.enabled ? (
             <><b className="font-semibold">{t('contest.off')}</b> {t('contest.offText')}</>
           ) : data.over ? (
             <><b className="font-semibold">{t('contest.over')}</b> {t(data.canApprove ? 'contest.overText' : 'contest.overWait')}</>
           ) : (
-            <><b className="font-semibold">{t('contest.running', { prize: money(settings.prize) })}</b> {t('contest.runningText', { d: date(new Date(new Date(data.endsAt).getTime() - 1).toISOString()) })}</>
+            <><b className="font-semibold">{settings.prize == null ? t('contest.runningNow') : t('contest.running', { prize: money(settings.prize) })}</b> {t('contest.runningText', { d: date(new Date(new Date(data.endsAt).getTime() - 1).toISOString()) })}</>
           )}
         </p>
       </div>
 
       {data.rows.length === 0 ? (
-        <GlassCard strong><EmptyState title={t('contest.empty')} description={t('contest.emptyText')} /></GlassCard>
+        <GlassCard strong><EmptyState bare title={t('contest.empty')} description={t('contest.emptyText')} /></GlassCard>
       ) : (
-        <GlassCard strong padding="none" className={cn('transition-opacity', loading && 'opacity-60')}>
-          <ol className="divide-y divide-primary-text/[0.07]">
-            {data.rows.map((r) => {
-              const won = winner?.content === r._id
-              return (
-                <li key={r._id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-4 py-4 sm:px-5 lg:grid-cols-[2rem_minmax(0,1.4fr)_minmax(0,1fr)_auto_5.5rem_8.5rem]">
-                  <b className={cn('text-center text-xl tabular-nums', r.rank === 1 && r.rating ? 'text-accent' : 'text-primary-text/70')}>{num(r.rank)}</b>
-                  <div className="min-w-0">
-                    <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary-text">
-                      {r.partner && <PartnerLink id={r.partner._id} name={r.partner.name} />}
-                      {won && <Pill tone="success">{t('contest.winner')}</Pill>}
-                      {r.file.mark === 'watermark' && <Pill tone="warning">{t('content.item.mark_watermark')}</Pill>}
-                    </p>
-                    <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-primary-text/70">
-                      <Link to={adminContentPath(r._id)} className="text-accent hover:underline">{t('contest.details')}</Link>
-                      {r.url && <a href={r.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">{t(`content.platform.${r.platform}`)} <ExternalLink size={11} aria-hidden /></a>}
-                    </p>
-                  </div>
-                  <p className="text-xs leading-5 text-primary-text/70 max-lg:col-start-2">
-                    {r.noStats ? t('contest.noStats') : <>{t('contest.views', { n: num(r.stats.views ?? 0) })}<br />{t('contest.engagement', { n: num(r.engagement) })}</>}
-                  </p>
-                  <div className="max-lg:col-start-2">
-                    <Stars value={r.rating} disabled={busy !== null} onChange={canRate && !winner ? (stars) => void run(`rate:${r._id}`, () => rateContent(r._id, stars), t('content.toast.saved')) : undefined} />
-                  </div>
-                  <p className="text-sm max-lg:col-start-2 lg:text-center"><b className="text-lg tabular-nums text-primary-text">{r.rating ? num(Math.round(r.score)) : '—'}</b> <span className="text-xs text-primary-text/70">{t('contest.of100')}</span></p>
-                  <div className="max-lg:col-start-2 lg:text-end">
-                    {data.canApprove && data.over && settings.enabled && !winner && r.rating ? <AdminButton size="sm" variant={r.rank === 1 ? 'primary' : 'secondary'} onClick={() => setPicked(r)}>{t('contest.pick')}</AdminButton> : null}
-                  </div>
-                </li>
-              )
-            })}
-          </ol>
-        </GlassCard>
+        <div className={cn('flex flex-col gap-4 transition-opacity', loading && 'opacity-60')}>
+          <ol className="grid gap-4 md:grid-cols-3">{data.rows.slice(0, TOP).map((r) => <TopCard key={r._id} {...entry(r)} />)}</ol>
+          {data.rows.length > TOP ? (
+            <GlassCard strong padding="none"><ol className="divide-y divide-primary-text/[0.07]">{data.rows.slice(TOP).map((r) => <Line key={r._id} {...entry(r)} />)}</ol></GlassCard>
+          ) : null}
+        </div>
       )}
-
-      {data.canApprove && <ContestRules key={JSON.stringify(settings)} settings={settings} busy={busy === 'rules'} onSave={(v) => void run('rules', () => saveContest(v), t('content.toast.saved'))} />}
 
       {data.winners.length > 0 && (
         <SectionCard title={t('contest.past')}>
@@ -115,17 +100,19 @@ export function AdminPartnerContestPage() {
               <li key={w.month} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 text-sm">
                 <span className="w-36 text-primary-text/70">{monthName(w.month)}</span>
                 <b className="min-w-0 flex-1 truncate font-semibold text-primary-text">{w.partner}</b>
-                <span className="tabular-nums text-primary-text">{money(w.prize)}</span>
+                {w.prize == null ? null : <span className="tabular-nums text-primary-text">{money(w.prize)}</span>}
               </li>
             ))}
           </ul>
         </SectionCard>
       )}
 
+      {data.canApprove && <ContestRules key={JSON.stringify(settings)} settings={settings} busy={busy === 'rules'} onSave={(v) => void run('rules', () => saveContest(v), t('content.toast.saved'))} />}
+
       <ConfirmDialog
         open={picked !== null}
         title={t('contest.pickTitle', { name: picked?.partner?.name ?? '' })}
-        lines={[t('contest.pick1', { prize: money(settings.prize) }), t('contest.pick2')]}
+        lines={[t('contest.pick1', { prize: money(settings.prize ?? 0) }), t('contest.pick2')]}
         confirmLabel={t('contest.pickYes')}
         cancelLabel={t('common.cancel')}
         busy={busy === 'pick'}
@@ -136,13 +123,83 @@ export function AdminPartnerContestPage() {
   )
 }
 
+interface EntryProps {
+  r: ContestRow
+  won: boolean
+  teamWeight: number
+  busy: boolean
+  onRate?: (stars: number | null) => void
+  onPick?: () => void
+}
+
+/** Where the score came from, in one line. */
+function ScoreLine({ r, teamWeight }: { r: ContestRow; teamWeight: number }) {
+  const { t, num } = useCT()
+  return (
+    <p className="text-xs leading-5 text-primary-text/70">
+      {r.rating ? t('contest.scoreLine', { stars: num(r.rating), w: num(teamWeight), perf: num(Math.round(r.performance)), p: num(100 - teamWeight) }) : t('contest.rateFirst')}
+    </p>
+  )
+}
+
+function Facts({ r }: { r: ContestRow }) {
+  const { t, num } = useCT()
+  return <p className="text-xs text-primary-text/75">{r.noStats ? t('contest.noStats') : `${t('contest.views', { n: num(r.stats.views ?? 0) })} · ${t('contest.engagement', { n: num(r.engagement) })}`}</p>
+}
+
+/** One of the first three: its picture big. */
+function TopCard({ r, won, teamWeight, busy, onRate, onPick }: EntryProps) {
+  const { t, num } = useCT()
+  return (
+    <li className={cn('admin-glass-strong flex flex-col overflow-hidden', (won || r.rank === 1) && 'ring-2 ring-accent/45')} data-testid="contest-top">
+      <Link to={adminContentPath(r._id)} aria-label={t('contest.details')} className={cn('relative block', focusRingClasses)}>
+        <PostPicture post={r} className="h-72 w-full rounded-none" badge={false} />
+        <span className="absolute start-3 top-3"><RankBadge rank={r.rank} /></span>
+        {won ? <span className="absolute end-3 top-3 rounded-full bg-support-success px-3 py-1 text-xs font-bold text-white">{t('contest.winner')}</span> : null}
+      </Link>
+      <div className="flex flex-1 flex-col gap-2.5 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 truncate text-base font-bold text-primary-text">{r.partner ? <PartnerLink id={r.partner._id} name={r.partner.name} /> : '—'}</p>
+          <p className="shrink-0 text-primary-text"><b className="text-xl tabular-nums">{r.rating ? num(Math.round(r.score)) : '—'}</b> <span className="text-xs text-primary-text/70">{t('contest.of100')}</span></p>
+        </div>
+        <Facts r={r} />
+        <Stars value={r.rating} disabled={busy} onChange={onRate} />
+        <ScoreLine r={r} teamWeight={teamWeight} />
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
+          {onPick ? <AdminButton size="sm" variant={r.rank === 1 ? 'primary' : 'secondary'} onClick={onPick}>{t('contest.pick')}</AdminButton> : null}
+          {r.url ? <a href={r.url} target="_blank" rel="noreferrer" className={cn('inline-flex h-9 items-center gap-1.5 rounded-lg text-sm text-accent hover:underline', focusRingClasses)}><ExternalLink size={14} aria-hidden /> {t('content.openPost')}</a> : null}
+          {r.file.mark === 'watermark' ? <Pill tone="warning">{t('content.item.mark_watermark')}</Pill> : null}
+        </div>
+      </div>
+    </li>
+  )
+}
+
+function Line({ r, won, teamWeight, busy, onRate, onPick }: EntryProps) {
+  const { t, num } = useCT()
+  return (
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-3.5 sm:px-5">
+      <b className="w-6 text-center text-base text-primary-text/70 tabular-nums">{num(r.rank)}</b>
+      <Link to={adminContentPath(r._id)} aria-label={t('contest.details')} className={cn('rounded-xl', focusRingClasses)}><PostPicture post={r} className="h-16 w-13" /></Link>
+      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary-text">{r.partner ? <PartnerLink id={r.partner._id} name={r.partner.name} /> : '—'}{won ? <Pill tone="success">{t('contest.winner')}</Pill> : null}{r.file.mark === 'watermark' ? <Pill tone="warning">{t('content.item.mark_watermark')}</Pill> : null}</p>
+        <Facts r={r} />
+        <ScoreLine r={r} teamWeight={teamWeight} />
+      </div>
+      <Stars value={r.rating} disabled={busy} onChange={onRate} />
+      <p className="w-20 text-end text-primary-text"><b className="text-lg tabular-nums">{r.rating ? num(Math.round(r.score)) : '—'}</b> <span className="text-xs text-primary-text/70">{t('contest.of100')}</span></p>
+      {onPick ? <AdminButton size="sm" variant="secondary" onClick={onPick}>{t('contest.pick')}</AdminButton> : null}
+    </li>
+  )
+}
+
 function ContestRules({ settings, busy, onSave }: { settings: ContestData['settings']; busy: boolean; onSave: (v: ContestSettings) => void }) {
   const { t } = useCT()
   const [enabled, setEnabled] = useState(settings.enabled)
-  const [prize, setPrize] = useState(String(settings.prize))
+  const [prize, setPrize] = useState(String(settings.prize ?? ''))
   const [weight, setWeight] = useState(String(settings.teamWeight))
   const bad = { prize: prize === '' || !(Number(prize) >= 1 && Number(prize) <= 100000), weight: weight === '' || !(Number(weight) >= 0 && Number(weight) <= 100) }
-  const changed = enabled !== settings.enabled || prize !== String(settings.prize) || weight !== String(settings.teamWeight)
+  const changed = enabled !== settings.enabled || prize !== String(settings.prize ?? '') || weight !== String(settings.teamWeight)
   return (
     <SettingsSection
       title={t('contest.rules')}

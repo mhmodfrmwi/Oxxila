@@ -1,17 +1,22 @@
 // src/components/admin/config/adminNav.ts
 import {
   Activity,
+  AtSign,
   BadgeCheck,
   BarChart3,
   BookOpen,
   Clapperboard,
+  ClipboardCheck,
   Boxes,
+  Images,
   Cog,
   Gift,
   Globe,
   LayoutDashboard,
   type LucideIcon,
+  PackageCheck,
   Percent,
+  Settings,
   ShoppingBag,
   SlidersHorizontal,
   Star,
@@ -47,8 +52,8 @@ import {
   ADMIN_PARTNER_PAID_PATH,
   ADMIN_PARTNER_PR_PATH,
   ADMIN_PARTNER_CONTENT_PATH,
+  ADMIN_PARTNER_LOOSE_PATH,
   ADMIN_PARTNER_DELIVERIES_PATH,
-  ADMIN_PARTNER_UPLOADS_PATH,
   ADMIN_PARTNER_CONTENT_SETTINGS_PATH,
   ADMIN_PARTNER_RISK_PATH,
   ADMIN_PARTNER_WORK_REVIEW_PATH,
@@ -87,7 +92,7 @@ import type { AdminPermissionsMap, AdminTabKey } from '../../../types/adminPermi
  * Group → item (icon, optional children) → sub-tab (leaf route).
  */
 
-export type AdminNavBadge = 'pendingReturns' | 'pendingApplications' | 'contentReview' | 'contentDeliveries' | 'contentUploads' | 'partnerRisk'
+export type AdminNavBadge = 'pendingReturns' | 'pendingApplications' | 'contentReview' | 'contentLoose' | 'contentDeliveries' | 'partnerRisk'
 
 export interface AdminNavLeaf {
   id: string
@@ -101,6 +106,11 @@ export interface AdminNavLeaf {
   end?: boolean
   superAdminOnly?: boolean
   badge?: AdminNavBadge
+  /** One line saying what the page is for. A section whose pages have it shows them as cards. */
+  hintKey?: string
+  icon?: LucideIcon
+  /** Only the icon in the row of tabs (settings, at its end). */
+  quiet?: boolean
 }
 
 export interface AdminNavItem {
@@ -151,11 +161,16 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         icon: Boxes,
         children: [
           leaf('products', 'admin.nav.products', ADMIN_PRODUCTS_PATH, 'products'),
-          leaf('media', 'admin.nav.media', ADMIN_MEDIA_PATH, 'products', { orPermission: 'partnerContent' }),
           leaf('categories', 'admin.nav.categories', ADMIN_CATEGORIES_PATH, 'categories'),
           leaf('subcategories', 'admin.nav.subcategories', ADMIN_SUBCATEGORIES_PATH, 'subcategories'),
           leaf('brands', 'admin.nav.brands', ADMIN_BRANDS_PATH, 'brands'),
         ],
+      },
+      {
+        id: 'media',
+        labelKey: 'admin.nav.media',
+        icon: Images,
+        leaf: leaf('media', 'admin.nav.media', ADMIN_MEDIA_PATH, 'products', { orPermission: 'partnerContent' }),
       },
     ],
   },
@@ -262,11 +277,11 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
         labelKey: 'admin.nav.partnerContent',
         icon: Clapperboard,
         children: [
-          leaf('partnerContentReview', 'admin.nav.partnerContentReview', ADMIN_PARTNER_CONTENT_PATH, 'partnerContent', { end: true, badge: 'contentReview' }),
-          leaf('partnerDeliveries', 'admin.nav.partnerDeliveries', ADMIN_PARTNER_DELIVERIES_PATH, 'partnerContent', { badge: 'contentDeliveries' }),
-          leaf('partnerUploads', 'admin.nav.partnerUploads', ADMIN_PARTNER_UPLOADS_PATH, 'partnerContent', { badge: 'contentUploads' }),
-          leaf('partnerContest', 'admin.nav.partnerContest', ADMIN_PARTNER_CONTEST_PATH, 'partnerContent'),
-          leaf('partnerContentSettings', 'admin.nav.partnerContentSettings', ADMIN_PARTNER_CONTENT_SETTINGS_PATH, 'partnerContent'),
+          leaf('partnerContentReview', 'admin.nav.partnerContentReview', ADMIN_PARTNER_CONTENT_PATH, 'partnerContent', { end: true, badge: 'contentReview', icon: ClipboardCheck, hintKey: 'admin.nav.hint.review' }),
+          leaf('partnerDeliveries', 'admin.nav.partnerDeliveries', ADMIN_PARTNER_DELIVERIES_PATH, 'partnerContent', { badge: 'contentDeliveries', icon: PackageCheck, hintKey: 'admin.nav.hint.deliveries' }),
+          leaf('partnerLoose', 'admin.nav.partnerLoose', ADMIN_PARTNER_LOOSE_PATH, 'partnerContent', { badge: 'contentLoose', icon: AtSign, hintKey: 'admin.nav.hint.loose' }),
+          leaf('partnerContest', 'admin.nav.partnerContest', ADMIN_PARTNER_CONTEST_PATH, 'partnerContent', { icon: Trophy, hintKey: 'admin.nav.hint.contest' }),
+          leaf('partnerContentSettings', 'admin.nav.partnerContentSettings', ADMIN_PARTNER_CONTENT_SETTINGS_PATH, 'partnerContent', { icon: Settings, quiet: true }),
         ],
       },
       {

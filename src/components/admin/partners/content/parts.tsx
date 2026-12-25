@@ -1,20 +1,19 @@
-// Small shared pieces for the admin phase-5 pages: pills, file preview, stats, owner picker, upload dialog.
-import { Download, FileVideo, Loader2, Pencil, Play, Sparkles, Upload } from 'lucide-react'
+// Small shared pieces for the admin phase-5 pages: pills, file preview, owner picker, upload dialog.
+import { Download, FileVideo, Loader2, Play, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { downloadFile, searchContentPartners, updateContent, uploadContentFile } from '../../../../api/partnerContent.admin'
+import { downloadFile, searchContentPartners, uploadContentFile } from '../../../../api/partnerContent.admin'
 import { useToast } from '../../../../context/ToastContext'
 import { refreshContentBadges } from '../../../../hooks/useAdminNavBadges'
 import { cn } from '../../../../lib/cn'
 import { addUploads, isVideoFile, onUploadDone } from '../../../../lib/mediaUploads'
-import { STAT_KEYS, type ContentCard, type ContentSource, type ContentStatus, type FileRef, type StatKey } from '../../../../types/partnerContentAdmin'
+import type { ContentCard, ContentSource, ContentStatus, FileRef } from '../../../../types/partnerContentAdmin'
 import { focusRingClasses } from '../../../ui/interactionStyles'
 import { AdminButton } from '../../ui/AdminButton'
 import { Dialog } from '../../ui/Dialog'
-import { adminInputClass } from '../../ui/adminInputStyles'
 import { Pill, StatusBadge, type StatusTone } from '../hub/kit'
 import { textArea } from '../work/helpers'
 import { PartnerPicker } from '../work/pickers'
-import { sizeText, isVideo, useAuthBlob, useCT } from './helpers'
+import { sizeText, isVideo, useAccountName, useAuthBlob, useCT } from './helpers'
 
 /** Owner picker search that works with only the partnerContent permission. */
 const findPartners = async (q: string) => ((await searchContentPartners(q)).data ?? []).map((x) => ({ _id: x._id, name: x.name, code: x.code ?? undefined }))
@@ -42,7 +41,7 @@ export function SourcePill({ source }: { source: ContentSource }) {
 }
 
 /** Image or video served from the admin file URL (needs the auth header, so it is fetched as a blob). */
-export function MediaThumb({ file, className, alt, fit = 'cover' }: { file: FileRef | null; className?: string; alt: string; fit?: 'cover' | 'contain' }) {
+export function MediaThumb({ file, className, alt, fit = 'cover' }: { file: Pick<FileRef, 'url' | 'mime' | 'size'> | null; className?: string; alt: string; fit?: 'cover' | 'contain' }) {
   const { t } = useCT()
   const video = isVideo(file?.mime)
   const [play, setPlay] = useState(false)
@@ -83,101 +82,6 @@ export function DownloadButton({ file, size = 'sm', label }: { file: FileRef; si
     >
       <Download size={14} aria-hidden /> {label ?? t('content.download')}
     </AdminButton>
-  )
-}
-
-// ───────── stats ─────────
-const SRC_CLS: Record<string, string> = { meta: 'bg-accent/12 text-accent', ai: 'bg-support-warning/12 text-support-warning', manual: 'bg-primary-text/10 text-primary-text/70' }
-
-export function StatsBox({ card, canEdit, onSaved, hideTitle }: { card: ContentCard; canEdit: boolean; onSaved: () => void; hideTitle?: boolean }) {
-  const { t, num, err } = useCT()
-  const toast = useToast()
-  const [editing, setEditing] = useState(false)
-  const [draft, setDraft] = useState<Record<string, string>>({})
-  const [busy, setBusy] = useState(false)
-  const keys = card.format === 'story' ? STAT_KEYS : STAT_KEYS.filter((k) => !['replies', 'linkClicks'].includes(k) || card.stats[k] != null)
-  const unclear = new Set(card.ai.unclear)
-  const empty = STAT_KEYS.every((k) => card.stats[k] == null) && unclear.size === 0
-  const start = () => {
-    setDraft(Object.fromEntries(STAT_KEYS.map((k) => [k, card.stats[k] == null ? '' : String(card.stats[k])])))
-    setEditing(true)
-  }
-  async function save() {
-    const stats: Partial<Record<StatKey, number | null>> = {}
-    for (const k of STAT_KEYS) {
-      const raw = (draft[k] ?? '').trim()
-      const now = raw === '' ? null : Number(raw)
-      if (now !== null && (!Number.isFinite(now) || now < 0)) return toast.error(t('common.failed'), t('content.stats.bad'))
-      if (now !== card.stats[k]) stats[k] = now
-    }
-    if (!Object.keys(stats).length) return setEditing(false)
-    setBusy(true)
-    try {
-      await updateContent(card._id, { stats })
-      toast.success(t('content.toast.saved'))
-      setEditing(false)
-      onSaved()
-    } catch (e) {
-      toast.error(t('common.failed'), err(e))
-    } finally {
-      setBusy(false)
-    }
-  }
-  const all = editing ? STAT_KEYS : keys
-  return (
-    <div className="flex flex-col gap-2">
-      <div className={cn('flex items-center gap-2', hideTitle ? 'justify-end' : 'justify-between')}>
-        {!hideTitle && <span className="text-xs font-semibold text-primary-text/60">{t('content.stats.title')}</span>}
-        {canEdit && !editing && (
-          <button type="button" onClick={start} className={cn('inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-accent hover:bg-accent/10', focusRingClasses)}>
-            <Pencil size={12} aria-hidden /> {t('content.stats.edit')}
-          </button>
-        )}
-      </div>
-      {!editing && empty && <p className="rounded-xl border border-dashed border-primary-text/15 px-3 py-2 text-xs text-primary-text/55">{t('content.stats.empty')}</p>}
-      <dl className={cn('grid grid-cols-2 gap-2 sm:grid-cols-4', !editing && empty && 'hidden')}>
-        {all.map((k) => {
-          const v = card.stats[k]
-          const src = card.statsSource[k]
-          return (
-            <div key={k} className="min-w-0 rounded-xl border border-primary-text/10 bg-primary-text/[0.025] px-2.5 py-1.5">
-              <dt className="flex items-center justify-between gap-1 text-xs text-primary-text/55">
-                <span className="truncate">{t(`content.stats.${k}`)}</span>
-                {v != null && src && <span className={cn('rounded-full px-1.5 text-[10px] font-medium', SRC_CLS[src])}>{t(`content.statSource.${src}`)}</span>}
-              </dt>
-              <dd className="mt-0.5">
-                {editing ? (
-                  <input
-                    type="number"
-                    min={0}
-                    inputMode="numeric"
-                    className={cn(adminInputClass, 'h-8 px-2')}
-                    value={draft[k] ?? ''}
-                    aria-label={t(`content.stats.${k}`)}
-                    onChange={(e) => setDraft((d) => ({ ...d, [k]: e.target.value }))}
-                  />
-                ) : v != null ? (
-                  <span className="text-base font-bold text-primary-text">{num(v)}</span>
-                ) : unclear.has(k) ? (
-                  <span className="text-xs font-medium text-support-warning">{t('content.stats.unclear')}</span>
-                ) : (
-                  <span className="text-sm text-primary-text/35">—</span>
-                )}
-              </dd>
-            </div>
-          )
-        })}
-      </dl>
-      {editing && (
-        <div className="flex gap-2">
-          <AdminButton size="sm" loading={busy} onClick={() => void save()}>{t('common.save')}</AdminButton>
-          <AdminButton size="sm" variant="secondary" onClick={() => setEditing(false)}>{t('common.cancel')}</AdminButton>
-        </div>
-      )}
-      {!editing && card.ai.status === 'done' && (
-        <p className="flex items-center gap-1 text-xs text-primary-text/55"><Sparkles size={12} aria-hidden /> {t('content.stats.aiRead')}</p>
-      )}
-    </div>
   )
 }
 
@@ -233,7 +137,7 @@ export function OwnerDialog({ open, card, busy, onClose, onSubmit }: { open: boo
   const [picked, setPicked] = useState<{ _id: string; name: string; code?: string }[]>([])
   const [remember, setRemember] = useState(true)
   const sug = card.suggestion
-  const who = card.authorHandle ?? ''
+  const who = useAccountName()(card.platform, card.authorHandle)
   return (
     <Dialog
       open={open}
@@ -248,7 +152,7 @@ export function OwnerDialog({ open, card, busy, onClose, onSubmit }: { open: boo
       }
     >
       <div className="flex flex-col gap-3">
-        <p className="text-sm text-primary-text/70">{who ? t('content.owner.help', { who }) : t('content.owner.helpNone')}</p>
+        <p className="text-sm text-primary-text/70">{who ? t(card.platform === 'facebook' ? 'content.owner.helpFb' : 'content.owner.help', { who }) : t('content.owner.helpNone')}</p>
         {sug && picked.length === 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent/[0.07] px-3 py-2.5">
             <div className="text-sm">

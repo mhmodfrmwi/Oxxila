@@ -1,11 +1,13 @@
 // Account: contact details, language, emails, how to get paid, password.
-import { BookOpen, AtSign, Check, Clapperboard, Compass, Copy, FileText, Gift, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, Check, Clapperboard, Compass, Copy, FileText, Gift, Globe, Layers, Lock, LogOut, Mail, MessageCircle, Package, Phone, Trash2, Wallet } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { switchLanguage } from '../../i18n'
 import { Link, useNavigate } from 'react-router-dom'
 import { changePassword, getPartnerAccount, removePayoutMethod, savePartnerAccount } from '../../api/partnerDash'
 import { resetPartnerTours } from '../../api/partnerHub'
+import { FacebookIcon, InstagramIcon, TikTokIcon } from '../../components/partners/account/parts'
+import { AccountsDialog } from '../../components/partners/setup/Accounts'
 import { MethodDialog } from '../../components/partners/MoneyDialogs'
 import { Panel } from '../../components/partners/dashParts'
 import { DashPage } from '../../components/partners/DashShell'
@@ -44,7 +46,7 @@ export function PartnerAccountPage() {
     try {
       const next = (await savePartnerAccount(patch)).data!
       setData(next)
-      update({ social: { instagram: next.instagram, facebook: next.facebook } })
+      update({ social: { instagram: next.instagram, facebook: next.facebook, tiktok: next.tiktok, missing: next.missing }, hasPayout: next.payoutMethods.length > 0 })
       if (done) toast.success(done)
       return ''
     } catch (error) {
@@ -118,28 +120,25 @@ type Save = (patch: Parameters<typeof savePartnerAccount>[0], done?: string) => 
 function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: Save; onPassword: () => void }) {
   const { t, i18n } = useTranslation('hub')
   const [phone, setPhone] = useState(data.phone)
-  const [instagram, setInstagram] = useState(data.instagram)
-  const [facebook, setFacebook] = useState(data.facebook)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [pass, setPass] = useState(false)
   const [edit, setEdit] = useState(false)
+  const [accounts, setAccounts] = useState(false)
   const open = () => {
     setPhone(data.phone)
-    setInstagram(data.instagram)
-    setFacebook(data.facebook)
     setError('')
     setEdit(true)
   }
   const editButton = (label: string, onClick: () => void) => <PButton kind="g" size="sm" aria-label={`${t('pAcc.edit')}: ${label}`} onClick={onClick}>{t('pAcc.edit')}</PButton>
-  const dirty = phone !== data.phone || instagram !== data.instagram || facebook !== data.facebook
+  const dirty = phone !== data.phone
 
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (phone.trim() && !isEgyptMobile(phone)) return setError(t('pAcc.phoneBad'))
     setError('')
     setBusy(true)
-    const failed = await onSave({ phone: mobileDigits(phone), instagram: instagram.trim(), facebook: facebook.trim() }, t('pAcc.saved'))
+    const failed = await onSave({ phone: mobileDigits(phone) }, t('pAcc.saved'))
     setBusy(false)
     if (failed) setError(failed)
     else setEdit(false)
@@ -159,21 +158,25 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
       <Panel title={t('pAcc.socials')}>
         <p className="pp-m pp-s -mt-2 mb-3">{t('pAcc.socialHint')}</p>
         <ul className="pp-lines">
-          <Line icon={AtSign} title={data.instagram ? <bdi dir="ltr">{data.instagram}</bdi> : t('pAcc.notAdded')} text={t('pAcc.instagram')}>{editButton(t('pAcc.instagram'), open)}</Line>
-          <Line icon={UsersRound} title={data.facebook ? <bdi dir="ltr">{data.facebook}</bdi> : t('pAcc.notAdded')} text={t('pAcc.facebook')}>{editButton(t('pAcc.facebook'), open)}</Line>
+          {([['instagram', <InstagramIcon size={18} />], ['facebook', <FacebookIcon size={18} />], ['tiktok', <TikTokIcon size={17} />]] as const).map(([key, icon]) => (
+            <li key={key} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <span className="pp-soft" style={{ width: 36, height: 36 }}>{icon}</span>
+              <span className="min-w-0 flex-1"><b className="block font-semibold [overflow-wrap:anywhere]">{data[key] ? <bdi dir="ltr">{data[key]}</bdi> : t('pAcc.notAdded')}</b><span className="pp-m pp-s">{t(`pAcc.${key}`)}</span></span>
+              {editButton(t(`pAcc.${key}`), () => setAccounts(true))}
+            </li>
+          ))}
         </ul>
       </Panel>
       {edit ? <PDialog title={t('pAcc.editTitle')} onClose={() => setEdit(false)}>
       <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-3.5">
         <Field label={t('pAcc.phone')} value={phone} onChange={(e) => { setPhone(e.target.value); setError('') }} error={error} ltr inputMode="tel" autoComplete="tel" />
-        <Field label={t('pAcc.instagram')} value={instagram} onChange={(e) => setInstagram(e.target.value)} hint={t('pAcc.socialHint')} ltr maxLength={200} placeholder="@name" />
-        <Field label={t('pAcc.facebook')} value={facebook} onChange={(e) => setFacebook(e.target.value)} ltr maxLength={300} />
         <div className="flex gap-2">
           <PButton type="submit" className="flex-1" loading={busy} disabled={!dirty}>{t('pAcc.save')}</PButton>
           <PButton kind="l" onClick={() => setEdit(false)}>{t('pMoney.cancel')}</PButton>
         </div>
       </form>
       </PDialog> : null}
+      {accounts ? <AccountsDialog onClose={() => setAccounts(false)} onDone={() => { setAccounts(false); onPassword() }} /> : null}
       {pass ? <PasswordDialog onClose={() => setPass(false)} onDone={onPassword} /> : null}
     </>
   )

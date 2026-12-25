@@ -22,6 +22,7 @@ import type { HowTopic } from '../../types/partnerKnowledge'
 import { PartnersLogo } from './PartnersLogo'
 import { isSidebarSlim, saveSidebarSlim } from './sidebarSlim'
 import { ThemeButton } from './ThemeButton'
+import { SetupCard } from './setup/SetupCard'
 import { PageHint } from './help/Hint'
 import { PartnerTour } from './tour/PartnerTour'
 import { PButton, Skeleton, WhatsAppLink } from './ui'
@@ -79,7 +80,7 @@ export function DashShell() {
       getPartnerShell()
         .then((response) => {
           if (!active || !response.data) return
-          update({ unread: response.data.unread ?? 0, unreadMessages: response.data.unreadMessages ?? 0, importantMessage: response.data.importantMessage ?? null, ...(response.data.counts ? { counts: response.data.counts } : {}) })
+          update({ unread: response.data.unread ?? 0, unreadMessages: response.data.unreadMessages ?? 0, importantMessage: response.data.importantMessage ?? null, ...(response.data.counts ? { counts: response.data.counts } : {}), social: response.data.social, hasPayout: response.data.hasPayout })
         })
         .catch(() => {})
     }, 1500)
@@ -220,7 +221,7 @@ export function MetaChip({ icon: Icon, img, children }: { icon?: LucideIcon; img
  * One dashboard page: the top bar (back, logo on phones, tools), the page title with one line about it, and its content.
  * On a wide screen a main page has its title in the bar itself; a page inside another one keeps the way back there.
  */
-export function DashPage({ title, sub, meta, back, crumb, act, how, children }: { title: string; sub?: string; meta?: ReactNode; back?: string; crumb?: string; act?: ReactNode; /** The guide its «؟» opens. */ how?: HowTopic; children: ReactNode }) {
+export function DashPage({ title, sub, meta, back, crumb, act, how, gated, children }: { title: string; sub?: string; meta?: ReactNode; back?: string; crumb?: string; act?: ReactNode; /** The guide its «؟» opens. */ how?: HowTopic; /** The page itself asks for the accounts, so the card on top does not. */ gated?: boolean; children: ReactNode }) {
   const { t } = useTranslation('hub')
   const section = back ? SECTIONS.find(([path]) => back.split('?')[0].startsWith(path))?.[1] : undefined
   const backLabel = crumb ?? (section ? t(section) : t('dash.back'))
@@ -321,6 +322,7 @@ export function DashPage({ title, sub, meta, back, crumb, act, how, children }: 
           </section>
         ) : null}
         {inBar ? null : head}
+        {gated ? null : <SetupCard />}
         {children}
       </main>
     </>

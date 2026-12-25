@@ -267,6 +267,8 @@ export interface AccountPayload {
   code: string
   instagram: string
   facebook: string
+  tiktok: string
+  missing: ('instagram' | 'facebook')[]
   locale: 'ar' | 'en'
   emailPrefs: { campaigns: boolean; challenges: boolean; tips: boolean }
   hasPassword: boolean
@@ -279,6 +281,7 @@ export interface AccountPayload {
 export interface AccountUpdate {
   instagram?: string
   facebook?: string
+  tiktok?: string
   phone?: string
   locale?: 'ar' | 'en'
   emailPrefs?: { campaigns?: boolean; challenges?: boolean; tips?: boolean }

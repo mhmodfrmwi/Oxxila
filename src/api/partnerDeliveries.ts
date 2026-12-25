@@ -2,7 +2,7 @@
 import { putPiece } from './admin/media'
 import { API_BASE_URL } from '../config/api'
 import { ApiError, apiRequest, getAccessToken, type ApiResponse } from '../lib/api'
-import type { AddContentInput, DeliveriesPayload, MyContent, ProblemKind, TaskCard, TaskDetail, TaskKind } from '../types/partnerDeliveries'
+import type { AddContentInput, DeliveriesPayload, MyContent, ProblemKind, ShotFiles, TaskCard, TaskDetail, TaskKind } from '../types/partnerDeliveries'
 
 const enc = encodeURIComponent
 const post = <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'POST', auth: true, body: body ?? {} })
@@ -49,24 +49,34 @@ function sendForm<T>(path: string, form: FormData, onProgress?: (percent: number
 export const getMyDeliveries = () => apiRequest<DeliveriesPayload>('/partners/me/deliveries', { auth: true })
 export const getMyDelivery = (kind: TaskKind, item: string) => apiRequest<TaskDetail>(`/partners/me/deliveries/${kind}/${enc(item)}`, { auth: true })
 
+const shots = (form: FormData, input: ShotFiles) => {
+  input.statShots?.forEach((file) => form.append('statShots', file))
+  if (input.postShot) form.set('postShot', input.postShot)
+}
+
 export function addMyContent(input: AddContentInput, onProgress?: (percent: number) => void) {
   const form = new FormData()
   form.set('type', input.type)
   if (input.url) form.set('url', input.url.trim())
   if (input.type === 'post' && input.format) form.set('format', input.format)
   form.set('task', input.task === 'none' ? 'none' : JSON.stringify(input.task))
-  if (input.screenshot) form.set('screenshot', input.screenshot)
+  shots(form, input)
   if (input.story) form.set('story', input.story)
+  if (input.videoNext) form.set('videoNext', 'true')
+  if (input.noFile) {
+    form.set('noFile', input.noFile.reason)
+    if (input.noFile.note.trim()) form.set('noFileNote', input.noFile.note.trim())
+  }
   return sendForm<MyContent>('/partners/me/content', form, onProgress)
 }
 
 export const confirmMyContent = (id: string, answer: 'yes' | 'other' | 'no', task?: { kind: TaskKind; item: string }) =>
   post<MyContent>(`/partners/me/content/${enc(id)}/confirm`, { answer, ...(task ? { task } : {}) })
 
-export function resubmitMyContent(id: string, input: { url?: string; screenshot?: File | null }, onProgress?: (percent: number) => void) {
+export function resubmitMyContent(id: string, input: { url?: string } & ShotFiles, onProgress?: (percent: number) => void) {
   const form = new FormData()
   if (input.url) form.set('url', input.url.trim())
-  if (input.screenshot) form.set('screenshot', input.screenshot)
+  shots(form, input)
   return sendForm<MyContent>(`/partners/me/content/${enc(id)}/resubmit`, form, onProgress)
 }
 

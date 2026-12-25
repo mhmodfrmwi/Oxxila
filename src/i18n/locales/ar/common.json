@@ -1666,9 +1666,8 @@
       "partnerPrStock": "المخزون والتوزيع",
       "partnerContent": "المحتوى",
       "partnerContentReview": "المراجعة",
-      "partnerDeliveries": "التسليمات",
-      "partnerUploads": "مهام الرفع",
-      "partnerContentSettings": "Meta والـ AI",
+      "partnerDeliveries": "تسليمات الحملات",
+      "partnerContentSettings": "الربط والإعدادات",
       "partnerKnowledge": "مركز المعرفة",
       "knowledgeBrowse": "تصفّح",
       "knowledgeFaqs": "الأسئلة",
@@ -1682,7 +1681,14 @@
       "partnerContest": "أفضل فيديو",
       "partnerAutomation": "الرسايل التلقائية",
       "partnerGroups": "المجموعات",
-      "partnerActivity": "السجل"
+      "partnerActivity": "السجل",
+      "partnerLoose": "تاجات لينا",
+      "hint": {
+        "review": "بوستات مستنية قرارك",
+        "deliveries": "مين سلّم ومين لسه",
+        "loose": "بوستات محدش سلّمها",
+        "contest": "مسابقة الشهر"
+      }
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",
@@ -5447,7 +5453,8 @@
         "on": "كفر حملة",
         "of": "كفر {{name}}",
         "none": "مش مستخدمة في حاجة"
-      }
+      },
+      "waiting": "لسه ماتراجعش"
     }
   },
   "common": {

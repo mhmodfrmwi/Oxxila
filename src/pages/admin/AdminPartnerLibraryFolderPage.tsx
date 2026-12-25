@@ -48,6 +48,9 @@ function FolderContents({ by, folder: key, onChanged }: { by: LibraryBy; folder:
   if (!data) return loading ? <LoadingBlock /> : <ErrorBlock onRetry={reload} />
   const label = by === 'day' ? date(data.label) : data.label
   const total = data.pagination?.total ?? data.files.length
+  // A partner's folder is split by what the work was for.
+  const names = by === 'partner' ? [...new Set(data.files.map((f) => f.task ?? ''))] : ['']
+  const groups = names.map((name) => ({ task: by === 'partner' ? name || t('content.noTask') : '', files: by === 'partner' ? data.files.filter((f) => (f.task ?? '') === name) : data.files }))
   async function zip() {
     setZipping(true)
     try {
@@ -81,7 +84,7 @@ function FolderContents({ by, folder: key, onChanged }: { by: LibraryBy; folder:
                 <span className="text-sm text-primary-text">{m.partner?.name ?? '—'} · {t(`content.format.${m.format}`)}</span>
                 <span className="flex gap-1.5">
                   <Link to={adminContentPath(m._id)} className="inline-flex h-8 items-center rounded-lg px-2.5 text-sm text-accent hover:bg-accent/10">{t('content.details')}</Link>
-                  {canUpdate && <AdminButton size="sm" onClick={() => setTarget(m)}><Upload size={14} aria-hidden /> {t('content.uploads.upload')}</AdminButton>}
+                  {canUpdate && <AdminButton size="sm" onClick={() => setTarget(m)}><Upload size={14} aria-hidden /> {t('content.item.upload')}</AdminButton>}
                 </span>
               </li>
             ))}
@@ -92,11 +95,16 @@ function FolderContents({ by, folder: key, onChanged }: { by: LibraryBy; folder:
       {data.files.length === 0 ? (
         <EmptyState bare title={t('content.library.folderEmpty')} />
       ) : (
-        <FileGrid files={data.files} label={label} loading={loading} onChanged={refresh} />
+        groups.map((g) => (
+          <section key={g.task} aria-label={g.task || label} className="flex flex-col gap-3">
+            {groups.length > 1 ? <h3 className="text-sm font-bold text-primary-text"><bdi>{g.task}</bdi> <span className="font-normal text-secondary-text tabular-nums">{g.files.length}</span></h3> : null}
+            <FileGrid files={g.files} label={g.task || label} loading={loading} onChanged={refresh} />
+          </section>
+        ))
       )}
       {data.pagination && data.pagination.pages > 1 && <AdminPagination page={page} totalPages={data.pagination.pages} onPageChange={setPage} loading={loading} />}
 
-      <UploadDialog open={target !== null} contentId={target?._id ?? null} title={t('content.uploads.uploadFor', { name: target?.partner?.name ?? '' })} onClose={() => setTarget(null)} onDone={refresh} />
+      <UploadDialog open={target !== null} contentId={target?._id ?? null} title={t('content.library.uploadFor', { name: target?.partner?.name ?? '' })} onClose={() => setTarget(null)} onDone={refresh} />
       <MissingPicker open={pick} partner={by === 'partner' ? key : undefined} onClose={() => setPick(false)} onDone={refresh} />
     </>
   )

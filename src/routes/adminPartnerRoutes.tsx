@@ -2,7 +2,7 @@
 /* eslint-disable react-refresh/only-export-components -- a list of routes called from App, not a component to hot-reload */
 import { lazy } from 'react'
 import { Navigate, Route, useParams } from 'react-router-dom'
-import { ADMIN_MEDIA_PATH, ADMIN_PARTNER_CHALLENGES_PATH, ADMIN_PARTNER_PR_PATH, adminLibraryFolderPath } from '../config/routes'
+import { ADMIN_MEDIA_PATH, ADMIN_PARTNER_CHALLENGES_PATH, ADMIN_PARTNER_PR_PATH, ADMIN_PARTNER_UPLOADS_PATH, adminLibraryFolderPath } from '../config/routes'
 
 const AdminPartnerOverviewPage = lazy(() =>
   import('../pages/admin/AdminPartnerOverviewPage').then((module) => ({ default: module.AdminPartnerOverviewPage })),
@@ -79,14 +79,14 @@ const AdminPartnerPrBatchFormPage = lazy(() =>
 const AdminPartnerContentPage = lazy(() =>
   import('../pages/admin/AdminPartnerContentPage').then((module) => ({ default: module.AdminPartnerContentPage })),
 )
+const AdminPartnerLooseContentPage = lazy(() =>
+  import('../pages/admin/AdminPartnerLooseContentPage').then((module) => ({ default: module.AdminPartnerLooseContentPage })),
+)
 const AdminPartnerContentItemPage = lazy(() =>
   import('../pages/admin/AdminPartnerContentItemPage').then((module) => ({ default: module.AdminPartnerContentItemPage })),
 )
 const AdminPartnerDeliveriesPage = lazy(() =>
   import('../pages/admin/AdminPartnerDeliveriesPage').then((module) => ({ default: module.AdminPartnerDeliveriesPage })),
-)
-const AdminPartnerUploadsPage = lazy(() =>
-  import('../pages/admin/AdminPartnerUploadsPage').then((module) => ({ default: module.AdminPartnerUploadsPage })),
 )
 const AdminPartnerLibraryFolderPage = lazy(() =>
   import('../pages/admin/AdminPartnerLibraryFolderPage').then((module) => ({ default: module.AdminPartnerLibraryFolderPage })),
@@ -156,9 +156,10 @@ export function adminPartnerRoutes() {
       <Route path="partners/pr/batches/:id/edit" element={<AdminPartnerPrBatchFormPage />} />
       <Route path="partners/content" element={<AdminPartnerContentPage />} />
       <Route path="partners/content/item/:id" element={<AdminPartnerContentItemPage />} />
+      <Route path="partners/content/loose" element={<AdminPartnerLooseContentPage />} />
       <Route path="partners/content/deliveries" element={<AdminPartnerDeliveriesPage />} />
       <Route path="partners/content/deliveries/:kind/:ref" element={<AdminPartnerDeliveriesPage />} />
-      <Route path="partners/content/uploads" element={<AdminPartnerUploadsPage />} />
+      <Route path="partners/content/uploads" element={<Navigate to={ADMIN_PARTNER_UPLOADS_PATH} replace />} />
       <Route path="media/partners/:by/:key" element={<AdminPartnerLibraryFolderPage />} />
       <Route path="partners/content/library" element={<Navigate to={`${ADMIN_MEDIA_PATH}?tab=partners`} replace />} />
       <Route path="partners/content/library/:by/:key" element={<OldLibraryFolder />} />

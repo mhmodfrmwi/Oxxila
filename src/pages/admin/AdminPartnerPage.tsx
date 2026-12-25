@@ -302,8 +302,8 @@ export function AdminPartnerPage() {
             <div className="grid gap-4 sm:grid-cols-2">
               <Fact label={t('partner.f.email')}><span dir="ltr">{p.email}</span></Fact>
               <Fact label={t('partner.f.phone')}><span dir="ltr">{p.phone || '—'}</span></Fact>
-              <Fact label={t('partner.f.instagram')}><span dir="ltr">{p.instagram || '—'}</span></Fact>
-              <Fact label={t('partner.f.facebook')}><span dir="ltr">{p.facebook || '—'}</span></Fact>
+              <Fact label={t('partner.f.instagram')}>{p.missingAccounts?.includes('instagram') ? <Pill tone="warning">{t('partner.notSaved')}</Pill> : null} <span dir="ltr">{p.instagram || (p.missingAccounts?.includes('instagram') ? '' : '—')}</span></Fact>
+              <Fact label={t('partner.f.facebook')}>{p.missingAccounts?.includes('facebook') ? <Pill tone="warning">{t('partner.notSaved')}</Pill> : null} <span dir="ltr">{p.facebook || (p.missingAccounts?.includes('facebook') ? '' : '—')}</span></Fact>
               {p.tiktok && <Fact label={h('apply.tiktok')}><span dir="ltr">{p.tiktok}</span></Fact>}
               {p.followers && <Fact label={h('apply.followers')}>{h(`apply.followersOptions.${p.followers}`)}</Fact>}
               <Fact label={t('partner.f.governorate')}>{p.governorate ? [governorateName(p.governorate, lang), p.area].filter(Boolean).join(' · ') : '—'}</Fact>

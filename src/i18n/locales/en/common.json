@@ -1611,9 +1611,8 @@
       "partnerPrStock": "Stock and distribution",
       "partnerContent": "Content",
       "partnerContentReview": "Review",
-      "partnerDeliveries": "Deliveries",
-      "partnerUploads": "Upload tasks",
-      "partnerContentSettings": "Meta and AI",
+      "partnerDeliveries": "Campaign deliveries",
+      "partnerContentSettings": "Connection and settings",
       "partnerKnowledge": "Knowledge center",
       "knowledgeBrowse": "Browse",
       "knowledgeFaqs": "Questions",
@@ -1627,7 +1626,14 @@
       "partnerContest": "Best video",
       "partnerAutomation": "Automatic messages",
       "partnerGroups": "Groups",
-      "partnerActivity": "Activity log"
+      "partnerActivity": "Activity log",
+      "partnerLoose": "Tags of us",
+      "hint": {
+        "review": "Posts waiting for your decision",
+        "deliveries": "Who delivered and who has not",
+        "loose": "Posts nobody submitted",
+        "contest": "This month's contest"
+      }
     },
     "permissionDenied": {
       "title": "Access denied",
@@ -5243,7 +5249,8 @@
         "on": "Campaign cover",
         "of": "Cover of {{name}}",
         "none": "Not used anywhere"
-      }
+      },
+      "waiting": "Not reviewed yet"
     }
   },
   "common": {

@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPartnerCampaignPage.tsx — one campaign: state, applicants, results.
-import { Ban, Copy, Flag, Lock, LockOpen, MessageSquareWarning, Pencil, Send, Trash2, Undo2, UserPlus, Wallet } from 'lucide-react'
+import { Ban, Copy, Flag, Lock, LockOpen, MessageSquareWarning, PackageCheck, Pencil, Send, Trash2, Undo2, UserPlus, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { campaignAction, cloneCampaign, deleteCampaign, getCampaign, returnCampaign, sendCampaignResults, setCampaignBudget, type CampaignAction } from '../../api/partnerWork.admin'
@@ -146,6 +146,7 @@ export function AdminPartnerCampaignPage() {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2 max-sm:[&>a]:flex-1 max-sm:[&>button]:flex-1">
+            {canContent && c.kind === 'content' && ['running', 'done'].includes(c.status) && nextAction !== deliveries ? <Link to={adminDeliveriesPath('campaign', c._id)} className={adminButtonClasses({ variant: 'secondary' })}><PackageCheck size={15} aria-hidden /> {t('work.actions.deliveries')}</Link> : null}
             {editable && <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({ variant: 'secondary' })}><Pencil size={15} aria-hidden /> {t('work.actions.edit')}</Link>}
             {canUpdate && !boost && ['open', 'closed', 'running'].includes(c.status) && next !== 'waitApply' && (
               <AdminButton variant="secondary" onClick={() => setInvite(true)}><UserPlus size={15} aria-hidden /> {t('work.actions.invite')}</AdminButton>

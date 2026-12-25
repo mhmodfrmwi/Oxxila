@@ -45,11 +45,14 @@ export interface DirectoryQuery {
   segment?: DirectorySegment
   /** Only partners on this level (its key). */
   tier?: string
+  /** Only active partners whose Instagram or Facebook is not saved. */
+  accounts?: 'missing'
 }
 export const getPartnerDirectory = (p: DirectoryQuery, o?: Opt) => {
   const qs = new URLSearchParams({ status: p.status, sort: p.sort, page: String(p.page), limit: String(p.limit ?? 25) })
   if (p.segment) qs.set('segment', p.segment)
   if (p.tier) qs.set('tier', p.tier)
+  if (p.accounts) qs.set('accounts', p.accounts)
   if (p.q.trim()) qs.set('q', p.q.trim())
   return apiRequest<DirectoryData>(`/partners/directory?${qs}`, { auth: true, signal: o?.signal })
 }

@@ -201,8 +201,10 @@ export const ADMIN_PARTNER_CONTENT_PATH = `${ADMIN_PARTNERS_PATH}/content`
 export const adminContentPath = (id: string) => `${ADMIN_PARTNER_CONTENT_PATH}/item/${id}`
 export const ADMIN_PARTNER_DELIVERIES_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/deliveries`
 export const adminDeliveriesPath = (kind: 'campaign' | 'batch', ref: string) => `${ADMIN_PARTNER_DELIVERIES_PATH}/${kind}/${ref}`
-export const ADMIN_PARTNER_UPLOADS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/uploads`
+export const ADMIN_PARTNER_UPLOADS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}?status=files`
 export const adminLibraryFolderPath = (by: 'task' | 'partner' | 'day', key: string) => `${ADMIN_MEDIA_PATH}/partners/${by}/${encodeURIComponent(key)}`
+/** Posts that tag us and belong to no task. */
+export const ADMIN_PARTNER_LOOSE_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/loose`
 export const ADMIN_PARTNER_CONTENT_SETTINGS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/settings`
 /** مركز المعرفة: reading it as the partner does, and editing its questions, product guides, pictures and ready texts. */
 export const ADMIN_PARTNER_KNOWLEDGE_PATH = `${ADMIN_PARTNERS_PATH}/knowledge`

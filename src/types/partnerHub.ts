@@ -67,6 +67,8 @@ export interface PartnerHubState {
 }
 
 /** Around every dashboard page: who, which code, which rate. */
+export type SocialAccount = 'instagram' | 'facebook' | 'tiktok'
+
 export interface PartnerShell {
   name: string
   email: string
@@ -83,7 +85,9 @@ export interface PartnerShell {
   view: 'full' | 'sales'
   minWithdrawal: number
   payoutDays: number
-  social: { instagram: string; facebook: string }
+  /** `missing`: the accounts that stop them applying and sending until they are saved. */
+  social: { instagram: string; facebook: string; tiktok?: string; missing?: SocialAccount[] }
+  hasPayout?: boolean
   unread: number
   /** Messages from the team not opened yet, and the pinned one (if any). */
   unreadMessages?: number

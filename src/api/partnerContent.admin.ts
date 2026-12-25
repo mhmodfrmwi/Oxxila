@@ -14,12 +14,14 @@ import type {
   FolderData,
   LibraryBy,
   LibraryData,
+  LooseData,
   MetaSyncResult,
-  MetaTestResult,
   ProblemRow,
   ReviewData,
   StatKey,
   TaskKind,
+  TestResult,
+  TestWhat,
   UploadsData,
 } from '../types/partnerContentAdmin'
 
@@ -49,8 +51,18 @@ export const rejectContent = (id: string, note?: string) => post(id, 'reject', n
 export const reopenContent = (id: string) => post(id, 'reopen')
 export const markGone = (id: string) => post(id, 'gone')
 export const setOwner = (id: string, partner: string, remember: boolean) => post(id, 'owner', { partner, remember })
-export const notPartner = (id: string) => post(id, 'not-partner')
+/** This account is not that partner's after all. */
+export const forgetAccount = (id: string) => post(id, 'owner/forget')
+export const stillThere = (id: string) => post(id, 'still-there')
+/** Asks Meta about this post now. */
+export const metaRead = (id: string) => post(id, 'meta-read')
 export const aiRead = (id: string) => post(id, 'ai-read')
+export const aiTake = (id: string, stats: Partial<Record<StatKey, number>>) => post(id, 'ai-take', { stats })
+export const claimFile = (id: string) => post(id, 'file/claim')
+export const releaseFile = (id: string) => post(id, 'file/release')
+export const fetchFile = (id: string) => post(id, 'file/fetch')
+export const getLoose = (o?: Opt) => apiRequest<LooseData>(`${B}/loose`, { auth: true, signal: o?.signal })
+export const ignoreLoose = (ids: string[]) => apiRequest<{ ignored: number }>(`${B}/loose/ignore`, { method: 'POST', auth: true, body: { ids } })
 export const deleteContent = (id: string) => apiRequest<unknown>(`${B}/${enc(id)}`, { method: 'DELETE', auth: true })
 export const askOriginal = (id: string) => post(id, 'file/ask-original')
 export const markFile = (id: string, mark: FileMark | null) => post(id, 'file/mark', { mark })
@@ -61,7 +73,7 @@ export const approveWinner = (month: string, content: string) => apiRequest<{ mo
 export const noFileNeeded = (id: string) => post(id, 'file/not-needed')
 
 // ── deliveries ──
-export const getDeliveryTasks = (o?: Opt) => apiRequest<DeliveryTaskRow[]>(`${B}/deliveries/tasks`, { auth: true, signal: o?.signal })
+export const getDeliveryTasks = (lang: string, o?: Opt) => apiRequest<DeliveryTaskRow[]>(`${B}/deliveries/tasks${qs({ lang: lang === 'en' ? 'en' : 'ar' })}`, { auth: true, signal: o?.signal })
 export const getDeliveries = (kind: TaskKind, ref: string, lang: string, o?: Opt) =>
   apiRequest<DeliveriesData>(`${B}/deliveries${qs({ kind, ref, lang: lang === 'en' ? 'en' : 'ar' })}`, { auth: true, signal: o?.signal })
 /** Owner picker search that only needs partnerContent (no money). */
@@ -86,7 +98,7 @@ export const getFolder = (by: LibraryBy, key: string, page: number, o?: Opt) =>
 // ── settings ──
 export const getContentSettings = (o?: Opt) => apiRequest<ContentSettings>(`${B}/settings`, { auth: true, signal: o?.signal })
 export const saveContentSettings = (body: ContentSettingsPatch) => apiRequest<ContentSettings>(`${B}/settings`, { method: 'PUT', auth: true, body })
-export const metaTest = () => apiRequest<MetaTestResult>(`${B}/meta/test`, { method: 'POST', auth: true })
+export const testConnection = (what: TestWhat) => apiRequest<TestResult>(`${B}/meta/test`, { method: 'POST', auth: true, body: { what } })
 export const metaSync = () => apiRequest<MetaSyncResult>(`${B}/meta/sync`, { method: 'POST', auth: true })
 
 // ── files (they need the auth header, so we fetch them ourselves) ──

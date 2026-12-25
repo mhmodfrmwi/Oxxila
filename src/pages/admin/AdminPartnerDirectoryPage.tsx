@@ -62,6 +62,7 @@ export function AdminPartnerDirectoryPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const tierKey = params.get('tier') ?? ''
+  const noAccounts = params.get('accounts') === 'missing'
   const money = useMoneyFmt()
   const num = useNumFmt()
   const { can } = useAdminPermissions()
@@ -83,8 +84,8 @@ export function AdminPartnerDirectoryPage() {
   }, [input])
 
   const { data, loading, reload } = useApi(
-    (signal) => getPartnerDirectory({ status: 'all', segment, q, sort, page, tier: tierKey || undefined }, { signal }),
-    [segment, q, sort, page, tierKey],
+    (signal) => getPartnerDirectory({ status: 'all', segment, q, sort, page, tier: tierKey || undefined, accounts: noAccounts ? 'missing' : undefined }, { signal }),
+    [segment, q, sort, page, tierKey, noAccounts],
   )
   const showMoney = Boolean(data?.money)
   const counts = data?.counts
@@ -112,6 +113,7 @@ export function AdminPartnerDirectoryPage() {
               <bdi dir="ltr" className="truncate">@{r.instagram.replace(/^@/, '')}</bdi>
             </>
           ) : null}
+          {noAccounts && r.missingAccounts?.length ? <span className="text-support-warning">· {t('directory.lacks', { list: r.missingAccounts.map((x) => t(`partner.f.${x}`)).join(lang === 'ar' ? ' و' : ' and ') })}</span> : null}
         </span>
       </span>
     </span>
@@ -266,6 +268,26 @@ export function AdminPartnerDirectoryPage() {
             </div>
           </div>
         </div>
+
+        {(counts?.noAccounts ?? 0) > 0 || noAccounts ? (
+          <button
+            type="button"
+            aria-pressed={noAccounts}
+            onClick={() => {
+              setPage(1)
+              setParams((prev) => {
+                const next = new URLSearchParams(prev)
+                if (noAccounts) next.delete('accounts')
+                else next.set('accounts', 'missing')
+                return next
+              })
+            }}
+            className={`inline-flex items-center gap-2 self-start rounded-full border px-3.5 py-1.5 text-sm transition-colors ${noAccounts ? 'border-accent/40 bg-accent/10 font-semibold text-accent' : 'border-primary-text/10 text-primary-text/80 hover:border-primary-text/25'}`}
+          >
+            {t('directory.noAccounts', { n: num(counts?.noAccounts ?? 0) })}
+            {noAccounts ? <X size={14} aria-hidden /> : null}
+          </button>
+        ) : null}
 
         {tierKey && (
           <div className="flex flex-wrap items-center gap-2">
