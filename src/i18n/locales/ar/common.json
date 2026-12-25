@@ -1684,7 +1684,8 @@
       "partnerWorkReview": "مراجعة الميزانيات",
       "partnerContest": "أفضل فيديو",
       "partnerAutomation": "الرسايل التلقائية",
-      "partnerGroups": "المجموعات"
+      "partnerGroups": "المجموعات",
+      "partnerActivity": "السجل"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",

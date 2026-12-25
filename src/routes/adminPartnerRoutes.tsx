@@ -31,6 +31,9 @@ const AdminPartnerWorkReviewPage = lazy(() =>
 const AdminPartnerAutomationPage = lazy(() =>
   import('../pages/admin/AdminPartnerAutomationPage').then((module) => ({ default: module.AdminPartnerAutomationPage })),
 )
+const AdminPartnerActivityPage = lazy(() =>
+  import('../pages/admin/AdminPartnerActivityPage').then((module) => ({ default: module.AdminPartnerActivityPage })),
+)
 const AdminPartnerGroupsPage = lazy(() =>
   import('../pages/admin/AdminPartnerGroupsPage').then((module) => ({ default: module.AdminPartnerGroupsPage })),
 )
@@ -177,6 +180,7 @@ export function adminPartnerRoutes() {
       <Route path="partners/work-review" element={<AdminPartnerWorkReviewPage />} />
       <Route path="partners/automation" element={<AdminPartnerAutomationPage />} />
       <Route path="partners/groups" element={<AdminPartnerGroupsPage />} />
+      <Route path="partners/activity" element={<AdminPartnerActivityPage />} />
       <Route path="partners/contest" element={<AdminPartnerContestPage />} />
       <Route path="partners/review" element={<AdminPartnerRiskPage />} />
       <Route path="partners/rules" element={<AdminPartnerRulesPage />} />

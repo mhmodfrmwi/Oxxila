@@ -1,14 +1,17 @@
-// src/pages/admin/AdminPartnersReportPage.tsx — Reports → Partners: sales, commission and Excel for a period.
-import { ArrowDownToLine, ArrowLeft, Download, Loader2, Receipt, ShoppingBag, Trophy, Users, Wallet } from 'lucide-react'
+// src/pages/admin/AdminPartnersReportPage.tsx — Reports → Partners: sales, net profit, ranking, campaign ROI, Excel and print for a period.
+import { ArrowDownToLine, ArrowLeft, Download, Loader2, Printer, Receipt, ShoppingBag, Trophy, Users, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { downloadPartnersExcel, getPartnersReport } from '../../api/partners'
-import { AdminPageHeader, DailyBars, DataTable, KpiCard, StatusBadge, type DataTableColumn, type StatusTone } from '../../components/admin/partners/hub/kit'
+import { usePT } from '../../components/admin/partners/hub/hooks'
+import { AdminPageHeader, DailyBars, KpiCard, StatusBadge, type StatusTone } from '../../components/admin/partners/hub/kit'
+import { CampaignsCard } from '../../components/admin/partners/report/CampaignsCard'
+import { ProfitCard } from '../../components/admin/partners/report/ProfitCard'
+import { RankingCard } from '../../components/admin/partners/report/RankingCard'
 import { RankedBarList } from '../../components/admin/reports/RankedBarList'
 import { ReportsFilterCard } from '../../components/admin/reports/ReportsFilterCard'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
-import { AdminInitialsAvatar } from '../../components/admin/ui/AdminInitialsAvatar'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
 import { Skeleton } from '../../components/admin/ui/Skeleton'
@@ -17,9 +20,9 @@ import { ADMIN_PARTNER_WITHDRAWALS_PATH, ADMIN_REPORTS_PATH } from '../../config
 import { useToast } from '../../context/ToastContext'
 import { useLoyaltyReport } from '../../hooks/useLoyaltyReport'
 import { cn } from '../../lib/cn'
-import type { PartnersReport, PartnersReportRow, WithdrawalStatus } from '../../types/partner'
-import { customerInitials } from '../../utils/adminOrdersFormat'
+import type { PartnersReport, WithdrawalStatus } from '../../types/partner'
 import { formatMoney } from '../../utils/formatProductPrice'
+import { printPartnersReport } from '../../utils/printPartnersReport'
 
 const cardClass = 'flex flex-col gap-4 rounded-[var(--admin-radius-2xl)]'
 const W_TONE: Record<WithdrawalStatus, StatusTone> = { pending: 'warn', approved: 'info', paid: 'ok', rejected: 'danger', cancelled: 'neutral' }
@@ -27,6 +30,7 @@ const W_TONE: Record<WithdrawalStatus, StatusTone> = { pending: 'warn', approved
 export function AdminPartnersReportPage() {
   const { t, i18n } = useTranslation('partner')
   const { t: tc } = useTranslation()
+  const { t: tp } = usePT()
   const toast = useToast()
   const money = (v: number) => formatMoney(v, i18n.language)
   const report = useLoyaltyReport<PartnersReport>(getPartnersReport)
@@ -51,71 +55,9 @@ export function AdminPartnersReportPage() {
   }
 
   const ranking = data?.ranking ?? []
-  const rankOf = (r: PartnersReportRow) => ranking.indexOf(r) + 1
-  const columns: DataTableColumn<PartnersReportRow>[] = [
-    {
-      id: 'rank',
-      header: '#',
-      cell: (r) => {
-        const n = rankOf(r)
-        const medal = ['bg-[#f3b33d]/20 text-[#d08300]', 'bg-primary-text/10 text-primary-text/70', 'bg-[#c27c4a]/20 text-[#c27c4a]'][n - 1]
-        return (
-          <span className={cn('grid size-7 place-items-center rounded-full text-xs font-bold tabular-nums', medal && r.sales > 0 ? medal : 'text-primary-text/45')}>
-            {n <= 3 && r.sales > 0 ? <Trophy size={13} aria-hidden /> : n}
-          </span>
-        )
-      },
-    },
-    {
-      id: 'name',
-      header: t('admin.partners.partner'),
-      cell: (r) => (
-        <div className="flex min-w-[11rem] items-center gap-3">
-          <AdminInitialsAvatar initials={customerInitials(r.name)} />
-          <span className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-semibold text-primary-text">{r.name}</span>
-            <span className="text-xs text-primary-text/45" dir="ltr">
-              {r.code} · {r.rate}%
-            </span>
-          </span>
-        </div>
-      ),
-    },
-    { id: 'orders', header: t('admin.partners.orders'), className: 'tabular-nums', cell: (r) => `${r.orders}${r.reversed ? ` (−${r.reversed})` : ''}` },
-    { id: 'customers', header: t('admin.report.customers'), className: 'tabular-nums', cell: (r) => r.customers },
-    { id: 'sales', header: t('admin.partners.sales'), className: 'tabular-nums', cell: (r) => money(r.sales) },
-    {
-      id: 'share',
-      header: t('admin.report.share'),
-      cell: (r) => (
-        <span className="flex items-center gap-2">
-          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-primary-text/10">
-            <span className="block h-full rounded-full bg-accent" style={{ width: `${Math.min(100, r.share)}%` }} />
-          </span>
-          <span className="text-xs tabular-nums">{r.share}%</span>
-        </span>
-      ),
-    },
-    { id: 'commission', header: t('admin.report.commission'), className: 'tabular-nums', cell: (r) => money(r.commission) },
-    { id: 'challenges', header: t('admin.report.challenges'), className: 'tabular-nums', cell: (r) => money(r.challenges) },
-    { id: 'campaigns', header: t('admin.report.campaigns'), className: 'tabular-nums', cell: (r) => money(r.campaigns) },
-    { id: 'total', header: t('admin.report.total'), className: 'tabular-nums', cell: (r) => <b className="text-primary-text">{money(r.total)}</b> },
-    {
-      id: 'excel',
-      header: '',
-      cell: (r) => (
-        <button
-          type="button"
-          onClick={() => void exportExcel(r._id)}
-          disabled={Boolean(exporting)}
-          className={cn('inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-accent hover:bg-accent/10', focusRingClasses)}
-        >
-          {exporting === r._id ? <Loader2 size={12} className="animate-spin" aria-hidden /> : <Download size={12} aria-hidden />}
-          Excel
-        </button>
-      ),
-    },
-  ]
+  const print = () => {
+    if (data && !printPartnersReport(data, tp, i18n.language)) toast.error(tp('report.print.blocked'))
+  }
 
   return (
     <div className="pa">
@@ -127,10 +69,16 @@ export function AdminPartnersReportPage() {
         title={t('admin.report.title')}
         subtitle={t('admin.report.subtitle')}
         actions={
-          <AdminButton onClick={() => void exportExcel()} disabled={Boolean(exporting) || !data}>
-            {exporting === 'all' ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Download size={14} aria-hidden />}
-            {t('admin.report.exportAll')}
-          </AdminButton>
+          <>
+            <AdminButton variant="secondary" onClick={print} disabled={!data || report.loading}>
+              <Printer size={14} aria-hidden />
+              {tp('report.print.open')}
+            </AdminButton>
+            <AdminButton onClick={() => void exportExcel()} disabled={Boolean(exporting) || !data}>
+              {exporting === 'all' ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Download size={14} aria-hidden />}
+              {t('admin.report.exportAll')}
+            </AdminButton>
+          </>
         }
       />
       <div className="flex flex-col gap-[var(--admin-content-gap-tight)]">
@@ -155,6 +103,8 @@ export function AdminPartnersReportPage() {
               <KpiCard icon={<Wallet size={16} />} label={t('admin.report.kpi.owed')} value={report.loading ? '…' : money(data?.totals.total ?? 0)} note={data ? t('admin.report.kpi.split', { commission: money(data.totals.commission), challenges: money(data.totals.challenges), campaigns: money(data.totals.campaigns) }) : undefined} />
               <KpiCard icon={<ArrowDownToLine size={16} />} label={t('admin.report.kpi.paid')} value={report.loading ? '…' : money(data?.totals.paid ?? 0)} />
             </div>
+
+            {data?.profit && <ProfitCard profit={data.profit} />}
 
             {data && data.totals.orders === 0 && !report.loading ? (
               <GlassCard strong className={cardClass}>
@@ -271,10 +221,8 @@ export function AdminPartnersReportPage() {
               </div>
             )}
 
-            <GlassCard strong className={cardClass}>
-              <h2 className="text-base font-bold text-primary-text">{t('admin.report.ranking')}</h2>
-              <DataTable flat columns={columns} rows={ranking} getRowId={(r) => r._id} loading={report.loading} emptyTitle={t('admin.partners.empty')} minWidth="980px" />
-            </GlassCard>
+            <RankingCard rows={ranking} loading={report.loading} costs={Boolean(data?.profit)} exporting={exporting} onExport={(id) => void exportExcel(id)} />
+            {data && <CampaignsCard rows={data.campaigns} costs={Boolean(data.profit)} />}
           </>
         )}
       </div>

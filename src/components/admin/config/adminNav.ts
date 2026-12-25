@@ -44,6 +44,7 @@ import {
   ADMIN_PARTNER_LEVELS_PATH,
   ADMIN_PARTNER_LIST_PATH,
   ADMIN_PARTNER_AUTOMATION_PATH,
+  ADMIN_PARTNER_ACTIVITY_PATH,
   ADMIN_PARTNER_GROUPS_PATH,
   ADMIN_PARTNER_MESSAGES_PATH,
   ADMIN_PARTNER_PAID_PATH,
@@ -240,6 +241,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('partnerMessages', 'admin.nav.partnerMessages', ADMIN_PARTNER_MESSAGES_PATH, 'partners'),
           leaf('partnerAutomation', 'admin.nav.partnerAutomation', ADMIN_PARTNER_AUTOMATION_PATH, 'partners'),
           leaf('partnerGroups', 'admin.nav.partnerGroups', ADMIN_PARTNER_GROUPS_PATH, 'partners'),
+          leaf('partnerActivity', 'admin.nav.partnerActivity', ADMIN_PARTNER_ACTIVITY_PATH, 'partners', { orPermission: 'partnerPayouts' }),
         ],
       },
       {

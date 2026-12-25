@@ -133,6 +133,56 @@ export interface PartnersReportRow {
   adjustments: number
   total: number
   paid: number
+  /** Their approved posts of the period; null = none. */
+  quality: ContentQuality | null
+  /** People their link brought in the period; null = none. */
+  visits: { visitors: number; buyers: number; conversion: number | null } | null
+  /** Only with the product costs permission. */
+  profit?: ProfitLine
+}
+
+export interface ContentQuality {
+  posts: number
+  rated: number
+  /** Average of the team's ratings, 1 to 5; null = none rated. */
+  stars: number | null
+  views: number
+  /** Interactions per 100 views; null = no numbers. */
+  engagement: number | null
+}
+
+/** Sales minus everything they cost. `net` and `roi` are null when a cost is missing (`complete` false). */
+export interface ProfitLine {
+  sales: number
+  goods: number
+  shipping: number
+  commission: number
+  rewards: number
+  free: number
+  paid: number
+  complete: boolean
+  /** Which of these amounts miss something. */
+  partial: { goods: boolean; shipping: boolean; free: boolean }
+  net: number | null
+  roi: number | null
+}
+
+export interface CampaignRoi {
+  _id: string
+  kind: 'content' | 'sales' | 'boost'
+  titleAr: string
+  titleEn: string
+  status: string
+  partners: number
+  posts: number
+  orders: number
+  sales: number
+  cash: number
+  /** From here on only with the product costs permission. */
+  free?: number
+  complete?: boolean
+  net?: number | null
+  roi?: number | null
 }
 
 export interface PartnersReport {
@@ -144,5 +194,7 @@ export interface PartnersReport {
   store: { orders: number; sales: number }
   totals: { partners: number; orders: number; sales: number; commission: number; challenges: number; campaigns: number; total: number; paid: number; share: number }
   ranking: PartnersReportRow[]
+  campaigns: CampaignRoi[]
+  profit?: ProfitLine & { estimated: number; missing: { products: { _id: string; nameAr: string; nameEn: string }[]; shipping: number } }
   orders: { partner: string; orderId: string | null; customer: string; base: number; rate: number; amount: number; status: 'pending' | 'holding' | 'available' | 'reversed'; createdAt: string }[]
 }
