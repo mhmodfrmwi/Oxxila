@@ -45,10 +45,10 @@ export function AvatarStack({ people, total }: { people: Who[]; total: number })
 }
 
 /** The whole list of who gets the message. */
-export function RecipientsDialog({ open, onClose, people }: { open: boolean; onClose: () => void; people: { _id: string; name: string; code: string }[] }) {
+export function RecipientsDialog({ open, onClose, people, title }: { open: boolean; onClose: () => void; /** Instead of "will reach …". */ title?: string; people: { _id: string; name: string; code: string }[] }) {
   const { t } = usePT()
   return (
-    <Dialog open={open} onClose={onClose} title={t('messages.whoTitle', { count: people.length })} size="sm">
+    <Dialog open={open} onClose={onClose} title={title ?? t('messages.whoTitle', { count: people.length })} size="sm">
       <ul className="flex max-h-[60vh] flex-col divide-y divide-primary-text/10 overflow-y-auto">
         {people.map((p) => (
           <li key={p._id} className="flex items-center justify-between gap-3 py-2 text-sm">

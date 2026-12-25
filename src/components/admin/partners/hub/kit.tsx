@@ -183,7 +183,7 @@ export function Segmented<T extends string>({
             disabled={disabled}
             onClick={() => onChange(o.value)}
             className={cn(
-              'h-8 rounded-[10px] px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+              'h-8 whitespace-nowrap rounded-[10px] px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
               focusRingClasses,
               on ? 'bg-accent text-on-emphasis shadow-sm' : 'text-primary-text/60 hover:text-primary-text',
             )}

@@ -6,6 +6,7 @@ import { searchStoreProducts } from '../../../../api/partnerWork.admin'
 import { cn } from '../../../../lib/cn'
 import type { ProductRef } from '../../../../types/partnerWorkAdmin'
 import { adminInputClass } from '../../ui/adminInputStyles'
+import { FromGroup } from '../groups/FromGroup'
 import { useWork, type PickedPartner } from './helpers'
 
 /** Search the store's products and pick one (shows the units in the store). */
@@ -114,6 +115,7 @@ export function PartnerPicker({
           ))}
         </div>
       )}
+      {!single && !search && max === undefined && <FromGroup onAdd={(people) => onChange([...value, ...people.filter((p) => !value.some((v) => v._id === p._id)).map(({ _id, name, code }) => ({ _id, name, code }))])} />}
       {!(single && value.length > 0) && (
         <>
           <div className="relative">

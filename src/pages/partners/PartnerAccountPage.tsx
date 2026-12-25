@@ -252,7 +252,7 @@ function Language({ data, onSave }: { data: AccountPayload; onSave: Save }) {
 
 function Emails({ data, onSave }: { data: AccountPayload; onSave: Save }) {
   const { t } = useTranslation('hub')
-  const rows = [['campaigns', 'pAcc.mailCampaigns'], ['challenges', 'pAcc.mailChallenges']] as const
+  const rows = [['campaigns', 'pAcc.mailCampaigns'], ['challenges', 'pAcc.mailChallenges'], ['tips', 'pAcc.mailTips']] as const
   return (
     <Panel tour="account-emails" title={t('pAcc.emails')}>
       <p className="pp-m pp-s -mt-2 mb-3">{t('pAcc.emailsHint')}</p>

@@ -14,6 +14,7 @@ import { Select } from '../../ui/Select'
 import { METRIC_ICON } from '../../../partners/challengeLook'
 import { focusRingClasses } from '../../../ui/interactionStyles'
 import { IconTile, Segmented } from '../hub/kit'
+import { FromGroup } from '../groups/FromGroup'
 import { errMsg } from '../hub/hooks'
 import { IDEAS, type ChIdea } from './ideas'
 import { useAdminPermissions } from '../../../../hooks/useAdminPermissions'
@@ -383,6 +384,7 @@ export function ChallengeModal({
                       </button>
                     ))}
                   </div>
+                  <FromGroup onAdd={(people) => set('partners', [...form.partners, ...people.filter((p) => !form.partners.some((x) => x._id === p._id)).map(({ _id, name, code }) => ({ _id, name, code }))])} />
                   <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('ch.modal.findPartner')} aria-label={t('ch.modal.findPartner')} className={adminInputClass} />
                   {found.filter((f) => !form.partners.some((p) => p._id === f._id)).map((f) => (
                     <button key={f._id} type="button" className="flex items-center justify-between rounded-xl border border-primary-text/10 px-3 py-2 text-start text-sm hover:border-accent/40 hover:bg-accent/5" onClick={() => { set('partners', [...form.partners, f]); setFind('') }}>

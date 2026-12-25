@@ -268,7 +268,7 @@ export interface AccountPayload {
   instagram: string
   facebook: string
   locale: 'ar' | 'en'
-  emailPrefs: { campaigns: boolean; challenges: boolean }
+  emailPrefs: { campaigns: boolean; challenges: boolean; tips: boolean }
   hasPassword: boolean
   passwordChangedAt: string | null
   payoutMethods: PayoutMethod[]
@@ -281,7 +281,7 @@ export interface AccountUpdate {
   facebook?: string
   phone?: string
   locale?: 'ar' | 'en'
-  emailPrefs?: { campaigns?: boolean; challenges?: boolean }
+  emailPrefs?: { campaigns?: boolean; challenges?: boolean; tips?: boolean }
 }
 
 export interface PayoutMethodInput {

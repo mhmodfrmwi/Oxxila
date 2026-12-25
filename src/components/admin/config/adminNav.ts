@@ -43,6 +43,8 @@ import {
   ADMIN_PARTNER_KNOWLEDGE_TEMPLATES_PATH,
   ADMIN_PARTNER_LEVELS_PATH,
   ADMIN_PARTNER_LIST_PATH,
+  ADMIN_PARTNER_AUTOMATION_PATH,
+  ADMIN_PARTNER_GROUPS_PATH,
   ADMIN_PARTNER_MESSAGES_PATH,
   ADMIN_PARTNER_PAID_PATH,
   ADMIN_PARTNER_PR_PATH,
@@ -236,6 +238,8 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('partnerView', 'admin.nav.partnerView', ADMIN_PARTNER_VIEW_PATH, 'partners'),
           leaf('partnerRisk', 'admin.nav.partnerRisk', ADMIN_PARTNER_RISK_PATH, 'partners', { badge: 'partnerRisk' }),
           leaf('partnerMessages', 'admin.nav.partnerMessages', ADMIN_PARTNER_MESSAGES_PATH, 'partners'),
+          leaf('partnerAutomation', 'admin.nav.partnerAutomation', ADMIN_PARTNER_AUTOMATION_PATH, 'partners'),
+          leaf('partnerGroups', 'admin.nav.partnerGroups', ADMIN_PARTNER_GROUPS_PATH, 'partners'),
         ],
       },
       {

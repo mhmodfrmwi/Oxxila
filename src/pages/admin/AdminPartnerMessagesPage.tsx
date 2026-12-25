@@ -1,18 +1,20 @@
 // src/pages/admin/AdminPartnerMessagesPage.tsx — a message from the team to one partner or a group, and what was sent before.
 import { Loader2, Pin, Send } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { getLevels, getPartnerDirectory, listMessages, previewMessage, sendMessage } from '../../api/partnerAdmin'
+import { listGroups } from '../../api/partnerAutomation'
 import { AdminPageHeader, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
 import { AvatarStack, MessageDrawer, MessagePreviewCard, RecipientsDialog } from '../../components/admin/partners/messages/MessageParts'
 import { errMsg, selectLikeClass, tierLabel, useApi, useDateFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
+import { GroupChoice } from '../../components/admin/partners/groups/FromGroup'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
 import { AdminField } from '../../components/admin/ui/AdminField'
 import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { AdminSwitch } from '../../components/admin/ui/AdminSwitch'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import {
-  PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH,
+  ADMIN_PARTNER_GROUPS_PATH, PARTNERS_ACCOUNT_PATH, PARTNERS_APP_PATH, PARTNERS_CAMPAIGNS_PATH, PARTNERS_CHALLENGES_PATH, PARTNERS_DELIVERIES_PATH,
   PARTNERS_LEVELS_PATH, PARTNERS_MONEY_PATH,
 } from '../../config/routes'
 import { useToast } from '../../context/ToastContext'
@@ -20,7 +22,7 @@ import { useAdminPermissions } from '../../hooks/useAdminPermissions'
 import { cn } from '../../lib/cn'
 import type { MessageAudience, MessagePreview } from '../../types/partnerAdmin'
 
-type Kind = 'all' | 'tiers' | 'segment' | 'ids'
+type Kind = 'all' | 'tiers' | 'segment' | 'group' | 'ids'
 type Segment = 'selling' | 'sleeping'
 type Pick = { _id: string; name: string; code: string }
 
@@ -61,6 +63,7 @@ export function AdminPartnerMessagesPage() {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [segment, setSegment] = useState<Segment>('selling')
+  const [group, setGroup] = useState('')
   const [page, setPage] = useState('')
   const [btnLabel, setBtnLabel] = useState('')
   const [important, setImportant] = useState(false)
@@ -71,14 +74,20 @@ export function AdminPartnerMessagesPage() {
   const bodyRef = useRef<HTMLTextAreaElement>(null)
   const [busy, setBusy] = useState(false)
   const levels = useApi(() => getLevels(), [])
+  const groups = useApi((signal) => listGroups(signal), [])
   const history = useApi(() => listMessages(), [])
 
   // arrive with partners picked (?to=id&name=..., or a list from another page)
   useEffect(() => {
-    const group = (state as { to?: Pick[] } | null)?.to
-    if (group?.length) {
+    const from = state as { to?: Pick[]; group?: string } | null
+    if (from?.group) {
+      setKind('group')
+      setGroup(from.group)
+      return
+    }
+    if (from?.to?.length) {
       setKind('ids')
-      setPicked(group)
+      setPicked(from.to)
       return
     }
     const to = params.get('to')
@@ -89,7 +98,7 @@ export function AdminPartnerMessagesPage() {
   }, [params, state])
 
   const audience: MessageAudience | null =
-    kind === 'all' ? { type: 'all' } : kind === 'segment' ? { type: 'segment', segment } : kind === 'tiers' ? (tiers.length ? { type: 'tiers', tiers } : null) : picked.length ? { type: 'ids', ids: picked.map((p) => p._id) } : null
+    kind === 'all' ? { type: 'all' } : kind === 'segment' ? { type: 'segment', segment } : kind === 'group' ? (group ? { type: 'group', group } : null) : kind === 'tiers' ? (tiers.length ? { type: 'tiers', tiers } : null) : picked.length ? { type: 'ids', ids: picked.map((p) => p._id) } : null
 
   useEffect(() => {
     if (!audience) {
@@ -104,7 +113,7 @@ export function AdminPartnerMessagesPage() {
       live = false
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind, segment, tiers.join(','), picked.map((p) => p._id).join(',')])
+  }, [kind, segment, group, tiers.join(','), picked.map((p) => p._id).join(',')])
 
   useEffect(() => {
     if (!find.trim()) {
@@ -188,11 +197,16 @@ export function AdminPartnerMessagesPage() {
               <div className="flex flex-col gap-2">
                 <span className="text-sm font-medium text-primary-text">{t('messages.to')}</span>
                 <div className="max-w-full overflow-x-auto">
-                  <Segmented<Kind> value={kind} onChange={setKind} label={t('messages.to')} options={[{ value: 'all', label: t('messages.all') }, { value: 'tiers', label: t('messages.byLevel') }, { value: 'segment', label: t('messages.bySegment') }, { value: 'ids', label: t('messages.selected') }]} />
+                  <Segmented<Kind> value={kind} onChange={setKind} label={t('messages.to')} options={[{ value: 'all', label: t('messages.all') }, { value: 'tiers', label: t('messages.byLevel') }, { value: 'segment', label: t('messages.bySegment') }, { value: 'group', label: t('messages.byGroup') }, { value: 'ids', label: t('messages.selected') }]} />
                 </div>
                 {kind === 'segment' && (
                   <Segmented<Segment> value={segment} onChange={setSegment} label={t('messages.bySegment')} options={[{ value: 'selling', label: t('messages.selling') }, { value: 'sleeping', label: t('messages.sleeping') }]} />
                 )}
+                {kind === 'group' && (groups.data?.length ? (
+                  <GroupChoice groups={groups.data} value={group} label={t('messages.byGroup')} onChange={setGroup} />
+                ) : (
+                  <p className="text-sm text-primary-text/70">{t('messages.noGroups')} <Link to={ADMIN_PARTNER_GROUPS_PATH} className="font-medium text-accent hover:underline">{t('messages.makeGroup')}</Link></p>
+                ))}
                 {kind === 'tiers' && (
                   <div className="flex flex-wrap gap-2">
                     {(levels.data?.tiers ?? []).map((x) => {

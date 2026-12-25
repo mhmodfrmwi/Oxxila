@@ -317,6 +317,7 @@ export type MessageAudience =
   | { type: 'tiers'; tiers: string[] }
   | { type: 'ids'; ids: string[] }
   | { type: 'segment'; segment: 'selling' | 'sleeping' }
+  | { type: 'group'; group: string }
 
 export interface MessageButton {
   label: string

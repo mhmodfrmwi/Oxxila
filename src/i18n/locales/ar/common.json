@@ -1682,7 +1682,9 @@
       "media": "مكتبة الميديا",
       "partnerRisk": "حالات للمراجعة",
       "partnerWorkReview": "مراجعة الميزانيات",
-      "partnerContest": "أفضل فيديو"
+      "partnerContest": "أفضل فيديو",
+      "partnerAutomation": "الرسايل التلقائية",
+      "partnerGroups": "المجموعات"
     },
     "permissionDenied": {
       "title": "تم رفض الوصول",

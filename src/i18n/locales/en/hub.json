@@ -981,7 +981,9 @@
     "editTitle": "Edit your details",
     "notAdded": "Not added yet",
     "password": "Password",
-    "socials": "My social accounts"
+    "socials": "My social accounts",
+    "mailTips": "Tips and reminders",
+    "mailTipsText": "First steps, and a reminder if you are away for a while"
   },
   "pNews": {
     "new": "New",
@@ -1155,6 +1157,42 @@
     "termsUpdated": {
       "title": "We updated the programme terms",
       "text": "Oxxila may republish your content and use it in its ads, with no end date."
+    },
+    "welcomeEarn": {
+      "title": "How you earn",
+      "text": "You get {{rate}}% of every order that comes through you. See when it is counted and how to withdraw it."
+    },
+    "welcomeShare": {
+      "title": "Your code and your link",
+      "text": "Say {{code}} in your video, and put the link in your bio and stories. Both count for you."
+    },
+    "welcomeStart": {
+      "title": "First step: one story",
+      "text": "Pick a product you like, say why, and add your link."
+    },
+    "idle1": {
+      "title": "Share your link today",
+      "text": "Your link has been quiet for a few days. One story is enough to bring it back."
+    },
+    "idle2": {
+      "title": "Need an idea for a post?",
+      "text": "We put ideas and pictures together for you. Pick one and post it."
+    },
+    "idle3": {
+      "title": "Is something in your way?",
+      "text": "You have been away for a while. If you need help, talk to the team."
+    },
+    "firstSale": {
+      "title": "Congrats on your first sale",
+      "text": "Your commission is {{amount}}. You can withdraw it after delivery and the return period."
+    },
+    "commissionReady": {
+      "title": "{{amount}} added to your balance",
+      "text": "Commission of orders whose return period is over. You can withdraw it now."
+    },
+    "challengeClose": {
+      "title": "You are close to {{reward}}",
+      "text": "You need {{missing}} in \"{{name}}\"."
     }
   },
   "pSoon": {

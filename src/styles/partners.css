@@ -501,6 +501,10 @@
   /* ---------- Tone pieces ---------- */
   /* Icon tiles stay neutral: colour is for status badges, not for decoration. */
   .pp-ti { display: flex; align-items: center; justify-content: center; flex: none; width: 38px; height: 38px; border-radius: var(--pp-r1); background: var(--pp-tint); color: var(--pp-body); box-shadow: inset 0 0 0 1px var(--pp-line); }
+  .pp-ti.ok { background: var(--pp-ok-bg); color: var(--pp-ok); box-shadow: none; }
+  .pp-ti.br { background: var(--pp-soft); color: var(--pp-link); box-shadow: none; }
+  .pp-ti.wa { background: var(--pp-wa-bg); color: var(--pp-wa); box-shadow: none; }
+  .pp-ti.no { background: var(--pp-no-bg); color: var(--pp-no); box-shadow: none; }
   .pp-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 4px 11px; background: var(--pp-soft); color: var(--pp-link); font-weight: 600; white-space: nowrap; }
   .pp-cc { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--pp-r3); background: var(--pp-card); border: 1px solid var(--pp-line); box-shadow: var(--pp-shadow); text-decoration: none; transition: box-shadow .15s; }
   .pp a.pp-cc { color: inherit; }

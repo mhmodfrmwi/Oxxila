@@ -1627,7 +1627,9 @@
       "media": "Media library",
       "partnerRisk": "Cases to review",
       "partnerWorkReview": "Budget review",
-      "partnerContest": "Best video"
+      "partnerContest": "Best video",
+      "partnerAutomation": "Automatic messages",
+      "partnerGroups": "Groups"
     },
     "permissionDenied": {
       "title": "Access denied",

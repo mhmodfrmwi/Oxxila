@@ -102,6 +102,7 @@ export type PartnerNoticeType =
   | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid' | 'challengeWon'
   | 'contentFound' | 'contentApproved' | 'contentChanges' | 'contentRejected' | 'deliveryReminder' | 'deliveryLate' | 'extensionAdded' | 'problemAnswered' | 'metaDown'
   | 'originalAsked' | 'contestWon' | 'termsUpdated'
+  | 'welcomeEarn' | 'welcomeShare' | 'welcomeStart' | 'idle' | 'firstSale' | 'commissionReady' | 'challengeClose'
 
 export interface PartnerNotice {
   _id: string
@@ -147,6 +148,10 @@ export interface PartnerNotice {
     nameAr?: string
     nameEn?: string
     challengeId?: string
+    /** Close to a challenge prize. */
+    metric?: string
+    /** Which nudge: 1, 2 or 3. */
+    step?: number
     rewardType?: 'cash' | 'boost' | 'points'
     value?: number
     items?: { nameAr?: string; nameEn?: string; qty?: number }[]
