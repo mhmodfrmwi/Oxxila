@@ -82,6 +82,9 @@ const AdminPartnerContentPage = lazy(() =>
 const AdminPartnerLooseContentPage = lazy(() =>
   import('../pages/admin/AdminPartnerLooseContentPage').then((module) => ({ default: module.AdminPartnerLooseContentPage })),
 )
+const AdminPartnerUnownedContentPage = lazy(() =>
+  import('../pages/admin/AdminPartnerUnownedContentPage').then((module) => ({ default: module.AdminPartnerUnownedContentPage })),
+)
 const AdminPartnerContentItemPage = lazy(() =>
   import('../pages/admin/AdminPartnerContentItemPage').then((module) => ({ default: module.AdminPartnerContentItemPage })),
 )
@@ -157,6 +160,7 @@ export function adminPartnerRoutes() {
       <Route path="partners/content" element={<AdminPartnerContentPage />} />
       <Route path="partners/content/item/:id" element={<AdminPartnerContentItemPage />} />
       <Route path="partners/content/loose" element={<AdminPartnerLooseContentPage />} />
+      <Route path="partners/content/unowned" element={<AdminPartnerUnownedContentPage />} />
       <Route path="partners/content/deliveries" element={<AdminPartnerDeliveriesPage />} />
       <Route path="partners/content/deliveries/:kind/:ref" element={<AdminPartnerDeliveriesPage />} />
       <Route path="partners/content/uploads" element={<Navigate to={ADMIN_PARTNER_UPLOADS_PATH} replace />} />

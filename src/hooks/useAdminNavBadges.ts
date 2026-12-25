@@ -54,9 +54,9 @@ function usePartnersCount(key: string, load: () => Promise<number>) {
 const loadApplications = async () => (await countPartnerApplications()).data?.pending ?? 0
 const loadRisk = async () => (await countRiskCases()).data?.count ?? 0
 
-type ContentBadges = { review: number; loose: number; deliveries: number; uploads: number }
+type ContentBadges = { review: number; loose: number; unowned: number; deliveries: number; uploads: number }
 const CONTENT_KEY = 'admin-content-badges'
-const NO_CONTENT: ContentBadges = { review: 0, loose: 0, deliveries: 0, uploads: 0 }
+const NO_CONTENT: ContentBadges = { review: 0, loose: 0, unowned: 0, deliveries: 0, uploads: 0 }
 
 /** Call after a content action, so the counts next to the menu are right at once. */
 export function refreshContentBadges() {
@@ -123,6 +123,7 @@ export function useAdminNavBadges() {
     // The videos still missing are a part of the review page.
     contentReview: content.review + content.uploads,
     contentLoose: content.loose,
+    contentUnowned: content.unowned,
     contentDeliveries: content.deliveries,
     partnerRisk,
   }

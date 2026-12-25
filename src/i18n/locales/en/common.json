@@ -1628,10 +1628,12 @@
       "partnerGroups": "Groups",
       "partnerActivity": "Activity log",
       "partnerLoose": "Tags of us",
+      "partnerUnowned": "Content of nobody we know",
       "hint": {
         "review": "Posts waiting for your decision",
         "deliveries": "Who delivered and who has not",
-        "loose": "Posts nobody submitted",
+        "loose": "Partners' posts nobody submitted",
+        "unowned": "Posts of accounts we don't know",
         "contest": "This month's contest"
       }
     },

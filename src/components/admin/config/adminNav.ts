@@ -21,6 +21,7 @@ import {
   SlidersHorizontal,
   Star,
   Trophy,
+  UserRoundSearch,
   Users,
   Wallet,
 } from 'lucide-react'
@@ -53,6 +54,7 @@ import {
   ADMIN_PARTNER_PR_PATH,
   ADMIN_PARTNER_CONTENT_PATH,
   ADMIN_PARTNER_LOOSE_PATH,
+  ADMIN_PARTNER_UNOWNED_PATH,
   ADMIN_PARTNER_DELIVERIES_PATH,
   ADMIN_PARTNER_CONTENT_SETTINGS_PATH,
   ADMIN_PARTNER_RISK_PATH,
@@ -92,7 +94,7 @@ import type { AdminPermissionsMap, AdminTabKey } from '../../../types/adminPermi
  * Group → item (icon, optional children) → sub-tab (leaf route).
  */
 
-export type AdminNavBadge = 'pendingReturns' | 'pendingApplications' | 'contentReview' | 'contentLoose' | 'contentDeliveries' | 'partnerRisk'
+export type AdminNavBadge = 'pendingReturns' | 'pendingApplications' | 'contentReview' | 'contentLoose' | 'contentUnowned' | 'contentDeliveries' | 'partnerRisk'
 
 export interface AdminNavLeaf {
   id: string
@@ -280,6 +282,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('partnerContentReview', 'admin.nav.partnerContentReview', ADMIN_PARTNER_CONTENT_PATH, 'partnerContent', { end: true, badge: 'contentReview', icon: ClipboardCheck, hintKey: 'admin.nav.hint.review' }),
           leaf('partnerDeliveries', 'admin.nav.partnerDeliveries', ADMIN_PARTNER_DELIVERIES_PATH, 'partnerContent', { badge: 'contentDeliveries', icon: PackageCheck, hintKey: 'admin.nav.hint.deliveries' }),
           leaf('partnerLoose', 'admin.nav.partnerLoose', ADMIN_PARTNER_LOOSE_PATH, 'partnerContent', { badge: 'contentLoose', icon: AtSign, hintKey: 'admin.nav.hint.loose' }),
+          leaf('partnerUnowned', 'admin.nav.partnerUnowned', ADMIN_PARTNER_UNOWNED_PATH, 'partnerContent', { badge: 'contentUnowned', icon: UserRoundSearch, hintKey: 'admin.nav.hint.unowned' }),
           leaf('partnerContest', 'admin.nav.partnerContest', ADMIN_PARTNER_CONTEST_PATH, 'partnerContent', { icon: Trophy, hintKey: 'admin.nav.hint.contest' }),
           leaf('partnerContentSettings', 'admin.nav.partnerContentSettings', ADMIN_PARTNER_CONTENT_SETTINGS_PATH, 'partnerContent', { icon: Settings, quiet: true }),
         ],

@@ -17,7 +17,7 @@ export function PostFile({ card: c, canUpdate, canDelete, onChanged }: { card: C
   const { busy, run } = useAct(onChanged)
   const [dlg, setDlg] = useState<null | 'delete' | 'gone' | 'upload'>(null)
   const saved = c.file.mediaFile
-  const open = canUpdate && ['approved', 'in_review', 'changes'].includes(c.status)
+  const open = canUpdate && ['approved', 'in_review', 'changes', 'owner_unknown'].includes(c.status)
   return (
     <SectionCard title={t('content.item.fileTitle')} subtitle={c.file.askedAt && c.file.state !== 'saved' ? t('content.item.askedOn', { d: date(c.file.askedAt) }) : t(`content.item.fileState_${c.file.state}`)}>
       {saved ? (
@@ -34,7 +34,7 @@ export function PostFile({ card: c, canUpdate, canDelete, onChanged }: { card: C
       ) : null}
       <div className="flex flex-wrap gap-2">
         {open ? <AdminButton size="sm" variant={saved ? 'secondary' : 'primary'} onClick={() => setDlg('upload')}><Upload size={14} aria-hidden /> {t(saved ? 'content.item.replace' : 'content.item.upload')}</AdminButton> : null}
-        {canUpdate && c.file.state === 'task' && c.can.meta && c.platform === 'instagram' ? <AdminButton size="sm" variant="secondary" loading={busy === 'fetch'} onClick={() => void run('fetch', () => fetchFile(c._id), t('content.toast.fileSaved'))}><Download size={14} aria-hidden /> {t('content.uploads.fetch')}</AdminButton> : null}
+        {canUpdate && (c.file.state === 'task' || (c.status === 'owner_unknown' && !saved)) && c.can.meta && c.platform === 'instagram' ? <AdminButton size="sm" variant="secondary" loading={busy === 'fetch'} onClick={() => void run('fetch', () => fetchFile(c._id), t('content.toast.fileSaved'))}><Download size={14} aria-hidden /> {t('content.uploads.fetch')}</AdminButton> : null}
         {open && c.partner && c.format === 'reel' && !c.file.askedAt && saved?.source !== 'partner_upload' ? <AdminButton size="sm" variant="secondary" loading={busy === 'ask'} onClick={() => void run('ask', () => askOriginal(c._id), t('content.toast.asked'))}><Film size={14} aria-hidden /> {t('content.item.askOriginal')}</AdminButton> : null}
         {canUpdate && c.file.state === 'task' ? <AdminButton size="sm" variant="ghost" loading={busy === 'noFile'} onClick={() => void run('noFile', () => noFileNeeded(c._id), t('content.toast.saved'))}>{t('content.act.notNeeded')}</AdminButton> : null}
         {canUpdate && ['approved', 'in_review'].includes(c.status) ? <AdminButton size="sm" variant="ghost" onClick={() => setDlg('gone')}>{t('content.act.gone')}</AdminButton> : null}

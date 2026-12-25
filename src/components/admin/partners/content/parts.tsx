@@ -176,7 +176,7 @@ export function OwnerDialog({ open, card, busy, onClose, onSubmit }: { open: boo
 }
 
 /** Choose the file of a partner's work. A video goes up in the background, in pieces, and goes on after a cut; a picture is sent here. */
-export function UploadDialog({ open, contentId, title, onClose, onDone }: { open: boolean; contentId: string | null; title: string; onClose: () => void; onDone: () => void }) {
+export function UploadDialog({ open, contentId, title, note, onClose, onDone }: { open: boolean; contentId: string | null; title: string; note?: string; onClose: () => void; onDone: () => void }) {
   const { t, err } = useCT()
   const toast = useToast()
   const input = useRef<HTMLInputElement>(null)
@@ -241,6 +241,7 @@ export function UploadDialog({ open, contentId, title, onClose, onDone }: { open
       }
     >
       <div className="flex flex-col gap-3">
+        {note ? <p className="text-sm leading-6 text-primary-text/80">{note}</p> : null}
         <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/heic,video/mp4,video/quicktime,video/webm" className="sr-only" aria-label={t('content.upload.choose')} onChange={(e) => pick(e.target.files?.[0] ?? null)} />
         <button type="button" onClick={() => input.current?.click()} className={cn('flex flex-col items-center gap-1.5 rounded-2xl border-2 border-dashed border-primary-text/15 px-4 py-8 text-center hover:border-accent/50 hover:bg-accent/[0.04]', focusRingClasses)}>
           <Upload size={22} className="text-accent" aria-hidden />

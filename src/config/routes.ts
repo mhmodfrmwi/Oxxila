@@ -205,6 +205,7 @@ export const ADMIN_PARTNER_UPLOADS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}?status=
 export const adminLibraryFolderPath = (by: 'task' | 'partner' | 'day', key: string) => `${ADMIN_MEDIA_PATH}/partners/${by}/${encodeURIComponent(key)}`
 /** Posts that tag us and belong to no task. */
 export const ADMIN_PARTNER_LOOSE_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/loose`
+export const ADMIN_PARTNER_UNOWNED_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/unowned`
 export const ADMIN_PARTNER_CONTENT_SETTINGS_PATH = `${ADMIN_PARTNER_CONTENT_PATH}/settings`
 /** مركز المعرفة: reading it as the partner does, and editing its questions, product guides, pictures and ready texts. */
 export const ADMIN_PARTNER_KNOWLEDGE_PATH = `${ADMIN_PARTNERS_PATH}/knowledge`

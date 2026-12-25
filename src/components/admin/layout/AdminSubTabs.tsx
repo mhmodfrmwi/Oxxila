@@ -1,4 +1,5 @@
 // src/components/admin/layout/AdminSubTabs.tsx
+import { useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAdminNavBadges } from '../../../hooks/useAdminNavBadges'
@@ -16,8 +17,11 @@ interface AdminSubTabsProps {
 function TabCards({ item, leaves, activeLeaf, className }: AdminSubTabsProps & { leaves: AdminNavLeaf[] }) {
   const { t } = useTranslation()
   const badgeFor = useAdminNavBadges()
+  const row = useRef<HTMLElement>(null)
+  // On a phone the open tab may be past the edge.
+  useEffect(() => row.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }), [activeLeaf.id])
   return (
-    <nav aria-label={t(item.labelKey)} className={cn('admin-table-scroll flex gap-2 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! sm:px-[var(--admin-content-padding)]', className)}>
+    <nav ref={row} aria-label={t(item.labelKey)} className={cn('admin-table-scroll flex items-center gap-1 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! sm:px-[var(--admin-content-padding)]', className)}>
       {leaves.map((leaf) => {
         const count = badgeFor(leaf.badge)
         const on = leaf.id === activeLeaf.id
@@ -31,20 +35,24 @@ function TabCards({ item, leaves, activeLeaf, className }: AdminSubTabsProps & {
             title={leaf.quiet ? t(leaf.labelKey) : undefined}
             aria-current={on ? 'page' : undefined}
             className={cn(
-              'flex shrink-0 items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors',
-              leaf.quiet ? 'justify-center' : 'lg:min-w-0 lg:flex-1',
+              'group flex shrink-0 items-center gap-2.5 rounded-2xl text-primary-text transition-colors',
+              leaf.quiet ? 'ms-auto p-1.5' : 'py-1.5 ps-1.5 pe-4',
               focusRingClasses,
-              on ? 'border-accent/45 bg-accent/12 text-accent' : 'border-primary-text/10 text-primary-text hover:border-accent/35 hover:bg-accent/[0.05]',
+              on ? 'bg-accent/12' : 'hover:bg-primary-text/[0.05]',
             )}
           >
-            {Icon ? <Icon size={18} strokeWidth={1.9} aria-hidden className={cn('shrink-0', !on && 'text-primary-text/60')} /> : null}
+            {Icon ? (
+              <span className={cn('grid size-9 shrink-0 place-items-center rounded-xl transition-colors', on ? 'bg-accent text-on-emphasis' : 'bg-primary-text/[0.06] text-primary-text/70 group-hover:text-primary-text')}>
+                <Icon size={17} strokeWidth={1.9} aria-hidden />
+              </span>
+            ) : null}
             {leaf.quiet ? null : (
-              <span className="flex min-w-0 flex-col">
-                <span className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap">
+              <span className="flex flex-col">
+                <span className={cn('flex items-center gap-1.5 text-sm whitespace-nowrap', on ? 'font-bold' : 'font-medium')}>
                   {t(leaf.labelKey)}
-                  {count ? <span className={cn('rounded-full px-1.5 py-px text-[0.6875rem] font-semibold tabular-nums', on ? 'bg-accent text-on-emphasis' : 'bg-primary-text/10 text-primary-text/80')}>{count > 99 ? '99+' : count}</span> : null}
+                  {count ? <span className="rounded-full bg-accent/15 px-1.5 py-px text-[0.6875rem] font-semibold text-accent tabular-nums">{count > 99 ? '99+' : count}</span> : null}
                 </span>
-                {leaf.hintKey ? <span className={cn('truncate text-xs max-sm:hidden', on ? 'text-accent' : 'text-primary-text/70')}>{t(leaf.hintKey)}</span> : null}
+                {leaf.hintKey ? <span className="text-xs whitespace-nowrap text-primary-text/65 max-sm:hidden">{t(leaf.hintKey)}</span> : null}
               </span>
             )}
           </NavLink>
