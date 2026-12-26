@@ -18,7 +18,7 @@ import { useAdminPermissions } from '../../../hooks/useAdminPermissions'
 import { useContentSectionForm } from '../../../hooks/useContentSectionForm'
 import { cn } from '../../../lib/cn'
 import { buildWhatsAppUrl } from '../../../utils/contactSettings'
-import { FacebookIcon, InstagramIcon, LinkedinIcon, TwitterIcon, YoutubeIcon } from '../../landing/footer/SocialIcons'
+import { FacebookIcon, InstagramIcon, LinkedinIcon, TikTokIcon, TwitterIcon, YoutubeIcon } from '../../landing/footer/SocialIcons'
 import { AdminField } from '../ui/AdminField'
 import { adminInputClass } from '../ui/adminInputStyles'
 import { StorePreviewFrame } from '../ui/StorePreviewFrame'
@@ -52,11 +52,12 @@ const SOCIAL_ICONS = {
   instagram: InstagramIcon,
   linkedin: LinkedinIcon,
   youtube: YoutubeIcon,
+  tiktok: TikTokIcon,
 } as const
 
 const INITIAL: ContactSocialValues = {
   contact: { enabled: true, hiddenFields: [], phone: '', email: '', location: '', whatsapp: '', whatsappDialCode: '20' },
-  social: { enabled: true, hiddenNetworks: [], facebook: '', twitter: '', instagram: '', linkedin: '', youtube: '' },
+  social: { enabled: true, hiddenNetworks: [], facebook: '', twitter: '', instagram: '', linkedin: '', youtube: '', tiktok: '' },
 }
 
 function toContact(data: ApiContactSettings | null | undefined): ContactValues {

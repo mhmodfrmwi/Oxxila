@@ -30,6 +30,7 @@ export function AdminPartnerCampaignPage() {
     setTick((n) => n + 1)
   }
   const { busy, run } = useDo(refresh)
+  const [now] = useState(() => Date.now())
   const [confirm, setConfirm] = useState<'close' | 'cancel' | 'delete' | 'finish' | null>(null)
   const [invite, setInvite] = useState(false)
   const [results, setResults] = useState(false)
@@ -53,6 +54,8 @@ export function AdminPartnerCampaignPage() {
 
   const act = (a: CampaignAction, ok: string) => run(a, () => campaignAction(c._id, a), t(ok))
   const boost = c.kind === 'boost'
+  // Opening it only sets it to open by itself at its time.
+  const later = !boost && Boolean(c.openAt) && new Date(c.openAt!).getTime() > now
   const bundle = (c.reward?.bundle ?? []).map((b) => (typeof b.product === 'string' ? { name: b.product, qty: b.qty } : { name: pick(b.product.nameAr, b.product.nameEn), qty: b.qty }))
   const rewardText = [c.reward?.cash ? money(c.reward.cash) : '', ...bundle.map((b) => `${b.qty > 1 ? `${b.qty} × ` : ''}${b.name}`)].filter(Boolean).join(' + ')
   const accepted = c.counts.accepted
@@ -80,7 +83,9 @@ export function AdminPartnerCampaignPage() {
       case 'send': return t('work.next.sendText', { n: num(accepted), places: num(c.places ?? 0) })
       case 'delivering': return tasks.nextBy ? t('work.next.nearest', { d: date(tasks.nextBy) }) : t('work.next.deliveringText')
       case 'boostRunning': return t('work.strip.boostRunningText', { d: date(c.endsAt) })
-      case 'approval': return t(canApprove ? 'work.next.approvalText' : 'work.next.approvalWait')
+      case 'scheduled': return t('work.next.scheduledText', { d: date(c.openAt, true) })
+      case 'open': return later ? t('work.next.openLaterText', { d: date(c.openAt, true) }) : t('work.next.openText')
+      case 'approval': return canApprove && later ? t('work.next.approvalLaterText', { d: date(c.openAt, true) }) : t(canApprove ? 'work.next.approvalText' : 'work.next.approvalWait')
       case 'done': return t('work.strip.doneText', { d: date(c.doneAt) })
       default: return t(`work.next.${next}Text`)
     }
@@ -92,10 +97,16 @@ export function AdminPartnerCampaignPage() {
     switch (next) {
       case 'finishDates': return <Link to={adminCampaignEditPath(c._id)} className={adminButtonClasses({})}>{t('work.next.toDates')}</Link>
       case 'open':
-      case 'startBoost': return <AdminButton loading={busy === 'open'} onClick={() => void act('open', canApprove ? 'work.toast.opened' : 'work.toast.asked')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.card.startBoost' : 'work.card.open')}</AdminButton>
+      case 'startBoost': return <AdminButton loading={busy === 'open'} onClick={() => void act('open', !canApprove ? 'work.toast.asked' : later ? 'work.toast.scheduled' : 'work.toast.opened')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.card.startBoost' : later ? 'work.form.schedule' : 'work.card.open')}</AdminButton>
+      case 'scheduled': return (
+        <>
+          {canApprove && <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t('work.next.openNow')}</AdminButton>}
+          <AdminButton variant="secondary" loading={busy === 'return'} onClick={() => void run('return', () => returnCampaign(c._id, ''), t('work.toast.tookBack'))}><Undo2 size={15} aria-hidden /> {t('work.approval.takeBack')}</AdminButton>
+        </>
+      )
       case 'approval': return canApprove ? (
         <>
-          <AdminButton loading={busy === 'open'} onClick={() => void act('open', 'work.toast.opened')}>{t('work.approval.approve')}</AdminButton>
+          <AdminButton loading={busy === 'open'} onClick={() => void act('open', later ? 'work.toast.scheduled' : 'work.toast.opened')}>{t('work.approval.approve')}</AdminButton>
           <AdminButton variant="secondary" onClick={() => setDialog('return')}>{t('work.approval.return')}</AdminButton>
         </>
       ) : <AdminButton variant="secondary" loading={busy === 'return'} onClick={() => void run('return', () => returnCampaign(c._id, ''), t('work.toast.tookBack'))}><Undo2 size={15} aria-hidden /> {t('work.approval.takeBack')}</AdminButton>
@@ -113,7 +124,7 @@ export function AdminPartnerCampaignPage() {
     ...(canUpdate && c.status === 'closed' ? [{ key: 'reopen', label: t('work.card.reopen'), icon: LockOpen, run: () => void act('reopen', 'work.toast.reopened') }] : []),
     ...(canUpdate && c.status === 'running' && next !== 'allDone' && next !== 'nobody' ? [{ key: 'finish', label: t('work.strip.finish'), icon: Flag, run: () => setConfirm('finish') }] : []),
     ...(canCreate ? [{ key: 'clone', label: t('work.actions.clone'), icon: Copy, run: () => void doClone() }] : []),
-    ...(canUpdate && (choosing || c.status === 'review') ? [{ key: 'cancel', label: t('work.actions.cancel'), icon: Ban, danger: true, run: () => setConfirm('cancel') }] : []),
+    ...(canUpdate && (choosing || c.status === 'review' || c.status === 'scheduled') ? [{ key: 'cancel', label: t('work.actions.cancel'), icon: Ban, danger: true, run: () => setConfirm('cancel') }] : []),
     ...(canDelete && c.status === 'draft' ? [{ key: 'delete', label: t('work.actions.delete'), icon: Trash2, danger: true, run: () => setConfirm('delete') }] : []),
   ]
 

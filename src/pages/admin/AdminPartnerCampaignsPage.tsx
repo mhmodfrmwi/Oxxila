@@ -50,7 +50,7 @@ export function AdminPartnerCampaignsPage({ mode }: { mode: 'active' | 'done' })
     canUpdate,
     canCreate,
     canApprove,
-    onOpen: (c) => void act(c, 'open', canApprove ? 'work.toast.opened' : 'work.toast.asked'),
+    onOpen: (c) => void act(c, 'open', !canApprove ? 'work.toast.asked' : c.kind !== 'boost' && c.openAt && new Date(c.openAt) > new Date() ? 'work.toast.scheduled' : 'work.toast.opened'),
     onReopen: (c) => void act(c, 'reopen', 'work.toast.reopened'),
     onClose: setClosing,
     onCopy: (c) =>

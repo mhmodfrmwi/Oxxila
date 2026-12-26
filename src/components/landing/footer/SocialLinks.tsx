@@ -1,7 +1,7 @@
 // src/components/landing/footer/SocialLinks.tsx
 import { useFooterSettingsContext } from '../../../context/FooterSettingsContext'
 import { cn } from '../../../lib/cn'
-import { FacebookIcon, InstagramIcon, LinkedinIcon, TwitterIcon, YoutubeIcon } from './SocialIcons'
+import { FacebookIcon, InstagramIcon, LinkedinIcon, TikTokIcon, TwitterIcon, YoutubeIcon } from './SocialIcons'
 
 const iconMap = {
   facebook: FacebookIcon,
@@ -9,6 +9,7 @@ const iconMap = {
   instagram: InstagramIcon,
   linkedin: LinkedinIcon,
   youtube: YoutubeIcon,
+  tiktok: TikTokIcon,
 } as const
 
 interface SocialLinksProps {

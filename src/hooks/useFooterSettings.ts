@@ -26,6 +26,7 @@ const SOCIAL_LABELS: Record<keyof ApiSocialLinks, string> = {
   instagram: 'Instagram',
   linkedin: 'LinkedIn',
   youtube: 'YouTube',
+  tiktok: 'TikTok',
 }
 
 /** Every saved photo, in order; tiles turned off or without an image are left out. */

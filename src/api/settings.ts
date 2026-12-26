@@ -25,6 +25,7 @@ export interface ApiSocialLinks {
   instagram: string
   linkedin: string
   youtube: string
+  tiktok: string
 }
 
 export type ApiSocialSettings = ApiSocialLinks &
@@ -33,7 +34,7 @@ export type ApiSocialSettings = ApiSocialLinks &
     hiddenNetworks?: Array<keyof ApiSocialLinks>
   }
 
-export const SOCIAL_KEYS: Array<keyof ApiSocialLinks> = ['facebook', 'twitter', 'instagram', 'linkedin', 'youtube']
+export const SOCIAL_KEYS: Array<keyof ApiSocialLinks> = ['facebook', 'twitter', 'instagram', 'linkedin', 'youtube', 'tiktok']
 
 export interface ApiInstagramPost {
   enabled?: boolean

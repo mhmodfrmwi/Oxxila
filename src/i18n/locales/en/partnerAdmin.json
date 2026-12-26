@@ -1139,6 +1139,7 @@
       "deleted": "Deleted",
       "saved": "Saved",
       "asked": "Sent for approval",
+      "scheduled": "Scheduled",
       "approved": "Approved and started",
       "returned": "Returned for changes",
       "tookBack": "Back to a draft"
@@ -1170,7 +1171,8 @@
       "running": "Running",
       "done": "Finished",
       "cancelled": "Cancelled",
-      "review": "Waiting for approval"
+      "review": "Waiting for approval",
+      "scheduled": "Scheduled"
     },
     "pitch": {
       "name": "Pitch an idea",
@@ -1418,6 +1420,7 @@
       "OVER_BUDGET": "The budget does not cover the rewards.",
       "budgetCovers": "(it covers {{n}} places)",
       "IN_REVIEW": "The campaign waits for approval. Take it back first to edit it.",
+      "SCHEDULED": "The campaign waits for its opening time. Take it back first to edit it.",
       "NEEDS_APPROVAL": "Someone who approves money has to agree.",
       "BELOW_USED": "The budget is below what is already used.",
       "budgetUsed": "({{v}})",
@@ -1498,6 +1501,10 @@
       "qtyPer": "Quantity per partner",
       "perPartner": "each",
       "datesTitle": "Dates",
+      "openAt": "Opens on (optional)",
+      "openAtHelp": "Leave it empty to open right away.",
+      "errOpenAfter": "It has to be before applications close.",
+      "schedule": "Schedule it",
       "applyUntil": "Applications until",
       "resultAt": "Result on",
       "shipAt": "Ships on",
@@ -1828,6 +1835,11 @@
       "done": "The campaign is finished",
       "cancelled": "The campaign was cancelled",
       "cancelledText": "You can repeat it as a new campaign from the more menu.",
+      "scheduled": "The campaign will open by itself",
+      "scheduledText": "It opens to partners on {{d}}. Nobody sees it until then.",
+      "openLaterText": "Once you confirm, it opens by itself on {{d}}.",
+      "approvalLaterText": "Check the reward and the budget. Once you approve, it opens by itself on {{d}}.",
+      "openNow": "Open it now",
       "approval": "The campaign is waiting for approval",
       "approvalText": "Check the reward and the budget. Partners see it once you approve.",
       "approvalWait": "Partners will not see it until whoever approves money agrees."
@@ -1868,6 +1880,7 @@
     },
     "todo": {
       "approve": "Waiting for your approval",
+      "opensOn": "Opens by itself on {{d}}",
       "waitApproval": "Waiting for approval",
       "send": "Partners chosen. Send the results",
       "finish": "Everyone finished. Close it",

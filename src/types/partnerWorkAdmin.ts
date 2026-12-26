@@ -5,7 +5,7 @@ import type { PanelPartner, PersonTier } from './partnerAdmin'
 import type { ContentStatus } from './partnerContentAdmin'
 
 export type CampaignKind = 'content' | 'sales' | 'boost'
-export type CampaignStatus = 'draft' | 'review' | 'open' | 'closed' | 'running' | 'done' | 'cancelled'
+export type CampaignStatus = 'draft' | 'review' | 'scheduled' | 'open' | 'closed' | 'running' | 'done' | 'cancelled'
 export type ContentType = 'reel' | 'post' | 'story'
 export type Audience = 'all' | 'minTier' | 'some'
 
@@ -133,6 +133,8 @@ export interface CampaignListItem {
   held?: number
   /** Chosen partners, and those who delivered (or reached the sales target). */
   tasks?: CampaignTasks
+  /** Opens by itself then; null = as soon as it is approved. */
+  openAt?: string | null
   applyUntil?: string | null
   resultAt?: string | null
   startsAt?: string | null
@@ -161,6 +163,8 @@ export interface CampaignFull {
   audience: Audience
   minTier?: string | null
   partners?: (string | { _id: string; name?: string; code?: string })[]
+  /** Opens by itself then; null = as soon as it is approved. */
+  openAt?: string | null
   applyUntil?: string | null
   resultAt?: string | null
   shipAt?: string | null
@@ -241,6 +245,8 @@ export interface CampaignPayload {
   audience: Audience
   minTier?: string | null
   partners?: string[]
+  /** Opens by itself then; null = as soon as it is approved. */
+  openAt?: string | null
   applyUntil?: string | null
   resultAt?: string | null
   shipAt?: string | null

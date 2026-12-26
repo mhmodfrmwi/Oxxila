@@ -90,6 +90,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         if (over(f.budgetCash, places * cash)) e.budgetCash = t('work.form.errOverBudget')
         if (over(f.budgetUnits, units)) e.budgetUnits = t('work.form.errOverBudget')
       }
+      if (f.openAt && f.applyUntil && new Date(f.openAt) >= new Date(f.applyUntil)) e.openAt = t('work.form.errOpenAfter')
       if (f.applyUntil && f.resultAt && new Date(f.resultAt) < new Date(f.applyUntil)) e.resultAt = t('work.form.errResultBefore')
       if (f.withBundle && f.shipAt && f.resultAt && new Date(f.shipAt) < new Date(f.resultAt)) e.shipAt = t('work.form.errShipBefore')
     }
@@ -145,6 +146,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         bundle: f.withBundle ? f.bundle.map((b) => ({ product: b.product._id, qty: Number(b.qty) })) : [],
       }
     }
+    if (!locked) p.openAt = boost ? null : fromLocalInput(f.openAt)
     if (!boost && canApprove && !locked) p.budget = { cash: f.budgetCash === '' ? null : Number(f.budgetCash), units: !f.withBundle || f.budgetUnits === '' ? null : Number(f.budgetUnits) }
     p.coverImage = f.coverImage.trim() || null
     if (f.kind === 'content') {
@@ -193,11 +195,11 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
       let saved: CampaignFull | undefined
       if (campaign) {
         saved = (await updateCampaign(campaign._id, payload())).data
-        if (mode === 'open') await campaignAction(campaign._id, 'open')
+        if (mode === 'open') saved = (await campaignAction(campaign._id, 'open')).data ?? saved
       } else {
         saved = (await createCampaign(payload() as CampaignPayload, mode === 'open')).data
       }
-      toast.success(t(mode === 'open' ? (canApprove ? 'work.toast.opened' : 'work.toast.asked') : 'work.toast.saved'))
+      toast.success(t(mode === 'open' ? (!canApprove ? 'work.toast.asked' : saved?.status === 'scheduled' ? 'work.toast.scheduled' : 'work.toast.opened') : 'work.toast.saved'))
       navigate(adminCampaignPath(saved?._id ?? campaign?._id ?? ''))
     } catch (e) {
       toast.error(t('common.failed'), err(e))
@@ -208,6 +210,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
 
   // Live partner card.
   const [now] = useState(() => Date.now())
+  const later = !boost && f.openAt !== '' && new Date(f.openAt).getTime() > now
   const card: CampaignCard = useMemo(() => {
     const ms = f.applyUntil ? new Date(f.applyUntil).getTime() - now : NaN
     return {
@@ -481,6 +484,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
             <SectionCard title={t('work.form.datesTitle')}>
               <div className={sec}>
                 <div className="grid gap-4 sm:grid-cols-3">
+                  {!locked && <DateField label={t('work.form.openAt')} value={f.openAt} onChange={(v) => set('openAt', v)} error={errors.openAt} help={t('work.form.openAtHelp')} />}
                   <DateField label={t('work.form.applyUntil')} value={f.applyUntil} onChange={(v) => set('applyUntil', v)} error={err1('applyUntil', true)} />
                   <DateField label={t('work.form.resultAt')} value={f.resultAt} onChange={(v) => set('resultAt', v)} error={errors.resultAt ?? err1('resultAt', true)} />
                   {f.withBundle && <DateField label={t('work.form.shipAt')} value={f.shipAt} onChange={(v) => set('shipAt', v)} error={errors.shipAt ?? err1('shipAt', true)} />}
@@ -541,7 +545,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
         {!campaign || status === 'draft' ? (
           <>
             <AdminButton variant="secondary" loading={busy === 'draft'} disabled={busy !== null} onClick={() => void submit('draft')}>{t('work.form.saveDraft')}</AdminButton>
-            <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.form.startBoost' : 'work.form.openNow')}</AdminButton>
+            <AdminButton loading={busy === 'open'} disabled={busy !== null} onClick={() => void submit('open')}>{t(!canApprove ? 'work.approval.ask' : boost ? 'work.form.startBoost' : later ? 'work.form.schedule' : 'work.form.openNow')}</AdminButton>
           </>
         ) : (
           <AdminButton loading={busy === 'save'} disabled={busy !== null || !dirty} onClick={() => void submit('save')}>{t('work.form.saveChanges')}</AdminButton>

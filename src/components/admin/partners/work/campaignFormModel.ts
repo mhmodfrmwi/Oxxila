@@ -35,6 +35,8 @@ export interface Form {
   audience: Audience
   minTier: string
   partners: PickedPartner[]
+  /** Empty: opens as soon as it is approved. */
+  openAt: string
   applyUntil: string
   resultAt: string
   shipAt: string
@@ -54,7 +56,7 @@ export function emptyForm(kind: CampaignKind = 'content'): Form {
     boostProducts: [], extraRate: '5', budget: '', budgetCash: '', budgetUnits: '',
     places: '', withBundle: false, cash: '', bundle: [],
     audience: 'all', minTier: '', partners: [],
-    applyUntil: '', resultAt: '', shipAt: '', startsAt: '', endsAt: '',
+    openAt: '', applyUntil: '', resultAt: '', shipAt: '', startsAt: '', endsAt: '',
   }
 }
 
@@ -76,7 +78,7 @@ export function fromCampaign(c: CampaignFull): Form {
     bundle: (c.reward?.bundle ?? []).map((b) => ({ product: asRef(b.product), qty: String(b.qty) })),
     audience: c.audience ?? 'all', minTier: c.minTier ?? '',
     partners: (c.partners ?? []).map((p) => (typeof p === 'string' ? { _id: p, name: p } : { _id: p._id, name: p.name ?? p._id, code: p.code })),
-    applyUntil: toLocalInput(c.applyUntil), resultAt: toLocalInput(c.resultAt), shipAt: toLocalInput(c.shipAt),
+    openAt: toLocalInput(c.openAt), applyUntil: toLocalInput(c.applyUntil), resultAt: toLocalInput(c.resultAt), shipAt: toLocalInput(c.shipAt),
     startsAt: toLocalInput(c.startsAt), endsAt: toLocalInput(c.endsAt),
   }
 }

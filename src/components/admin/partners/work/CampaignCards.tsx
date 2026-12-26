@@ -159,6 +159,7 @@ export function CampaignCard({ c, now, actions }: { c: CampaignListItem; now: nu
     .map((b) => ({ id: b.product._id, name: pick(b.product.nameAr, b.product.nameEn), image: b.product.image, n: b.qty }))
 
   const todo = ((): string | null => {
+    if (c.status === 'scheduled') return t('work.todo.opensOn', { d: date(c.openAt, true) })
     if (c.status === 'review') return t(canApprove ? 'work.todo.approve' : 'work.todo.waitApproval')
     if (choosing && c.counts.undecided > 0) return t('work.todo.choose', { count: c.counts.undecided, n: num(c.counts.undecided) })
     if (choosing && result?.late) return result.text
