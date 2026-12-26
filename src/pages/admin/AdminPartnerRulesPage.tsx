@@ -27,6 +27,8 @@ const RANGE: Record<NumKey, [number, number]> = {
   reapplyDays: [0, 365],
 }
 
+const pointText = (s: PartnerSettings | null | undefined) => (s?.partnerPointCost == null ? '' : String(s.partnerPointCost))
+
 export function AdminPartnerRulesPage() {
   const { t } = usePT()
   const toast = useToast()
@@ -37,11 +39,14 @@ export function AdminPartnerRulesPage() {
   const [caps, setCaps] = useState<CapsForm>(() => capsForm())
   const [attribution, setAttribution] = useState<AttributionForm>(() => attributionForm())
   const [risk, setRisk] = useState<RiskForm>(() => riskForm())
+  /** Empty = worked out from the rewards list. */
+  const [point, setPoint] = useState('')
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
     if (!data) return
     setForm(data as Rules)
+    setPoint(pointText(data))
     setCaps(capsForm(data.caps))
     setAttribution(attributionForm(data.attribution))
     setRisk(riskForm(data.risk))
@@ -50,7 +55,7 @@ export function AdminPartnerRulesPage() {
   if (error && !form) return <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>
   if (!form || !data) return <LoadingBlock />
 
-  const dirty = JSON.stringify(form) !== JSON.stringify(data) || JSON.stringify(caps) !== JSON.stringify(capsForm(data.caps)) || JSON.stringify(attribution) !== JSON.stringify(attributionForm(data.attribution)) || JSON.stringify(risk) !== JSON.stringify(riskForm(data.risk))
+  const dirty = JSON.stringify(form) !== JSON.stringify(data) || point !== pointText(data) || JSON.stringify(caps) !== JSON.stringify(capsForm(data.caps)) || JSON.stringify(attribution) !== JSON.stringify(attributionForm(data.attribution)) || JSON.stringify(risk) !== JSON.stringify(riskForm(data.risk))
   const badCaps = CAP_KEYS.some((key) => badCap(caps[key]))
   const bad = (Object.keys(RANGE) as NumKey[]).filter((k) => {
     const v = Number(form[k])
@@ -66,6 +71,7 @@ export function AdminPartnerRulesPage() {
         partnerPayoutDays: Number(form.partnerPayoutDays),
         partnerCommissionRate: Number(form.partnerCommissionRate),
         partnerSelfCommission: form.partnerSelfCommission,
+        partnerPointCost: point.trim() === '' ? null : Number(point),
         applicationsOpen: form.applicationsOpen,
         reviewDays: Number(form.reviewDays),
         reapplyDays: Number(form.reapplyDays),
@@ -85,12 +91,14 @@ export function AdminPartnerRulesPage() {
 
   function discard() {
     setForm(data as Rules)
+    setPoint(pointText(data))
     setCaps(capsForm(data?.caps))
     setAttribution(attributionForm(data?.attribution))
     setRisk(riskForm(data?.risk))
   }
 
-  const invalid = bad.length > 0 || badCaps || badWindow(attribution) || RISK_FIELDS.some((field) => badRisk(risk, field))
+  const badPoint = point.trim() !== '' && !(Number(point) >= 0 && Number(point) <= 100)
+  const invalid = bad.length > 0 || badPoint || badCaps || badWindow(attribution) || RISK_FIELDS.some((field) => badRisk(risk, field))
   const field = (key: NumKey, unit: string) => (
     <NumberRow
       label={t(`rules.${key}`)} help={t(`rules.${key}Help`)} unit={unit} min={RANGE[key][0]} max={RANGE[key][1]} disabled={!canEdit} value={String(form[key] ?? '')}
@@ -105,6 +113,10 @@ export function AdminPartnerRulesPage() {
       <SettingsSection title={t('rules.commission')} subtitle={t('rules.commissionHint', { value: form.referralDiscountType === 'percentage' ? `${form.referralDiscountValue}%` : form.referralDiscountValue })}>
         {field('partnerCommissionRate', '%')}
         <SwitchRow checked={form.partnerSelfCommission} disabled={!canEdit} onChange={(v) => setForm({ ...form, partnerSelfCommission: v })} label={t('rules.self')} help={t('rules.selfHelp')} />
+        <NumberRow
+          label={t('rules.pointCost')} help={t('rules.pointCostHelp')} unit={t('common.egp')} min={0} max={100} step="0.01" disabled={!canEdit} value={point} placeholder={t('rules.pointAuto')}
+          error={badPoint ? t('rules.range', { min: 0, max: 100 }) : undefined} onChange={setPoint}
+        />
       </SettingsSection>
       <PartnerCapsCard form={caps} settings={data} canEdit={canEdit} onChange={setCaps} />
       <AttributionCard form={attribution} canEdit={canEdit} onChange={setAttribution} />

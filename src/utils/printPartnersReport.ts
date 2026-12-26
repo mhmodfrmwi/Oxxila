@@ -31,7 +31,7 @@ export function partnersReportHtml(report: PartnersReport, t: T, lang: string, l
     [t('report.print.paid'), money(totals.paid)],
     ...(profit ? ([[t('report.profit.net'), net(profit)]] as [string, string][]) : []),
   ]
-  const lines: (keyof ProfitLine)[] = ['goods', 'commission', 'rewards', 'free', 'shipping']
+  const lines: (keyof ProfitLine)[] = ['goods', 'commission', 'rewards', 'points', 'free', 'shipping']
   const profitRows = profit
     ? [
         [esc(t('report.profit.sales')), money(profit.sales)],
@@ -41,6 +41,13 @@ export function partnersReportHtml(report: PartnersReport, t: T, lang: string, l
         }),
         [`<b>${esc(t('report.profit.net'))}</b>`, net(profit)],
         [esc(t('report.roi')), pct(profit.roi)],
+      ]
+    : []
+  const amount = (p: ProfitLine, key: keyof ProfitLine) => (key in p.partial && p.partial[key as keyof typeof p.partial] ? `<span class="warn">${esc(t('report.incomplete'))}</span>` : `<bdi>${money(key === 'sales' ? p.sales : -(p[key] as number) || 0)}</bdi>`)
+  const splitRows = profit
+    ? [
+        ...(['sales', ...lines] as (keyof ProfitLine)[]).map((key) => [esc(t(`report.profit.${key}`)), amount(profit.realised, key), amount(profit.expected, key), amount(profit, key)]),
+        [`<b>${esc(t('report.profit.net'))}</b>`, net(profit.realised), net(profit.expected), net(profit)],
       ]
     : []
   const missing = profit?.missing.products.length ? `${t('report.profit.noCost', { count: profit.missing.products.length, n: num(profit.missing.products.length) })}: ${profit.missing.products.map((p) => (ar ? p.nameAr || p.nameEn : p.nameEn || p.nameAr)).join(ar ? '، ' : ', ')}` : ''
@@ -65,6 +72,7 @@ section{margin-top:22px}table{width:100%;border-collapse:collapse;font-size:12px
 <main><header><div><h1>${esc(t('report.print.title'))}</h1><p class="note">${esc(t('report.print.period', { from: `\u2066${period.start}\u2069`, to: `\u2066${period.end}\u2069` }))}</p></div><img src="${esc(logo)}" alt="Oxxila"></header>
 <div class="cards">${cards.map(([label, value]) => `<div><span>${esc(label)}</span><strong>${value}</strong></div>`).join('')}</div>
 ${profit ? table(t('report.profit.title'), missing, [t('report.print.line'), t('report.print.amount')], profitRows) : ''}
+${profit ? table(t('report.split.title'), t('report.split.how'), [t('report.print.line'), t('report.split.realised'), t('report.split.expected'), t('report.split.total')], splitRows) + table(t('report.split.orders'), '', [t('report.split.state'), col('orders'), col('sales'), col('commission')], report.standing.map((s) => [esc(t(`report.split.${s.state}`)), num(s.orders), money(s.sales), money(s.commission)])) : ''}
 ${table(
   t('report.ranking'),
   t('report.byHelp.sales'),

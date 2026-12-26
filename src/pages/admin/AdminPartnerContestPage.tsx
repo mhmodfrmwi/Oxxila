@@ -9,9 +9,10 @@ import { PostPicture } from '../../components/admin/partners/content/Media'
 import { Stars } from '../../components/admin/partners/content/Stars'
 import { useApi, useMoneyFmt } from '../../components/admin/partners/hub/hooks'
 import { AdminPageHeader, ErrorBlock, IconTile, LoadingBlock, PartnerLink, Pill, SectionCard } from '../../components/admin/partners/hub/kit'
-import { NumberRow, SettingsSection, SwitchRow } from '../../components/admin/partners/SettingsParts'
+import { ChoiceRow, NumberRow, SettingsSection, SwitchRow } from '../../components/admin/partners/SettingsParts'
 import { ConfirmDialog } from '../../components/admin/partners/work/shared'
 import { AdminButton } from '../../components/admin/ui/AdminButton'
+import { adminInputClass } from '../../components/admin/ui/adminInputStyles'
 import { EmptyState } from '../../components/admin/ui/EmptyState'
 import { GlassCard } from '../../components/admin/ui/GlassCard'
 import { focusRingClasses } from '../../components/ui/interactionStyles'
@@ -45,6 +46,7 @@ export function AdminPartnerContestPage() {
   if (!data) return <div className="pa flex flex-col gap-5"><AdminPageHeader title={t('contest.title')} subtitle={t('contest.subtitle')} />{loading || !error ? <LoadingBlock /> : <SectionCard><ErrorBlock onRetry={reload} /></SectionCard>}</div>
 
   const { winner, settings } = data
+  const day = (value: string | null) => (value ? date(`${value}T12:00:00Z`) : '')
   const entry = (r: ContestRow): EntryProps => ({
     r,
     won: winner?.content === r._id,
@@ -74,8 +76,12 @@ export function AdminPartnerContestPage() {
             <><b className="font-semibold">{t('contest.won', { name: winner.partner })}</b> {t(winner.prize == null ? 'contest.wonScore' : 'contest.wonText', { prize: money(winner.prize ?? 0), score: num(Math.round(winner.score)) })}</>
           ) : !settings.enabled ? (
             <><b className="font-semibold">{t('contest.off')}</b> {t('contest.offText')}</>
+          ) : data.state === 'scheduled' && data.month === now ? (
+            <><b className="font-semibold">{t('contest.scheduled', { d: day(settings.startDay) })}</b> {t('contest.scheduledText')}</>
+          ) : data.startsAt === data.endsAt ? (
+            <b className="font-semibold">{t('contest.notThisMonth')}</b>
           ) : data.over ? (
-            <><b className="font-semibold">{t('contest.over')}</b> {t(data.canApprove ? 'contest.overText' : 'contest.overWait')}</>
+            <><b className="font-semibold">{t(settings.endDay && data.state === 'ended' && settings.endDay.startsWith(data.month) ? 'contest.endedOn' : 'contest.over', { d: day(settings.endDay) })}</b> {t(data.canApprove ? 'contest.overText' : 'contest.overWait')}</>
           ) : (
             <><b className="font-semibold">{settings.prize == null ? t('contest.runningNow') : t('contest.running', { prize: money(settings.prize) })}</b> {t('contest.runningText', { d: date(new Date(new Date(data.endsAt).getTime() - 1).toISOString()) })}</>
           )}
@@ -198,15 +204,27 @@ function ContestRules({ settings, busy, onSave }: { settings: ContestData['setti
   const [enabled, setEnabled] = useState(settings.enabled)
   const [prize, setPrize] = useState(String(settings.prize ?? ''))
   const [weight, setWeight] = useState(String(settings.teamWeight))
+  const [from, setFrom] = useState(settings.startDay ?? '')
+  const [to, setTo] = useState(settings.endDay ?? '')
+  const badDays = Boolean(from && to && to < from)
   const bad = { prize: prize === '' || !(Number(prize) >= 1 && Number(prize) <= 100000), weight: weight === '' || !(Number(weight) >= 0 && Number(weight) <= 100) }
-  const changed = enabled !== settings.enabled || prize !== String(settings.prize ?? '') || weight !== String(settings.teamWeight)
+  const changed = enabled !== settings.enabled || prize !== String(settings.prize ?? '') || weight !== String(settings.teamWeight) || from !== (settings.startDay ?? '') || to !== (settings.endDay ?? '')
   return (
     <SettingsSection
       title={t('contest.rules')}
       subtitle={t('contest.rulesText')}
-      footer={changed ? <AdminButton className="self-start" loading={busy} disabled={bad.prize || bad.weight} onClick={() => onSave({ enabled, prize: Number(prize), teamWeight: Number(weight) })}>{t('common.save')}</AdminButton> : null}
+      footer={changed ? <AdminButton className="self-start" loading={busy} disabled={bad.prize || bad.weight || badDays} onClick={() => onSave({ enabled, prize: Number(prize), teamWeight: Number(weight), startDay: from || null, endDay: to || null })}>{t('common.save')}</AdminButton> : null}
     >
       <SwitchRow label={t('contest.on')} help={t('contest.onHelp')} checked={enabled} onChange={setEnabled} />
+      <ChoiceRow label={t('contest.days')} help={t('contest.daysHelp')}>
+        <div className="flex flex-col gap-1.5">
+          <div className="flex flex-wrap gap-2.5">
+            <label className="flex items-center gap-2 text-sm text-primary-text">{t('contest.from')}<input type="date" className={cn(adminInputClass, '!w-auto')} value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} /></label>
+            <label className="flex items-center gap-2 text-sm text-primary-text">{t('contest.to')}<input type="date" className={cn(adminInputClass, '!w-auto')} value={to} min={from || undefined} aria-invalid={badDays || undefined} onChange={(e) => setTo(e.target.value)} /></label>
+          </div>
+          {badDays ? <p role="alert" className="text-xs text-support-error">{t('contest.badDays')}</p> : null}
+        </div>
+      </ChoiceRow>
       <NumberRow label={t('contest.prize')} help={t('contest.prizeHelp')} unit={t('common.egp')} value={prize} min={1} max={100000} error={bad.prize ? t('contest.badPrize') : undefined} onChange={setPrize} />
       <NumberRow label={t('contest.weight')} help={t('contest.weightHelp')} unit="%" value={weight} min={0} max={100} error={bad.weight ? t('contest.badWeight') : undefined} onChange={setWeight} />
     </SettingsSection>

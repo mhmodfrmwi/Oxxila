@@ -1,7 +1,7 @@
 // What the store keeps from the partners' sales: the sales, each thing taken off them, and what is left.
-import { AlertTriangle, ArrowUpLeft, Coins, Gift, Package, Trophy, Truck, Wallet } from 'lucide-react'
+import { AlertTriangle, ArrowUpLeft, Coins, Gift, Package, Star, Trophy, Truck, Wallet } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ADMIN_PRODUCTS_PATH } from '../../../../config/routes'
+import { ADMIN_PARTNER_RULES_PATH, ADMIN_PRODUCTS_PATH } from '../../../../config/routes'
 import { cn } from '../../../../lib/cn'
 import type { PartnersReport } from '../../../../types/partner'
 import { useCT } from '../content/helpers'
@@ -13,6 +13,7 @@ const COSTS = [
   { key: 'goods', icon: Package },
   { key: 'commission', icon: Wallet },
   { key: 'rewards', icon: Trophy },
+  { key: 'points', icon: Star },
   { key: 'free', icon: Gift },
   { key: 'shipping', icon: Truck },
 ] as const
@@ -70,6 +71,7 @@ export function ProfitCard({ profit }: { profit: NonNullable<PartnersReport['pro
       <ul className="flex flex-col gap-1 text-xs leading-5 text-primary-text/70">
         {missing.shipping > 0 && <li>{t('report.profit.noShipping', { count: missing.shipping, n: num(missing.shipping) })}</li>}
         {profit.estimated > 0 && <li>{t('report.profit.estimated', { count: profit.estimated, n: num(profit.estimated) })}</li>}
+        {profit.pointsCount > 0 && <li>{profit.pointValue.value == null ? t('report.profit.noPointValue', { n: num(profit.pointsCount) }) : t(`report.profit.pointsFrom_${profit.pointValue.source}`, { n: num(profit.pointsCount), v: num(profit.pointValue.value) })} <Link to={ADMIN_PARTNER_RULES_PATH} className="font-medium text-accent hover:underline">{t('report.profit.setPoint')}</Link></li>}
         <li>{t('report.profit.how')}</li>
       </ul>
     </SectionCard>

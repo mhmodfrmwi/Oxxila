@@ -88,6 +88,8 @@ export interface RiskCases {
 }
 
 export interface PartnerSettings {
+  /** EGP a point costs the store; null = from the rewards list. */
+  partnerPointCost?: number | null
   partnerCommissionRate: number
   partnerMinWithdrawal: number
   partnerSelfCommission: boolean
@@ -158,11 +160,14 @@ export interface ProfitLine {
   shipping: number
   commission: number
   rewards: number
+  /** What the points cost in EGP, and how many they were. */
+  points: number
+  pointsCount: number
   free: number
   paid: number
   complete: boolean
   /** Which of these amounts miss something. */
-  partial: { goods: boolean; shipping: boolean; free: boolean }
+  partial: { goods: boolean; shipping: boolean; free: boolean; points: boolean }
   net: number | null
   roi: number | null
 }
@@ -195,6 +200,9 @@ export interface PartnersReport {
   totals: { partners: number; orders: number; sales: number; commission: number; challenges: number; campaigns: number; total: number; paid: number; share: number }
   ranking: PartnersReportRow[]
   campaigns: CampaignRoi[]
-  profit?: ProfitLine & { estimated: number; missing: { products: { _id: string; nameAr: string; nameEn: string }[]; shipping: number } }
+  /** The period's orders by where they stand; `reversed` holds what was lost. */
+  standing: { state: 'pending' | 'holding' | 'available' | 'reversed'; orders: number; sales: number; commission: number }[]
+  /** `realised` + `expected` = the total. */
+  profit?: ProfitLine & { realised: ProfitLine; expected: ProfitLine; pointValue: { value: number | null; source: 'owner' | 'rewards' | null }; estimated: number; missing: { products: { _id: string; nameAr: string; nameEn: string }[]; shipping: number } }
   orders: { partner: string; orderId: string | null; customer: string; base: number; rate: number; amount: number; status: 'pending' | 'holding' | 'available' | 'reversed'; createdAt: string }[]
 }

@@ -174,6 +174,9 @@ export interface ContestSettings {
   /** Absent for who may not see money. */
   prize?: number
   teamWeight: number
+  /** YYYY-MM-DD, Cairo; null = no limit on that side. */
+  startDay: string | null
+  endDay: string | null
 }
 export interface ContestRow {
   _id: string
@@ -193,7 +196,9 @@ export interface ContestRow {
 }
 export interface ContestData {
   month: string
+  startsAt: string
   endsAt: string
+  state: 'off' | 'scheduled' | 'running' | 'ended'
   over: boolean
   settings: ContestSettings
   canApprove: boolean

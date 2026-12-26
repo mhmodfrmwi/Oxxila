@@ -1,5 +1,5 @@
 // Budgets of what runs now: each line opens its campaign or challenge, shows how much of the limit is gone, and says what needs a decision with the button that settles it.
-import { ArrowLeft, Trophy, TriangleAlert, Wallet } from 'lucide-react'
+import { ArrowLeft, Trophy, TriangleAlert } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { setChallengeBudget } from '../../../../api/partnerAdmin'
@@ -89,7 +89,7 @@ const Group = ({ title, count, children }: { title: string; count: string; child
 )
 
 /** Alerts a new limit settles; the rest are settled on the page of the campaign or challenge itself. */
-const BY_BUDGET = ['overBudget', 'spent']
+const BY_BUDGET = ['overBudget', 'spent', 'noBudget']
 
 function Row({ r, showMoney, canApprove, onBudget }: { r: ReviewWorkRow; showMoney: boolean; canApprove: boolean; onBudget: () => void }) {
   const { t, pick, num, date } = useWork()
@@ -120,7 +120,7 @@ function Row({ r, showMoney, canApprove, onBudget }: { r: ReviewWorkRow; showMon
           </p>
           <p className="mt-0.5 text-xs leading-5 text-primary-text/70">{facts.join(' · ')}</p>
         </div>
-        {showMoney && <div className="min-w-0 max-lg:order-1 max-lg:col-span-3"><Spend r={r} canApprove={canApprove} onBudget={onBudget} /></div>}
+        {showMoney && <div className="min-w-0 max-lg:order-1 max-lg:col-span-3"><Spend r={r} /></div>}
         <ArrowLeft size={16} aria-hidden className="text-primary-text/40 max-lg:col-start-3 ltr:rotate-180" />
       </div>
       {alerts.map((a) => (
@@ -137,8 +137,8 @@ function Row({ r, showMoney, canApprove, onBudget }: { r: ReviewWorkRow; showMon
   )
 }
 
-/** How much of the limit is gone; with no limit, a quiet line and the button that sets one. */
-function Spend({ r, canApprove, onBudget }: { r: ReviewWorkRow; canApprove: boolean; onBudget: () => void }) {
+/** How much of the limit is gone. With no limit the line under it warns and sets one. */
+function Spend({ r }: { r: ReviewWorkRow }) {
   const { t, money, num } = useWork()
   const points = (n: number) => t('ch.reward.points', { value: num(n) })
   const paid = r.paid ? <span className="text-xs text-primary-text/70">{t('wr.paidLine', { v: money(r.paid) })}</span> : null
@@ -165,15 +165,10 @@ function Spend({ r, canApprove, onBudget }: { r: ReviewWorkRow; canApprove: bool
   if (r.type === 'challenge' && !gives(r, 'cash') && !gives(r, 'points')) return <p className="text-sm text-primary-text/70">{t('wr.onlyBoost')}</p>
   const spent = [r.used?.cash ? money(r.used.cash) : '', r.used?.points ? points(r.used.points) : ''].filter(Boolean).join(' · ')
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-      <span className="flex min-w-0 flex-col gap-0.5 text-sm text-primary-text/75">
+    <span className="flex min-w-0 flex-col gap-0.5 text-sm text-primary-text/75">
         <span>{r.limited ? t('wr.noCash') : t(r.max?.cash ? 'wr.noLimitMax' : 'wr.noLimit', { v: money(r.max?.cash ?? 0) })}</span>
         {spent && <span className="text-xs">{t('wr.usedLine', { v: spent })}</span>}
         {paid}
-      </span>
-      {canApprove && !r.limited && (
-        <AdminButton size="sm" variant="secondary" className="relative z-10 shrink-0" onClick={onBudget}><Wallet size={14} aria-hidden /> {t('wr.setLimit')}</AdminButton>
-      )}
-    </div>
+    </span>
   )
 }

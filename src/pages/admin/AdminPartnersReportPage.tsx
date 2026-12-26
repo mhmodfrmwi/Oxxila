@@ -7,6 +7,7 @@ import { downloadPartnersExcel, getPartnersReport } from '../../api/partners'
 import { usePT } from '../../components/admin/partners/hub/hooks'
 import { AdminPageHeader, DailyBars, KpiCard, StatusBadge, type StatusTone } from '../../components/admin/partners/hub/kit'
 import { CampaignsCard } from '../../components/admin/partners/report/CampaignsCard'
+import { ExpectedCard } from '../../components/admin/partners/report/ExpectedCard'
 import { ProfitCard } from '../../components/admin/partners/report/ProfitCard'
 import { RankingCard } from '../../components/admin/partners/report/RankingCard'
 import { RankedBarList } from '../../components/admin/reports/RankedBarList'
@@ -105,6 +106,7 @@ export function AdminPartnersReportPage() {
             </div>
 
             {data?.profit && <ProfitCard profit={data.profit} />}
+            {data?.profit && <ExpectedCard profit={data.profit} standing={data.standing} />}
 
             {data && data.totals.orders === 0 && !report.loading ? (
               <GlassCard strong className={cardClass}>

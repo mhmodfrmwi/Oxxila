@@ -21,6 +21,7 @@ import { fromLocalInput, textArea, useWork } from './helpers'
 import { PartnerPicker, ProductPicker } from './pickers'
 import { SaveBar } from './SaveBar'
 import { PartnerCardPreview, ProductThumb, StockLine } from './shared'
+import { NoBudgetNote } from './NoBudgetNote'
 import { CoverField } from './CoverField'
 
 export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | null; initial?: Form }) {
@@ -403,6 +404,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
                     {({ id }) => <AdminNumberInput id={id} min={0} value={f.budget} disabled={locked} suffix={t('common.egp')} onValueChange={(v) => set('budget', v)} />}
                   </AdminField>
                 )}
+                {canPayouts && f.budget === '' && <NoBudgetNote className="sm:col-span-2" />}
                 <DateField label={t('work.form.startsAt')} value={f.startsAt} disabled={locked} onChange={(v) => set('startsAt', v)} error={err1('dates')} />
                 <DateField label={t('work.form.endsAt')} value={f.endsAt} onChange={(v) => set('endsAt', v)} />
               </div>
@@ -470,6 +472,7 @@ export function CampaignForm({ campaign, initial }: { campaign: CampaignFull | n
                         {({ id }) => <AdminNumberInput id={id} min={0} placeholder={t('work.budget.none')} value={f.budgetUnits} suffix={t('work.budget.unit_units')} onValueChange={(v) => set('budgetUnits', v)} />}
                       </AdminField>
                     )}
+                    {((Number(f.cash) > 0 && f.budgetCash === '') || (f.withBundle && f.budgetUnits === '')) && <NoBudgetNote className="sm:col-span-2" />}
                   </div>
                 )}
               </div>

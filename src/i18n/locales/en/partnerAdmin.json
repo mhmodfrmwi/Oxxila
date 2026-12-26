@@ -638,7 +638,10 @@
     "joiningHint": "Who can apply, and when they hear back.",
     "unsaved": "You have unsaved changes.",
     "fixFirst": "One number needs fixing before you save.",
-    "discard": "Undo"
+    "discard": "Undo",
+    "pointCost": "What a point costs the store",
+    "pointCostHelp": "Taken off the net profit in the report. Leave it empty to work it out from the rewards list.",
+    "pointAuto": "Auto"
   },
   "messages": {
     "title": "Messages",
@@ -1860,7 +1863,8 @@
       "of": "{{used}} of {{max}}",
       "spent": "Used up",
       "formHelp": "Partners are not accepted past what the budget covers.",
-      "challengeHelp": "When it is used up, the challenge stops giving new prizes. What was won is paid."
+      "challengeHelp": "When it is used up, the challenge stops giving new prizes. What was won is paid.",
+      "noneWarning": "No limit: without one, nothing stops the spending if the rewards grow."
     },
     "todo": {
       "approve": "Waiting for your approval",
@@ -2388,7 +2392,10 @@
       "NOT_RATED": "Rate the video first.",
       "CLAIMED": "Someone else on the team has it.",
       "META_NO_FILE": "Meta does not give this post's file. Download it yourself.",
-      "NOT_INSTAGRAM": "This works for Instagram only."
+      "NOT_INSTAGRAM": "This works for Instagram only.",
+      "VIDEO_NOT_SENT": "The partner has not uploaded the original video yet. Wait for it, upload it yourself, or ask for changes.",
+      "CONTEST_OFF": "The contest is off.",
+      "BAD_DAYS": "The last day is before the first."
     },
     "stars": {
       "label": "Team rating",
@@ -3038,7 +3045,8 @@
       "resultPassed": "The result date passed and partners got no answer.",
       "noEnd": "The boost runs with no end date, and keeps costing until you close it.",
       "spent": "The budget is used up. Whoever reaches the goal now gets nothing.",
-      "endPassed": "The end date of the challenge passed."
+      "endPassed": "The end date of the challenge passed.",
+      "noBudget": "No spending limit: nothing stops it if the rewards grow."
     },
     "noStock": "No stock is on hold for partners",
     "s_held": "On hold",
@@ -3064,7 +3072,6 @@
     "noLimitMax": "No spending limit. It can cost up to {{v}}.",
     "noCash": "No cash, only products.",
     "onlyBoost": "Extra commission only, no cash or points.",
-    "setLimit": "Set a limit",
     "fix": {
       "waiting": "Review and approve",
       "look": "Open",
@@ -3073,7 +3080,8 @@
       "resultPassed": "Choose and send results",
       "noEnd": "Open and close it",
       "spent": "Raise the budget",
-      "endPassed": "Open the challenge"
+      "endPassed": "Open the challenge",
+      "noBudget": "Set a limit"
     }
   },
   "contest": {
@@ -3118,7 +3126,16 @@
     "scoreLine": "Team rating {{stars}} of 5 counts {{w}}%; views and engagement {{perf}} of 100 count {{p}}%.",
     "rateFirst": "Give it stars to get a score.",
     "wonScore": "Score {{score}} of 100.",
-    "runningNow": "The contest is on."
+    "runningNow": "The contest is on.",
+    "days": "Contest days",
+    "daysHelp": "It starts and ends by itself. Leave a box empty for no limit on that side.",
+    "from": "From",
+    "to": "To",
+    "badDays": "The last day is before the first.",
+    "scheduled": "It starts by itself on {{d}}.",
+    "scheduledText": "Partners do not see it until then.",
+    "notThisMonth": "The contest did not run in this month.",
+    "endedOn": "The contest ended on {{d}}."
   },
   "auto": {
     "title": "Automatic messages",
@@ -3286,7 +3303,12 @@
       "estimated_few": "{{n}} orders had products with no cost when they were placed, so today’s cost is used.",
       "estimated_many": "{{n}} orders had products with no cost when they were placed, so today’s cost is used.",
       "estimated_other": "{{n}} orders had products with no cost when they were placed, so today’s cost is used.",
-      "how": "Sales are after discounts and returns, and include orders not delivered yet. Shipping counts at the area’s delivery price when the customer did not pay it. Points prizes are not included."
+      "how": "Sales are after discounts and returns, and include orders not delivered yet. Shipping counts at the price of the area when the buyer did not pay it. Points: what partners won in challenges and earned from orders with their code.",
+      "points": "Cost of points",
+      "setPoint": "Change what a point costs",
+      "noPointValue": "{{n}} points went to partners, and nobody knows what a point costs us.",
+      "pointsFrom_owner": "{{n}} points at EGP {{v}} each, as written in the rules.",
+      "pointsFrom_rewards": "{{n}} points at EGP {{v}} each: the most a point buys in the rewards list."
     },
     "by": {
       "sales": "Sales",
@@ -3350,6 +3372,22 @@
       "line": "Item",
       "amount": "Amount",
       "foot": "Sales are after discounts and returns, without shipping."
+    },
+    "split": {
+      "title": "Realised and expected profit",
+      "subtitle": "What is final on its own, and what may still change on its own",
+      "realised": "Realised profit",
+      "realisedHelp": "Delivered, and the returns window is over",
+      "expected": "Expected profit",
+      "expectedHelp": "On the way, or inside the returns window",
+      "total": "Total",
+      "orders": "Orders by where they stand",
+      "state": "State",
+      "pending": "Not delivered yet",
+      "holding": "Delivered, returns window open",
+      "available": "Final (realised)",
+      "reversed": "Cancelled or returned",
+      "how": "Realised + expected = net profit. A cancelled or returned order is in neither. Prizes not confirmed yet are not in the expected side."
     }
   },
   "log": {
@@ -3521,7 +3559,8 @@
       "risk_minOrders": "Least orders to judge",
       "risk_cancelRate": "Cancelled limit %",
       "risk_refuseRate": "Refused limit %",
-      "risk_returnRate": "Returned limit %"
+      "risk_returnRate": "Returned limit %",
+      "partnerPointCost": "What a point costs the store"
     }
   },
   "people": {

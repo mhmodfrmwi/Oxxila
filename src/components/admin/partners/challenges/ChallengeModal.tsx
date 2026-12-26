@@ -19,6 +19,7 @@ import { errMsg } from '../hub/hooks'
 import { IDEAS, type ChIdea } from './ideas'
 import { useAdminPermissions } from '../../../../hooks/useAdminPermissions'
 import { parseBudget } from '../work/helpers'
+import { NoBudgetNote } from '../work/NoBudgetNote'
 import { useChLabels } from './labels'
 
 type LevelForm = { target: string; rewardType: ChRewardType; value: string }
@@ -363,6 +364,7 @@ export function ChallengeModal({
                     )
                   })}
                 </div>
+                {(['cash', 'points'] as const).some((k) => form.levels.some((l) => l.rewardType === k) && form[k === 'cash' ? 'budgetCash' : 'budgetPoints'].trim() === '') && <NoBudgetNote />}
                 <p className="text-xs text-secondary-text">{t('work.budget.challengeHelp')}</p>
               </section>
             )}
