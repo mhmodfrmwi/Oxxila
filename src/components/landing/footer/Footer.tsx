@@ -79,7 +79,8 @@ export function Footer({ settings }: FooterProps = {}) {
     <footer className="landing-type landing-band text-primary-text [--landing-band-bg:var(--background)]">
       <FooterSettingsProvider value={settings}>
         <MotionConfig reducedMotion="user">
-          <div className="px-[var(--page-gutter)] pt-[45px] pb-10 md:pt-20 lg:pt-[120px] lg:pb-8">
+          {/* The bottom space keeps the last row clear of the privacy button Tag Manager pins to the corner. */}
+          <div className="px-[var(--page-gutter)] pt-[45px] pb-16 md:pt-20 lg:pt-[120px]">
             <div className="flex flex-col md:grid md:grid-cols-3 md:gap-x-10 md:gap-y-12 lg:grid-cols-[minmax(0,515fr)_minmax(0,230fr)_minmax(0,222fr)_252px] lg:gap-x-0">
               <FadeUp className="flex flex-col items-center text-center md:col-span-3 md:items-start md:text-start lg:col-span-1 lg:pe-10">
                 <Logo linkTo={HOME_PATH} size="header" />
