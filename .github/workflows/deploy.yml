@@ -30,6 +30,10 @@ jobs:
         run: npm run lint
         continue-on-error: true
 
+      # A failing test stops the deploy (sample codes on public pages, partners banners).
+      - name: Test
+        run: npm test
+
       - name: Build
         env:
           # vite.config.ts reads BASE_URL and fails the build if it is missing.

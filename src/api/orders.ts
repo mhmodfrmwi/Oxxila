@@ -1,6 +1,7 @@
 // src/api/orders.ts
 import { apiRequest } from '../lib/api'
 import { getGuestKey } from '../lib/guestAccess'
+import { withZoneNames } from '../utils/zoneName'
 import type { ApiOrder } from '../types/order'
 
 /** Inline address fields — mutually exclusive with `addressId` on the backend. */
@@ -96,6 +97,11 @@ export function createGuestOrder(payload: GuestCheckoutPayload) {
   return apiRequest<{ orderId: string; key: string }>('/orders/guest', { method: 'POST', body: payload })
 }
 
+/** An order placed without an account, by the number shown on it and its phone. */
+export function findGuestOrder(number: string, phone: string) {
+  return apiRequest<{ orderId: string; key: string }>('/orders/guest/find', { method: 'POST', body: { number, phone } })
+}
+
 export function createGuestPaymentSession(payload: GuestCheckoutPayload & { provider: 'stripe' | 'paymob' }) {
   return apiRequest<PaymentSessionResponse & { key: string }>('/orders/guest/payment-session', { method: 'POST', body: payload })
 }
@@ -182,10 +188,12 @@ export function getMyOrders(
 
 export function getMyOrder(orderId: string, options?: { signal?: AbortSignal }) {
   const key = getGuestKey('order', orderId)
-  return apiRequest<ApiOrder>(key ? `/orders/guest/${orderId}?key=${key}` : `/orders/my-orders/${orderId}`, {
-    auth: !key,
-    signal: options?.signal,
-  })
+  return withZoneNames(
+    apiRequest<ApiOrder>(key ? `/orders/guest/${orderId}?key=${key}` : `/orders/my-orders/${orderId}`, {
+      auth: !key,
+      signal: options?.signal,
+    }),
+  )
 }
 
 export function cancelMyOrder(orderId: string, reason?: string) {

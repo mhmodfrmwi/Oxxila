@@ -349,6 +349,7 @@ export const ADMIN_NAV_TREE: readonly AdminNavGroup[] = [
           leaf('howItWorks', 'admin.websiteContent.tabs.howItWorks', adminWebsiteContentTabPath('how-it-works'), 'websiteContent'),
           leaf('instagram', 'admin.websiteContent.tabs.instagram', adminWebsiteContentTabPath('instagram'), 'websiteContent'),
           leaf('certificate', 'admin.websiteContent.tabs.certificate', adminWebsiteContentTabPath('certificate'), 'websiteContent'),
+          leaf('partnerBanners', 'admin.websiteContent.tabs.partnerBanners', adminWebsiteContentTabPath('partner-banners'), 'websiteContent'),
           leaf('seo', 'admin.websiteContent.tabs.seo', adminWebsiteContentTabPath('seo'), 'websiteContent'),
           leaf('faqs', 'admin.nav.faqs', ADMIN_FAQS_PATH, 'faqs'),
         ],

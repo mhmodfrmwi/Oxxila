@@ -27,7 +27,7 @@ interface StorePreviewDialogProps {
   initialTab?: StorePreviewTab
 }
 
-const SAMPLE_CODE = 'SARA25'
+const SAMPLE_CODE = 'YOURCODE'
 const SAMPLE_NAME = 'Sara'
 
 /**

@@ -54,10 +54,33 @@ let config: Promise<TrackingConfig | null> | null = null
 function addScript(src: string) {
   // While developing, events stay in window.fbq.queue and never reach the real ad account.
   if (import.meta.env.DEV) return
-  const script = document.createElement('script')
-  script.async = true
-  script.src = src
-  document.head.append(script)
+  void pageSettled().then(() => {
+    const script = document.createElement('script')
+    script.async = true
+    script.src = src
+    document.head.append(script)
+  })
+}
+
+const SETTLE_MS = 2500
+let settled: Promise<void> | undefined
+
+/**
+ * The trackers are ~400 KB and used to compete with the product photo. They start at the first touch,
+ * scroll or key, or shortly after the page has loaded; events sent before that wait in their queues.
+ */
+function pageSettled() {
+  settled ??= new Promise<void>((resolve) => {
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const
+    const go = () => {
+      for (const name of events) window.removeEventListener(name, go)
+      resolve()
+    }
+    for (const name of events) window.addEventListener(name, go, { passive: true, once: true })
+    if (document.readyState === 'complete') window.setTimeout(go, SETTLE_MS)
+    else window.addEventListener('load', () => window.setTimeout(go, SETTLE_MS), { once: true })
+  })
+  return settled
 }
 
 function startPixel(id: string) {

@@ -1,4 +1,5 @@
 // "هيوصلك فين؟": the one address every PR product is sent to. Governorates and districts are the store's own shipping zones.
+import { zoneName } from '../../utils/zoneName'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getPrAddress, savePrAddress } from '../../api/partnerWork'
@@ -115,7 +116,7 @@ export function AddressDialog({ onClose, onSaved }: { onClose: () => void; onSav
             onChange={(e) => { setGovernorateId(e.target.value); setDistrictId(''); setDistricts([]) }}
           >
             <option value="" disabled>{t('apply.choose')}</option>
-            {governorates?.map((g) => <option key={g._id} value={g._id}>{g.name}</option>)}
+            {governorates?.map((g) => <option key={g._id} value={g._id}>{zoneName(g.name)}</option>)}
           </select>
           <FieldNote id={`${govId}-d`} error={errors.governorate} />
         </label>
@@ -124,7 +125,7 @@ export function AddressDialog({ onClose, onSaved }: { onClose: () => void; onSav
             {t('pWork.addr.district')}
             <select id={distId} className="pp-in" value={districtId} aria-invalid={errors.district ? true : undefined} onChange={(e) => setDistrictId(e.target.value)}>
               <option value="" disabled>{t('apply.choose')}</option>
-              {districts.map((d) => <option key={d._id} value={d._id}>{d.name}</option>)}
+              {districts.map((d) => <option key={d._id} value={d._id}>{zoneName(d.name)}</option>)}
               <option value={OTHER}>{t('pWork.addr.other')}</option>
             </select>
             <FieldNote id={`${distId}-d`} error={errors.district} />

@@ -6,6 +6,7 @@ import { CertificateTab } from '../../components/admin/website-content/Certifica
 import { ContactSocialTab } from '../../components/admin/website-content/ContactSocialTab'
 import { HowItWorksTab } from '../../components/admin/website-content/HowItWorksTab'
 import { InstagramTab } from '../../components/admin/website-content/InstagramTab'
+import { PartnerBannersTab } from '../../components/admin/website-content/PartnerBannersTab'
 import { SeoTab } from '../../components/admin/website-content/SeoTab'
 import { UtilityBarTab } from '../../components/admin/website-content/UtilityBarTab'
 import { ADMIN_WEBSITE_CONTENT_PATH } from '../../config/routes'
@@ -15,6 +16,7 @@ const TAB_BY_SLUG = {
   'how-it-works': 'howItWorks',
   instagram: 'instagram',
   certificate: 'certificate',
+  'partner-banners': 'partnerBanners',
   seo: 'seo',
 } as const
 
@@ -47,6 +49,7 @@ export function AdminWebsiteContentPage() {
         {activeTab === 'howItWorks' ? <HowItWorksTab /> : null}
         {activeTab === 'instagram' ? <InstagramTab /> : null}
         {activeTab === 'certificate' ? <CertificateTab /> : null}
+        {activeTab === 'partnerBanners' ? <PartnerBannersTab /> : null}
         {activeTab === 'seo' ? <SeoTab /> : null}
       </div>
     </>

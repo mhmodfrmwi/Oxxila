@@ -565,6 +565,7 @@ export function ProductHero({
         originalPrice={originalPrice}
         outOfStock={isOutOfStock}
         busy={cartLoading || checkoutLoading}
+        onAdd={() => void handleAddToCart()}
         onBuy={() => void handleOneClickCheckout()}
       />
     </section>

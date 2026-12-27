@@ -123,6 +123,16 @@ function validateNewAddressForm(
   return errors
 }
 
+const FIELD_LABELS: Record<keyof NewAddressFormErrors, string> = {
+  name: 'checkout.payment.name',
+  email: 'checkout.payment.email',
+  label: 'checkout.address.label',
+  phone: 'checkout.payment.phoneLabel',
+  governorateId: 'checkout.payment.government',
+  districtId: 'checkout.payment.city',
+  addressLine: 'checkout.payment.address',
+}
+
 function resolveProvider(method: PaymentMethodId): 'stripe' | 'paymob' | 'cod' {
   if (method === 'paymob') return 'paymob'
   if (method === 'cod') return 'cod'
@@ -555,6 +565,14 @@ export function usePaymentPage() {
     }
   }
 
+  // What the address still lacks: an empty field by its name, a wrong one by its problem.
+  const usesNewAddress = showNewAddressForm || !selectedAddressId
+  const missingFields = usesNewAddress
+    ? Object.entries(validateNewAddressForm(newAddressForm, hasDistricts, !isAuthenticated, t)).map(([key, message]) =>
+        newAddressForm[key as keyof NewAddressFormErrors].trim() ? message : t(FIELD_LABELS[key as keyof NewAddressFormErrors]),
+      )
+    : []
+
   function handleBack() {
     navigate(CART_PATH)
   }
@@ -608,6 +626,7 @@ export function usePaymentPage() {
     pageLoading,
     submitting,
     submitError,
+    missingFields,
     handlePayNow,
     handleBack,
   }

@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent, type Synthetic
 import { useTranslation } from 'react-i18next'
 import { cn } from '../../lib/cn'
 import { focusRingClasses } from '../ui/interactionStyles'
-import { PRODUCT_IMAGE_PLACEHOLDER } from '../../utils/productImage'
+import { GALLERY_SIZES, GALLERY_WIDTHS, PRODUCT_IMAGE_PLACEHOLDER, resizedImageUrl, resizedSrcSet } from '../../utils/productImage'
 import type { ProductImage } from '../../types/productDetail'
 
 interface ProductImageGalleryProps {
@@ -71,6 +71,7 @@ export function ProductImageGallery({
 
   function handleImageError(event: SyntheticEvent<HTMLImageElement>) {
     if (event.currentTarget.src !== PRODUCT_IMAGE_PLACEHOLDER) {
+      event.currentTarget.removeAttribute('srcset')
       event.currentTarget.src = PRODUCT_IMAGE_PLACEHOLDER
     }
   }
@@ -90,9 +91,14 @@ export function ProductImageGallery({
         <img
           key={activeImage.src}
           src={activeImage.src}
+          srcSet={resizedSrcSet(activeImage.src, GALLERY_WIDTHS)}
+          sizes={GALLERY_SIZES}
+          width={1200}
+          height={1200}
           alt={activeImage.alt}
           className="product-detail-gallery-image h-full w-full select-none object-cover object-center"
           loading="eager"
+          fetchPriority="high"
           draggable={false}
           onError={handleImageError}
         />
@@ -183,7 +189,7 @@ export function ProductMediaThumbnails({
             data-active={index === activeIndex ? 'true' : 'false'}
           >
             <img
-              src={image.src}
+              src={resizedImageUrl(image.src, 240)}
               alt=""
               className="h-full w-full object-cover"
               loading="lazy"

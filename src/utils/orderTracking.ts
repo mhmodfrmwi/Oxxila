@@ -258,5 +258,10 @@ export function paymentStatusBadgeTone(
 }
 
 export function formatOrderReferenceId(order: ApiOrder) {
-  return `OX-${order._id.slice(-5).toUpperCase()}`
+  return orderReference(order._id)
+}
+
+/** The number shoppers see; the API's guest lookup reads the same last characters. */
+export function orderReference(id: string) {
+  return `OX-${id.slice(-5).toUpperCase()}`
 }

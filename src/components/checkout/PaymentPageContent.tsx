@@ -29,7 +29,7 @@ function PaymentPageSkeleton() {
 }
 
 export function PaymentPageContent() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const {
     isAuthenticated,
     signIn,
@@ -65,6 +65,8 @@ export function PaymentPageContent() {
     submitError,
     zonesError,
     shippingPrice,
+    zonesLoading,
+    missingFields,
     handlePayNow,
     handleBack,
   } = usePaymentPage()
@@ -185,9 +187,16 @@ export function PaymentPageContent() {
                 couponLoading={couponLoading}
                 onApplyCoupon={applyCoupon}
                 onRemoveCoupon={removeCoupon}
-                ctaLabel={t('cart.summary.payNow')}
+                ctaLabel={t(paymentMethod === 'cod' ? 'cart.summary.placeOrder' : 'cart.summary.payNow')}
                 onCtaClick={() => void handlePayNow()}
-                ctaDisabled={submitting || !(selectedAddressId || showNewAddressForm) || !paymentMethod}
+                ctaDisabled={
+                  submitting || addressLoading || zonesLoading || missingFields.length > 0 || !(selectedAddressId || showNewAddressForm) || !paymentMethod
+                }
+                ctaHint={
+                  addressLoading || missingFields.length === 0
+                    ? undefined
+                    : t('checkout.payment.missing', { fields: missingFields.join(i18n.dir() === 'rtl' ? '، ' : ', ') })
+                }
                 showPromo
                 pendingCoupon={cart.couponCode ? null : pendingCoupon}
                 couponNote={couponPreviewError}

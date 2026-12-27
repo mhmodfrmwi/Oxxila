@@ -8,9 +8,20 @@ import type { TopBarPublic } from '../types/topBar'
  * on window focus (after 60s) and when the soonest countdown ends.
  */
 const EMPTY: TopBarPublic = { settings: { enabled: false, rotateSeconds: 6, dismissible: true }, slides: [] }
-let snapshot: TopBarPublic = EMPTY
+/** The server puts the bar's data in the page, so the bar is there from the first paint and pushes nothing down. */
+function fromPage(): TopBarPublic | null {
+  try {
+    const text = document.getElementById('page-top-bar')?.textContent
+    return text ? (JSON.parse(text) as TopBarPublic) : null
+  } catch {
+    return null
+  }
+}
+
+const embedded = fromPage()
+let snapshot: TopBarPublic = embedded ?? EMPTY
 let inflight: Promise<void> | null = null
-let loadedAt = 0
+let loadedAt = embedded ? Date.now() : 0
 let expiryTimer: number | undefined
 const listeners = new Set<() => void>()
 const STALE_MS = 60_000
@@ -54,6 +65,7 @@ function subscribe(listener: () => void) {
 export function useTopBar() {
   const data = useSyncExternalStore(subscribe, () => snapshot, () => snapshot)
   useEffect(() => {
+    if (embedded) scheduleExpiryRefresh()
     void refresh()
     const onFocus = () => void refresh()
     window.addEventListener('focus', onFocus)

@@ -1,11 +1,13 @@
 // src/utils/userAddress.ts
 import type { UserAddress } from '../api/users'
+import { isArabicLocale } from './activeLocale'
+import { zoneName } from './zoneName'
 
 export function getAddressCityName(address: UserAddress): string {
   if (address.isOther || !address.district?.name) {
-    return address.governorate?.name ?? ''
+    return zoneName(address.governorate?.name)
   }
-  return address.district.name
+  return zoneName(address.district.name)
 }
 
 export function getAddressLabel(address: UserAddress, fallback = ''): string {
@@ -15,8 +17,8 @@ export function getAddressLabel(address: UserAddress, fallback = ''): string {
 
 export function formatAddressOneLine(address: UserAddress): string {
   const city = getAddressCityName(address)
-  const parts = [address.addressLine, city, address.governorate?.name].filter(Boolean)
-  return parts.join(', ')
+  const parts = [...new Set([address.addressLine, city, zoneName(address.governorate?.name)])].filter(Boolean)
+  return parts.join(isArabicLocale() ? '، ' : ', ')
 }
 
 export function findDefaultAddress(addresses: UserAddress[]): UserAddress | null {

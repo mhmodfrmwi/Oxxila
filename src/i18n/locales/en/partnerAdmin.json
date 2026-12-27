@@ -736,7 +736,8 @@
     "byGroup": "Saved group",
     "pickGroup": "Choose the group",
     "noGroups": "No groups yet.",
-    "makeGroup": "Make a group"
+    "makeGroup": "Make a group",
+    "sampleCode": "YOURCODE"
   },
   "ch": {
     "excel": "Download Excel",

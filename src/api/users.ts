@@ -1,4 +1,5 @@
 // src/api/users.ts
+import { withZoneNames } from '../utils/zoneName'
 import { apiRequest } from '../lib/api'
 import type { ApiProduct } from '../types/catalog'
 import type { ApiAdminRole } from '../types/adminPermissions'
@@ -102,7 +103,7 @@ export interface CreateAddressPayload {
 export type UpdateAddressPayload = Partial<CreateAddressPayload>
 
 export function getMyAddresses() {
-  return apiRequest<{ addresses: UserAddress[] }>('/users/profile/addresses', { auth: true })
+  return withZoneNames(apiRequest<{ addresses: UserAddress[] }>('/users/profile/addresses', { auth: true }))
 }
 
 export function createMyAddress(payload: CreateAddressPayload) {

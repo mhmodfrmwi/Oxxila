@@ -33,6 +33,8 @@ interface OrderSummaryCardProps {
   ctaLabel?: string
   onCtaClick?: () => void
   ctaDisabled?: boolean
+  /** Under the button: why it can't be pressed yet. */
+  ctaHint?: string
   showPromo?: boolean
   /** Code a guest entered; it is applied automatically after sign-in. */
   pendingCoupon?: string | null
@@ -106,6 +108,7 @@ export function OrderSummaryCard({
   ctaLabel,
   onCtaClick,
   ctaDisabled,
+  ctaHint,
   showPromo,
   pendingCoupon = null,
   couponNote = null,
@@ -414,6 +417,7 @@ export function OrderSummaryCard({
           pill
           className={cn(isReview ? 'payment-pay-btn' : 'cart-checkout-btn', 'mt-5')}
           disabled={buttonDisabled}
+          aria-describedby={ctaHint ? 'cart-cta-hint' : undefined}
           onClick={onCtaClick}
         >
           {buttonLabel}
@@ -426,6 +430,12 @@ export function OrderSummaryCard({
             />
           )}
         </Button>
+      )}
+
+      {showCheckoutButton && ctaHint && (
+        <p id="cart-cta-hint" className="mt-3 text-center text-sm text-secondary-text">
+          {ctaHint}
+        </p>
       )}
 
       {showTrustBadges && (

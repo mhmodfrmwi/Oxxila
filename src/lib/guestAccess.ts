@@ -37,6 +37,11 @@ export function getGuestKey(kind: Kind, id: string | null | undefined): string |
   return read().find(([name]) => name === `${kind}:${id}`)?.[1] ?? null
 }
 
+/** Orders placed on this device without an account, newest first. */
+export function guestOrderIds(): string[] {
+  return read().flatMap(([name]) => (name.startsWith('order:') ? [name.slice('order:'.length)] : []))
+}
+
 /** Before React starts: /track/order/<id>?key=… → saved key and a clean address. */
 export function captureGuestKeyFromUrl() {
   const id = new RegExp(`^${TRACK_ORDER_PATH}/([a-f\\d]{24})/?$`, 'i').exec(currentRoutePath())?.[1]

@@ -1,0 +1,84 @@
+{
+  "program": {
+    "name": "Partners programme",
+    "title1": "People ask what you use?",
+    "title2": "Get paid for the answer.",
+    "lead": "A discount code in your name, a commission on every order, and a dashboard that shows every pound.",
+    "haveAccount": "I have a partner account",
+    "openDashboard": "Open your dashboard",
+    "closed": "Applications are closed for now. Follow us, they will open again soon.",
+    "photoAlt": "A partner using Oxxila serum",
+    "stepsTitle": "From applying to your first commission",
+    "steps": {
+      "apply": {
+        "title": "Apply in two minutes",
+        "text": "Your accounts and a link to your best content. We reply within {{days}} days."
+      },
+      "code": {
+        "title": "Get your code",
+        "text": "It arrives by email, with a dashboard of your own."
+      },
+      "earn": {
+        "title": "Share and earn",
+        "text": "Every order adds to your balance. Withdraw from EGP {{min}}."
+      }
+    },
+    "waysTitle": "Three ways to earn",
+    "ways": {
+      "commission": {
+        "title": "Commission on every order",
+        "text": "Earn your commission on every order with your code. It grows as your sales grow."
+      },
+      "campaigns": {
+        "title": "Campaigns and products",
+        "text": "A product delivered to your door, or a set amount for a reel."
+      },
+      "challenges": {
+        "title": "Weekly challenges",
+        "text": "A small goal and a reward on top of your commission. No application."
+      }
+    },
+    "calc": {
+      "title": "How much could you earn a month?",
+      "orders": "Orders with your code",
+      "noteTiers": "Based on an average order of EGP {{avg}}. An estimate; your rate is set with you and grows with your sales.",
+      "note": "Based on an average order of EGP {{avg}}. An estimate; your rate is set with you.",
+      "result": "Your commission, about",
+      "from": "from sales of EGP {{sales}}"
+    },
+    "faqTitle": "Common questions",
+    "faq": {
+      "followers": {
+        "q": "Do I need many followers?",
+        "a": "No. We look at the content itself, and that you talk about skincare."
+      },
+      "payout": {
+        "q": "How do I get paid?",
+        "a": "Vodafone Cash, InstaPay or a bank transfer, within {{payoutDays}} days of your request."
+      },
+      "when": {
+        "q": "When can I withdraw a commission?",
+        "a": "When the returns window ends: {{returnDays}} days after the order reaches the customer."
+      }
+    }
+  },
+  "band": {
+    "title1": "Do you talk about your skin?",
+    "title2": "Let it pay you back.",
+    "text": "Get a discount code in your name and earn your commission on every order that uses it. Plus products sent to your door and challenges with rewards.",
+    "apply": "Apply now",
+    "how": "How does it work?",
+    "off": "{{discount}} off",
+    "cut": "and your commission",
+    "perks": {
+      "commission": "Your commission on every order",
+      "products": "Products to try",
+      "challenges": "Challenges and rewards"
+    }
+  },
+  "nav": {
+    "join": "Become a partner"
+  },
+  "money": "{{amount}} EGP",
+  "codeInName": "A code in your name"
+}
