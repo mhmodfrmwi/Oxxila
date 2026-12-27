@@ -7,6 +7,7 @@ import { applyToPartners, updatePartnerApplication } from '../../../api/partnerH
 import { ApiError } from '../../../lib/api'
 import { cn } from '../../../lib/cn'
 import { APPLICATION_FOLLOWERS, APPLICATION_INTERESTS, type ApplicationInterest, type PartnerApplicationPayload } from '../../../types/partnerHub'
+import { cleanEmail, suggestEmail } from '../../../utils/emailAddress'
 import { isValidEmail } from '../../../utils/authValidation'
 import { GOVERNORATES, hubError, isEgyptMobile, isPlaceholderEmail, mobileDigits } from '../../../utils/partnerHub'
 import { TermsDialog } from '../TermsDialog'
@@ -39,8 +40,8 @@ export function ApplicationForm({ user, initial, editing = false, onDone, onCanc
 }) {
   const { t, i18n } = useTranslation('hub')
   const arabic = i18n.language.startsWith('ar')
-  // We answer on the account's own address. Only Facebook accounts without one are asked for it.
-  const accountEmail = isPlaceholderEmail(user.email) ? '' : user.email
+  // We answer on the account's own address. Accounts without a usable one are asked for it.
+  const accountEmail = isPlaceholderEmail(user.email) || !isValidEmail(cleanEmail(user.email)) || suggestEmail(user.email) ? '' : user.email
   const [values, setValues] = useState<Values>(() => ({
     name: user.name ?? '',
     whatsapp: user.phone ?? '',
@@ -79,7 +80,9 @@ export function ApplicationForm({ user, initial, editing = false, onDone, onCanc
   function check(): Errors {
     const found: Errors = {}
     if (values.name.trim().length < 2) found.name = t('apply.errors.name')
-    if (!isValidEmail(values.email.trim())) found.email = t('apply.errors.email')
+    const better = suggestEmail(values.email)
+    if (!isValidEmail(cleanEmail(values.email))) found.email = t('apply.errors.email')
+    else if (better) found.email = t('apply.errors.emailTypo', { email: better })
     if (!isEgyptMobile(values.whatsapp)) found.whatsapp = t('apply.errors.whatsapp')
     if (!values.governorate) found.governorate = t('apply.errors.governorate')
     if (!values.instagram.trim() && !values.facebook.trim()) found.instagram = t('apply.errors.social')

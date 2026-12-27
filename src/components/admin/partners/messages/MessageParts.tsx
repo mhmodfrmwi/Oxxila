@@ -6,6 +6,8 @@ import { useToast } from '../../../../context/ToastContext'
 import { cn } from '../../../../lib/cn'
 import type { ApiResponse } from '../../../../lib/api'
 import type { MessageButton, MessageDetail } from '../../../../types/partnerAdmin'
+import { EmailStateView } from './EmailParts'
+import { useResendFailed } from './useResendFailed'
 import { AdminButton } from '../../ui/AdminButton'
 import { AdminInitialsAvatar } from '../../ui/AdminInitialsAvatar'
 import { AdminSwitch } from '../../ui/AdminSwitch'
@@ -88,7 +90,7 @@ export function MessagePreviewCard({ title, body, button, important, name, code 
 }
 
 /** A sent message in full: who read it, who did not, and a way to nudge the ones who did not. */
-export function MessageDrawer({ batch, onClose, onChanged }: { batch: string | null; onClose: () => void; onChanged: () => void }) {
+export function MessageDrawer({ batch, onClose, onChanged, canSend }: { batch: string | null; onClose: () => void; onChanged: () => void; canSend: boolean }) {
   const { t } = usePT()
   const date = useDateFmt()
   const num = useNumFmt()
@@ -103,6 +105,10 @@ export function MessageDrawer({ batch, onClose, onChanged }: { batch: string | n
   const d = batch ? detail.data : null
   const read = d?.recipients.filter((r) => r.readAt) ?? []
   const unread = d?.recipients.filter((r) => !r.readAt) ?? []
+  const emails = d?.recipients.filter((r) => r.email) ?? []
+  const failed = emails.filter((r) => r.email?.status === 'failed')
+  const count = (status: string) => num(emails.filter((r) => r.email?.status === status).length)
+  const again = useResendFailed(() => { detail.reload(); onChanged() })
 
   async function resend() {
     if (!batch) return
@@ -127,14 +133,15 @@ export function MessageDrawer({ batch, onClose, onChanged }: { batch: string | n
       {rows.length === 0 ? <p className="text-xs text-primary-text/45">—</p> : (
         <ul className="flex flex-col divide-y divide-primary-text/10 rounded-xl border border-primary-text/10 px-3">
           {rows.map((p) => (
-            <li key={p._id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <li key={p._id} className="flex items-start justify-between gap-3 py-2 text-sm">
               <span className="flex min-w-0 items-center gap-2">
                 {tone === 'ok' && <Check size={14} aria-hidden className="text-support-success" />}
                 <span className="truncate">{p.name}</span>
               </span>
-              <span className="flex items-center gap-2 text-xs text-primary-text/50">
+              <span className="flex min-w-0 flex-col items-end gap-1 text-xs text-primary-text/50">
                 <span dir="ltr">{p.code}</span>
                 {p.readAt && <span>{date(p.readAt, true)}</span>}
+                {p.email && <EmailStateView email={p.email} />}
               </span>
             </li>
           ))}
@@ -150,7 +157,7 @@ export function MessageDrawer({ batch, onClose, onChanged }: { batch: string | n
         onClose={onClose}
         title={d?.title ?? t('messages.drawerTitle')}
         description={d ? `${date(d.sentAt, true)}${d.sentBy ? ` · ${typeof d.sentBy === 'string' ? d.sentBy : d.sentBy.name ?? ''}` : ''}` : undefined}
-        footer={unread.length > 0 ? (
+        footer={canSend && unread.length > 0 ? (
           <AdminButton className="w-full" onClick={() => setConfirm(true)}>
             <RotateCw size={15} aria-hidden />
             {t('messages.resendUnread', { count: num(unread.length) })}
@@ -164,6 +171,16 @@ export function MessageDrawer({ batch, onClose, onChanged }: { batch: string | n
               <p className="mt-2 whitespace-pre-line break-words text-sm leading-7 text-primary-text/85">{d.body}</p>
               {d.button && <span className="mt-3 inline-flex h-9 items-center rounded-xl bg-accent px-4 text-sm font-medium text-on-emphasis">{d.button.label}</span>}
             </article>
+            <div className="flex flex-col items-start gap-2 text-sm text-primary-text/80">
+              <span>{t('emails.inAccount', { count: num(d.recipients.length) })}</span>
+              <span>{emails.length ? t('emails.summary', { delivered: count('delivered'), pending: count('pending'), failed: count('failed') }) : t('emails.bellOnly')}</span>
+              {canSend && failed.length > 0 && batch && (
+                <AdminButton variant="secondary" disabled={again.busy !== null} onClick={() => void again.resend('batch', { batch })}>
+                  {again.busy ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <RotateCw size={15} aria-hidden />}
+                  {t('emails.resendFailed', { count: num(failed.length) })}
+                </AdminButton>
+              )}
+            </div>
             {list(unread, 'wait')}
             {list(read, 'ok')}
           </div>

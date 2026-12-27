@@ -106,7 +106,8 @@ export type PartnerNoticeType =
   | 'giftSent' | 'addressNeeded' | 'productShipped' | 'campaignPaid' | 'challengeWon'
   | 'contentFound' | 'contentApproved' | 'contentChanges' | 'contentRejected' | 'deliveryReminder' | 'deliveryLate' | 'extensionAdded' | 'problemAnswered' | 'metaDown'
   | 'originalAsked' | 'contestWon' | 'termsUpdated'
-  | 'welcomeEarn' | 'welcomeShare' | 'welcomeStart' | 'idle' | 'firstSale' | 'commissionReady' | 'challengeClose'
+  | 'welcomeEarn' | 'welcomeShare' | 'welcomeStart' | 'idle' | 'firstSale' | 'newSale' | 'commissionReady' | 'challengeClose'
+  | 'withdrawalRequested' | 'withdrawalApproved' | 'codeIssued'
 
 export interface PartnerNotice {
   _id: string

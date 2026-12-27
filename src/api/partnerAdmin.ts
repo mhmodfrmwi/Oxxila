@@ -117,7 +117,7 @@ export const sendMessage = (body: {
   button?: MessageButton
   important?: boolean
   email?: boolean
-}) => apiRequest<{ batch: string; recipients: number; emailed: number }>('/partners/messages', { method: 'POST', auth: true, body })
+}) => apiRequest<{ batch: string; recipients: number; emailed: number; noAddress: number; minutes: number }>('/partners/messages', { method: 'POST', auth: true, body })
 export const listMessages = () => apiRequest<SentMessage[]>('/partners/messages', { auth: true })
 export const getMessage = (batch: string, signal?: AbortSignal) =>
   apiRequest<MessageDetail>(`/partners/messages/${enc(batch)}`, { auth: true, signal })

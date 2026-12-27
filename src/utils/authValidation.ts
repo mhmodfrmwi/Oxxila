@@ -1,3 +1,4 @@
+import { cleanEmail, suggestEmail } from './emailAddress'
 // src/utils/authValidation.ts
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -57,8 +58,10 @@ export function validateRegisterFields(
 
   if (!fields.email) {
     errors.email = t('auth.validation.emailRequired')
-  } else if (!isValidEmail(fields.email)) {
+  } else if (!isValidEmail(cleanEmail(fields.email))) {
     errors.email = t('auth.validation.emailInvalid')
+  } else if (suggestEmail(fields.email)) {
+    errors.email = t('auth.validation.emailTypo', { email: suggestEmail(fields.email) ?? '' })
   }
 
   if (!fields.phone) {

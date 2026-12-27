@@ -119,7 +119,13 @@ export function RegisterForm() {
       })
     } catch (err) {
       const message =
-        err instanceof ApiError ? err.message : t('auth.register.failedFallback')
+        err instanceof ApiError
+          ? err.message === 'Email already in use'
+            ? t('auth.validation.emailTaken')
+            : err.message === 'This email address does not exist'
+              ? t('auth.validation.emailNotReal')
+              : err.message
+          : t('auth.register.failedFallback')
       setError(message)
       toast.error(t('auth.register.failedTitle'), message)
     } finally {

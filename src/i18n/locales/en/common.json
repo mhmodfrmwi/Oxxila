@@ -1147,7 +1147,10 @@
       "passwordMinLength": "Password must be at least 8 characters.",
       "nameRequired": "Full name is required.",
       "nameMinLength": "Name must be at least 2 characters.",
-      "phoneRequired": "Phone number is required."
+      "phoneRequired": "Phone number is required.",
+      "emailTypo": "Did you mean {{email}}?",
+      "emailNotReal": "This address does not exist. Check it.",
+      "emailTaken": "There is already an account with this email. Sign in instead."
     },
     "session": {
       "expired": "Your session has expired. Please log in again."

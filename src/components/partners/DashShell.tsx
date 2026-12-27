@@ -56,6 +56,7 @@ function useNav() {
 }
 
 const SHELL_REFRESH_MS = 20_000
+const SHELL_POLL_MS = 60_000
 
 export function DashShell() {
   const { t } = useTranslation('hub')
@@ -89,6 +90,28 @@ export function DashShell() {
       window.clearTimeout(timer)
     }
   }, [pathname, update])
+
+  // A page left open still hears about a new message or sale: once a minute while it is on screen, and on coming back to it.
+  useEffect(() => {
+    let active = true
+    let last = Date.now()
+    const read = () => {
+      if (document.hidden || Date.now() - last < SHELL_REFRESH_MS) return
+      last = Date.now()
+      getPartnerShell()
+        .then((response) => {
+          if (active && response.data) update({ unread: response.data.unread ?? 0, unreadMessages: response.data.unreadMessages ?? 0, importantMessage: response.data.importantMessage ?? null })
+        })
+        .catch(() => {})
+    }
+    const timer = window.setInterval(read, SHELL_POLL_MS)
+    document.addEventListener('visibilitychange', read)
+    return () => {
+      active = false
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', read)
+    }
+  }, [update])
 
   // The other pages' files come while the partner reads this one, so moving to them is immediate.
   useEffect(() => warmPartnerPages(), [])

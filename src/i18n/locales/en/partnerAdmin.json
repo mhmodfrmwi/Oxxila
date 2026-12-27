@@ -3183,7 +3183,9 @@
     "unsaved": "You have changes that are not saved yet.",
     "undo": "Undo",
     "welcomeTurning": "Save to start sending to partners who join from now on.",
-    "idleTurning": "Save to start the reminder. Days are counted from today."
+    "idleTurning": "Save to start the reminder. Days are counted from today.",
+    "newSale": "New sale",
+    "newSaleText": "Every order after the first one, with its commission."
   },
   "groups": {
     "title": "Groups",
@@ -3573,7 +3575,8 @@
       "risk_cancelRate": "Cancelled limit %",
       "risk_refuseRate": "Refused limit %",
       "risk_returnRate": "Returned limit %",
-      "partnerPointCost": "What a point costs the store"
+      "partnerPointCost": "What a point costs the store",
+      "newSale": "New sale"
     }
   },
   "people": {
@@ -3606,5 +3609,75 @@
       "noSales": "Accepted, with no order on their code yet.",
       "quit": "Accepted, then left or were cancelled."
     }
+  },
+  "emails": {
+    "title": "Email report",
+    "subtitle": "Every email to a partner: delivered, waiting, or failed and why. Delivered means their email provider took it; it can still land in spam.",
+    "all": "All",
+    "delivered": "Delivered",
+    "failed": "Failed",
+    "pending": "Waiting",
+    "waiting": "In line",
+    "empty": "No emails here.",
+    "team": "Team",
+    "resendFailed": "Send again to the failed only ({{count}})",
+    "resendOne": "Send again",
+    "requeued": "Sending again to {{count}}",
+    "needAddress": "{{count}} need a correct address first",
+    "serverSaid": "Server answer",
+    "bellOnly": "In the account only, no email",
+    "inAccount": "In the account: {{count}}",
+    "summary": "Email: {{delivered}} delivered · {{pending}} waiting · {{failed}} failed",
+    "queued": "In the account of {{count}} partners; {{emailed}} emails are going out in turn, about {{minutes}} min.",
+    "queuedMissing": "{{count}} partners have no usable email.",
+    "next": "Next",
+    "prev": "Previous",
+    "page": "{{page}} of {{pages}}",
+    "reason": {
+      "NO_EMAIL": "The account has no email",
+      "BAD_ADDRESS": "The address is written wrong",
+      "TYPO": "The email provider is misspelled",
+      "NO_MAILBOX": "This mailbox does not exist",
+      "BAD_DOMAIN": "The address is not valid",
+      "MAILBOX_FULL": "Their mailbox is full",
+      "REFUSED": "The provider refused the message",
+      "CONNECTION": "The provider is not answering; we keep trying",
+      "SERVER": "Our mail server did not take it",
+      "INTERRUPTED": "Sending was cut off; it may or may not have arrived",
+      "NO_ANSWER": "No answer from the provider for 5 days",
+      "OTHER": "The provider sent it back"
+    },
+    "type": {
+      "message": "Team message",
+      "accepted": "Account active, with the code",
+      "accessResent": "Dashboard link",
+      "applicationReceived": "Application received",
+      "applicationRejected": "Application rejected",
+      "codeIssued": "Discount code",
+      "firstSale": "First sale",
+      "newSale": "New sale",
+      "commissionReady": "Commission ready",
+      "withdrawalRequested": "Withdrawal request",
+      "withdrawalApproved": "Withdrawal approved",
+      "withdrawalPaid": "Withdrawal paid",
+      "withdrawalRejected": "Withdrawal rejected",
+      "withdrawalTeam": "Withdrawal request (to the team)",
+      "payoutMethodAdded": "New payout method",
+      "other": "Automatic notice"
+    },
+    "addr": {
+      "title": "Addresses to fix",
+      "subtitle": "Emails do not reach these partners. Notices in their account do.",
+      "ok": "Every partner has a usable email.",
+      "DUPLICATE": "Same address as: {{names}}",
+      "use": "Use {{email}}",
+      "new": "Correct email",
+      "save": "Save",
+      "saved": "Email saved",
+      "shared": "Another account uses this address. If you are sure, save again.",
+      "bad": "This address does not exist. Check it.",
+      "typo": "Did you mean {{email}}?"
+    },
+    "refresh": "Refresh"
   }
 }

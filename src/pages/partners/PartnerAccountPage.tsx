@@ -24,6 +24,7 @@ import type { AccountPayload } from '../../types/partnerDash'
 import { useNow } from '../../hooks/useNow'
 import { usePartnerShare } from '../../hooks/usePartnerShare'
 import { dashError, dayLabel, isWaiting, last4, methodLabel, tierName } from '../../utils/partnerDash'
+import { suggestEmail } from '../../utils/emailAddress'
 import { initials, isEgyptMobile, mobileDigits } from '../../utils/partnerHub'
 
 function Line({ icon, title, text, children }: { icon: Parameters<typeof SoftIcon>[0]['icon']; title: ReactNode; text?: ReactNode; children?: ReactNode }) {
@@ -125,6 +126,7 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
   const [pass, setPass] = useState(false)
   const [edit, setEdit] = useState(false)
   const [accounts, setAccounts] = useState(false)
+  const [mail, setMail] = useState(false)
   const open = () => {
     setPhone(data.phone)
     setError('')
@@ -149,7 +151,8 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
       <Panel tour="account-details" title={t('pAcc.details')}>
         <ul className="pp-lines">
           <Line icon={Phone} title={data.phone ? <bdi dir="ltr">{data.phone}</bdi> : t('pAcc.notAdded')} text={t('pAcc.phone')}>{editButton(t('pAcc.phone'), open)}</Line>
-          <Line icon={Mail} title={<bdi dir="ltr">{data.email}</bdi>} text={t('pAcc.email')} />
+          <Line icon={Mail} title={data.email ? <bdi dir="ltr">{data.email}</bdi> : t('pAcc.notAdded')} text={t('pAcc.email')} />
+          <Line icon={Mail} title={data.contactEmail ? <bdi dir="ltr">{data.contactEmail}</bdi> : t('pAcc.notAdded')} text={data.contactProblem ? <span role="alert" className="text-[var(--pp-no,#b3261e)]">{t('pAcc.contactBad')}</span> : t('pAcc.contact')}>{editButton(t('pAcc.contact'), () => setMail(true))}</Line>
           {data.hasPassword ? (
             <Line icon={Lock} title={t('pAcc.password')} text={data.passwordChangedAt ? t('pAcc.passwordChanged', { date: dayLabel(data.passwordChangedAt, i18n.language) }) : undefined}>{editButton(t('pAcc.password'), () => setPass(true))}</Line>
           ) : null}
@@ -177,8 +180,37 @@ function Details({ data, onSave, onPassword }: { data: AccountPayload; onSave: S
       </form>
       </PDialog> : null}
       {accounts ? <AccountsDialog onClose={() => setAccounts(false)} onDone={() => { setAccounts(false); onPassword() }} /> : null}
+      {mail ? <ContactEmailDialog value={data.contactProblem ? '' : data.contactEmail} onSave={onSave} onClose={() => setMail(false)} /> : null}
       {pass ? <PasswordDialog onClose={() => setPass(false)} onDone={onPassword} /> : null}
     </>
+  )
+}
+
+function ContactEmailDialog({ value, onSave, onClose }: { value: string; onSave: Save; onClose: () => void }) {
+  const { t } = useTranslation('hub')
+  const [email, setEmail] = useState(value)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const better = suggestEmail(email)
+    if (better) return setError(t('pErr.EMAIL_TYPO', { email: better }))
+    setBusy(true)
+    const failed = await onSave({ contactEmail: email }, t('pAcc.saved'))
+    setBusy(false)
+    if (failed) setError(failed)
+    else onClose()
+  }
+  return (
+    <PDialog title={t('pAcc.contact')} onClose={onClose}>
+      <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-3.5">
+        <Field label={t('pAcc.contact')} type="email" value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} error={error} ltr autoComplete="email" />
+        <div className="flex gap-2">
+          <PButton type="submit" className="flex-1" loading={busy} disabled={!email.trim()}>{t('pAcc.save')}</PButton>
+          <PButton kind="l" onClick={onClose}>{t('pMoney.cancel')}</PButton>
+        </div>
+      </form>
+    </PDialog>
   )
 }
 

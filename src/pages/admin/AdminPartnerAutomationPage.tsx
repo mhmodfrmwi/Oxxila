@@ -1,5 +1,5 @@
 // src/pages/admin/AdminPartnerAutomationPage.tsx — the messages partners get on their own, laid out in the order they arrive.
-import { Banknote, BellRing, Clock, Hand, Lightbulb, Link2, Megaphone, MessageCircle, MoonStar, PartyPopper, Trophy, type LucideIcon } from 'lucide-react'
+import { Banknote, BellRing, Clock, Hand, Lightbulb, Link2, Megaphone, MessageCircle, MoonStar, PartyPopper, ShoppingBag, Trophy, type LucideIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getAutomation, saveAutomation } from '../../api/partnerAutomation'
@@ -18,7 +18,7 @@ const SERIES: Record<SeriesName, { icon: LucideIcon; tone: TileTone; steps: [str
   welcome: { icon: Hand, tone: 'accent', steps: [['welcomeEarn', Banknote], ['welcomeShare', Link2], ['welcomeStart', Megaphone]] },
   idle: { icon: MoonStar, tone: 'warning', steps: [['idle1', Link2], ['idle2', Lightbulb], ['idle3', MessageCircle]] },
 }
-const NOTICES: [NoticeKey, LucideIcon, TileTone][] = [['firstSale', PartyPopper, 'accent'], ['commissionReady', Banknote, 'success'], ['challengeClose', Trophy, 'warning']]
+const NOTICES: [NoticeKey, LucideIcon, TileTone][] = [['firstSale', PartyPopper, 'accent'], ['newSale', ShoppingBag, 'success'], ['commissionReady', Banknote, 'success'], ['challengeClose', Trophy, 'warning']]
 
 export function AdminPartnerAutomationPage() {
   const { t } = useCT()
@@ -46,7 +46,7 @@ export function AdminPartnerAutomationPage() {
             title={<span className="flex items-center gap-3"><IconTile tone="success"><BellRing size={18} /></IconTile>{t('auto.events')}</span>}
             subtitle={<span className="mt-1.5 block max-w-prose text-sm leading-6">{t('auto.eventsText')}</span>}
           >
-            <div className="grid gap-3 md:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               {NOTICES.map(([key, Icon, tone]) => (
                 <div key={key} className="flex flex-col gap-3 rounded-2xl border border-primary-text/10 p-4">
                   <AdminSwitch

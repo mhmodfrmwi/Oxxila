@@ -1,4 +1,5 @@
 // src/types/partnerAdmin.ts — phase 2 admin API (see docs/partners-hub/plans/phase2-api.md, B–F)
+import type { EmailCounts, EmailState } from './partnerEmails'
 import type { RatePlan } from '../utils/ratePlan'
 import type { AttributionRules } from './partner'
 import type { DeliveryState } from './partnerDeliveries'
@@ -337,6 +338,8 @@ export interface SentMessage {
   read: number
   important?: boolean
   button?: MessageButton | null
+  /** null = it went to their accounts only. */
+  emails: EmailCounts | null
 }
 
 export interface MessageRecipient {
@@ -344,6 +347,7 @@ export interface MessageRecipient {
   name: string
   code: string
   readAt?: string | null
+  email: EmailState | null
 }
 
 export interface MessagePreview {

@@ -5,6 +5,7 @@ import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { getLevels, getPartnerDirectory, listMessages, previewMessage, sendMessage } from '../../api/partnerAdmin'
 import { listGroups } from '../../api/partnerAutomation'
 import { AdminPageHeader, SectionCard, Segmented } from '../../components/admin/partners/hub/kit'
+import { AddressesToFix, EmailReport } from '../../components/admin/partners/messages/EmailParts'
 import { AvatarStack, MessageDrawer, MessagePreviewCard, RecipientsDialog } from '../../components/admin/partners/messages/MessageParts'
 import { errMsg, selectLikeClass, tierLabel, useApi, useDateFmt, useNumFmt, usePT } from '../../components/admin/partners/hub/hooks'
 import { GroupChoice } from '../../components/admin/partners/groups/FromGroup'
@@ -67,7 +68,8 @@ export function AdminPartnerMessagesPage() {
   const [page, setPage] = useState('')
   const [btnLabel, setBtnLabel] = useState('')
   const [important, setImportant] = useState(false)
-  const [email, setEmail] = useState(false)
+  const [email, setEmail] = useState(true)
+  const [sends, setSends] = useState(0)
   const [count, setCount] = useState<MessagePreview | null>(null)
   const [showWho, setShowWho] = useState(false)
   const [open, setOpen] = useState<string | null>(null)
@@ -160,13 +162,15 @@ export function AdminPartnerMessagesPage() {
     setBusy(true)
     try {
       const r = await sendMessage({ audience, title: title.trim(), body: body.trim(), ...(button ? { button } : {}), important, email })
-      toast.success(t('messages.sent', { count: r.data?.recipients ?? 0 }))
+      const { recipients = 0, emailed = 0, noAddress = 0, minutes = 0 } = r.data ?? {}
+      toast.success(t('messages.sent', { count: recipients }), email ? [t('emails.queued', { count: recipients, emailed, minutes: Math.max(1, minutes) }), noAddress ? t('emails.queuedMissing', { count: noAddress }) : ''].filter(Boolean).join(' ') : t('emails.bellOnly'))
       setTitle('')
       setBody('')
       setPage('')
       setBtnLabel('')
       setImportant(false)
-      setEmail(false)
+      setEmail(true)
+      setSends((n) => n + 1)
       history.reload()
     } catch (e) {
       toast.error(t('common.failed'), errMsg(e))
@@ -313,6 +317,7 @@ export function AdminPartnerMessagesPage() {
                           <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-primary-text/10"><span className="block h-full rounded-full bg-support-success" style={{ width: `${pct}%` }} /></span>
                           <span className="text-xs text-primary-text/60">{t('messages.readOf', { read: num(m.read), total: num(m.recipients) })}</span>
                         </span>
+                        <span className="text-xs text-primary-text/70">{m.emails ? t('emails.summary', { delivered: num(m.emails.delivered), pending: num(m.emails.pending), failed: num(m.emails.failed) }) : t('emails.bellOnly')}</span>
                         {m.sentBy && <span className="text-xs text-primary-text/45">{typeof m.sentBy === 'string' ? m.sentBy : m.sentBy.name}</span>}
                       </button>
                     </li>
@@ -323,8 +328,10 @@ export function AdminPartnerMessagesPage() {
           </SectionCard>
         </div>
       </div>
+      <EmailReport canSend={canSend} version={sends} />
+      <AddressesToFix canEdit={can('partners', 'update')} />
       <RecipientsDialog open={showWho} onClose={() => setShowWho(false)} people={people.length ? people : (count?.sample ?? []).map((s) => ({ ...s, code: '' }))} />
-      <MessageDrawer batch={open} onClose={() => setOpen(null)} onChanged={history.reload} />
+      <MessageDrawer batch={open} onClose={() => setOpen(null)} onChanged={() => { history.reload(); setSends((n) => n + 1) }} canSend={canSend} />
     </div>
   )
 }

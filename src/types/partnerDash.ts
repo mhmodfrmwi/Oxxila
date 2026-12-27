@@ -269,6 +269,9 @@ export interface AccountPayload {
   facebook: string
   tiktok: string
   missing: ('instagram' | 'facebook')[]
+  /** Where program emails go; `contactProblem` when they do not arrive there. */
+  contactEmail: string
+  contactProblem: string | null
   locale: 'ar' | 'en'
   emailPrefs: { campaigns: boolean; challenges: boolean; tips: boolean }
   hasPassword: boolean
@@ -284,6 +287,7 @@ export interface AccountUpdate {
   tiktok?: string
   phone?: string
   locale?: 'ar' | 'en'
+  contactEmail?: string
   emailPrefs?: { campaigns?: boolean; challenges?: boolean; tips?: boolean }
 }
 

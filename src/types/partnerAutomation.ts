@@ -1,6 +1,6 @@
 // Automatic partner messages and saved groups, as the admin API gives them.
 export interface SeriesRules { enabled: boolean; since: string | null; days: number[] }
-export type NoticeKey = 'firstSale' | 'commissionReady' | 'challengeClose'
+export type NoticeKey = 'firstSale' | 'newSale' | 'commissionReady' | 'challengeClose'
 
 export interface AutomationData {
   welcome: SeriesRules

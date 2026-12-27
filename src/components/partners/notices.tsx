@@ -1,5 +1,5 @@
 // One line of the partner's notifications, in the bell and on the notifications page.
-import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CalendarClock, CircleCheck, Clapperboard, Film, Gift, Lightbulb, Link2, MapPin, Megaphone, MessageCircle, PartyPopper, PencilLine, ScrollText, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Ban, Banknote, CalendarClock, CircleCheck, Clapperboard, Film, Gift, Lightbulb, Link2, MapPin, Megaphone, MessageCircle, PartyPopper, PencilLine, ScrollText, Ticket, Truck, TrendingDown, TrendingUp, Trophy, Wallet, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
@@ -47,6 +47,10 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
   welcomeStart: Megaphone,
   idle: Lightbulb,
   firstSale: PartyPopper,
+  newSale: Banknote,
+  withdrawalRequested: Wallet,
+  withdrawalApproved: CircleCheck,
+  codeIssued: Ticket,
   commissionReady: Banknote,
   challengeClose: Trophy,
 }
@@ -54,8 +58,8 @@ const ICONS: Record<PartnerNoticeType, LucideIcon> = {
 /** Money is green, good news lilac, a date or a nudge amber, a stop red; the rest stay plain. */
 const TONES: Partial<Record<PartnerNoticeType, string>> = {}
 const tone = (name: string, types: PartnerNoticeType[]) => types.forEach((x) => (TONES[x] = name))
-tone('ok', ['withdrawalPaid', 'campaignPaid', 'commissionReady', 'welcomeEarn', 'adjustment', 'contentApproved', 'reactivated'])
-tone('br', ['accepted', 'levelUp', 'campaignResult', 'batchResult', 'giftSent', 'challengeWon', 'contestWon', 'firstSale', 'welcomeShare', 'welcomeStart', 'campaignNew', 'batchOpen', 'campaignInvite', 'batchInvite'])
+tone('ok', ['newSale', 'withdrawalApproved', 'withdrawalPaid', 'campaignPaid', 'commissionReady', 'welcomeEarn', 'adjustment', 'contentApproved', 'reactivated'])
+tone('br', ['codeIssued', 'accepted', 'levelUp', 'campaignResult', 'batchResult', 'giftSent', 'challengeWon', 'contestWon', 'firstSale', 'welcomeShare', 'welcomeStart', 'campaignNew', 'batchOpen', 'campaignInvite', 'batchInvite'])
 tone('wa', ['challengeClose', 'idle', 'levelWarn', 'addressNeeded', 'deliveryReminder', 'deliveryLate', 'extensionAdded', 'contentChanges', 'originalAsked', 'metaDown'])
 tone('no', ['suspended', 'levelDown', 'withdrawalRejected', 'contentRejected'])
 

@@ -11,7 +11,7 @@ export function noticePath(notice: PartnerNotice) {
   switch (notice.type) {
     case 'message': return `${PARTNERS_NOTIFICATIONS_PATH}/${notice._id}`
     case 'levelUp': case 'levelWarn': case 'levelDown': return PARTNERS_LEVELS_PATH
-    case 'withdrawalPaid': case 'withdrawalRejected': case 'adjustment': return PARTNERS_MONEY_PATH
+    case 'withdrawalRequested': case 'withdrawalApproved': case 'newSale': case 'withdrawalPaid': case 'withdrawalRejected': case 'adjustment': return PARTNERS_MONEY_PATH
     case 'campaignNew': case 'batchOpen': return PARTNERS_CAMPAIGNS_PATH
     case 'campaignInvite': return params.campaignId ? `${PARTNERS_CAMPAIGNS_PATH}/c/${params.campaignId}/invite` : PARTNERS_CAMPAIGNS_PATH
     case 'batchInvite': return params.batchId ? `${PARTNERS_CAMPAIGNS_PATH}/b/${params.batchId}/invite` : PARTNERS_CAMPAIGNS_PATH

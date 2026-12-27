@@ -177,7 +177,8 @@
       "governorate": "Choose your governorate.",
       "social": "Add Instagram or Facebook. One is enough.",
       "best": "Add a link to your best content.",
-      "terms": "You need to accept the terms."
+      "terms": "You need to accept the terms.",
+      "emailTypo": "Did you mean {{email}}?"
     },
     "optional": "optional",
     "interestsTitle": "How would you like to work with us?",
@@ -452,7 +453,8 @@
     "INACTIVE": "This account is deactivated.",
     "NOT_PARTNER": "This account isn't a partner.",
     "EMAIL_FAILED": "The email wasn't sent. Try again.",
-    "NO_ACCOUNT": "This person has no store account yet."
+    "NO_ACCOUNT": "This person has no store account yet.",
+    "EMAIL_TAKEN": "Another account uses this email."
   },
   "admin": {
     "applications": {
@@ -984,7 +986,10 @@
     "socials": "My social accounts",
     "mailTips": "Tips and reminders",
     "mailTipsText": "First steps, and a reminder if you are away for a while",
-    "tiktok": "TikTok"
+    "tiktok": "TikTok",
+    "contact": "Where we email you",
+    "contactChange": "Change",
+    "contactBad": "Emails do not reach this address. Add one that works to get news of your sales and money."
   },
   "pNews": {
     "new": "New",
@@ -1194,6 +1199,22 @@
     "challengeClose": {
       "title": "You are close to {{reward}}",
       "text": "You need {{missing}} in \"{{name}}\"."
+    },
+    "newSale": {
+      "title": "New sale: {{amount}} commission",
+      "text": "You can withdraw it after delivery and the return period."
+    },
+    "withdrawalRequested": {
+      "title": "We got your withdrawal request: {{amount}}",
+      "text": "We review it and send the money within {{count}} days."
+    },
+    "withdrawalApproved": {
+      "title": "Your withdrawal was approved",
+      "text": "{{amount}} is on its way."
+    },
+    "codeIssued": {
+      "title": "Your code {{code}} is ready",
+      "text": "The discount code works from now."
     }
   },
   "pSoon": {
@@ -1215,7 +1236,10 @@
     "amountBad": "Enter the amount in numbers.",
     "invalid": "Something in the details isn't right. Check it and try again.",
     "BAD_ACCOUNT": "This is not an account name or link. Open your profile and copy its link.",
-    "ACCOUNT_TAKEN": "This account belongs to another partner. If it is yours, talk to us."
+    "ACCOUNT_TAKEN": "This account belongs to another partner. If it is yours, talk to us.",
+    "EMAIL_TAKEN": "Another account uses this email.",
+    "EMAIL_BAD": "This address does not exist. Check it.",
+    "EMAIL_TYPO": "Did you mean {{email}}?"
   },
   "pChal": {
     "rankTitle": "Ranking",

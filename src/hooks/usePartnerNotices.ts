@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getPartnerNotices } from '../api/partnerHub'
 import { readPartnerNoticeIds } from '../api/partnerDash'
 import { usePartner } from '../components/partners/partnerContext'
@@ -10,6 +10,14 @@ export function usePartnerNotices() {
   const [notices, setNotices] = useState<PartnerNotice[] | null>(null)
   const [failed, setFailed] = useState(false)
 
+  // Read again when something new arrives while the list is open, not when a line is marked read here.
+  const seen = useRef(shell.unread)
+  const [fresh, setFresh] = useState(0)
+  useEffect(() => {
+    if (shell.unread > seen.current) setFresh((n) => n + 1)
+    seen.current = shell.unread
+  }, [shell.unread])
+
   useEffect(() => {
     let active = true
     getPartnerNotices()
@@ -18,7 +26,7 @@ export function usePartnerNotices() {
     return () => {
       active = false
     }
-  }, [])
+  }, [fresh])
 
   const markOne = useCallback(
     (id: string) => {
