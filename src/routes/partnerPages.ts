@@ -1,7 +1,10 @@
 // Files of the partner dashboard's main pages, fetched ahead of time so nothing waits its turn.
 import { PARTNERS_APP_PATH } from '../config/routes'
+import { loadTexts } from '../i18n'
 
-export const loadGuard = () => import('../components/partners/PartnerGuard')
+/** The onboarding and dashboard render inside this gate, so their texts come with it. */
+export const loadGuard = () =>
+  Promise.all([import('../components/partners/PartnerGuard'), loadTexts('partners')]).then(([module]) => module)
 export const loadShell = () => import('../components/partners/DashShell')
 export const loadHomePage = () => import('../pages/partners/PartnerHomePage')
 export const loadMoneyPage = () => import('../pages/partners/PartnerMoneyPage')

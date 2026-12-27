@@ -43,11 +43,10 @@ export function PLink({ kind = 'p', size = 'md', full, icon: Icon, className, ch
   )
 }
 
-/** The partner's code as a paper ticket: the same object on the site, in the emails and in the dashboard. */
+/** The partner's code as a paper ticket: the same object on the site, in the emails and in the dashboard. Public pages give a `phrase` instead of a code. */
 export function Ticket({
-  code, label, size, children, className,
-}: {
-  code: string
+  code, phrase, label, size, children, className,
+}: ({ code: string; phrase?: undefined } | { phrase: string; code?: undefined }) & {
   label?: string
   size?: 's' | 'l'
   children?: ReactNode
@@ -60,7 +59,7 @@ export function Ticket({
         <div className="pp-tk-top">
           <div className="min-w-0">
             <div className="pp-tk-label">{label ?? t('yourCode')}</div>
-            <div className="pp-tk-code"><bdi dir="ltr">{code}</bdi></div>
+            {phrase ? <div className="pp-tk-code phrase">{phrase}</div> : <div className="pp-tk-code"><bdi dir="ltr">{code}</bdi></div>}
           </div>
           <img src={mark} alt="" />
         </div>
@@ -71,8 +70,10 @@ export function Ticket({
   )
 }
 
-export function Photo({ name, className, position, alt = '', children }: {
+export function Photo({ name, src, className, position, alt = '', children }: {
   name: 'serum' | 'cleanser' | 'drop' | 'foam' | 'box'
+  /** A picture from the dashboard, instead of the built-in one. */
+  src?: string
   className?: string
   position?: string
   alt?: string
@@ -80,7 +81,7 @@ export function Photo({ name, className, position, alt = '', children }: {
 }) {
   return (
     <div className={cn('pp-ph', className)}>
-      <img src={`/images/partners/${name}.webp`} alt={alt} style={{ objectPosition: position }} />
+      <img src={src || `/images/partners/${name}.webp`} alt={alt} style={{ objectPosition: position }} />
       {children}
     </div>
   )

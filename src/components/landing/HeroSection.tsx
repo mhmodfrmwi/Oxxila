@@ -189,9 +189,10 @@ export function HeroSection() {
               className="pointer-events-none relative z-10 mx-auto block h-auto w-[88%] md:w-full"
               role="img"
               aria-label={t('home.hero.productsAlt')}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: 'easeOut', delay: 0.25 }}
+              // Slides without fading: it is the page's largest picture, so it shows as soon as it is here.
+              initial={{ y: 20 }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.7, ease: 'easeOut' }}
             >
               <image href={heroCollageImage} width="500" height="500" />
             </motion.svg>

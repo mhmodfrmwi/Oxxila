@@ -1,5 +1,6 @@
 // src/api/shipping.ts
 import { apiRequest } from '../lib/api'
+import { sortZones, withZoneNames } from '../utils/zoneName'
 
 export interface ShippingCountry {
   _id: string
@@ -35,12 +36,15 @@ export function getShippingCountries() {
   return apiRequest<ShippingCountry[]>('/shipping/countries')
 }
 
-export function getShippingGovernorates(countryId: string) {
-  return apiRequest<ShippingGovernorate[]>(`/shipping/countries/${countryId}/governorates`)
+export async function getShippingGovernorates(countryId: string) {
+  const response = await withZoneNames(apiRequest<ShippingGovernorate[]>(`/shipping/countries/${countryId}/governorates`))
+  return { ...response, data: response.data && sortZones(response.data) }
 }
 
-export function getShippingZones(governorateId: string) {
-  return apiRequest<ShippingZonesResponse>(`/shipping/governorates/${governorateId}/zones`)
+export async function getShippingZones(governorateId: string) {
+  const response = await withZoneNames(apiRequest<ShippingZonesResponse>(`/shipping/governorates/${governorateId}/zones`))
+  const { data } = response
+  return { ...response, data: data && { ...data, districts: data.districts && sortZones(data.districts) } }
 }
 
 export function resolveShippingPrice(governorateId: string, districtId?: string) {

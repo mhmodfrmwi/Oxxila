@@ -154,7 +154,7 @@ export function AdminPartnerMessagesPage() {
 
   const first = count?.recipients?.[0] ?? count?.sample[0]
   const sampleName = first?.name ?? t('messages.sampleName')
-  const sampleCode = (first && 'code' in first ? first.code : picked[0]?.code) || 'OXX10'
+  const sampleCode = (first && 'code' in first ? first.code : picked[0]?.code) || t('messages.sampleCode')
   const people = count?.recipients ?? []
 
   async function send() {

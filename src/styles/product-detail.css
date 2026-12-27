@@ -911,6 +911,24 @@ button.product-detail-cta.border-button-primary:hover {
   transition: transform 0.2s ease;
 }
 
+/* Narrow phones: one button, the one shoppers look for. */
+@media (width < 480px) {
+  .sticky-buy-bar-buy {
+    display: none;
+  }
+}
+
+/* Tag Manager's privacy box (inline style, bottom 12px) covered the bar and its button. */
+body:has(.sticky-buy-bar:not(.sticky-buy-bar-hidden)) #oxxila-tiktok-privacy {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (width >= 1024px) {
+  body:has(.sticky-buy-bar) #oxxila-tiktok-privacy {
+    bottom: 12px !important;
+  }
+}
+
 .sticky-buy-bar-hidden {
   transform: translateY(110%);
 }

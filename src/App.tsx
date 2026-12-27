@@ -44,13 +44,16 @@ import {
   WISHLIST_PATH,
   ADMIN_PATH,
 } from './config/routes'
+import { loadTexts } from './i18n'
 import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
 
-const loadRequireAdmin = () => import('./components/admin/RequireAdmin')
+// Every dashboard page renders inside this gate, so its texts come with it.
+const loadRequireAdmin = () =>
+  Promise.all([import('./components/admin/RequireAdmin'), loadTexts('admin')]).then(([module]) => module)
 const loadAdminLayout = () => import('./components/admin/layout/AdminLayout')
 const loadAdminDashboardPage = () => import('./pages/admin/AdminDashboardPage')
 
@@ -100,7 +103,7 @@ const RewardsPage = lazy(() =>
   import('./pages/RewardsPage').then((module) => ({ default: module.RewardsPage })),
 )
 const AccountPartnerPage = lazy(() =>
-  import('./pages/partners/AccountPartnerPage').then((module) => ({ default: module.AccountPartnerPage })),
+  Promise.all([import('./pages/partners/AccountPartnerPage'), loadTexts('partners')]).then(([module]) => ({ default: module.AccountPartnerPage })),
 )
 const GiftCardsPage = lazy(() =>
   import('./pages/GiftCardsPage').then((module) => ({ default: module.GiftCardsPage })),
@@ -123,6 +126,9 @@ const OrderConfirmationPage = lazy(() =>
 )
 const TrackOrderPage = lazy(() =>
   import('./pages/TrackOrderPage').then((module) => ({ default: module.TrackOrderPage })),
+)
+const FindOrderPage = lazy(() =>
+  import('./pages/FindOrderPage').then((module) => ({ default: module.FindOrderPage })),
 )
 const AddAddressPage = lazy(() =>
   import('./pages/AddAddressPage').then((module) => ({ default: module.AddAddressPage })),
@@ -359,6 +365,7 @@ export default function App() {
         <Route path={PAYMENT_PATH} element={<PaymentPage />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />
         <Route path={`${ORDER_CONFIRMATION_PATH}/:orderId`} element={<OrderConfirmationPage />} />
+        <Route path={TRACK_ORDER_PATH} element={<FindOrderPage />} />
         <Route path={`${TRACK_ORDER_PATH}/:orderId`} element={<TrackOrderPage />} />
         <Route path={ADD_ADDRESS_PATH} element={<AddAddressPage />} />
         <Route path={SEARCH_PATH} element={<SearchPage />} />

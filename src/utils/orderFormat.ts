@@ -1,4 +1,6 @@
 // src/utils/orderFormat.ts
+import { isArabicLocale } from './activeLocale'
+import { zoneName } from './zoneName'
 import type { ApiOrder } from '../types/order'
 import {
   formatOrderReferenceId,
@@ -27,8 +29,7 @@ export function getOrderItemCount(order: ApiOrder): number {
 }
 
 export function formatOrderShippingAddress(order: ApiOrder) {
-  const { shippingAddress } = order
-  return `${shippingAddress.addressLine}, ${shippingAddress.districtName}, ${shippingAddress.governorateName}, ${shippingAddress.countryName}`
+  return formatOrderShippingAddressLines(order).join(', ')
 }
 
 /** Compact address line for order list cards. */
@@ -36,8 +37,8 @@ export function formatOrderShippingAddressSummary(order: ApiOrder) {
   const { shippingAddress } = order
   const district = shippingAddress.districtName?.trim()
   const parts = [
-    district && district.toLowerCase() !== 'other' ? district : null,
-    shippingAddress.governorateName,
+    district && district.toLowerCase() !== 'other' ? zoneName(district) : null,
+    zoneName(shippingAddress.governorateName),
   ].filter(Boolean)
   return parts.join(', ')
 }
@@ -94,7 +95,7 @@ export function formatOrderShippingAddressLines(order: ApiOrder) {
   const { shippingAddress } = order
   return [
     shippingAddress.addressLine,
-    shippingAddress.districtName,
-    `${shippingAddress.governorateName}, ${shippingAddress.countryName}`,
-  ]
+    shippingAddress.districtName?.trim().toLowerCase() === 'other' ? '' : zoneName(shippingAddress.districtName),
+    [zoneName(shippingAddress.governorateName), zoneName(shippingAddress.countryName)].filter(Boolean).join(isArabicLocale() ? '، ' : ', '),
+  ].filter(Boolean)
 }

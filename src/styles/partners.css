@@ -175,8 +175,10 @@
   .pp-tks.s .pp-tk-foot { padding-block: 12px 15px; font-size: 14px; }
   .pp-tks.s .pp-tk-top img { width: 38px; height: 38px; }
   .pp-tks.s .pp-tk-code { font-size: 28px; }
+  .pp-tks.s .pp-tk-code.phrase { font-size: 18px; line-height: 1.3; letter-spacing: 0; white-space: normal; text-wrap: balance; }
   @media (min-width: 1024px) {
     .pp-tks.s .pp-tk-code { font-size: 33px; }
+    .pp-tks.s .pp-tk-code.phrase { font-size: 22px; }
     .pp-tks.l .pp-tk { --cut: 106px; }
     .pp-tks.l .pp-tk-code { font-size: 44px; }
     .pp-tks.l .pp-tk-top img { width: 54px; height: 54px; }

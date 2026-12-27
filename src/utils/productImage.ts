@@ -20,6 +20,20 @@ export function optimizeImageUrl(url: string, width: number): string {
   return `${head}f_auto,q_auto,w_${width}/${rest}`
 }
 
+/** Widths of the product page's main photo. The API preloads the same set: src/services/seo/html.js. */
+export const GALLERY_WIDTHS = [480, 720, 960, 1200]
+export const GALLERY_SIZES = '(min-width: 1024px) 45vw, 90vw'
+
+/** The same photo at other widths, for `srcset`; undefined where the address can't be resized. */
+export function resizedSrcSet(src: string, widths: readonly number[]): string | undefined {
+  if (!/\/image\/upload\/f_auto,q_auto,w_\d+\//.test(src)) return undefined
+  return widths.map((width) => `${resizedImageUrl(src, width)} ${width}w`).join(', ')
+}
+
+export function resizedImageUrl(src: string, width: number): string {
+  return src.replace(/(\/image\/upload\/f_auto,q_auto,w_)\d+(?=\/)/, `$1${width}`)
+}
+
 export function resolveProductImageUrl(src: string | undefined | null, width = 800): string {
   const trimmed = src?.trim()
   return trimmed ? optimizeImageUrl(trimmed, width) : PRODUCT_IMAGE_PLACEHOLDER

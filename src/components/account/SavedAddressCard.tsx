@@ -7,6 +7,7 @@ import {
   getAddressCityName,
   getAddressLabel,
 } from '../../utils/userAddress'
+import { zoneName } from '../../utils/zoneName'
 
 interface SavedAddressCardProps {
   address: UserAddress
@@ -37,7 +38,7 @@ export function SavedAddressCard({
   const { t } = useTranslation()
   const label = getAddressLabel(address, t('checkout.address.unnamedLabel'))
   const city = getAddressCityName(address)
-  const governorate = address.governorate?.name ?? ''
+  const governorate = zoneName(address.governorate?.name)
 
   return (
     <article

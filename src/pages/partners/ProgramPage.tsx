@@ -1,15 +1,13 @@
-import { ArrowUpLeft, Send, Ticket as TicketIcon, Wallet } from 'lucide-react'
+import { Send, Ticket as TicketIcon, Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { ProgramHero } from '../../components/partners/ProgramHero'
 import { StorePage } from '../../components/partners/StorePage'
-import { Photo, PLink, Ticket } from '../../components/partners/ui'
-import { PARTNERS_APP_PATH, PARTNERS_APPLY_PATH } from '../../config/routes'
+import { Photo } from '../../components/partners/ui'
 import { usePartnerHub } from '../../hooks/usePartnerHub'
 import { usePartnerProgram } from '../../hooks/usePartnerProgram'
 import type { PartnerTier } from '../../types/partnerHub'
 
-const AVERAGE_ORDER = 450
 const num = (n: number) => Math.round(n).toLocaleString('en-US')
 
 const STEPS = [
@@ -34,59 +32,14 @@ function estimate(sales: number, tiers: PartnerTier[]) {
 
 export function ProgramPage() {
   const { t } = useTranslation('hub')
-  const { program } = usePartnerProgram()
+  const { program, failed } = usePartnerProgram()
   const { hub } = usePartnerHub()
-
-  const tiers = program?.tiers ?? []
-  const rate = tiers[0]?.commissionRate ?? 20
-  const closed = program ? !program.applicationsOpen : false
-  const isPartner = Boolean(hub?.isPartner)
-  const canApply = !closed && !isPartner
-  const values = { days: program?.reviewDays ?? 3, min: num(program?.minWithdrawal ?? 500) }
+  // Every number comes from the programme settings; a line that needs one waits for them.
+  const values = program ? { days: program.reviewDays, min: num(program.minWithdrawal), payoutDays: program.payoutDays, returnDays: program.returnDays } : null
 
   return (
     <StorePage>
-      <section className="pp-wrap flex flex-col gap-7 pt-3 pb-10 lg:flex-row lg:items-center lg:gap-[72px] lg:pt-8 lg:pb-[90px]">
-        <div className="flex flex-col items-start gap-5 lg:flex-1">
-          <h1 className="text-[37px] leading-[1.25] font-medium lg:text-[clamp(40px,3.5vw,56px)]">
-            {t('program.title1')}
-            <br />
-            {t('program.title2')}
-          </h1>
-          <p className="pp-m max-w-[470px] text-[16.5px] lg:text-[19px]">{t('program.lead')}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {isPartner ? (
-              <PLink to={PARTNERS_APP_PATH} size="lg">{t('program.openDashboard')}</PLink>
-            ) : (
-              <>
-                {canApply ? (
-                  <PLink to={PARTNERS_APPLY_PATH} size="lg">{t('band.apply')}</PLink>
-                ) : (
-                  <p className="pp-strong basis-full">{t('program.closed')}</p>
-                )}
-                <Link to={PARTNERS_APP_PATH} className="pp-strong">{t('program.haveAccount')}</Link>
-              </>
-            )}
-          </div>
-        </div>
-        <div className="relative h-[380px] lg:h-[560px] lg:flex-1">
-          <Photo name="serum" alt={t('program.photoAlt')} className="!absolute inset-0 !rounded-[var(--pp-r3,20px)] lg:!rounded-[var(--pp-r3,20px)]">
-            {canApply ? (
-              <span className="pp-notch">
-                <Link to={PARTNERS_APPLY_PATH} className="pp-fab pp-plain" aria-label={t('band.apply')}>
-                  <ArrowUpLeft size={24} aria-hidden />
-                </Link>
-              </span>
-            ) : null}
-          </Photo>
-          <div className="absolute start-3.5 bottom-[22px] w-[230px] lg:-start-10 lg:bottom-[54px] lg:w-[290px]">
-            <Ticket code={`SARA${program?.discount.value ?? 10}`} size="s">
-              <span className="pp-m">{t('program.newOrder')}</span>
-              <b className="pp-okc pp-strong">{t('program.newOrderPaid')}</b>
-            </Ticket>
-          </div>
-        </div>
-      </section>
+      <ProgramHero program={program} failed={failed} isPartner={Boolean(hub?.isPartner)} />
 
       <section className="pp-wrap rounded-[var(--pp-r3,20px)] bg-[var(--pp-card)] py-11 lg:rounded-[var(--pp-r3,20px)] lg:py-[84px]">
         <h2 className="pp-h2 mb-6 lg:mb-11">{t('program.stepsTitle')}</h2>
@@ -100,7 +53,7 @@ export function ProgramPage() {
                 <h3 className="pp-h3 lg:!text-[22px]">
                   <span className="pp-n">{i + 1}.</span> {t(`program.steps.${id}.title`)}
                 </h3>
-                <p className="pp-m mt-1 max-w-[320px]">{t(`program.steps.${id}.text`, values)}</p>
+                <p className="pp-m mt-1 max-w-[320px]">{values ? t(`program.steps.${id}.text`, values) : null}</p>
               </div>
             </li>
           ))}
@@ -122,9 +75,7 @@ export function ProgramPage() {
         </div>
       </section>
 
-      <Calculator
-        tiers={tiers.length ? tiers : [{ key: 'basic', nameAr: '', nameEn: '', minMonthlySales: 0, commissionRate: rate }]}
-      />
+      {program?.tiers.length ? <Calculator tiers={program.tiers} averageOrder={program.banners?.page.averageOrder ?? 450} /> : null}
 
       <section className="pp-wrap grid gap-2 py-11 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:py-[90px]">
         <h2 className="pp-h2">{t('program.faqTitle')}</h2>
@@ -132,7 +83,7 @@ export function ProgramPage() {
           {(['followers', 'payout', 'when'] as const).map((id) => (
             <div key={id} className="py-[22px]">
               <h3 className="pp-h3">{t(`program.faq.${id}.q`)}</h3>
-              <p className="pp-m mt-1">{t(`program.faq.${id}.a`)}</p>
+              <p className="pp-m mt-1">{values ? t(`program.faq.${id}.a`, values) : null}</p>
             </div>
           ))}
         </div>
@@ -141,10 +92,10 @@ export function ProgramPage() {
   )
 }
 
-function Calculator({ tiers }: { tiers: PartnerTier[] }) {
+function Calculator({ tiers, averageOrder }: { tiers: PartnerTier[]; averageOrder: number }) {
   const { t } = useTranslation('hub')
   const [orders, setOrders] = useState(20)
-  const sales = orders * AVERAGE_ORDER
+  const sales = orders * averageOrder
   return (
     <section className="pp-wrap">
       <div className="flex flex-col gap-6 rounded-[var(--pp-r3,20px)] bg-[var(--pp-soft)] px-[22px] py-8 lg:flex-row lg:items-center lg:gap-16 lg:rounded-[var(--pp-r3,20px)] lg:p-16">
@@ -165,7 +116,7 @@ function Calculator({ tiers }: { tiers: PartnerTier[] }) {
             />
           </label>
           <p className="pp-m pp-s">
-            {t(tiers.length > 1 ? 'program.calc.noteTiers' : 'program.calc.note', { avg: AVERAGE_ORDER })}
+            {t(tiers.length > 1 ? 'program.calc.noteTiers' : 'program.calc.note', { avg: num(averageOrder) })}
           </p>
         </div>
         <div className="pp-card lg:flex-1 lg:!p-9" aria-live="polite">

@@ -1,4 +1,5 @@
 // src/components/checkout/PaymentMethodSection.tsx
+import { zoneName } from '../../utils/zoneName'
 import { Banknote, CreditCard, Wallet } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { usePaymentPage } from '../../hooks/usePaymentPage'
@@ -165,7 +166,7 @@ export function PaymentMethodSection({
                     </option>
                     {governorates.map((governorate) => (
                       <option key={governorate._id} value={governorate._id}>
-                        {governorate.name}
+                        {zoneName(governorate.name)}
                       </option>
                     ))}
                   </SelectField>
@@ -187,7 +188,7 @@ export function PaymentMethodSection({
                       <>
                         {districts.map((district) => (
                           <option key={district._id} value={district._id}>
-                            {district.name}
+                            {zoneName(district.name)}
                           </option>
                         ))}
                         <option value="other">{t('checkout.payment.other')}</option>

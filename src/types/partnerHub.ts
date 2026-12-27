@@ -21,6 +21,22 @@ export interface PartnerProgram {
   reviewDays: number
   /** How long after a no before applying again. */
   reapplyDays: number
+  /** Days a withdrawal is paid in, and days after delivery an order can still be returned. */
+  payoutDays: number
+  returnDays: number
+  banners?: PartnerBanners
+}
+
+/** Editable texts of each public banner. */
+export interface PartnerBannerKey {
+  home: 'title1' | 'title2' | 'text' | 'code' | 'apply' | 'how' | 'perkCommission' | 'perkProducts' | 'perkChallenges'
+  page: 'title1' | 'title2' | 'lead' | 'code'
+}
+type BannerTexts<K extends string> = Record<`${K}${'Ar' | 'En'}`, string>
+/** Set in Website Content → Partner banners. An empty text or picture means the built-in one. */
+export interface PartnerBanners {
+  home: { enabled: boolean; showCode: boolean; image: string } & BannerTexts<PartnerBannerKey['home']>
+  page: { showCode: boolean; image: string; averageOrder: number } & BannerTexts<PartnerBannerKey['page']>
 }
 
 export const APPLICATION_INTERESTS = ['ugc', 'affiliate', 'sales', 'design', 'medical', 'events', 'expansion'] as const

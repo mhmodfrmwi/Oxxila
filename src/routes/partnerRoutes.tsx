@@ -21,15 +21,16 @@ import {
   PARTNERS_PRODUCTS_PATH,
 } from '../config/routes'
 import { currentRoutePath } from '../config/languagePath'
+import { loadTexts } from '../i18n'
 import { loadGuard, loadShell, loadHomePage, loadMoneyPage, loadPointsPage, loadCampaignsPage, loadChallengesPage, loadDeliveriesPage, loadProductsPage, loadLevelsPage, loadAccountPage, loadKnowledgePages, loadMessagesPages, startPartnerApp } from './partnerPages'
 
 if (typeof window !== 'undefined') startPartnerApp(currentRoutePath())
 
 const ProgramPage = lazy(() =>
-  import('../pages/partners/ProgramPage').then((module) => ({ default: module.ProgramPage })),
+  Promise.all([import('../pages/partners/ProgramPage'), loadTexts('partners')]).then(([module]) => ({ default: module.ProgramPage })),
 )
 const ApplyPage = lazy(() =>
-  import('../pages/partners/ApplyPage').then((module) => ({ default: module.ApplyPage })),
+  Promise.all([import('../pages/partners/ApplyPage'), loadTexts('partners')]).then(([module]) => ({ default: module.ApplyPage })),
 )
 const PartnerOnboardingPage = lazy(() =>
   import('../pages/partners/PartnerOnboardingPage').then((module) => ({ default: module.PartnerOnboardingPage })),

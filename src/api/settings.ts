@@ -1,5 +1,6 @@
 // src/api/settings.ts
 import { apiRequest } from '../lib/api'
+import type { PartnerBanners } from '../types/partnerHub'
 
 /** Every storefront section has a dashboard show/hide switch (missing = shown). */
 export interface ApiSectionVisibility {
@@ -354,6 +355,18 @@ export function updateDeliverySettings(body: Partial<ApiDeliverySettings>) {
     auth: true,
     body,
   })
+}
+
+// ── Partners programme banners ──
+export const getPartnerBanners = () => apiRequest<PartnerBanners>('/settings/partner-banners')
+
+/** Pictures go as files; `image: ''` in a section goes back to the built-in one. */
+export function updatePartnerBanners(banners: PartnerBanners, images: { home?: File | null; page?: File | null }) {
+  const body = new FormData()
+  body.append('banners', JSON.stringify(banners))
+  if (images.home) body.append('homeImage', images.home)
+  if (images.page) body.append('pageImage', images.page)
+  return apiRequest<PartnerBanners>('/settings/partner-banners', { method: 'PUT', auth: true, body })
 }
 
 // ── SEO and tracking ──
