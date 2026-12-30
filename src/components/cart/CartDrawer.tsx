@@ -161,6 +161,7 @@ export function CartDrawer() {
     cart,
     itemCount,
     loading,
+    loadError,
     drawerOpen,
     closeCartDrawer,
     lastAddedProductId,
@@ -168,6 +169,7 @@ export function CartDrawer() {
     updateCartItem,
     removeCartItem,
     addToCart,
+    getProductQuantity,
   } = useCart()
   const { buyXGetY: liveBxgy, freeShipping: liveShipping } = useActivePromotions()
   const reduceMotion = useReducedMotion()
@@ -178,6 +180,10 @@ export function CartDrawer() {
 
   const items = useMemo(() => cart?.items ?? [], [cart])
   const inCartIds = useMemo(() => new Set(items.map((item) => item.product._id)), [items])
+  // Added a moment ago and still being priced: its place in the list is kept.
+  const pendingLine =
+    !loadError && lastAddedProductId != null && !inCartIds.has(lastAddedProductId) && getProductQuantity(lastAddedProductId) > 0
+  const hasLines = items.length > 0
   const seedProductId = lastAddedProductId ?? items[items.length - 1]?.product._id ?? null
 
   // Admin pages never show the storefront drawer.
@@ -243,7 +249,7 @@ export function CartDrawer() {
   }, [drawerOpen, closeCartDrawer])
 
   const suggestions = related
-    .filter((product) => !inCartIds.has(product._id) && (product.stock ?? 0) > 0)
+    .filter((product) => !inCartIds.has(product._id) && product._id !== lastAddedProductId && (product.stock ?? 0) > 0)
     .slice(0, SUGGESTION_LIMIT)
 
   const subtotal = cart?.subtotal ?? 0
@@ -404,8 +410,9 @@ export function CartDrawer() {
               </div>
             ) : null}
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
-              {items.length === 0 ? (
+            {/* The first priced line brings the offers and totals with it, so the list starts anew around them. */}
+            <div key={hasLines ? 'lines' : 'empty'} className="min-h-0 flex-1 overflow-y-auto px-5 pb-4">
+              {!hasLines && !pendingLine ? (
                 <div className="flex h-full flex-col items-center justify-center py-12 text-center">
                   <span className="flex size-14 items-center justify-center rounded-full bg-accent/10 text-accent">
                     <ShoppingBag size={24} aria-hidden />
@@ -439,10 +446,11 @@ export function CartDrawer() {
                       onRemove={() => void removeCartItem(item._id).catch(() => {})}
                     />
                   ))}
+                  {pendingLine ? <li className="h-[104px] animate-pulse rounded-2xl bg-input/60" aria-hidden /> : null}
                 </ul>
               )}
 
-              {suggestions.length > 0 && (
+              {(hasLines || !loading) && suggestions.length > 0 && (
                 <section className="mt-6" aria-labelledby={`${titleId}-related`}>
                   <h3 id={`${titleId}-related`} className="mb-3 font-serif text-base text-primary-text">
                     {t('cart.drawer.youMayAlsoLike')}

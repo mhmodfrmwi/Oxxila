@@ -42,6 +42,7 @@ import { useToast } from '../../context/ToastContext'
 import { usePartnerProgram } from '../../hooks/usePartnerProgram'
 import { useLoyaltySummary } from '../../hooks/useLoyaltySummary'
 import { useUserAvatar } from '../../hooks/useUserAvatar'
+import { afterPaint } from '../../lib/afterPaint'
 import { adminReturnPath } from '../../utils/adminReturn'
 import { isAdminRole } from '../../utils/postLoginRedirect'
 import chevronDownIcon from '../../assets/header/chevron-down.svg'
@@ -261,7 +262,8 @@ export function Navbar() {
           aria-expanded={menuOpen}
           onClick={() => {
             setAccountOpen(false)
-            setMenuOpen((open) => !open)
+            // The menu is a lot to draw on a slow phone: the tap is shown first.
+            void afterPaint().then(() => setMenuOpen((open) => !open))
           }}
         >
           <AnimatePresence mode="wait" initial={false}>

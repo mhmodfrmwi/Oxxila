@@ -23,7 +23,7 @@ function staticLegalPage(): Plugin {
 }
 
 /** Files each address needs beyond the entry, asked for with the HTML instead of after the app has started. */
-const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
+const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', shop: 'src/pages/ShopPage.tsx', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
 const HOME_PHOTO = /hero-collage[^/]*\.webp$/
 const FIRST_SCREEN = 'src/boot/firstScreen'
 
@@ -62,7 +62,7 @@ function earlyFiles(): Plugin {
         )
         const photo = Object.keys(bundle).find((file) => HOME_PHOTO.test(file))
         const script = `(function(){var f=${JSON.stringify(lists)},p=location.pathname.replace(/^\\/en(?=\\/|$)/,''),l=f[document.documentElement.lang==='en'?'en':'ar'];` +
-          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);` +
+          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);else if(/^\\/shop\\/?$/.test(p))l=l.concat(f.shop);` +
           `l.forEach(function(h){var e=document.createElement('link');e.rel='modulepreload';e.href='/'+h;e.crossOrigin='';document.head.appendChild(e)})})()`
         // Asked for before any script, so the page's main photo is the first thing to arrive. On the home page the server
         // turns this tag into the request itself (homePhotoPreload in services/seo/html.js); the script covers the rest.

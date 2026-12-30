@@ -24,6 +24,10 @@ export function optimizeImageUrl(url: string, width: number): string {
 export const GALLERY_WIDTHS = [480, 720, 960, 1200]
 export const GALLERY_SIZES = '(min-width: 1024px) 45vw, 90vw'
 
+/** The shop banner's; preloaded by the API the same way. */
+export const BANNER_WIDTHS = [480, 720, 960, 1400]
+export const BANNER_SIZES = '(min-width: 1536px) 900px, min(828px, 96vw)'
+
 /** The same photo at other widths, for `srcset`; undefined where the address can't be resized. */
 export function resizedSrcSet(src: string, widths: readonly number[]): string | undefined {
   if (!/\/image\/upload\/f_auto,q_auto,w_\d+\//.test(src)) return undefined

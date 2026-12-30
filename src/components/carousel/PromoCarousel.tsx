@@ -111,6 +111,8 @@ export function PromoCarousel<T>({
             return (
               <motion.div
                 key={getItemKey(item)}
+                // Starts in place: the hidden cards must not show for a moment and fade out.
+                initial={false}
                 animate={{
                   x: cardMotion.x,
                   scale: cardMotion.scale,

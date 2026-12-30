@@ -15,6 +15,8 @@ export const STORAGE_KEYS = {
   guestCart: 'oxxila_guest_cart',
   /** Keys of orders placed without an account (lib/guestAccess.ts). */
   guestKeys: 'oxxila_guest_keys',
+  /** The top bar as last read, so pages the server does not fill in (cart, checkout) open with it in place. */
+  topBar: 'oxxila_top_bar',
   /** The visitor's answer to the TikTok question, 'granted' | 'denied'. Written by the Tag Manager tag that shows it. */
   tiktokConsent: 'oxxila_tiktok_marketing_v1',
   /** Orders already reported to the ad pixel from this browser. */

@@ -245,7 +245,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [lastAddedProductId, setLastAddedProductId] = useState<string | null>(null)
-  const openCartDrawer = useCallback(() => setDrawerOpen(true), [])
+  const openCartDrawer = useCallback(() => void afterPaint().then(() => setDrawerOpen(true)), [])
 
   const rememberCoupon = useCallback((code: string) => {
     const normalized = code.trim().toUpperCase()

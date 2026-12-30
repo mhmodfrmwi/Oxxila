@@ -4,12 +4,14 @@ import { PromoCarousel } from '../carousel/PromoCarousel'
 import { useShopBanners } from '../../hooks/useShopBanners'
 import { ProductPromoCard } from './ProductPromoCard'
 
+const TRACK_HEIGHT = 'h-[min(46.5vw,396px)] min-[1536px]:h-[430px]'
+
 function BannerSkeleton() {
   return (
-    <div
-      className="mx-auto aspect-[828/396] w-[min(828px,96vw)] animate-pulse rounded-card bg-surface-muted min-[1536px]:aspect-[900/430] min-[1536px]:w-[900px]"
-      aria-hidden
-    />
+    // As tall as the carousel with its dots, so what is below stays where it is.
+    <div className="overflow-hidden pb-11 sm:pb-12" aria-hidden>
+      <div className={`${TRACK_HEIGHT} mx-auto w-full max-w-[828px] animate-pulse rounded-card bg-surface-muted min-[1536px]:max-w-[900px]`} />
+    </div>
   )
 }
 
@@ -37,7 +39,7 @@ export function ShopHeroCarousel() {
             items={slides}
             getItemKey={(slide) => slide.id}
             ariaLabel={t('shop.banner.ariaLabel')}
-            trackHeightClassName="h-[min(46.5vw,396px)] min-[1536px]:h-[430px]"
+            trackHeightClassName={TRACK_HEIGHT}
             renderSlide={(slide, { isActive }) => (
               <ProductPromoCard slide={slide} isActive={isActive} />
             )}

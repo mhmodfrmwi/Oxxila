@@ -47,7 +47,7 @@ import {
 import { loadTexts } from './i18n'
 import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
-import { landing, productPage } from './routes/earlyPages'
+import { landing, productPage, shop } from './routes/earlyPages'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -82,9 +82,6 @@ const LegalPage = lazy(() =>
 )
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((module) => ({ default: module.DocsPage })),
-)
-const ShopPage = lazy(() =>
-  import('./pages/ShopPage').then((module) => ({ default: module.ShopPage })),
 )
 const CartPage = lazy(() =>
   import('./pages/CartPage').then((module) => ({ default: module.CartPage })),
@@ -340,7 +337,7 @@ export default function App() {
           path={SHIPPING_POLICY_PATH}
           element={<Navigate to={`${DOCS_PATH}#shipping-policy`} replace />}
         />
-        <Route path={SHOP_PATH} element={<ShopPage />} />
+        <Route path={SHOP_PATH} element={<shop.Page />} />
         <Route path={CART_PATH} element={<CartPage />} />
         <Route path={MY_ACCOUNT_PATH} element={<AccountPage />} />
         <Route path={ACCOUNT_ORDERS_PATH} element={<AccountOrdersPage />} />

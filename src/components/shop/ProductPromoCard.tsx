@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom'
 import { cn } from '../../lib/cn'
 import { isExternalHref } from '../../utils/bannerMappers'
+import { BANNER_SIZES, BANNER_WIDTHS, resizedSrcSet } from '../../utils/productImage'
 import { focusRingClasses } from '../ui/interactionStyles'
 import type { ShopHeroSlide } from './shopData'
 
@@ -32,9 +33,13 @@ const interactiveClasses = [
 const activeClasses =
   '[box-shadow:0_20px_40px_var(--promo-shadow),0_0_0_1px_var(--promo-ring-active)]'
 
-function BannerImage({ slide }: { slide: ShopHeroSlide }) {
+function BannerImage({ slide, isActive }: { slide: ShopHeroSlide; isActive: boolean }) {
   return (
     <img
+      // The one in front first; `sizes` before the addresses, so only the fitting size is asked for.
+      fetchPriority={isActive ? 'high' : 'low'}
+      sizes={BANNER_SIZES}
+      srcSet={resizedSrcSet(slide.image, BANNER_WIDTHS)}
       src={slide.image}
       alt={slide.imageAlt}
       className="h-full w-full object-cover"
@@ -58,7 +63,7 @@ export function ProductPromoCard({
   if (!slide.href) {
     return (
       <article className={classNames}>
-        <BannerImage slide={slide} />
+        <BannerImage slide={slide} isActive={isActive} />
       </article>
     )
   }
@@ -73,14 +78,14 @@ export function ProductPromoCard({
        
         aria-label={slide.imageAlt}
       >
-        <BannerImage slide={slide} />
+        <BannerImage slide={slide} isActive={isActive} />
       </a>
     )
   }
 
   return (
     <Link to={slide.href} className={classNames} aria-label={slide.imageAlt}>
-      <BannerImage slide={slide} />
+      <BannerImage slide={slide} isActive={isActive} />
     </Link>
   )
 }

@@ -1,6 +1,7 @@
 // src/hooks/useTopBar.ts
 import { useEffect, useSyncExternalStore } from 'react'
 import { getTopBar } from '../api/topBar'
+import { STORAGE_KEYS } from '../config/storage'
 import type { TopBarPublic } from '../types/topBar'
 
 /**
@@ -18,8 +19,27 @@ function fromPage(): TopBarPublic | null {
   }
 }
 
+const KEEP_MS = 24 * 60 * 60_000
+/** Cart and checkout come without that data: the bar last seen holds its place until the fresh one is in. */
+function fromLastVisit(): TopBarPublic | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.topBar) ?? 'null') as { at: number; data: TopBarPublic } | null
+    return saved && Date.now() - saved.at < KEEP_MS && Array.isArray(saved.data?.slides) && saved.data.settings ? saved.data : null
+  } catch {
+    return null
+  }
+}
+function keep(data: TopBarPublic) {
+  try {
+    localStorage.setItem(STORAGE_KEYS.topBar, JSON.stringify({ at: Date.now(), data }))
+  } catch {
+    // Storage blocked: the bar then appears when it has loaded.
+  }
+}
+
 const embedded = fromPage()
-let snapshot: TopBarPublic = embedded ?? EMPTY
+if (embedded) keep(embedded)
+let snapshot: TopBarPublic = embedded ?? fromLastVisit() ?? EMPTY
 let inflight: Promise<void> | null = null
 let loadedAt = embedded ? Date.now() : 0
 let expiryTimer: number | undefined
@@ -45,6 +65,7 @@ async function refresh(force = false) {
     .then((response) => {
       snapshot = response.data ?? EMPTY
       loadedAt = Date.now()
+      keep(snapshot)
       scheduleExpiryRefresh()
       emit()
     })
