@@ -12,6 +12,7 @@ import {
   type PaymentGatewayCode,
 } from '../api/orders'
 import { getUserProfile } from '../api/users'
+import { takeEarlyGateways } from '../lib/checkoutStart'
 import { saveGuestKey } from '../lib/guestAccess'
 import { readVisitor } from '../lib/invite'
 import {
@@ -174,6 +175,9 @@ export function usePaymentPage() {
     refreshAddresses,
   } = useCartAddresses()
 
+  // Guests: with the payment methods here before the app, the form is shown at once and the governorates fill in.
+  const [earlyMethods] = useState(() => (isAuthenticated ? [] : sortEnabledMethods(takeEarlyGateways())))
+  const formReady = !isAuthenticated && earlyMethods.length > 0
   // Account phone — only used to prefill the new-address form.
   const [profilePhone, setProfilePhone] = useState('')
   // Numbers used before (account + past orders/addresses) — offered as suggestions on the phone field.
@@ -186,9 +190,9 @@ export function usePaymentPage() {
   const [showNewAddressForm, setShowNewAddressForm] = useState(false)
   const [newAddressForm, setNewAddressForm] = useState<NewAddressFormState>(emptyNewAddressForm)
   const [newAddressErrors, setNewAddressErrors] = useState<NewAddressFormErrors>({})
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | null>(null)
-  const [enabledPaymentMethods, setEnabledPaymentMethods] = useState<PaymentMethodId[]>([])
-  const [pageLoading, setPageLoading] = useState(true)
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethodId | null>(earlyMethods[0] ?? null)
+  const [enabledPaymentMethods, setEnabledPaymentMethods] = useState<PaymentMethodId[]>(earlyMethods)
+  const [pageLoading, setPageLoading] = useState(!formReady)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [shippingPrice, setShippingPrice] = useState<number | null>(null)
@@ -202,7 +206,7 @@ export function usePaymentPage() {
       await Promise.resolve()
       if (cancelled) return
 
-      setPageLoading(true)
+      setPageLoading(!formReady)
       setSubmitError(null)
       try {
         const [profileResult, countriesResult, gatewaysResult] = await Promise.allSettled([
@@ -266,7 +270,7 @@ export function usePaymentPage() {
     return () => {
       cancelled = true
     }
-  }, [isAuthenticated])
+  }, [isAuthenticated, formReady])
 
   // Shipping is priced from the chosen saved address, or from the form's zone while adding a new one.
   const shippingGovernorateId = showNewAddressForm

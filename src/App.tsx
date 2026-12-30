@@ -47,7 +47,7 @@ import {
 import { loadTexts } from './i18n'
 import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
-import { cartPage, categoriesPage, landing, productPage, shop } from './routes/earlyPages'
+import { cartPage, categoriesPage, landing, paymentPage, productPage, shop } from './routes/earlyPages'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -102,9 +102,6 @@ const GiftCardsPage = lazy(() =>
 )
 const CheckoutPage = lazy(() =>
   import('./pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })),
-)
-const PaymentPage = lazy(() =>
-  import('./pages/PaymentPage').then((module) => ({ default: module.PaymentPage })),
 )
 const PaymentCallbackPage = lazy(() =>
   import('./pages/PaymentCallbackPage').then((module) => ({
@@ -348,7 +345,7 @@ export default function App() {
         <Route path={ACCOUNT_REWARDS_PATH} element={<RewardsPage />} />
         <Route path={ACCOUNT_PARTNER_PATH} element={<AccountPartnerPage />} />
         <Route path={CHECKOUT_PATH} element={<CheckoutPage />} />
-        <Route path={PAYMENT_PATH} element={<PaymentPage />} />
+        <Route path={PAYMENT_PATH} element={<paymentPage.Page />} />
         <Route path={PAYMENT_CALLBACK_PATH} element={<PaymentCallbackPage />} />
         <Route path={`${ORDER_CONFIRMATION_PATH}/:orderId`} element={<OrderConfirmationPage />} />
         <Route path={TRACK_ORDER_PATH} element={<FindOrderPage />} />

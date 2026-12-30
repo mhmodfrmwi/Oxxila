@@ -1,5 +1,6 @@
 // src/api/shipping.ts
 import { apiRequest } from '../lib/api'
+import { earlyAnswerOr } from '../lib/earlyAnswers'
 import { sortZones, withZoneNames } from '../utils/zoneName'
 
 export interface ShippingCountry {
@@ -33,11 +34,12 @@ export interface ResolvedShippingPrice {
 }
 
 export function getShippingCountries() {
-  return apiRequest<ShippingCountry[]>('/shipping/countries')
+  return earlyAnswerOr('/shipping/countries', () => apiRequest<ShippingCountry[]>('/shipping/countries'))
 }
 
 export async function getShippingGovernorates(countryId: string) {
-  const response = await withZoneNames(apiRequest<ShippingGovernorate[]>(`/shipping/countries/${countryId}/governorates`))
+  const path = `/shipping/countries/${countryId}/governorates`
+  const response = await withZoneNames(earlyAnswerOr(path, () => apiRequest<ShippingGovernorate[]>(path)))
   return { ...response, data: response.data && sortZones(response.data) }
 }
 

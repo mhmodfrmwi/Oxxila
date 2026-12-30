@@ -1,5 +1,6 @@
 // src/api/orders.ts
 import { apiRequest } from '../lib/api'
+import { earlyAnswerOr } from '../lib/earlyAnswers'
 import { getGuestKey } from '../lib/guestAccess'
 import { withZoneNames } from '../utils/zoneName'
 import type { ApiOrder } from '../types/order'
@@ -153,10 +154,8 @@ export interface EnabledPaymentGateway {
 
 /** GET /api/v1/payments/gateways/enabled — enabled gateways for checkout. */
 export function getEnabledPaymentGateways(options?: { signal?: AbortSignal }) {
-  return apiRequest<EnabledPaymentGateway[]>('/payments/gateways/enabled', {
-    method: 'GET',
-    signal: options?.signal,
-  })
+  const path = '/payments/gateways/enabled'
+  return earlyAnswerOr(path, () => apiRequest<EnabledPaymentGateway[]>(path, { method: 'GET', signal: options?.signal }))
 }
 
 /** Server-side status buckets for the account orders page. */

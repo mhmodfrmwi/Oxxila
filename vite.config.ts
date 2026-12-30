@@ -23,15 +23,16 @@ function staticLegalPage(): Plugin {
 }
 
 /** Files each address needs beyond the entry, asked for with the HTML instead of after the app has started. */
-const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', shop: 'src/pages/ShopPage.tsx', categories: 'src/pages/CategoriesPage.tsx', cart: 'src/pages/CartPage.tsx', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
+const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', shop: 'src/pages/ShopPage.tsx', categories: 'src/pages/CategoriesPage.tsx', cart: 'src/pages/CartPage.tsx', checkout: 'src/pages/PaymentPage.tsx', zones: 'src/i18n/locales/ar/zones.json', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
 const HOME_PHOTO = /hero-collage[^/]*\.webp$/
 const FIRST_SCREEN = 'src/boot/firstScreen'
+const PAY_TEXTS = ['title', 'guestNote', 'guestSignIn', 'shippingTitle', 'name', 'phoneLabel']
 
 /** Texts and colours of the first screen, from the files the app itself reads. */
 function firstScreenValues(photo?: string) {
   const texts = (language: string) => {
-    const { home, cart } = JSON.parse(readFileSync(`src/i18n/locales/${language}/common.json`, 'utf8'))
-    return { title: home.hero.title, subtitle: home.hero.subtitle, cart: cart.title }
+    const { home, cart, checkout } = JSON.parse(readFileSync(`src/i18n/locales/${language}/common.json`, 'utf8'))
+    return { title: home.hero.title, subtitle: home.hero.subtitle, cart: cart.title, pay: Object.fromEntries(PAY_TEXTS.map((name) => [name, checkout.payment[name]])) }
   }
   const bars = Object.fromEntries([...readFileSync('src/utils/topBar.ts', 'utf8').matchAll(/^ {2}(\w+): \{ bg: '([^']+)'/gm)].map(([, name, bg]) => [name, bg]))
   if (!bars.violet) throw new Error('The top bar colours were not found in src/utils/topBar.ts')
@@ -66,7 +67,7 @@ function earlyFiles(apiUrl: string): Plugin {
         )
         const photo = Object.keys(bundle).find((file) => HOME_PHOTO.test(file))
         const script = `(function(){var f=${JSON.stringify(lists)},p=location.pathname.replace(/^\\/en(?=\\/|$)/,''),l=f[document.documentElement.lang==='en'?'en':'ar'];` +
-          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);else if(/^\\/shop\\/?$/.test(p))l=l.concat(f.shop);else if(/^\\/categories\\/?$/.test(p))l=l.concat(f.categories);else if(/^\\/cart\\/?$/.test(p))l=l.concat(f.cart);` +
+          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);else if(/^\\/shop\\/?$/.test(p))l=l.concat(f.shop);else if(/^\\/categories\\/?$/.test(p))l=l.concat(f.categories);else if(/^\\/cart\\/?$/.test(p))l=l.concat(f.cart);else if(/^\\/checkout\\/payment\\/?$/.test(p))l=l.concat(f.checkout,document.documentElement.lang==='en'?[]:f.zones);` +
           `l.forEach(function(h){var e=document.createElement('link');e.rel='modulepreload';e.href='/'+h;e.crossOrigin='';document.head.appendChild(e)})})()`
         // Asked for before any script, so the page's main photo is the first thing to arrive. On the home page the server
         // turns this tag into the request itself (homePhotoPreload in services/seo/html.js); the script covers the rest.
@@ -84,7 +85,7 @@ function earlyFiles(apiUrl: string): Plugin {
         const drawing = bootScript(`${FIRST_SCREEN}.js`, '__BUILD__', firstScreenValues(photo))
         return head
           .replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    ${photoFirst}`)
-          .replace('</head>', () => `  <script>${bootScript('src/boot/earlyCart.js', '__API__', JSON.stringify(apiUrl.replace(/\/+$/, '')))}</script>
+          .replace('</head>', () => `  <script>${['earlyCart', 'earlyCheckout'].map((name) => bootScript(`src/boot/${name}.js`, '__API__', JSON.stringify(apiUrl.replace(/\/+$/, '')))).join('')}</script>
     <style>${readFileSync(`${FIRST_SCREEN}.css`, 'utf8')}</style>\n    <script>${script}</script>\n  </head>`)
           .replace('<noscript>', () => `<script>${drawing}</script>\n    ${styles.join('\n    ')}\n    <noscript>`)
       },

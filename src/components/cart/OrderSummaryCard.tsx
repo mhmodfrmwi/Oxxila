@@ -7,7 +7,7 @@ import { ApiError } from '../../lib/api'
 import type { ApiCart, ApiCartItem } from '../../types/cart'
 import { catalogDisplayName } from '../../utils/catalogDisplayName'
 import { formatCartPrice } from '../../utils/formatProductPrice'
-import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
+import { CART_PHOTO_WIDTH, PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
 import { Button } from '../ui/Button'
 import { Heading } from '../ui/Heading'
 import { CartTrustBadges } from './CartTrustBadges'
@@ -69,7 +69,7 @@ function SummaryRow({
 function OrderReviewItem({ item }: { item: ApiCartItem }) {
   const { t, i18n } = useTranslation()
   const name = catalogDisplayName(item.product, i18n.language, 'product')
-  const imageSrc = resolveProductImageUrl(item.product.images[0]) ?? PRODUCT_IMAGE_PLACEHOLDER
+  const imageSrc = resolveProductImageUrl(item.product.images[0], CART_PHOTO_WIDTH) ?? PRODUCT_IMAGE_PLACEHOLDER
   const lineTotal = item.price * item.quantity
 
   return (

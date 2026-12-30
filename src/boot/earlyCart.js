@@ -1,7 +1,7 @@
 // Asks for the guest cart's prices while the app is still on its way; previewGuestCart (src/api/cart.ts) picks the
 // answer up. Not a module: vite.config.ts puts this text into index.html, with the API's address for __API__.
 ;(function (api) {
-  if (!/^\/(en\/)?cart\/?$/.test(location.pathname)) return
+  if (!/^\/(en\/)?(cart|checkout\/payment)\/?$/.test(location.pathname)) return
   try {
     if (localStorage.getItem('oxxila_access_token')) return
     // Same reading as readGuestLines in CartContext.tsx.

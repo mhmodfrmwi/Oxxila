@@ -1,7 +1,7 @@
 // The first screen on phones, drawn from the HTML alone while the app and its styles are still on their way:
 // the header's outline with the page's main photo and title where the app will put them. React replaces it.
 // Not a module: vite.config.ts puts this text into index.html as it is, with the build's values for __BUILD__.
-// Measures come from Layout, HeroSection, ProductHero, ShopHeroCarousel, ProductGrid and CartItemRow below 481px; the logo is the same file they use.
+// Measures come from Layout, HeroSection, ProductHero, ShopHeroCarousel, ProductGrid, CartItemRow and PaymentPageContent below 481px; the logo is the same file they use.
 ;(function (build) {
   var english = document.documentElement.lang === 'en'
   var path = location.pathname.replace(/^\/en(?=\/|$)/, '') || '/'
@@ -69,6 +69,11 @@
   } else if (/^\/cart\/?$/.test(path)) {
     var rows = cartRows()
     if (rows) content = '<div class="fs-cart"><b></b><h2>' + esc((english ? build.en : build.ar).cart) + '</h2><u></u>' + rows + '</div>'
+  } else if (/^\/checkout\/payment\/?$/.test(path) && Array.isArray(stored('oxxila_guest_cart')) && !localStorage.getItem('oxxila_access_token')) {
+    var pay = (english ? build.en : build.ar).pay
+    content =
+      '<div class="fs-pay"><b></b><h2>' + esc(pay.title) + '</h2><p>' + esc(pay.guestNote) + ' <a>' + esc(pay.guestSignIn) + '</a></p><h3>' + esc(pay.shippingTitle) +
+      '</h3><div><span>' + esc(pay.name) + '</span><u></u><span>' + esc(pay.phoneLabel) + '</span><u></u><b></b><u></u></div></div>'
   }
   if (!content) return
 
