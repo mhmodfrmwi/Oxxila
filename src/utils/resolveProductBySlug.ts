@@ -33,7 +33,7 @@ let pageProduct: ApiProductDetail | null | undefined
  * The product the server put in this page (services/seo). Only for the first moments: the price and stock of a page left
  * open must come from the API.
  */
-function productInPage(slug: string): ApiProductDetail | null {
+export function productInPage(slug: string): ApiProductDetail | null {
   if (pageProduct === undefined) {
     try {
       pageProduct = JSON.parse(document.getElementById('page-product')?.textContent || 'null') as ApiProductDetail | null

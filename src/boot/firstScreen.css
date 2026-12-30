@@ -1,0 +1,31 @@
+/* The look of firstScreen.js; goes into index.html, so it names its colours itself (tokens.css is not there yet). */
+body { margin: 0; }
+.first-screen { --fs-bg: #f5f6ff; --fs-card: #fff; --fs-soft: #e8e4f0; --fs-shell: #f8f7fd; --fs-text: #5d5a88; --fs-faint: #9491b8; --fs-gutter: 5.5556vw;
+  min-height: 100dvh; overflow: hidden; background: var(--fs-bg); color: var(--fs-text); font-family: 'IBM Plex Sans Arabic', Nohemi, system-ui, sans-serif; }
+[data-theme='dark'] .first-screen { --fs-bg: #1e2229; --fs-card: #2f2d40; --fs-soft: #2a2b3d; --fs-shell: #1e2229; --fs-text: #f0eefc; --fs-faint: #b5b2d0; }
+.first-screen * { box-sizing: border-box; }
+.first-screen h2, .first-screen p { margin: 0; overflow: hidden; }
+.first-screen b, .first-screen u, .first-screen i { display: block; border-radius: 9999px; background: var(--fs-soft); }
+.first-screen img, .first-screen svg { display: block; max-width: none; }
+.fs-bar { height: 92px; }
+.fs-head { display: grid; place-items: center; height: 64px; }
+.fs-head img { width: 32px; height: 32px; }
+.fs-tools { height: 164px; padding: 10px var(--fs-gutter); }
+.fs-tools b { width: 45%; height: 20px; margin: 6px 0; }
+.fs-tools u { height: 44px; margin: 12px 0; background: var(--fs-card); }
+.fs-tools b + u + b { width: 100%; margin: 12px 0 0; }
+.fs-home { padding: 28px 16px 0; text-align: center; }
+.fs-home h2 { height: 2.4em; font-size: 28px; font-weight: 400; line-height: 1.2; }
+.fs-home p { height: 45.5px; max-width: 28rem; margin: 12px auto 24px; font-size: 14px; line-height: 1.625; color: var(--fs-faint); }
+.fs-home i { height: 44px; margin-top: 12px; background: #7b65fb; }
+.fs-home i + i { background: var(--fs-card); }
+.fs-home svg { width: 88%; height: auto; margin: 24px auto 0; }
+@media (min-width: 400px) { .fs-home h2 { font-size: 32px; } }
+.fs-product { padding: 16px var(--fs-gutter) 0; }
+.fs-product > b { width: 60%; height: 14px; margin: 3px 0 27px; }
+.fs-card { padding: 10px; border: 1px solid rgb(192 181 222 / .35); border-radius: 24px; background: var(--fs-shell); }
+.fs-photo { aspect-ratio: 720 / 548; overflow: hidden; border: 1px solid rgb(192 181 222 / .35); border-radius: 24px; background: #fff; }
+.fs-photo img { width: 100%; height: 100%; object-fit: cover; }
+.fs-info { margin-top: 16px; padding: 19px; border-radius: 24px; background: var(--fs-card); }
+.fs-info b { width: 40%; height: 40px; }
+.fs-info h2 { height: 54px; margin-top: 12px; font-size: 20px; font-weight: 500; line-height: 27px; }

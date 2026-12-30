@@ -29,6 +29,7 @@ import { STORAGE_KEYS } from '../config/storage'
 import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { ApiError } from '../lib/api'
+import { afterPaint } from '../lib/afterPaint'
 import { countInviteCart } from '../api/loyalty'
 import { trackAddToCart } from '../lib/tracking'
 import type { ApiCart, CartNotice } from '../types/cart'
@@ -410,6 +411,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const addToCart = useCallback(
     async (productId: string, quantity = 1) => {
       if (isGuest) {
+        // The new line redraws every product card and opens the side cart: the tap is shown first.
+        await afterPaint()
         const lines = guestLinesRef.current
         const existing = lines.find((line) => line.productId === productId)
         commitGuestLines(

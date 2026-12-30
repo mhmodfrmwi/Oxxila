@@ -11,7 +11,7 @@
  */
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Thin.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Thin.woff2') format('woff2');
   font-weight: 100;
   font-style: normal;
   font-display: swap;
@@ -19,7 +19,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-ExtraLight.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-ExtraLight.woff2') format('woff2');
   font-weight: 200;
   font-style: normal;
   font-display: swap;
@@ -27,7 +27,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Light.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Light.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -35,7 +35,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Regular.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -43,7 +43,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Medium.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -51,7 +51,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-SemiBold.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -59,7 +59,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Bold.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -67,7 +67,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-ExtraBold.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-ExtraBold.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -75,7 +75,7 @@
 
 @font-face {
   font-family: 'Nohemi';
-  src: url('/fonts/nohemi/Nohemi-Black.woff') format('woff');
+  src: url('/fonts/nohemi/Nohemi-Black.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;
@@ -99,11 +99,12 @@
 
 /*
  * IBM Plex Sans Arabic (OFL-1.1, @ibm/plex-sans-arabic 1.1.0). Upright only — no italics exist.
+ * The .ar files hold only the characters of unicode-range (less than half the size); the dashboard uses the full ones.
  * unicode-range limits it to Arabic script so Latin glyphs always resolve to Nohemi, in any locale.
  */
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Thin.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Thin.ar.woff2') format('woff2');
   font-weight: 100;
   font-style: normal;
   font-display: swap;
@@ -113,7 +114,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-ExtraLight.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-ExtraLight.ar.woff2') format('woff2');
   font-weight: 200;
   font-style: normal;
   font-display: swap;
@@ -123,7 +124,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Light.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Light.ar.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -133,7 +134,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Regular.ar.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -143,7 +144,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Text.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Text.ar.woff2') format('woff2');
   font-weight: 450;
   font-style: normal;
   font-display: swap;
@@ -153,7 +154,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Medium.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Medium.ar.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -163,7 +164,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-SemiBold.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-SemiBold.ar.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -173,7 +174,7 @@
 
 @font-face {
   font-family: 'IBM Plex Sans Arabic';
-  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.woff2') format('woff2');
+  src: url('/fonts/ibm-plex-sans-arabic/IBMPlexSansArabic-Bold.ar.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

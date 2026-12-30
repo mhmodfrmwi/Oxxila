@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { afterPaint } from '../lib/afterPaint'
 import { applyTheme, readStoredTheme, type Theme } from '../theme/applyTheme'
 
 interface ThemeContextValue {
@@ -21,7 +22,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme])
 
   const setTheme = (next: Theme) => setThemeState(next)
-  const toggleTheme = () => setThemeState((current) => (current === 'light' ? 'dark' : 'light'))
+  // Recolours the whole page: the tap is shown first.
+  const toggleTheme = () => void afterPaint().then(() => setThemeState((current) => (current === 'light' ? 'dark' : 'light')))
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

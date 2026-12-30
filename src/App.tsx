@@ -47,6 +47,7 @@ import {
 import { loadTexts } from './i18n'
 import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
+import { landing, productPage } from './routes/earlyPages'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -76,9 +77,6 @@ const AdminLayout = lazy(() =>
   })),
 )
 
-const LandingPage = lazy(() =>
-  import('./pages/LandingPage').then((module) => ({ default: module.LandingPage })),
-)
 const LegalPage = lazy(() =>
   import('./pages/LegalPage').then((module) => ({ default: module.LegalPage })),
 )
@@ -144,9 +142,6 @@ const CategoryPage = lazy(() =>
 )
 const CollectionPage = lazy(() =>
   import('./pages/CollectionPage').then((module) => ({ default: module.CollectionPage })),
-)
-const ProductPage = lazy(() =>
-  import('./pages/ProductPage').then((module) => ({ default: module.ProductPage })),
 )
 const LoginPage = lazy(() =>
   import('./pages/LoginPage').then((module) => ({ default: module.LoginPage })),
@@ -331,7 +326,7 @@ export default function App() {
     <AppErrorBoundary>
     <Suspense fallback={<AppRouteFallback />}>
       <Routes>
-        <Route path={HOME_PATH} element={<LandingPage />} />
+        <Route path={HOME_PATH} element={<landing.Page />} />
         <Route path={DOCS_PATH} element={<DocsPage />} />
         <Route path={LEGAL_PATH} element={<LegalPage />} />
         <Route path={ABOUT_PATH} element={<Navigate to={DOCS_PATH} replace />} />
@@ -372,7 +367,7 @@ export default function App() {
         <Route path={CATEGORIES_PATH} element={<CategoriesPage />} />
         <Route path={`${CATEGORIES_PATH}/:slug`} element={<CategoryPage />} />
         <Route path={`${COLLECTIONS_PATH}/:slug`} element={<CollectionPage />} />
-        <Route path={`${PRODUCTS_PATH}/:slug`} element={<ProductPage />} />
+        <Route path={`${PRODUCTS_PATH}/:slug`} element={<productPage.Page />} />
         <Route path={LEGACY_HOME_PATH} element={<LegacyHomeRedirect />} />
         <Route path={LOGIN_PATH} element={<LoginPage />} />
         <Route path={REGISTER_PATH} element={<RegisterPage />} />

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useTheme } from '../../context/ThemeContext'
 import { SHOP_PATH } from '../../config/routes'
 import { cn } from '../../lib/cn'
+import { firstScreenShown } from '../../lib/firstScreen'
 import {
   HERO_BLOB_PATH,
   HERO_LEFT_BLOB_PATH,
@@ -154,7 +155,7 @@ export function HeroSection() {
         <div className="flex w-full flex-col gap-6 px-4 pt-4 sm:gap-8 sm:pt-6 md:px-[var(--page-gutter)] min-[1025px]:hidden">
           <motion.div
             className="mx-auto max-w-[34rem] text-center"
-            initial={{ opacity: 0, y: 24 }}
+            initial={firstScreenShown() ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, ease: 'easeOut' }}
           >
@@ -168,7 +169,7 @@ export function HeroSection() {
 
           <motion.div
             className="mx-auto flex w-full max-w-md flex-col gap-3 min-[481px]:max-w-none min-[481px]:flex-row min-[481px]:justify-center"
-            initial={{ opacity: 0, y: 16 }}
+            initial={firstScreenShown() ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: 'easeOut', delay: 0.15 }}
           >
@@ -190,7 +191,7 @@ export function HeroSection() {
               role="img"
               aria-label={t('home.hero.productsAlt')}
               // Slides without fading: it is the page's largest picture, so it shows as soon as it is here.
-              initial={{ y: 20 }}
+              initial={firstScreenShown() ? false : { y: 20 }}
               animate={{ y: 0 }}
               transition={{ duration: 0.7, ease: 'easeOut' }}
             >
