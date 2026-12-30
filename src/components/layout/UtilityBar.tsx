@@ -14,13 +14,14 @@ export type { UtilityPromo } from './UtilityBarPromo'
 export function UtilityBar() {
   const { t } = useTranslation()
   const { theme, toggleTheme } = useTheme()
-  const { promos, rotateIntervalMs, enabled } = useUtilityBarPromos()
+  const { promos, rotateIntervalMs, enabled, loading } = useUtilityBarPromos()
 
   return (
     <section className="site-header bg-background">
       <div className="grid grid-cols-1 items-center gap-3 px-[var(--page-gutter)] py-2.5 sm:py-3 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-large md:gap-y-small lg:pt-small lg:pb-medium xl:grid-cols-[minmax(0,1fr)_minmax(0,28rem)_minmax(0,1fr)]">
         {/* The offers strip can be hidden from the dashboard; search + toggles always stay. */}
-        {enabled ? <UtilityBarPromo promos={promos} rotateIntervalMs={rotateIntervalMs} /> : null}
+        {/* While they load the row keeps its height, so nothing below moves. */}
+        {loading ? <div className="site-header__promo" aria-hidden /> : enabled ? <UtilityBarPromo promos={promos} rotateIntervalMs={rotateIntervalMs} /> : null}
 
         <SearchAutocomplete className="w-full md:col-span-2 md:row-start-2 xl:col-span-1 xl:col-start-2 xl:row-start-1" />
 

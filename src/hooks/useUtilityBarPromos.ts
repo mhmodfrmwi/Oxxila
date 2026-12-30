@@ -58,10 +58,14 @@ export function useUtilityBarPromos() {
   const { cachedSettings } = getUtilityBarCache()
   const [settings, setSettings] = useState<ApiUtilityBarSettings | null>(cachedSettings)
 
+  const [failed, setFailed] = useState(false)
+
   useEffect(() => {
     let cancelled = false
     void loadUtilityBarSettings().then((data) => {
-      if (!cancelled && data) setSettings(data)
+      if (cancelled) return
+      if (data) setSettings(data)
+      else setFailed(true)
     })
     return () => {
       cancelled = true
@@ -79,5 +83,5 @@ export function useUtilityBarPromos() {
   // Shown until the settings say otherwise, so the bar doesn't flash.
   const enabled = settings?.enabled !== false
 
-  return { promos, rotateIntervalMs, enabled }
+  return { promos, rotateIntervalMs, enabled, loading: settings === null && !failed }
 }

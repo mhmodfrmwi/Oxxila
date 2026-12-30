@@ -37,6 +37,10 @@ export function ProductImageGallery({
   }
 
   const activeImage = images[activeIndex] ?? images[0]
+  // The first photo shows at once; only the ones the shopper moves to fade in.
+  const [firstSrc] = useState(activeImage?.src)
+  const [moved, setMoved] = useState(false)
+  if (!moved && activeImage?.src !== firstSrc) setMoved(true)
   const swipeStartX = useRef<number | null>(null)
 
   function goPrev() {
@@ -96,7 +100,7 @@ export function ProductImageGallery({
           width={1200}
           height={1200}
           alt={activeImage.alt}
-          className="product-detail-gallery-image h-full w-full select-none object-cover object-center"
+          className={cn('h-full w-full select-none object-cover object-center', moved && 'product-detail-gallery-image')}
           loading="eager"
           fetchPriority="high"
           draggable={false}

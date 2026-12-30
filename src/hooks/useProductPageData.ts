@@ -23,7 +23,7 @@ import {
   mapApiProductToRecommendedProduct,
 } from '../utils/productDetailMappers'
 import { recordGuestView } from '../utils/guestBrowsingHistory'
-import { resolveProductBySlug } from '../utils/resolveProductBySlug'
+import { productInPage, resolveProductBySlug } from '../utils/resolveProductBySlug'
 
 export type ProductPageErrorKind = 'not_found' | 'load_failed' | null
 
@@ -131,15 +131,17 @@ export function useProductPageData(slug: string | undefined): ProductPageDataSta
   const apiReviewsRef = useRef<ApiReview[]>([])
   const statsRef = useRef<Parameters<typeof buildReconciledReviewsSectionData>[0]['stats']>(null)
 
-  const [loading, setLoading] = useState(true)
+  // Drawn on the very first render when the server put the product in the page.
+  const [inPage] = useState(() => productInPage(normalizedSlug))
+  const [loading, setLoading] = useState(!inPage)
   const [reviewsLoading, setReviewsLoading] = useState(true)
   const [reviewsLoadingMore, setReviewsLoadingMore] = useState(false)
   const [reviewsError, setReviewsError] = useState<string | null>(null)
   const [faqsError, setFaqsError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [errorKind, setErrorKind] = useState<ProductPageErrorKind>(null)
-  const [product, setProduct] = useState<ProductDetail | null>(null)
-  const [productId, setProductId] = useState<string | null>(null)
+  const [product, setProduct] = useState<ProductDetail | null>(() => (inPage ? mapApiProductToProductDetail(inPage) : null))
+  const [productId, setProductId] = useState<string | null>(inPage?._id ?? null)
   const [faqs, setFaqs] = useState<FAQItem[]>([])
   const [reviewsData, setReviewsData] = useState(emptyReviewsData)
   const [moreFromBrandProducts, setMoreFromBrandProducts] = useState<RecommendedProduct[]>([])
@@ -272,15 +274,16 @@ export function useProductPageData(slug: string | undefined): ProductPageDataSta
     let cancelled = false
 
     async function loadProductPage() {
-      setLoading(true)
+      const ready = productInPage(normalizedSlug)
+      setLoading(!ready)
       setReviewsLoading(true)
       setReviewsLoadingMore(false)
       setReviewsError(null)
       setFaqsError(null)
       setError(null)
       setErrorKind(null)
-      setProduct(null)
-      setProductId(null)
+      setProduct(ready ? mapApiProductToProductDetail(ready) : null)
+      setProductId(ready?._id ?? null)
       setFaqs([])
       setReviewsData(emptyReviewsData)
       setMoreFromBrandProducts([])
