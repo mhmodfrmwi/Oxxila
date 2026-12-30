@@ -19,9 +19,9 @@ export function ProductGrid({ products, className }: ProductGridProps) {
         className,
       )}
     >
-      {products.map((product) => (
+      {products.map((product, index) => (
         <li key={product.id} className="flex min-w-0 w-full">
-          <ProductCard product={product} layout="grid" className="w-full" />
+          <ProductCard product={product} layout="grid" eager={index < 2} className="w-full" />
         </li>
       ))}
     </ul>

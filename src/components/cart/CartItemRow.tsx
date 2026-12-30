@@ -9,7 +9,7 @@ import type { ApiCartItem } from '../../types/cart'
 import { LOW_STOCK_THRESHOLD } from './stockLevels'
 import { catalogDisplayName } from '../../utils/catalogDisplayName'
 import { formatCartPrice } from '../../utils/formatProductPrice'
-import { PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
+import { CART_PHOTO_WIDTH, PRODUCT_IMAGE_PLACEHOLDER, resolveProductImageUrl } from '../../utils/productImage'
 import { focusRingClasses } from '../ui/interactionStyles'
 
 interface CartItemRowProps {
@@ -38,7 +38,7 @@ export function CartItemRow({
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const firstImage = item.product.images?.[0]
   const imageSrc =
-    failedImageUrl === firstImage ? PRODUCT_IMAGE_PLACEHOLDER : resolveProductImageUrl(firstImage)
+    failedImageUrl === firstImage ? PRODUCT_IMAGE_PLACEHOLDER : resolveProductImageUrl(firstImage, CART_PHOTO_WIDTH)
   const name = catalogDisplayName(item.product, i18n.language, 'product')
   const href = item.product.slug ? `${PRODUCTS_PATH}/${item.product.slug}` : null
 
@@ -60,7 +60,6 @@ export function CartItemRow({
           src={imageSrc}
           alt={name}
           className="cart-item-image"
-          loading="lazy"
           onError={() => {
             if (failedImageUrl !== firstImage) setFailedImageUrl(firstImage ?? '')
           }}

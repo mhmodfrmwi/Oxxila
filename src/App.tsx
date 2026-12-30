@@ -47,7 +47,7 @@ import {
 import { loadTexts } from './i18n'
 import { currentRoutePath } from './config/languagePath'
 import { AppErrorBoundary } from './components/ui/AppErrorBoundary'
-import { landing, productPage, shop } from './routes/earlyPages'
+import { cartPage, categoriesPage, landing, productPage, shop } from './routes/earlyPages'
 import { adminPartnerRoutes } from './routes/adminPartnerRoutes'
 import { partnerRoutes } from './routes/partnerRoutes'
 import { AppRouteFallback } from './components/ui/AppRouteFallback'
@@ -82,9 +82,6 @@ const LegalPage = lazy(() =>
 )
 const DocsPage = lazy(() =>
   import('./pages/DocsPage').then((module) => ({ default: module.DocsPage })),
-)
-const CartPage = lazy(() =>
-  import('./pages/CartPage').then((module) => ({ default: module.CartPage })),
 )
 const AccountPage = lazy(() =>
   import('./pages/AccountPage').then((module) => ({ default: module.AccountPage })),
@@ -130,9 +127,6 @@ const AddAddressPage = lazy(() =>
 )
 const SearchPage = lazy(() =>
   import('./pages/SearchPage').then((module) => ({ default: module.SearchPage })),
-)
-const CategoriesPage = lazy(() =>
-  import('./pages/CategoriesPage').then((module) => ({ default: module.CategoriesPage })),
 )
 const CategoryPage = lazy(() =>
   import('./pages/CategoryPage').then((module) => ({ default: module.CategoryPage })),
@@ -338,7 +332,7 @@ export default function App() {
           element={<Navigate to={`${DOCS_PATH}#shipping-policy`} replace />}
         />
         <Route path={SHOP_PATH} element={<shop.Page />} />
-        <Route path={CART_PATH} element={<CartPage />} />
+        <Route path={CART_PATH} element={<cartPage.Page />} />
         <Route path={MY_ACCOUNT_PATH} element={<AccountPage />} />
         <Route path={ACCOUNT_ORDERS_PATH} element={<AccountOrdersPage />} />
         {/* Addresses + password now live as tabs on the settings page. */}
@@ -361,7 +355,7 @@ export default function App() {
         <Route path={`${TRACK_ORDER_PATH}/:orderId`} element={<TrackOrderPage />} />
         <Route path={ADD_ADDRESS_PATH} element={<AddAddressPage />} />
         <Route path={SEARCH_PATH} element={<SearchPage />} />
-        <Route path={CATEGORIES_PATH} element={<CategoriesPage />} />
+        <Route path={CATEGORIES_PATH} element={<categoriesPage.Page />} />
         <Route path={`${CATEGORIES_PATH}/:slug`} element={<CategoryPage />} />
         <Route path={`${COLLECTIONS_PATH}/:slug`} element={<CollectionPage />} />
         <Route path={`${PRODUCTS_PATH}/:slug`} element={<productPage.Page />} />

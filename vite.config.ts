@@ -23,22 +23,26 @@ function staticLegalPage(): Plugin {
 }
 
 /** Files each address needs beyond the entry, asked for with the HTML instead of after the app has started. */
-const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', shop: 'src/pages/ShopPage.tsx', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
+const EARLY = { home: 'src/pages/LandingPage.tsx', product: 'src/pages/ProductPage.tsx', shop: 'src/pages/ShopPage.tsx', categories: 'src/pages/CategoriesPage.tsx', cart: 'src/pages/CartPage.tsx', ar: 'src/i18n/texts/shop.ar.ts', en: 'src/i18n/texts/shop.en.ts' }
 const HOME_PHOTO = /hero-collage[^/]*\.webp$/
 const FIRST_SCREEN = 'src/boot/firstScreen'
 
 /** Texts and colours of the first screen, from the files the app itself reads. */
 function firstScreenValues(photo?: string) {
   const texts = (language: string) => {
-    const { title, subtitle } = JSON.parse(readFileSync(`src/i18n/locales/${language}/common.json`, 'utf8')).home.hero
-    return { title, subtitle }
+    const { home, cart } = JSON.parse(readFileSync(`src/i18n/locales/${language}/common.json`, 'utf8'))
+    return { title: home.hero.title, subtitle: home.hero.subtitle, cart: cart.title }
   }
   const bars = Object.fromEntries([...readFileSync('src/utils/topBar.ts', 'utf8').matchAll(/^ {2}(\w+): \{ bg: '([^']+)'/gm)].map(([, name, bg]) => [name, bg]))
   if (!bars.violet) throw new Error('The top bar colours were not found in src/utils/topBar.ts')
   return JSON.stringify({ photo: photo && `/${photo}`, ar: texts('ar'), en: texts('en'), bars }).replace(/</g, '\\u003c')
 }
 
-function earlyFiles(): Plugin {
+/** A file of src/boot as it goes into index.html. */
+const bootScript = (file: string, name: string, value: string) =>
+  readFileSync(file, 'utf8').replace(/^\/\/.*\r?\n/gm, '').replace(name, () => value)
+
+function earlyFiles(apiUrl: string): Plugin {
   return {
     name: 'oxxila-early-files',
     apply: 'build',
@@ -62,7 +66,7 @@ function earlyFiles(): Plugin {
         )
         const photo = Object.keys(bundle).find((file) => HOME_PHOTO.test(file))
         const script = `(function(){var f=${JSON.stringify(lists)},p=location.pathname.replace(/^\\/en(?=\\/|$)/,''),l=f[document.documentElement.lang==='en'?'en':'ar'];` +
-          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);else if(/^\\/shop\\/?$/.test(p))l=l.concat(f.shop);` +
+          `if(p===''||p==='/')l=l.concat(f.home);else if(p.indexOf('/products/')===0)l=l.concat(f.product);else if(/^\\/shop\\/?$/.test(p))l=l.concat(f.shop);else if(/^\\/categories\\/?$/.test(p))l=l.concat(f.categories);else if(/^\\/cart\\/?$/.test(p))l=l.concat(f.cart);` +
           `l.forEach(function(h){var e=document.createElement('link');e.rel='modulepreload';e.href='/'+h;e.crossOrigin='';document.head.appendChild(e)})})()`
         // Asked for before any script, so the page's main photo is the first thing to arrive. On the home page the server
         // turns this tag into the request itself (homePhotoPreload in services/seo/html.js); the script covers the rest.
@@ -77,10 +81,11 @@ function earlyFiles(): Plugin {
           return ''
         })
         if (!styles.length) throw new Error('index.html has no stylesheet to move; check earlyFiles in vite.config.ts')
-        const drawing = readFileSync(`${FIRST_SCREEN}.js`, 'utf8').replace(/^\/\/.*\n/gm, '').replace('__BUILD__', () => firstScreenValues(photo))
+        const drawing = bootScript(`${FIRST_SCREEN}.js`, '__BUILD__', firstScreenValues(photo))
         return head
           .replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    ${photoFirst}`)
-          .replace('</head>', () => `  <style>${readFileSync(`${FIRST_SCREEN}.css`, 'utf8')}</style>\n    <script>${script}</script>\n  </head>`)
+          .replace('</head>', () => `  <script>${bootScript('src/boot/earlyCart.js', '__API__', JSON.stringify(apiUrl.replace(/\/+$/, '')))}</script>
+    <style>${readFileSync(`${FIRST_SCREEN}.css`, 'utf8')}</style>\n    <script>${script}</script>\n  </head>`)
           .replace('<noscript>', () => `<script>${drawing}</script>\n    ${styles.join('\n    ')}\n    <noscript>`)
       },
     },
@@ -111,7 +116,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), staticLegalPage(), earlyFiles()],
+    plugins: [react(), tailwindcss(), staticLegalPage(), earlyFiles(baseUrl)],
     // Expose BASE_URL from `.env` without clobbering Vite's import.meta.env.BASE_URL (app base path).
     define: {
       'import.meta.env.APP_API_BASE_URL': JSON.stringify(baseUrl),

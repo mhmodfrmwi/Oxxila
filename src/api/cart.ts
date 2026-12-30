@@ -1,5 +1,6 @@
 // src/api/cart.ts
 import { apiRequest, ApiError } from '../lib/api'
+import { takeEarlyCart } from '../lib/earlyCart'
 import type { ApiCart } from '../types/cart'
 
 const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i
@@ -67,7 +68,9 @@ export interface GuestCartLine {
 }
 
 /** POST /cart/preview — price a guest (localStorage) cart. Public; line `_id` = product id. */
-export function previewGuestCart(items: GuestCartLine[]) {
+export async function previewGuestCart(items: GuestCartLine[]) {
+  const early = await takeEarlyCart(items)
+  if (early) return early
   return apiRequest<ApiCart>('/cart/preview', {
     method: 'POST',
     body: { items },

@@ -1,12 +1,13 @@
 // src/hooks/useCategoryProducts.ts
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getProducts } from '../api/catalog'
+import { buildQuery, getProducts } from '../api/catalog'
 import type { SortOption } from '../components/category/categoryData'
 import { getFiltersQueryKey, type FilterState } from '../components/category/filters/filterState'
 import type { RecommendedProduct } from '../components/shop/recommended/recommendedProductsData'
 import { ApiError } from '../lib/api'
 import type { ApiPagination } from '../lib/api'
+import { pageProducts } from '../lib/pageProducts'
 import type { ApiProduct } from '../types/catalog'
 import { requiresClientProductFilter } from '../utils/categoryBrowseParams'
 import {
@@ -74,6 +75,17 @@ function buildClientPagination(
   }
 }
 
+/** The products that came with the page, when they are the ones asked for. */
+function fromPage(params: ReturnType<typeof buildProductQueryParams>, locale: string): CategoryProductsState | null {
+  const page = pageProducts(buildQuery(params))
+  return page && {
+    loading: false,
+    error: null,
+    products: page.data.map((product) => mapApiProductToRecommendedProduct(product, locale)),
+    pagination: page.pagination,
+  }
+}
+
 export function useCategoryProducts(
   categoryId: string | undefined,
   filters: FilterState,
@@ -87,12 +99,17 @@ export function useCategoryProducts(
   },
 ) {
   const { i18n } = useTranslation()
-  const [state, setState] = useState<CategoryProductsState>(emptyState)
   const filtersKey = getFiltersQueryKey(filters)
   const enabled = options?.enabled !== false
   const isCertified = options?.isCertified === true
   const clientFilter = requiresClientProductFilter(filters)
   const locale = i18n.language
+  const [state, setState] = useState<CategoryProductsState>(
+    () =>
+      (enabled && !clientFilter
+        ? fromPage(buildProductQueryParams(filters, sort, { categoryId, page, limit, isCertified: isCertified || undefined }), locale)
+        : null) ?? emptyState,
+  )
 
   useEffect(() => {
     if (!enabled) return
@@ -109,6 +126,11 @@ export function useCategoryProducts(
       await Promise.resolve()
       if (cancelled) return
 
+      const ready = clientFilter ? null : fromPage(queryParams, locale)
+      if (ready) {
+        setState(ready)
+        return
+      }
       setState((previous) => ({ ...previous, loading: true, error: null }))
 
       try {

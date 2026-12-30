@@ -46,7 +46,7 @@ function buildSearchQuery(params?: Record<string, string | number | boolean | un
   return query ? `?${query}` : ''
 }
 
-function buildQuery(params?: GetProductsParams) {
+export function buildQuery(params?: GetProductsParams) {
   if (!params) return ''
   const search = new URLSearchParams()
   const entries: Array<[string, string | number | boolean | undefined]> = [

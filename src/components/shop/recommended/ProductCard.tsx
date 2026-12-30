@@ -9,7 +9,7 @@ import { cn } from '../../../lib/cn'
 import { formatProductPrice } from '../../../utils/formatProductPrice'
 import { formatReviewCount } from '../../../utils/formatReviewCount'
 import { stripLeadingBrandFromName } from '../../../utils/productDisplayName'
-import { PRODUCT_IMAGE_PLACEHOLDER } from '../../../utils/productImage'
+import { CARD_SIZES, CARD_WIDTHS, PRODUCT_IMAGE_PLACEHOLDER, RAIL_CARD_SIZES, resizedSrcSet } from '../../../utils/productImage'
 import { focusRingClasses } from '../../ui/interactionStyles'
 import { IconActionButton } from '../../ui/IconActionButton'
 import { ProductBadge } from '../../ui/ProductBadge'
@@ -24,6 +24,8 @@ interface ProductCardProps {
   className?: string
   /** Render the "why recommended" chip (rails driven by /related and /recommendations). */
   showReason?: boolean
+  /** On screen from the start: its photo is not left for later. */
+  eager?: boolean
 }
 
 /**
@@ -39,6 +41,7 @@ export function ProductCard({
   variant = 'default',
   className,
   showReason = false,
+  eager = false,
 }: ProductCardProps) {
   const { t, i18n } = useTranslation()
   const {
@@ -212,13 +215,16 @@ export function ProductCard({
               />
             ) : null}
             <img
+              // Before `src`, so only the fitting size is asked for.
+              sizes={isGrid ? CARD_SIZES : RAIL_CARD_SIZES}
+              srcSet={resizedSrcSet(imageSrc, CARD_WIDTHS)}
               src={imageSrc}
               alt={imageAlt}
               className={cn(
                 'absolute inset-0 size-full object-cover transition-opacity duration-300',
                 imageLoaded ? 'opacity-100' : 'opacity-0',
               )}
-              loading="lazy"
+              loading={eager ? 'eager' : 'lazy'}
               draggable={false}
               ref={imageRef}
               onLoad={markLoaded}

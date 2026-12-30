@@ -13,6 +13,8 @@ export const STORAGE_KEYS = {
   oauthError: 'oxxila_oauth_error',
   /** Guest cart lines `{ productId, quantity }[]` until the shopper signs in. */
   guestCart: 'oxxila_guest_cart',
+  /** Names and photos of the guest cart's lines, for the first screen (boot/firstScreen.js). No prices: those come fresh. */
+  guestCartLook: 'oxxila_guest_cart_look',
   /** Keys of orders placed without an account (lib/guestAccess.ts). */
   guestKeys: 'oxxila_guest_keys',
   /** The top bar as last read, so pages the server does not fill in (cart, checkout) open with it in place. */

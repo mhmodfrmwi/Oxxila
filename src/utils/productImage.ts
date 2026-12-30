@@ -28,6 +28,14 @@ export const GALLERY_SIZES = '(min-width: 1024px) 45vw, 90vw'
 export const BANNER_WIDTHS = [480, 720, 960, 1400]
 export const BANNER_SIZES = '(min-width: 1536px) 900px, min(828px, 96vw)'
 
+/** The product cards'; the API preloads the listing's first two the same way. */
+export const CARD_WIDTHS = [240, 360, 480, 800]
+export const CARD_SIZES = '(min-width: 768px) 300px, (min-width: 400px) 44vw, 90vw'
+export const RAIL_CARD_SIZES = '248px'
+
+/** A cart line's photo is shown at 80 to 104px. */
+export const CART_PHOTO_WIDTH = 320
+
 /** The same photo at other widths, for `srcset`; undefined where the address can't be resized. */
 export function resizedSrcSet(src: string, widths: readonly number[]): string | undefined {
   if (!/\/image\/upload\/f_auto,q_auto,w_\d+\//.test(src)) return undefined

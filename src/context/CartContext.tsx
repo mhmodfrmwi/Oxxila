@@ -30,6 +30,8 @@ import { useAuth } from './AuthContext'
 import { useToast } from './ToastContext'
 import { ApiError } from '../lib/api'
 import { afterPaint } from '../lib/afterPaint'
+import { peekEarlyCart } from '../lib/earlyCart'
+import { CART_PHOTO_WIDTH, resolveProductImageUrl } from '../utils/productImage'
 import { countInviteCart } from '../api/loyalty'
 import { trackAddToCart } from '../lib/tracking'
 import type { ApiCart, CartNotice } from '../types/cart'
@@ -107,9 +109,26 @@ function readGuestLines(): GuestCartLine[] {
 function writeGuestLines(lines: GuestCartLine[]) {
   try {
     if (lines.length) localStorage.setItem(STORAGE_KEYS.guestCart, JSON.stringify(lines))
-    else localStorage.removeItem(STORAGE_KEYS.guestCart)
+    else {
+      localStorage.removeItem(STORAGE_KEYS.guestCart)
+      localStorage.removeItem(STORAGE_KEYS.guestCartLook)
+    }
   } catch {
     // Private mode / quota — the in-memory cart still works for this visit.
+  }
+}
+
+function writeGuestCartLook(cart: ApiCart) {
+  try {
+    const look = cart.items.slice(0, 3).map(({ product }) => ({
+      id: product._id,
+      ar: product.nameAr || product.name,
+      en: product.nameEn || product.name,
+      photo: resolveProductImageUrl(product.images?.[0], CART_PHOTO_WIDTH),
+    }))
+    localStorage.setItem(STORAGE_KEYS.guestCartLook, JSON.stringify(look))
+  } catch {
+    // Storage blocked: the cart then opens without its first screen.
   }
 }
 
@@ -216,7 +235,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [addCartNotices])
   const [guestLines, setGuestLines] = useState<GuestCartLine[]>(readGuestLines)
   // null until the guest lines are priced — the page shows a skeleton, never a false "empty" cart.
-  const [guestCart, setGuestCart] = useState<ApiCart | null>(null)
+  const [guestCart, setGuestCart] = useState<ApiCart | null>(() => peekEarlyCart(guestLines))
   const [pendingCoupon, setPendingCoupon] = useState<string | null>(readPendingCoupon)
   const [couponPreview, setCouponPreview] = useState<GuestCouponPreview | null>(null)
   const [couponPreviewError, setCouponPreviewError] = useState<string | null>(null)
@@ -299,6 +318,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         if (cancelled) return
         addCartNotices(priced.notices)
         setGuestCart(priced)
+        writeGuestCartLook(priced)
         setLoadError(null)
         // Drop lines the server rejected (inactive / out of stock) and apply stock clamps.
         const pricedQty = new Map(priced.items.map((item) => [item._id, item.quantity]))
