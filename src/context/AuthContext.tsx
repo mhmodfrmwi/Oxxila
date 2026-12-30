@@ -70,6 +70,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     userRef.current = user
   }, [user])
 
+  // The TikTok question (a Tag Manager tag) is for visitors only: base.css hides it from signed-in customers.
+  // Hidden is not agreed: without a «yes» the pixel stays off. Someone who answered keeps the small button to change it.
+  const signedIn = Boolean(user)
+  useEffect(() => {
+    let answered = false
+    try {
+      answered = localStorage.getItem(STORAGE_KEYS.tiktokConsent) !== null
+    } catch {
+      // Storage blocked: treated as not answered.
+    }
+    document.documentElement.toggleAttribute('data-hide-tiktok-question', signedIn && !answered)
+  }, [signedIn])
+
   const setUser = useCallback((nextUser: AuthUser | null) => {
     setUserState(nextUser)
     if (nextUser) {

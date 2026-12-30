@@ -192,6 +192,11 @@
 }
 
 
+/* The TikTok question from Tag Manager; AuthContext decides who does not see it. */
+[data-hide-tiktok-question] #oxxila-tiktok-privacy {
+  display: none;
+}
+
 /* ---------- Hidden scrollbars (scrolling still works) ---------- */
 * {
   scrollbar-width: none;
