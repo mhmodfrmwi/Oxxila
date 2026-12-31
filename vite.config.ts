@@ -82,11 +82,16 @@ function earlyFiles(apiUrl: string): Plugin {
           return ''
         })
         if (!styles.length) throw new Error('index.html has no stylesheet to move; check earlyFiles in vite.config.ts')
+        // Pages bring their own styles into <head>, above the moved ones. The first mention of a layer sets its rank, so the
+        // ranks are written down before any of them; without this the reset wipes the spacing of the partners' dashboard.
+        const main = bundle[/href="\/([^"]+)"/.exec(styles[0])?.[1] ?? '']
+        const layers = main?.type === 'asset' ? [...new Set([...String(main.source).matchAll(/@layer ([\w-]+)\{/g)].map(([, name]) => name))] : []
+        if (layers.indexOf('base') < 0 || layers.indexOf('base') > layers.indexOf('components')) throw new Error(`Unexpected style layers in the main stylesheet: ${layers.join(', ')}`)
         const drawing = bootScript(`${FIRST_SCREEN}.js`, '__BUILD__', firstScreenValues(photo))
         return head
           .replace(/<meta name="viewport"[^>]*>/, (tag) => `${tag}\n    ${photoFirst}`)
           .replace('</head>', () => `  <script>${['earlyCart', 'earlyCheckout'].map((name) => bootScript(`src/boot/${name}.js`, '__API__', JSON.stringify(apiUrl.replace(/\/+$/, '')))).join('')}</script>
-    <style>${readFileSync(`${FIRST_SCREEN}.css`, 'utf8')}</style>\n    <script>${script}</script>\n  </head>`)
+    <style>@layer ${layers.join(', ')};\n${readFileSync(`${FIRST_SCREEN}.css`, 'utf8')}</style>\n    <script>${script}</script>\n  </head>`)
           .replace('<noscript>', () => `<script>${drawing}</script>\n    ${styles.join('\n    ')}\n    <noscript>`)
       },
     },

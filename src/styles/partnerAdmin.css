@@ -20,18 +20,23 @@
 .pa [class*=' text-primary-text/']:not(:hover),
 .pa .text-secondary-text,
 .pa .admin-label,
-.pa .admin-page-subtitle {
+.pa .admin-page-subtitle,
+/* above the same names in admin-tokens.css whichever file comes first */
+.admin-shell .pa .admin-label,
+.admin-shell .pa .admin-page-subtitle {
   color: var(--pa-mute);
 }
 .pa .text-xs,
 .pa [class*='text-[0.6875rem]'],
 .pa [class*='text-[11px]'],
 .pa [class*='text-[10px]'],
-.pa .admin-label {
+.pa .admin-label,
+.admin-shell .pa .admin-label {
   font-size: 12.5px;
   line-height: 1.5;
 }
-.pa .admin-page-subtitle {
+.pa .admin-page-subtitle,
+.admin-shell .pa .admin-page-subtitle {
   font-size: 13.5px;
 }
 
