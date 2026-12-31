@@ -663,7 +663,8 @@
     },
     "auth": {
       "signInRequired": "تسجيل الدخول مطلوب",
-      "signInRequiredDetail": "يرجى تسجيل الدخول للمتابعة."
+      "signInRequiredDetail": "يرجى تسجيل الدخول للمتابعة.",
+      "signInToReview": "سجّل الدخول أو أنشئ حسابًا، وستعود إلى هذا المنتج لكتابة تقييمك."
     },
     "moreFromBrand": "المزيد من {{brand}}",
     "moreFromBrandFallback": "المزيد من هذه العلامة",

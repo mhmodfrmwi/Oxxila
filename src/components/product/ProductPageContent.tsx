@@ -1,11 +1,11 @@
 // src/components/product/ProductPageContent.tsx
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Navigate, useParams } from 'react-router-dom'
+import { Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Breadcrumb } from '../ui/Breadcrumb'
 import { HOME_PATH, SHOP_PATH } from '../../config/routes'
 import { useBrowsingHistory } from '../../hooks/useBrowsingHistory'
-import { useProductInteractions } from '../../hooks/useProductInteractions'
+import { REVIEW_PARAM, useProductInteractions } from '../../hooks/useProductInteractions'
 import { trackViewContent } from '../../lib/tracking'
 import { useSeoMeta } from '../../hooks/useSeoMeta'
 import { useProductPageData } from '../../hooks/useProductPageData'
@@ -60,6 +60,22 @@ export function ProductPageContent() {
     refreshReviews,
     onReviewLikeUpdated: updateReviewHelpful,
   })
+
+  // From the review email: open the form once the product is here, and take the mark off the address.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const askedToReview = searchParams.has(REVIEW_PARAM)
+  const { openWriteReview } = interactions
+  useEffect(() => {
+    if (!askedToReview || !productId) return
+    setSearchParams(
+      (current) => {
+        current.delete(REVIEW_PARAM)
+        return current
+      },
+      { replace: true },
+    )
+    openWriteReview()
+  }, [askedToReview, openWriteReview, productId, setSearchParams])
 
   const { products: previouslyBrowsedProducts, loading: browsedLoading } = useBrowsingHistory(8)
 

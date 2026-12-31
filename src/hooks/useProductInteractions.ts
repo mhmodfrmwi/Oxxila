@@ -1,7 +1,7 @@
 // src/hooks/useProductInteractions.ts
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import {
   askSpecialist,
   createProductReview,
@@ -12,7 +12,11 @@ import { LOGIN_PATH } from '../config/routes'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { ApiError } from '../lib/api'
+import { rememberReturnTo } from '../utils/authReturnTo'
 import type { WriteReviewFormValues } from '../components/product/WriteReviewDialog'
+
+/** `?review=1` opens the review form: the link in the email sent after delivery. */
+export const REVIEW_PARAM = 'review'
 
 interface UseProductInteractionsOptions {
   productId: string | undefined
@@ -32,6 +36,7 @@ export function useProductInteractions({
 }: UseProductInteractionsOptions) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { isAuthenticated } = useAuth()
   const toast = useToast()
 
@@ -58,11 +63,18 @@ export function useProductInteractions({
     setAskOpen(true)
   }, [requireAuth])
 
+  /** Signed out: sign in (or up) first, then come back to this product with the form open. */
   const openWriteReview = useCallback(() => {
-    if (!requireAuth()) return
+    if (!isAuthenticated) {
+      const back = `${pathname}?${REVIEW_PARAM}=1`
+      rememberReturnTo(back)
+      toast.info(t('productDetail.auth.signInRequired'), t('productDetail.auth.signInToReview'))
+      navigate(LOGIN_PATH, { state: { from: back } })
+      return
+    }
     setWriteError(null)
     setWriteOpen(true)
-  }, [requireAuth])
+  }, [isAuthenticated, navigate, pathname, t, toast])
 
   const closeAskSpecialist = useCallback(() => {
     if (askSubmitting) return

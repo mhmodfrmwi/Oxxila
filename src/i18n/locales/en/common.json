@@ -660,7 +660,8 @@
     },
     "auth": {
       "signInRequired": "Sign in required",
-      "signInRequiredDetail": "Please sign in to continue."
+      "signInRequiredDetail": "Please sign in to continue.",
+      "signInToReview": "Sign in or create an account, and you will come back to this product to write your review."
     },
     "moreFromBrand": "More from {{brand}}",
     "moreFromBrandFallback": "More from this brand",
