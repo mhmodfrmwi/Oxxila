@@ -22,6 +22,15 @@ export default defineConfig([
       // Intentional sync resets / loading flags in effects (drawer open, fetch
       // guards). Safe rewrites risk races or hook rewrites; keep behavior as-is.
       'react-hooks/set-state-in-effect': 'off',
+      // New browsers return a promise from scrolling; returned from an effect, React calls it and the page crashes.
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.name=/^use(Layout)?Effect$/] > ArrowFunctionExpression[expression=true] CallExpression[callee.property.name=/^scroll/]',
+          message: 'Put the scroll in braces: an effect must not return its result.',
+        },
+      ],
     },
   },
   {

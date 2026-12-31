@@ -1,4 +1,12 @@
 {
+  "errors": {
+    "boundary": {
+      "title": "Something went wrong",
+      "body": "Please reload the page or head back home.",
+      "reload": "Reload",
+      "home": "Home"
+    }
+  },
   "seo": {
     "siteTitle": "Oxxila Pharma | Skin Care"
   },

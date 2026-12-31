@@ -18,8 +18,11 @@ function TabCards({ item, leaves, activeLeaf, className }: AdminSubTabsProps & {
   const { t } = useTranslation()
   const badgeFor = useAdminNavBadges()
   const row = useRef<HTMLElement>(null)
-  // On a phone the open tab may be past the edge.
-  useEffect(() => row.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }), [activeLeaf.id])
+  // On a phone the open tab may be past the edge. In braces: new browsers answer a scroll with a promise, and React
+  // would call whatever an effect returns when the tab changes.
+  useEffect(() => {
+    row.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [activeLeaf.id])
   return (
     <nav ref={row} aria-label={t(item.labelKey)} className={cn('admin-table-scroll flex items-center gap-1 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! sm:px-[var(--admin-content-padding)]', className)}>
       {leaves.map((leaf) => {
